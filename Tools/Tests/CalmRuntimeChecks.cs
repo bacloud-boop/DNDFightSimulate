@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class TrainingGame
 {
  object label=new object();
- sealed class Profile {public bool IsHumanoid=true;}
+ sealed class Profile {public bool IsHumanoid=true,IsBeast;}
  sealed class CalmSpecies {public int Darkvision;}
  sealed partial class Unit {public int CreatureType=1;}
  sealed partial class Rescue {public CalmSpecies Species=new CalmSpecies();}
@@ -15,7 +15,7 @@ public sealed partial class TrainingGame
   public int NearestEnemyInReach(bool player,int reach){int chosen=-1,best=int.MaxValue;if(player&&(EnemyEligible==null||EnemyEligible(0))){best=BattleMap.BodyDistance(Monster,MonsterSpaces,Player,PlayerSpaces);if(best<=reach)chosen=0;}
    foreach(var unit in Units)if(unit.Alive&&(EnemyEligible==null||EnemyEligible(unit.Id))){int d=BattleMap.BodyDistance(Monster,MonsterSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces);if(d<=reach&&d<best){chosen=unit.Id;best=d;}}return chosen;}
  }
- readonly Profile monsterProfile=new Profile();readonly VisionState vision=new VisionState();readonly FearEffect fearSpell=new FearEffect();readonly List<int[]> calmRolls=new List<int[]>();readonly HashSet<int> neutral=new HashSet<int>();bool PlayerInBeastForm,MonsterPolymorphed,heroImmunity,calmBlind;
+ readonly Profile monsterProfile=new Profile();readonly VisionState vision=new VisionState();readonly FearEffect fearSpell=new FearEffect();readonly List<int[]> calmRolls=new List<int[]>();readonly HashSet<int> neutral=new HashSet<int>();bool PlayerInBeastForm,PlayerPolymorphed,MonsterPolymorphed,heroImmunity,calmBlind;
 #if !CHARM_RUNTIME
  bool CharmedBy(int target,int source)=>false;bool MonsterAvoidsTarget(int target)=>CalmIndifferent(-1,target);
 #endif
@@ -35,7 +35,7 @@ public sealed partial class TrainingGame
   C(!g.MonsterHostileTo(0)&&g.map.NearestEnemyInReach(true,100)==-1,"indifferent player excluded by actual hostile predicate and nearest target selection");g.CalmMonsterDodge();C(g.combat.MonsterDodgeActive&&!g.combat.MonsterActionAvailable&&g.MonsterDodgeAgainst(0),"no other enemies uses one action to Dodge");UnityEngine.Random.Dice.Enqueue(2);UnityEngine.Random.Dice.Enqueue(19);var save=g.RollD20Test(false,ability:1);C(save.Dice.Length==2&&save.Value==19,"actual common Dexterity saving runtime gains Dodge advantage");g.visible=false;C(!g.MonsterDodgeAgainst(0),"unseen attacker not penalized by Dodge");g.visible=true;g.combat.MonsterParalyzed=true;C(!g.combat.MonsterDodgeActive,"incapacitation suppresses Dodge");g.combat.MonsterParalyzed=false;g.combat.StartMonsterTurn(false);C(!g.combat.MonsterDodgeActive,"Dodge expires at next monster turn start");
   g=Calm();g.map.Units.Add(new Unit{Id=8,X=8,Y=0});CalmCast(g);C(g.map.NearestEnemyInReach(true,100)==8&&!g.CalmMonsterIdle,"monster can still select another hostile enemy");g.CalmMonsterDodge();C(g.combat.MonsterActionAvailable,"remaining hostile enemy prevents idle Dodge");
   g=Calm();UnityEngine.Random.D20=20;CalmCast(g,false,false);C(!g.CalmIndifferent(-1,0)&&!g.CalmConditionImmune(0)&&g.concentrationSpell=="","successful charisma saves apply neither mode and empty spell ends");UnityEngine.Random.D20=1;
-  g=Calm();g.PlayerInBeastForm=true;g.monsterProfile.IsHumanoid=false;g.map.RescuePosition=new Vector2Int(4,0);var targets=g.CalmTargets(new Vector2Int(3,0));C(targets.Count==1&&targets[0]==BattleMap.RescueId,"only Humanoids affected, rescuer included but beast and configured monster type excluded");
+  g=Calm();g.PlayerInBeastForm=true;g.PlayerPolymorphed=true;g.monsterProfile.IsHumanoid=false;g.map.RescuePosition=new Vector2Int(4,0);var targets=g.CalmTargets(new Vector2Int(3,0));C(targets.Count==1&&targets[0]==BattleMap.RescueId,"only Humanoids affected, rescuer included but beast and configured monster type excluded");
   g=Calm();g.map.Contained=true;C(!g.CalmTargets(new Vector2Int(3,0)).Contains(0),"swallowed creature excluded from outside sphere");g.map.Contained=false;g.map.PlayerScene=1;C(!g.CalmTargets(new Vector2Int(3,0)).Contains(-1),"other-plane creature excluded");
   g=Calm();CalmCast(g);g.map.Monster=new Vector2Int(20,20);C(g.CalmIndifferent(-1,0),"leaving original sphere does not end attached effect");g.NoteCalmDamage(-1,0,g.map.Monster,1,0);C(g.CalmIndifferent(-1,0),"zero damage never breaks indifference");g.NoteCalmDamage(-1,1,g.map.Monster,1,0);C(!g.CalmIndifferent(-1,0)&&g.CalmConditionImmune(0),"positive damage ends only damaged target's indifference, preserves immunity mode");
   g=Calm();g.calmEmotions.Begin(0,12);g.calmEmotions.Add(0,false,new[]{-1});g.calmEmotions.Add(-1,true,null);g.concentrationSpell="安定心神";g.map.Units.Add(new Unit{Id=8,X=2,Y=0});g.NoteCalmDamage(8,1,new Vector2Int(2,0),1,0);C(!g.calmEmotions.HasIndifference(0,0)&&g.CalmConditionImmune(-1),"witnessing ally damage ends only witness's indifferent mode");

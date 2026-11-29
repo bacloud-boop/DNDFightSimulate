@@ -13,7 +13,7 @@ public sealed partial class TrainingGame
  bool MonsterDodgeAgainst(int source)=>combat.MonsterDodgeActive&&MonsterCanSeeTarget(source);
  void EndCalmEmotions()=>calmEmotions.Clear();
  void RefreshCalmEmotions(){foreach(int actor in calmEmotions.Actors())if(!LaughterAlive(actor))calmEmotions.Remove(actor);if(!calmCasting&&concentrationSpell=="安定心神"&&(calmEmotions.Count==0||worldRounds>=calmEmotions.Expires))EndConcentration("安定心神目标均结束或持续时间到期");}
- bool CalmHumanoid(int actor)=>actor==0?!PlayerInBeastForm:actor==-1?!MonsterPolymorphed&&monsterProfile.IsHumanoid:actor==BattleMap.RescueId||FindSummon(actor)?.CreatureType==9;
+ bool CalmHumanoid(int actor)=>actor==0?!PlayerPolymorphed:actor==-1?!MonsterPolymorphed&&monsterProfile.IsHumanoid:actor==BattleMap.RescueId||FindSummon(actor)?.CreatureType==9;
  bool CalmNaturallyHostile(int actor,int target)=>actor!=target&&(actor==-1?target==0||target>0&&!NeutralUndead(target):target==-1);
  List<int> CalmTargets(Vector2Int center){var targets=new List<int>();foreach(int actor in BreathActors()){Vector2Int p;int n;string name;if(!CalmHumanoid(actor)||!HealingHandsTarget(actor,out p,out n,out name)||(actor==0||actor==-1)&&map.IsContained(actor==0))continue;if(map.SameScene(0,actor)&&BattleMap.BodyDistance(center,1,p,n)<=20)targets.Add(actor);}return targets;}
  HashSet<int> CalmDraftToward(int actor){HashSet<int> result;if(calmToward.TryGetValue(actor,out result))return result;result=new HashSet<int>();foreach(int other in BreathActors())if(CalmNaturallyHostile(actor,other))result.Add(other);calmToward[actor]=result;return result;}
