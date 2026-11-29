@@ -66,7 +66,8 @@ public sealed partial class TrainingGame
     }
     void OpenFlamingSphereControl(){sphereWaypoints.Clear();sphereColumn=(flamingSphere.X+1).ToString();sphereRow=(flamingSphere.Y+1).ToString();panel="flamingSphere";}
     bool SphereInput(out Vector2Int p){int x,y;bool valid=int.TryParse(sphereColumn,out x)&int.TryParse(sphereRow,out y);p=new Vector2Int(x-1,y-1);return valid&&map.Inside(p,1);}
-    string SphereMoveError(out List<Vector2Int> landings,out int feet)
+    string SphereMoveError(out List<Vector2Int> landings,out int feet){string error=SphereMoveBaseError(out landings,out feet);if(error!="")return error;foreach(var cell in landings)if(!CharmSafeCircle(0,cell,1,5))return CharmTargetError;return "";}
+    string SphereMoveBaseError(out List<Vector2Int> landings,out int feet)
     {
         landings=null;feet=0;if(!flamingSphere.CanMove(combat.Round,worldRounds))return "法球已结束或本回合碰撞后不能再移动。";
         if(page!="battle"||!map.Locked||rolling||reactionPending||spellTargeting||draggingToken>=0)return "请先完成当前操作。";

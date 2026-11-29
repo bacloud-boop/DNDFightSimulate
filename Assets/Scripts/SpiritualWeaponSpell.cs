@@ -29,7 +29,7 @@ public sealed partial class TrainingGame
     bool SpiritualTargetAllowed(Vector2Int cell,int scene,int host,int target)
     {
         Vector2Int p;int n;string name;
-        if(target==BattleMap.RescueId||map.SceneOf(target)!=scene||!HealingHandsTarget(target,out p,out n,out name))return false;
+        if(CharmBlocksHarm(0,target)||target==BattleMap.RescueId||map.SceneOf(target)!=scene||!HealingHandsTarget(target,out p,out n,out name))return false;
         if(host!=int.MaxValue){if(target!=0&&target!=-1)return false;}
         else if((target==0||target==-1)&&map.IsContained(target==0))return false;
         return BattleMap.BodyDistance(cell,1,p,n)<=5;

@@ -12,6 +12,7 @@ public sealed partial class TrainingGame
     }
     string AcidArrowError()
     {
+        if(CharmBlocksHarm(0,acidArrowTarget))return CharmTargetError;
         Vector2Int p;int n;string name;if(!AcidArrowTargetAvailable(acidArrowTarget)||!SummonTarget(acidArrowTarget,out p,out n,out name))return "请选择仍存活的玩家、木桩或召唤物。";
         if(BattleMap.BodyDistance(map.Player,map.PlayerSpaces,p,n)>90)return "目标超出90尺。";
         if(AcidArrowIsolated(0,acidArrowTarget))return "不能隔着吞咽边界攻击。";

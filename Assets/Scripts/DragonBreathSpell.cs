@@ -46,6 +46,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator UseDragonBreath(int actor,BreathTemplate template,bool automatic=false)
     {
+        if(!CharmSafeArea(actor,template.Intersects)){history.Insert(0,CharmTargetError);yield break;}
         if(!DragonBreathReady(actor)||!template.Valid||template.Line||template.LengthFeet!=15||!automatic&&(rolling&&!(actor>0&&summonTurns.Current==FindSummon(actor))||summonActing||spellTargeting||reactionPending||draggingToken>=0))yield break;
         bool paid=actor==0?(combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()):actor==-1?combat.TryUseMonsterAction():actor==BattleMap.RescueId?rescueCarrier.UseAction():FindSummon(actor).TryUseAction();
         if(!paid)yield break;

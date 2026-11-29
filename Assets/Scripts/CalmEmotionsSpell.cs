@@ -9,7 +9,7 @@ public sealed partial class TrainingGame
  bool CalmConditionImmune(int actor)=>calmEmotions.Immune(actor,worldRounds);
  bool FearConditionImmune(int actor)=>HeroismImmune(actor)||CalmConditionImmune(actor);
  bool CalmIndifferent(int actor,int target)=>calmEmotions.Indifferent(actor,target,worldRounds);
- bool MonsterHostileTo(int target)=>!Feigning(target)&&!NeutralUndead(target)&&!CalmIndifferent(-1,target);
+ bool MonsterHostileTo(int target)=>!Feigning(target)&&!NeutralUndead(target)&&!MonsterAvoidsTarget(target);
  bool MonsterDodgeAgainst(int source)=>combat.MonsterDodgeActive&&MonsterCanSeeTarget(source);
  void EndCalmEmotions()=>calmEmotions.Clear();
  void RefreshCalmEmotions(){foreach(int actor in calmEmotions.Actors())if(!LaughterAlive(actor))calmEmotions.Remove(actor);if(!calmCasting&&concentrationSpell=="安定心神"&&(calmEmotions.Count==0||worldRounds>=calmEmotions.Expires))EndConcentration("安定心神目标均结束或持续时间到期");}
@@ -36,8 +36,8 @@ public sealed partial class TrainingGame
    if(revision!=calmEmotions.Revision)yield break;foreach(int actor in failed)if(LaughterAlive(actor)){int mode;modes.TryGetValue(actor,out mode);HashSet<int> chosen;toward.TryGetValue(actor,out chosen);calmEmotions.Add(actor,mode!=1,chosen);history.Insert(0,"安定心神："+TransitActorName(actor)+(mode==1?"对选定敌人漠然。":"免疫魅惑与恐慌；已有对应状态暂时抑制，原持续时间仍流逝。"));}
   }finally{calmCasting=false;RefreshCalmEmotions();}
  }
- bool CalmMonsterIdle=>calmEmotions.HasIndifference(-1,worldRounds)&&map.NearestEnemyInReach(!combat.PlayerDead,int.MaxValue)<0;
- void CalmMonsterDodge(){if(CalmMonsterIdle&&combat.TryMonsterDodge())history.Insert(0,"木桩对剩余对象漠然，停止追击并使用动作原地闪避；至下回合开始，对可见攻击者的攻击检定施加劣势，敏捷豁免优势。");}
+ bool CalmMonsterIdle=>(calmEmotions.HasIndifference(-1,worldRounds)||CharmedBy(-1,0))&&map.NearestEnemyInReach(!combat.PlayerDead,int.MaxValue)<0;
+ void CalmMonsterDodge(){if(CalmMonsterIdle&&combat.TryMonsterDodge())history.Insert(0,"木桩没有剩余敌对目标，使用动作原地闪避；至下回合开始，对可见攻击者的攻击检定施加劣势，敏捷豁免优势。");}
  bool CalmAllies(int a,int b)=>a!=b&&a!=-1&&b!=-1&&!NeutralUndead(a)&&!NeutralUndead(b);
  bool CalmWitness(int actor,int victim,Vector2Int p,int n,int scene)
  {
@@ -56,7 +56,7 @@ public sealed partial class TrainingGame
   if(amount<1||!calmEmotions.Active(worldRounds))return;calmEmotions.EndIndifference(actor);
   foreach(int witness in calmEmotions.Actors())if(CalmAllies(witness,actor)&&CalmWitness(witness,actor,p,n,scene))calmEmotions.EndIndifference(witness);RefreshCalmEmotions();
  }
- bool MonsterCalmSafe(Func<int,int,int,bool> covers){if(map.IsContained(false))return !CalmIndifferent(-1,0);foreach(int actor in BreathActors())if(CalmIndifferent(-1,actor)){Vector2Int p;int n;string name;if(HealingHandsTarget(actor,out p,out n,out name)&&!((actor==0||actor==-1)&&map.IsContained(actor==0))&&covers(p.x,p.y,n))return false;}return true;}
+ bool MonsterCalmSafe(Func<int,int,int,bool> covers){if(map.IsContained(false))return !MonsterAvoidsTarget(0);foreach(int actor in BreathActors())if(MonsterAvoidsTarget(actor)){Vector2Int p;int n;string name;if(HealingHandsTarget(actor,out p,out n,out name)&&!((actor==0||actor==-1)&&map.IsContained(actor==0))&&covers(p.x,p.y,n))return false;}return true;}
  string CalmStatus(int actor)=>CalmConditionImmune(actor)?" · 安定（魅惑／恐慌免疫）":calmEmotions.HasIndifference(actor,worldRounds)?" · 安定（漠然）":"";
  void DrawCalmArea(Rect board){Vector2Int center;if(panel!="spells"||selectedSpellName!="Calm Emotions"||!VisionPoint(out center))return;for(int y=0;y<map.Size;y++)for(int x=0;x<map.Size;x++){long dx=(long)x-center.x,dy=(long)y-center.y;if(dx*dx+dy*dy<=16)Fill(CellRect(board,new Vector2Int(x,y)),new Color(.25f,.8f,.55f,.28f));}}
  bool MonsterCalmSafeTemplate(BreathTemplate template)=>MonsterCalmSafe(template.Intersects);

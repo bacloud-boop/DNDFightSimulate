@@ -16,6 +16,9 @@ public sealed partial class TrainingGame
    foreach(var unit in Units)if(unit.Alive&&(EnemyEligible==null||EnemyEligible(unit.Id))){int d=BattleMap.BodyDistance(Monster,MonsterSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces);if(d<=reach&&d<best){chosen=unit.Id;best=d;}}return chosen;}
  }
  readonly Profile monsterProfile=new Profile();readonly VisionState vision=new VisionState();readonly FearEffect fearSpell=new FearEffect();readonly List<int[]> calmRolls=new List<int[]>();readonly HashSet<int> neutral=new HashSet<int>();bool PlayerInBeastForm,MonsterPolymorphed,heroImmunity,calmBlind;
+#if !CHARM_RUNTIME
+ bool CharmedBy(int target,int source)=>false;bool MonsterAvoidsTarget(int target)=>CalmIndifferent(-1,target);
+#endif
  bool HeroismImmune(int actor)=>heroImmunity;bool Feigning(int actor)=>false;bool NeutralUndead(int actor)=>neutral.Contains(actor);bool ActorBlinded(int actor)=>calmBlind;
  bool MonsterCanSeeTarget(int target)=>visible&&!calmBlind;bool MonsterSeesPlayer=>MonsterCanSeeTarget(0);bool InvisibleWithFaerie(bool player)=>false;
  bool LaughterAlive(int actor)=>actor==0?!combat.PlayerDead:actor==-1?combat.Hp>0:actor==BattleMap.RescueId?!rescueCarrier.Dead:FindSummon(actor)?.Alive==true;

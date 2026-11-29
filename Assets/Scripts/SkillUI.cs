@@ -56,6 +56,7 @@ public sealed partial class TrainingGame
         bool canTrack=checkKind==1&&(checkSkill==12||checkSkill==13)&&mark.Active&&!mark.Hex;
         GUI.enabled=canTrack;checkTracking=GUILayout.Toggle(canTrack&&checkTracking,canTrack?"此次检定用于寻找标记目标（"+(mark.TargetPlayer?"玩家自身":"木桩")+"）":"当前没有适用的猎人印记寻找检定",label);GUI.enabled=previous;
         if(checkKind==1&&checkSkill==12)checkVisual=GUILayout.Toggle(checkVisual,"此察觉检定依赖视觉，观察木桩",label);
+        DrawCharmSocialChoices();
         checkHearing=GUILayout.Toggle(checkHearing,"此检定依赖听觉，听取木桩位置的声音",label);
         GUILayout.Label("本次DC（整数）",label);checkDc=IntegerField(checkDc,true);
         int dc;bool validDc=int.TryParse(checkDc,out dc);
@@ -104,7 +105,7 @@ public sealed partial class TrainingGame
         modifier+=PlayerAquaticD20Penalty;
         int traceBonus=passTrace.CheckBonus(0,ability,skill,BeaconHopeTarget(0),worldRounds);modifier+=traceBonus;
         if(traceBonus>0)history.Insert(0,"无踪步：本次敏捷（隐匿）检定 +10。");
-        bool advantage=SizeStrengthAdvantage(true,ability)||checkBuff.Advantage(true,ability,worldRounds)||!webEscape&&checkCircumstance==1||(skill>=0&&tier>0&&toolProf)||(!webEscape&&checkTracking&&skill>=0&&(skill==12||skill==13)&&mark.Active&&!mark.Hex);
+        bool advantage=(!webEscape&&checkSocial&&CharmSocialAdvantage(checkSocialTarget))||SizeStrengthAdvantage(true,ability)||checkBuff.Advantage(true,ability,worldRounds)||!webEscape&&checkCircumstance==1||(skill>=0&&tier>0&&toolProf)||(!webEscape&&checkTracking&&skill>=0&&(skill==12||skill==13)&&mark.Active&&!mark.Hex);
         bool disadvantage=HeatDisadvantage(0)||ResurrectionD20Disadvantage(true)||FearDisadvantage(true)||SizeStrengthDisadvantage(true,ability)||RayStrengthDisadvantage(true,ability)||ArmorD20Disadvantage(true,ability)||(skill==3&&playerArmor.StealthPenalty(PlayerArmorMelded))||combat.PlayerPoisoned||(skill==12&&checkVisual&&Visibility(true,false)==1)||!webEscape&&checkCircumstance==2||mark.CheckDisadvantage(true,ability),two=advantage!=disadvantage;
         int first=UnityEngine.Random.Range(1,21),second=two?UnityEngine.Random.Range(1,21):0;
         int raw=SkillCheckRules.SelectDie(first,second,advantage,disadvantage),effective=SkillCheckRules.EffectiveDie(raw,!PlayerPolymorphed&&classes[7]>=7,effectiveTier>0||beastProficient?1:0);

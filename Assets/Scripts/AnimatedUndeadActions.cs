@@ -46,6 +46,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ResolveUndeadAttack(UndeadFollower f,int target,bool opportunity=false,CreatureCover.Body? targetAt=null,bool bonusAttack=false)
     {
+        if(f!=null&&CharmBlocksHarm(f.Unit.Id,target)){history.Insert(0,CharmTargetError);yield break;}
         var unit=f.Unit;Vector2Int cell;int spaces;string name;
         if(!unit.Alive||!unit.ControllerReady||combat.Aftermath||combat.BattleFinished||target==unit.Id||!SummonTarget(target,out cell,out spaces,out name))yield break;
         var weapon=f.Equipped;bool melee=weapon==null||weapon.Melee;
@@ -87,7 +88,7 @@ public sealed partial class TrainingGame
             yield return AddCrusaderMantleDamage(unit.Id,critical,raw);
             var reduced=new RayDamage{Raw=raw};
             if(target==0||target==-1){var resolved=combat.ResolveIncomingPacket(target==0,reduced.Raw);int amount=PacketAmount(resolved);if(target==0){var retaliation=CaptureHitRetaliation(unit.Id,melee,distance);combat.ApplyPlayerDamage(amount,critical,sourcePlayer:null,resolvedTypes:resolved,sourceActor:unit.Id);yield return ResolveHitRetaliation(unit.Id,retaliation);yield return MaintainConcentration(amount);}else combat.ApplyDamage(amount,sourcePlayer:null,resolvedTypes:resolved,sourceActor:unit.Id);}
-            else{var resolved=(long[])other.PrepareIncomingDamage(reduced.Raw).Clone();for(int i=0;i<resolved.Length;i++)if(other.ResistsType(i)||i==5&&other.Aquatic.Submerged)resolved[i]/=2;other.Damage(PacketAmount(resolved),resolvedTypes:resolved,critical:critical,prepared:true);}
+            else{var resolved=(long[])other.PrepareIncomingDamage(reduced.Raw).Clone();for(int i=0;i<resolved.Length;i++)if(other.ResistsType(i)||i==5&&other.Aquatic.Submerged)resolved[i]/=2;other.Damage(PacketAmount(resolved),resolvedTypes:resolved,critical:critical,prepared:true,sourceActor:unit.Id);}
             RefreshUndeadFollowers();yield return DrainUndeadSaves();CheckBattleOutcome();
         }finally{summonActing=busy;}
     }

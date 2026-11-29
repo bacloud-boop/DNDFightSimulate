@@ -6,6 +6,7 @@ public sealed partial class TrainingGame
     sealed class SpellAttackResult {public bool Hit,Critical,Intercepted;}
     IEnumerator RollMappedSpellAttack(int source,int target,int caster,string title,SpellAttackResult result,bool melee=false,Vector2Int? effectOrigin=null,int effectOriginSpaces=1,int? effectSource=null)
     {
+        if(CharmBlocksHarm(source,target)){history.Insert(0,CharmTargetError);yield break;}
         Vector2Int origin,p;int n,m;string name;if(!CommandBody(source,out origin,out n))yield break;
         if(effectOrigin.HasValue?!HealingHandsTarget(target,out p,out m,out name):!SummonTarget(target,out p,out m,out name))yield break;
         bool playerSource=source==0,primary=target==0||target==-1,player=target==0;var unit=primary?null:FindSummon(target);

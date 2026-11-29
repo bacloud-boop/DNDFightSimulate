@@ -1,4 +1,4 @@
-param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$HailThorns,[switch]$CallLightning,[switch]$SleetStorm,[switch]$SpiritGuardians,[switch]$StinkingCloud,[switch]$GustWind,[switch]$Resistance,[switch]$Moonbeam,[switch]$Laughter,[switch]$Prayer,[switch]$Cordon,[switch]$Ensnaring,[switch]$LightningArrow,[switch]$Hadar,[switch]$Fear,[switch]$Calm)
+param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$HailThorns,[switch]$CallLightning,[switch]$SleetStorm,[switch]$SpiritGuardians,[switch]$StinkingCloud,[switch]$GustWind,[switch]$Resistance,[switch]$Moonbeam,[switch]$Laughter,[switch]$Prayer,[switch]$Cordon,[switch]$Ensnaring,[switch]$LightningArrow,[switch]$Hadar,[switch]$Fear,[switch]$Calm,[switch]$Charm)
 $ErrorActionPreference='Stop'
 $mono="$UnityData/MonoBleedingEdge/bin/mono.exe";$csc="$UnityData/MonoBleedingEdge/lib/mono/4.5/csc.exe"
 $out=Join-Path $env:TEMP 'DNDFight_ConjureAnimalsRuntimeChecks.exe'
@@ -56,12 +56,24 @@ if($LightningArrow){
  if($a -lt 0 -or $b -lt 0){throw 'Production Lightning Arrow attack hook missing'}
  $adapter+='IEnumerator ProductionLightningAttack(int hitRoll,int hitTotal,int targetArmor,bool underwaterMiss,bool melee=false){var attackWeapon=new ArrowWeapon{IsMelee=melee};string hitDetails="original hit";'+$weapon.Substring($a,$b-$a)+'originalWeaponEffects++;combat.ApplyDamage(7);rolling=false;}'
 }
-if($Calm){
+if($Calm -or $Charm){
  $fearSource=Get-Content Assets/Scripts/FearSpell.cs -Raw -Encoding utf8
  $adapter+=[regex]::Match($fearSource,'bool FearSpellActive\([^\r\n]+').Value
  $area=Get-Content Assets/Scripts/MonsterAreaSpells.cs -Raw -Encoding utf8
  $a=$area.IndexOf('    List<int> MonsterAreaTargets(');$b=$area.IndexOf('    bool TryPlanMonsterArea(',$a)
  $adapter+=$area.Substring($a,$b-$a)
+}
+if($Charm){
+ $targeting=Get-Content Assets/Scripts/CharmTargeting.cs -Raw -Encoding utf8
+ $a=$targeting.IndexOf(' const string CharmTargetError=');$b=$targeting.IndexOf(' string CharmDamageSpellError(',$a)
+ $adapter+=$targeting.Substring($a,$b-$a)
+ $game=Get-Content Assets/Scripts/TrainingGame.cs -Raw -Encoding utf8
+ $a=$game.IndexOf('combat.DamageReceived=');$b=$game.IndexOf(';InitializeWaterWalk()',$a)
+ if($a -lt 0 -or $b -lt 0){throw 'Production source-aware damage hook missing'}
+ $adapter+='void InstallCharmProductionDamageHook(){'+$game.Substring($a,$b-$a)+';}'
+ $library=Get-Content Assets/Scripts/SpellLibrary.cs -Raw -Encoding utf8
+ $a=$library.IndexOf('bool charmEngagedBeforeCast=combat.BattleStarted');$b=$library.IndexOf('if(!embedded&&!(spell.Bonus?', $a)
+ if($a -lt 0 -or $b -le $a){throw 'Charm engagement must be snapshotted before action payment'}
 }
 $adapter+='}'
 $file=Join-Path $env:TEMP 'DNDFight_ConjureAnimalsProductionAdapters.cs'
@@ -82,6 +94,7 @@ if($Laughter){$extra=@('-define:LAUGHTER_RUNTIME','-main:LaughterChecksMain','As
 if($Prayer){$extra=@('-define:PRAYER_RUNTIME','-main:PrayerChecksMain','Assets/Scripts/PrayerCasting.cs','Assets/Scripts/HitDicePool.cs','Assets/Scripts/HitDiceRuntime.cs','Assets/Scripts/PrayerOfHealingSpell.cs','Tools/Tests/PrayerRuntimeChecks.cs')}
 if($Cordon){$extra=@('-define:CORDON_RUNTIME','-main:CordonChecksMain','Assets/Scripts/CordonArrowsEffect.cs','Assets/Scripts/CordonArrowsSpell.cs','Tools/Tests/CordonRuntimeChecks.cs')}
 if($Ensnaring){$extra=@('-define:ENSNARING_RUNTIME','-main:EnsnaringChecksMain','Assets/Scripts/EnsnaringStrikeEffect.cs','Assets/Scripts/EnsnaringStrikeSpell.cs','Tools/Tests/EnsnaringRuntimeChecks.cs')}
+if($Charm){$extra=@('-define:CALM_RUNTIME,CHARM_RUNTIME','-main:CharmChecksMain','Assets/Scripts/CalmEmotionsEffect.cs','Assets/Scripts/CalmEmotionsSpell.cs','Assets/Scripts/CharmEffects.cs','Assets/Scripts/CharmSpell.cs','Assets/Scripts/FearEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/CalmRuntimeChecks.cs','Tools/Tests/CharmRuntimeChecks.cs')}
 if($Calm){$extra=@('-define:CALM_RUNTIME','-main:CalmChecksMain','Assets/Scripts/CalmEmotionsEffect.cs','Assets/Scripts/CalmEmotionsSpell.cs','Assets/Scripts/FearEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/CalmRuntimeChecks.cs')}
 if($Fear){$extra=@('-define:FEAR_RUNTIME','-main:FearChecksMain','Assets/Scripts/FearEffect.cs','Assets/Scripts/FearRoute.cs','Assets/Scripts/FearSpell.cs','Assets/Scripts/CommandEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/FearRuntimeChecks.cs')}
 if($Hadar){$extra=@('-define:HADAR_RUNTIME','-main:HadarChecksMain','Assets/Scripts/HadarEffect.cs','Assets/Scripts/HadarSpell.cs','Assets/Scripts/VisionState.cs','Tools/Tests/HadarRuntimeChecks.cs')}

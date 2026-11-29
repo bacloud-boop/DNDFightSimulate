@@ -13,6 +13,7 @@ public sealed partial class TrainingGame
     }
     string WitchBoltError()
     {
+        if(CharmBlocksHarm(0,witchTarget))return CharmTargetError;
         if(!WitchBoltEffect.ValidTime(worldRounds))return "时间超出范围。";
         if(bestialSpirit.Active&&witchTarget==bestialSpirit.Unit.Id&&concentrationSpell=="召唤野兽")return "开始新的专注会使该灵魄消失，不能选择它。";
         return WitchLinkError(witchTarget);
@@ -24,6 +25,7 @@ public sealed partial class TrainingGame
     }
     string WitchPulseError()
     {
+        if(CharmBlocksHarm(0,witchBolt.Target))return CharmTargetError;
         RefreshWitchBolt();if(concentrationSpell!="巫术箭"||!witchBolt.Active(worldRounds))return "巫术箭已经结束。";
         if(rolling||spellTargeting||reactionPending||draggingToken>=0||summonTurns.Active)return "请等待当前操作结束。";
         if(!PlayerTurnAllowed||!combat.PlayerCanAct||!combat.BonusActionAvailable)return "当前不能使用附赠动作。";

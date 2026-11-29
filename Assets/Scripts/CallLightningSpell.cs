@@ -10,6 +10,7 @@ public sealed partial class TrainingGame
     {
         Vector2Int strike;if(!VisionPoint(out strike)||strike.x<0||strike.y<0||strike.x>=map.Size||strike.y>=map.Size)return "落雷列／行须为地图内整数。";
         if(BattleMap.FeetBetween(cloud,strike)>60)return "落雷点须位于云团60尺半径投影内。";
+        if(!CharmSafeCircle(0,strike,1,5))return CharmTargetError;
         return VisibilityAt(true,strike,1)>=2?"必须看见落雷点。":"";
     }
     string CallLightningError()

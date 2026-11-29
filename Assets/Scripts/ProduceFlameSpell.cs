@@ -23,6 +23,7 @@ public sealed partial class TrainingGame
     }
     string ProduceHurlError()
     {
+        if(CharmBlocksHarm(0,produceTarget))return CharmTargetError;
         if(!produceFlame.Active(worldRounds))return "请先以附赠动作施放燃火术。";
         if(rolling||spellTargeting||reactionPending||draggingToken>=0||summonTurns.Active)return "请等待当前操作结束。";
         if(!combat.MagicActionAvailable)return "投射需要战斗中的一个魔法动作。";

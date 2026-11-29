@@ -55,7 +55,7 @@ public sealed partial class TrainingGame
         bool previous=summonActing;summonActing=true;
         try{
             var from=new Vector2Int(unit.X,unit.Y);
-            if(!combat.Aftermath&&!unit.Disengaged&&!CalmIndifferent(-1,unit.Id)&&MonsterCanCastAttack&&combat.MonsterCanAct&&combat.MonsterReactionAvailable&&!combat.MonsterReactionsBlocked&&!combat.MonsterOpportunityBlocked&&BattleMap.LeavesReach(from,target,map.Monster,MonsterAttackReach,unit.Spaces,map.MonsterSpaces)){
+            if(!combat.Aftermath&&!unit.Disengaged&&!MonsterAvoidsTarget(unit.Id)&&MonsterCanCastAttack&&combat.MonsterCanAct&&combat.MonsterReactionAvailable&&!combat.MonsterReactionsBlocked&&!combat.MonsterOpportunityBlocked&&BattleMap.LeavesReach(from,target,map.Monster,MonsterAttackReach,unit.Spaces,map.MonsterSpaces)){
                 double at=VisionState.ReachExit(from.x,from.y,target.x,target.y,unit.Spaces,map.Monster.x,map.Monster.y,map.MonsterSpaces,MonsterAttackReach);
                 var body=MovingBodyAt(from,target,unit.Spaces,at);
                 if(at>=0&&VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,body.X,body.Y,unit.Spaces)<2){

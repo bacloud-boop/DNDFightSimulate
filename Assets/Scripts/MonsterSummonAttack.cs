@@ -5,7 +5,7 @@ public sealed partial class TrainingGame
 {
     IEnumerator ResolveMonsterSpiritAttack(SummonedUnit unit,CreatureCover.Body? targetAt=null)
     {
-        if(unit!=null&&CalmIndifferent(-1,unit.Id))yield break;
+        if(unit!=null&&MonsterAvoidsTarget(unit.Id))yield break;
         if(unit==null||!unit.Alive||!combat.MonsterCanAct||!MonsterCanCastAttack)yield break;
         double x=targetAt.HasValue?targetAt.Value.X:unit.X,y=targetAt.HasValue?targetAt.Value.Y:unit.Y;
         bool sees=VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,x,y,unit.Spaces)<2;
@@ -35,7 +35,7 @@ public sealed partial class TrainingGame
         yield return AddEnchantedWeaponDamage(MonsterWeaponObject,MonsterBaseWeaponDamageType,critical,sized.Raw);
         var reduced=new RayDamage();yield return ReduceRayPacket(false,sized.Raw,elementalWeapon.AttackBonus(MonsterWeaponObject,worldRounds)>0||sides.Count>0||sizeChange.Applies(false)&&sizeChange.Delta>0&&(MonsterPolymorphed||combat.MonsterAttackIsWeapon),"木桩攻击召唤物",reduced);
         var resolved=DamageTypes.Resolve(unit.PrepareIncomingDamage(reduced.Raw),resistance,immunity);int damage=DamageTypes.Total(resolved);
-        int actual=unit.Damage(damage,resolvedTypes:System.Array.ConvertAll(resolved,x=>(long)x),critical:critical,prepared:true);history.Insert(0,"木桩对"+unit.Name+"造成 "+actual+" 伤害（结算值 "+damage+"），"+details);
+        int actual=unit.Damage(damage,resolvedTypes:System.Array.ConvertAll(resolved,x=>(long)x),critical:critical,prepared:true,sourceActor:-1);history.Insert(0,"木桩对"+unit.Name+"造成 "+actual+" 伤害（结算值 "+damage+"），"+details);
         RefreshBestialSpirit();
     }
 }

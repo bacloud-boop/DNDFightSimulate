@@ -23,10 +23,10 @@ public sealed partial class TrainingGame
         yield return PresentRoll(20,roll.Dice,unit.Name+" · "+PlayerAttributes.Names[ability]+"豁免："+roll.Value+" + "+modifier+" / DC "+dc);
         result.Failed=roll.Value+modifier<dc;
     }
-    int ApplySummonSpellDamage(SummonedUnit unit,int raw,string type,bool? sourcePlayer=true,string context="")
+    int ApplySummonSpellDamage(SummonedUnit unit,int raw,string type,bool? sourcePlayer=true,string context="",int? sourceActor=null)
     {
         int damage=SilenceUnitImmune(unit,type)?0:raw;
-        int actual=unit.Damage(damage,DamageTypes.Index(type));damage=unit.LastDamageReceived;if(damage>0&&sourcePlayer.HasValue)BreakOrdinaryInvisibility(sourcePlayer.Value,"造成伤害");
+        int actual=unit.Damage(damage,DamageTypes.Index(type),sourceActor:sourceActor??(sourcePlayer.HasValue?(int?)(sourcePlayer.Value?0:-1):null));damage=unit.LastDamageReceived;if(damage>0&&sourcePlayer.HasValue)BreakOrdinaryInvisibility(sourcePlayer.Value,"造成伤害");
         history.Insert(0,(context==""?"":context+"：")+unit.Name+"承受 "+damage+" "+type+"伤害（扣除HP "+actual+"）。");return actual;
     }
 }

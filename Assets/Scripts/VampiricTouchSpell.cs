@@ -6,6 +6,7 @@ public sealed partial class TrainingGame
     bool VampiricTouchActive=>vampiricTouch.Active(worldRounds)&&concentrationSpell=="吸血之触";
     string VampiricTargetError(int target)
     {
+        if(CharmBlocksHarm(0,target))return CharmTargetError;
         Vector2Int p;int n;string name;if(target==BattleMap.RescueId||!AcidArrowTargetAvailable(target)||!SummonTarget(target,out p,out n,out name))return "请选择存活或倒地但未死亡的玩家、木桩或召唤物。";
         if(AcidArrowIsolated(0,target))return "不能隔着吞咽边界接触目标。";
         return BattleMap.BodyDistance(map.Player,map.PlayerSpaces,p,n)>5?"吸血之触需要接近目标至5尺内。":"";

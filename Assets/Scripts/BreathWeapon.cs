@@ -36,15 +36,15 @@ public sealed partial class TrainingGame
     }
     IEnumerator RollMappedDexteritySave(int target,int caster,long dc,HashSet<int> failed,string context)
         =>RollMappedAbilitySave(target,caster,dc,failed,context,1);
-    IEnumerator RollMappedAbilitySave(int target,int caster,long dc,HashSet<int> failed,string context,int ability,Vector2Int? effectOrigin=null,int effectOriginSpaces=1,bool avoidsFrightened=false,bool avoidsPoisoned=false,bool advantage=false)
+    IEnumerator RollMappedAbilitySave(int target,int caster,long dc,HashSet<int> failed,string context,int ability,Vector2Int? effectOrigin=null,int effectOriginSpaces=1,bool avoidsFrightened=false,bool avoidsPoisoned=false,bool advantage=false,bool avoidsCharmed=false)
     {
         bool automatic=false;long modifier;int value;int[] shown;
         if(target==0||target==-1){
             bool player=target==0;automatic=(ability==0||ability==1)&&(player?combat.PlayerHp==0||combat.PlayerParalyzed:combat.MonsterHelpless);
-            var roll=RollArmorSave(player,ability,avoidsOrEndsFrightened:avoidsFrightened,avoidsOrEndsPoisoned:avoidsPoisoned,advantage:advantage);shown=roll.Dice;value=roll.Value;
+            var roll=RollArmorSave(player,ability,avoidsOrEndsCharmed:avoidsCharmed,avoidsOrEndsFrightened:avoidsFrightened,avoidsOrEndsPoisoned:avoidsPoisoned,advantage:advantage);shown=roll.Dice;value=roll.Value;
             modifier=player?PlayerSavingThrowModifier(ability):MonsterSavingThrowModifier(ability);
             var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(player,automatic,adjustment,ability,ignoreCover:true);modifier+=adjustment.Value;
-        }else if(target==BattleMap.RescueId){automatic=(ability==0||ability==1)&&(rescueCarrier.Hp==0||rescueCarrier.Dead);var rescueRoll=RollRescueSave(ability,advantage);value=rescueRoll.Value;shown=rescueRoll.Dice;modifier=BondBonus(target)+AcidSplash.Modifier(rescueCarrier.Ability(ability))+rescueCarrier.RevivalPenalty+rescueCarrier.Breathing.D20Penalty;}
+        }else if(target==BattleMap.RescueId){automatic=(ability==0||ability==1)&&(rescueCarrier.Hp==0||rescueCarrier.Dead);var rescueRoll=RollRescueSave(ability,advantage||RescueCharmSaveAdvantage(ability,avoidsCharmed));value=rescueRoll.Value;shown=rescueRoll.Dice;modifier=BondBonus(target)+AcidSplash.Modifier(rescueCarrier.Ability(ability))+rescueCarrier.RevivalPenalty+rescueCarrier.Breathing.D20Penalty;}
         else {
             var unit=FindSummon(target);if(unit==null)yield break;automatic=(ability==0||ability==1)&&unit.SleepStage==2;
             modifier=BondBonus(target)+SummonSaveModifier(unit,ability)+unit.Breathing.D20Penalty;
@@ -57,7 +57,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator UseBreath(int caster,BreathTemplate template,bool automatic=false)
     {
-        if(!template.Valid||!BreathReady(caster)||!automatic&&(rolling||spellTargeting||reactionPending||draggingToken>=0))yield break;
+        if(!CharmSafeArea(caster,template.Intersects)||!template.Valid||!BreathReady(caster)||!automatic&&(rolling||spellTargeting||reactionPending||draggingToken>=0))yield break;
         var targets=BreathTargets(caster,template);
         if(caster==0){
             if(fighter.AttacksRemaining==0){if(!(combat.Aftermath?combat.TryUseObjectAction():combat.TryUseAction()))yield break;actionWeapon=selectedWeapon;fighter.BeginAttackAction(classes[0]);}
@@ -87,7 +87,7 @@ public sealed partial class TrainingGame
         if((unified?!(combat.MonsterActionAvailable&&SpeciesPhysicalActive(false)&&combat.MonsterCanAct):!SpeciesTurnPolicy.ShouldAttempt(monsterSpecies.BonusPriority,beforeSpell,combat.MonsterActionAvailable,SpeciesPhysicalActive(false),combat.MonsterCanAct))||!BreathReady(-1))yield break;
         var enemies=new List<BreathBody>();foreach(int id in BreathActors())if((id==0||id>0)&&MonsterHostileTo(id)){Vector2Int cell;int spaces;string name;if((id!=0||!map.IsContained(true))&&HealingHandsTarget(id,out cell,out spaces,out name))enemies.Add(new BreathBody(id,cell.x,cell.y,spaces));}
         BreathTemplate plan;
-        if(map.IsContained(false)){if(combat.PlayerDead||CalmIndifferent(-1,0)||!BreathTemplate.TryCreate(map.Monster.x,map.Monster.y,map.MonsterSpaces,0,map.MonsterSpaces,map.Size, map.Monster.y,false,out plan))yield break;}
+        if(map.IsContained(false)){if(combat.PlayerDead||MonsterAvoidsTarget(0)||!BreathTemplate.TryCreate(map.Monster.x,map.Monster.y,map.MonsterSpaces,0,map.MonsterSpaces,map.Size, map.Monster.y,false,out plan))yield break;}
         else if(!BreathWeaponRules.Choose(map.Size,map.Monster.x,map.Monster.y,map.MonsterSpaces,enemies,out plan,accept:MonsterCalmSafeTemplate))yield break;
         yield return UseBreath(-1,plan,true);
     }

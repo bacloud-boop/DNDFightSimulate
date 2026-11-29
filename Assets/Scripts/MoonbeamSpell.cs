@@ -75,7 +75,7 @@ public sealed partial class TrainingGame
   if(rolling||reactionPending||spellTargeting||draggingToken>=0||summonTurns.Active)return "请先完成当前操作。";
   if(terrainActor!=0||!PlayerTurnAllowed||!(combat.Aftermath?combat.AftermathMagicActionAvailable:combat.MagicActionAvailable))return "当前没有可用的魔法动作。";
   if(map.SceneOf(0)!=moonbeam.Scene||map.Scene!=moonbeam.Scene||map.IsContained(true))return "请在光柱所在场景、吞咽外控制。";
-  Vector2Int p;if(!VisionPoint(out p)||p.x<0||p.y<0||p.x>=map.Size||p.y>=map.Size)return "请选择地图内的整数中心坐标。";int distance=BattleMap.FeetBetween(MoonCell,p);return distance<=0||distance>60?"光柱每次须移动1至60尺。":"";
+  Vector2Int p;if(!VisionPoint(out p)||p.x<0||p.y<0||p.x>=map.Size||p.y>=map.Size)return "请选择地图内的整数中心坐标。";if(!CharmSafePath(0,MoonCell,p,1,5))return CharmTargetError;int distance=BattleMap.FeetBetween(MoonCell,p);return distance<=0||distance>60?"光柱每次须移动1至60尺。":"";
  }
  IEnumerator MoveMoonbeam(Vector2Int destination)
  {

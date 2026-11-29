@@ -46,7 +46,7 @@ public sealed partial class TrainingGame
     }
     void QueuePackEntry(int actor,string reason)
     {
-        if(!PackEndAvailable(actor))return;
+        if(CharmBlocksHarm(0,actor)||!PackEndAvailable(actor))return;
         foreach(var pending in packEntries)if(pending.Actor==actor&&pending.Turn==terrainTurn&&pending.Revision==animalPack.Revision)return;
         packEntries.Enqueue(new PackEntry{Actor=actor,Count=animalPack.Slot,Revision=animalPack.Revision,Turn=terrainTurn,Dc=animalPack.Dc,Origin=PackCell,Reason=reason});
     }

@@ -39,6 +39,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ResolveSpiritAttack(SummonedUnit unit,int targetId,bool opportunity=false,CreatureCover.Body? targetAt=null)
     {
+        if(unit!=null&&CharmBlocksHarm(unit.Id,targetId)){history.Insert(0,CharmTargetError);yield break;}
         Vector2Int cell;int spaces;string target;
         if(page!="battle"||combat.Aftermath||combat.BattleFinished||unit==null||!unit.Alive||(unit!=bestialSpirit.Unit&&unit!=steed&&Undead(unit)==null)||(IsSteed(unit)&&ControlledSteed)||targetId==unit.Id||!SummonTarget(targetId,out cell,out spaces,out target))yield break;
         if(Undead(unit)!=null){yield return ResolveUndeadAttack(Undead(unit),targetId,opportunity,targetAt);yield break;}
@@ -68,7 +69,7 @@ public sealed partial class TrainingGame
             var packet=new long[13];packet[type]=System.Math.Max(0,damage);yield return AddCrusaderMantleDamage(unit.Id,critical,packet);
             if(targetId==0){var retaliation=CaptureHitRetaliation(unit.Id,true,targetAt.HasValue?(int?)SummonGeometry.Distance(new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):null);var resolved=combat.ResolveIncomingPacket(true,packet);damage=PacketAmount(resolved);combat.ApplyPlayerDamage(damage,critical,sourcePlayer:null,resolvedTypes:resolved,sourceActor:unit.Id);yield return ResolveHitRetaliation(unit.Id,retaliation);yield return MaintainConcentration(damage);}
             else if(targetId==-1){var resolved=combat.ResolveIncomingPacket(false,packet);damage=PacketAmount(resolved);combat.ApplyDamage(damage,sourcePlayer:null,resolvedTypes:resolved,sourceActor:unit.Id);}
-            else {var resolved=(long[])other.PrepareIncomingDamage(packet).Clone();for(int i=0;i<resolved.Length;i++)if(other.ResistsType(i)||i==5&&other.Aquatic.Submerged)resolved[i]/=2;damage=PacketAmount(resolved);other.Damage(damage,resolvedTypes:resolved,critical:critical,prepared:true);}
+            else {var resolved=(long[])other.PrepareIncomingDamage(packet).Clone();for(int i=0;i<resolved.Length;i++)if(other.ResistsType(i)||i==5&&other.Aquatic.Submerged)resolved[i]/=2;damage=PacketAmount(resolved);other.Damage(damage,resolvedTypes:resolved,critical:critical,prepared:true,sourceActor:unit.Id);}
             history.Insert(0,unit.Name+"对"+target+"造成 "+damage+" "+damageName+"伤害。");RefreshBestialSpirit();CheckBattleOutcome();
         }finally{summonActing=previousBusy;}
     }

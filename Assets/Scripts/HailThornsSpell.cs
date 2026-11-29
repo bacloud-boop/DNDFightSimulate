@@ -17,6 +17,7 @@ public sealed partial class TrainingGame
     IEnumerator OfferHailThorns(int target,HailHit result)
     {
         if(!HailReady)yield break;
+        Vector2Int protectedCenter;int protectedSpaces;string protectedName;if(HealingHandsTarget(target,out protectedCenter,out protectedSpaces,out protectedName)&&!CharmSafeCircle(0,protectedCenter,protectedSpaces,5))yield break;
         hailChoice=0;hailPromptPending=true;try{while(hailChoice==0)yield return null;}finally{hailPromptPending=false;}
         if(hailChoice!=1||!HailReady||!combat.TryUseBonusAction())yield break;
         Vector2Int origin;int spaces;string name;if(!HealingHandsTarget(target,out origin,out spaces,out name))yield break;

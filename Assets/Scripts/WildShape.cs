@@ -126,6 +126,7 @@ public sealed partial class TrainingGame
     }
     void NaturalAttack()
     {
+        if(CharmBlocksHarm(0,-1)){dice=CharmTargetError;return;}
         if(!PlayerInBeastForm||!CanUseFeature||map.DistanceFeet>5)return;
         if(fighter.AttacksRemaining==0){if(!combat.TryUseAction())return;fighter.BeginAttackAction(PlayerPolymorphed?0:classes[0]);}
         fighter.ConsumeAttack();StartCoroutine(RollNaturalAttack());

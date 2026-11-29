@@ -17,6 +17,7 @@ public sealed partial class TrainingGame
     {
         SyncEquipmentObjects();var item=equipmentObjects.Find(id);EquipmentPose pose;
         if(item==null||!item.Metal||!EquipmentObjectPose(item,out pose))return "请选择场内存在的金属武器、护甲或盾牌。";
+        int? charmContact=HeatContact(item);if(charmContact.HasValue&&CharmBlocksHarm(0,charmContact.Value))return CharmTargetError;
         if(pose.Melded)return "物件已融入形态，不能加热。";
         if(HeatDistance(pose)>60)return "金属物件超出60尺。";
         if(casting){

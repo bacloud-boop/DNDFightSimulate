@@ -11,7 +11,7 @@ public sealed partial class TrainingGame
     bool OrbTargetAllowed(int target,Vector2Int origin,int spaces,int range,HashSet<int> used=null)
     {
         Vector2Int p;int n;string name;
-        return target!=BattleMap.RescueId&&(used==null||!used.Contains(target))&&map.SameScene(0,target)&&!AcidArrowIsolated(0,target)&&SummonTarget(target,out p,out n,out name)&&BattleMap.BodyDistance(origin,spaces,p,n)<=range;
+        return !CharmBlocksHarm(0,target)&&target!=BattleMap.RescueId&&(used==null||!used.Contains(target))&&map.SameScene(0,target)&&!AcidArrowIsolated(0,target)&&SummonTarget(target,out p,out n,out name)&&BattleMap.BodyDistance(origin,spaces,p,n)<=range;
     }
     string ChromaticOrbError()=>OrbTargetAllowed(orbTarget,map.Player,map.PlayerSpaces,90)?"":"首目标须在90尺内、仍在同一位面且不隔着吞咽边界。";
     void DrawChromaticOrbChoices()

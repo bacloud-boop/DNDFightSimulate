@@ -59,7 +59,8 @@ public sealed partial class TrainingGame
     }
     void CastAcidSplash()
     {
-        if(page!="battle" || !map.Locked || !spellTargeting || !spellCenterChosen || !CanCastAcid || !AcidCastingSourceValid || !playerResurrectionCaster.CanCast || !SpellVoiceAllowed(true,"Acid Splash") || !CanCastInCurrentForm || !ArmorSpellAllowed("Acid Splash") || rolling || map.DistanceToCell(true,spellCenter)>60 || !combat.TryUseMagicAction())return;
+        if(spellCenterChosen&&!CharmSafeCircle(0,spellCenter,1,5)){dice=CharmTargetError;return;}
+        if(page!="battle" || !map.Locked || !spellTargeting || !spellCenterChosen || !CanCastAcid || !AcidCastingSourceValid || !playerResurrectionCaster.CanCast || !SpellVoiceAllowed(true,"Acid Splash") || !CanCastInCurrentForm || !ArmorSpellAllowed("Acid Splash") || rolling || map.DistanceToCell(true,spellCenter)>60 || !CharmSafeCircle(0,spellCenter,1,5) || !combat.TryUseMagicAction())return;
         PlayerCastWhileSubmerged("Acid Splash");
         bool hits=combat.Hp>0&&map.DistanceToCell(false,spellCenter)<=5;
         bool hitsPlayer=!combat.PlayerDead&&map.DistanceToCell(true,spellCenter)<=5;

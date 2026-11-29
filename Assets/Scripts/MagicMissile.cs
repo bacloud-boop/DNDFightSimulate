@@ -13,6 +13,7 @@ public sealed partial class TrainingGame
     }
     string MissileTargetError(int count)
     {
+        for(int i=0;i<count;i++)if(CharmBlocksHarm(0,missileTargetsPlayer[i]?0:-1))return CharmTargetError;
         for(int i=0;i<count;i++)if(!missileTargetsPlayer[i]){
             if(selectedSpellName=="Magic Missile"&&!PlayerSeesMonster)return "魔法飞弹需要看见所选目标。";
             if(combat.Hp==0)return "不能指定死亡的木桩。";

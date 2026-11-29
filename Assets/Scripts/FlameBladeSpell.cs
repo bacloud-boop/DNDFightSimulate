@@ -42,7 +42,7 @@ public sealed partial class TrainingGame
     bool FlameBladeTargetAllowed(int target)
     {
         Vector2Int p;int n;string name;
-        return target!=BattleMap.RescueId&&map.SameScene(0,target)&&!AcidArrowIsolated(0,target)&&HealingHandsTarget(target,out p,out n,out name)&&BattleMap.BodyDistance(map.Player,map.PlayerSpaces,p,n)<=5;
+        return !CharmBlocksHarm(0,target)&&target!=BattleMap.RescueId&&map.SameScene(0,target)&&!AcidArrowIsolated(0,target)&&HealingHandsTarget(target,out p,out n,out name)&&BattleMap.BodyDistance(map.Player,map.PlayerSpaces,p,n)<=5;
     }
     string FlameBladeStrikeError()=>!FlameBladeHeld||concentrationSpell!="焰刃"?"请先持握焰刃。":!FlameBladeOperatorReady||!combat.MagicActionAvailable?"焰刃攻击需要一个战斗中的魔法动作。":!FlameBladeTargetAllowed(flameBladeTarget)?"请选择同一位面5尺内且不隔着吞咽边界的存活生物。":"";
     void DrawFlameBladeChoices()

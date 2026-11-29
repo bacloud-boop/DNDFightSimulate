@@ -9,6 +9,7 @@ public sealed partial class TrainingGame
     readonly Queue<WebEntry> webEntries=new Queue<WebEntry>();
     long terrainTurn;int terrainActor;bool webOrderPending;int webOrderChoice;
     bool webAreaFire;
+    bool RescueCharmSaveAdvantage(int ability,bool charm)=>charm&&rescueCarrier.Species.SaveAdvantage(ability,charm:true);
     ArmorSaveRoll RollRescueSave(int ability,bool advantage=false,bool disadvantage=false)
     {
         advantage|=ability==3&&BeaconHope(BattleMap.RescueId);

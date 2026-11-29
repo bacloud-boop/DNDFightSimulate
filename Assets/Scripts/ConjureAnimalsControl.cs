@@ -13,6 +13,7 @@ public sealed partial class TrainingGame
         if(!animalPack.CanMove(terrainTurn,worldRounds))return "玩家本回合须先实际移动，且兽群须仍有剩余移动额度。";
         if(map.SceneOf(0)!=animalPack.Scene||map.Scene!=animalPack.Scene||map.IsContained(true))return "请在兽群所在位面、吞咽外进行控制。";
         Vector2Int cell;if(!PackInput(out cell)||!map.CanPlaceSummon(cell,2))return "请选择地图内未被占据的2×2落点。";
+        if(!CharmSafePath(0,PackCell,cell,2,10))return CharmTargetError;
         int distance=BattleMap.FeetBetween(PackCell,cell);if(distance==0||distance>animalPack.MovementRemaining)return "移动距离须为正，且不能超过兽群剩余 "+animalPack.MovementRemaining+" 尺。";
         return VisibilityAt(true,cell,2)>=2?"必须看见落点。":"";
     }

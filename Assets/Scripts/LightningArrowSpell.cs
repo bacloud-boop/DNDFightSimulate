@@ -18,7 +18,7 @@ public sealed partial class TrainingGame
     IEnumerator OfferLightningArrow(int target,bool hit,bool critical,LightningArrowHit result)
     {
         if(!LightningArrowReady)yield break;
-        Vector2Int origin;int spaces;string name;if(!HealingHandsTarget(target,out origin,out spaces,out name))yield break;
+        Vector2Int origin;int spaces;string name;if(!HealingHandsTarget(target,out origin,out spaces,out name)||!CharmSafeCircle(0,origin,spaces,10))yield break;
         lightningArrowChoice=0;lightningArrowPromptPending=true;try{while(lightningArrowChoice==0)yield return null;}finally{lightningArrowPromptPending=false;}
         if(lightningArrowChoice!=1||!LightningArrowReady||!combat.TryUseBonusAction())yield break;
         int slot=lightningArrowSlot;long dc=8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(2)]);

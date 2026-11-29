@@ -52,6 +52,7 @@ public sealed partial class TrainingGame
         if(player&&fireShield.Current(worldRounds)!=null)text+=(text==""?"":" · ")+(fireShield.Current(worldRounds).Cold?"寒盾":"暖盾");
         if(player&&playerResurrectionCaster.Taxed)text+=(text==""?"":" · ")+"复生疲惫";
         if(ShiningOutlined(player?0:-1))text+=(text==""?"":" · ")+"闪耀斩显形";
+        text+=CharmStatus(player?0:-1);
         if(CalmConditionImmune(player?0:-1))text+=(text==""?"":" · ")+"安定：免疫魅惑／恐慌";
         if(calmEmotions.HasIndifference(player?0:-1,worldRounds))text+=(text==""?"":" · ")+"安定：漠然";
         if(!player&&combat.MonsterDodgeActive)text+=(text==""?"":" · ")+"闪避";

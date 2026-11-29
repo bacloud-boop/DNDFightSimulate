@@ -17,8 +17,8 @@ public sealed partial class TrainingGame
 {
  sealed class Aquatic {public bool Submerged;}
  sealed class Breath {public int D20Penalty;}
- sealed partial class Unit {public int Id=7,X=8,Y=4,Spaces=1,SleepStage;public readonly Aquatic Aquatic=new Aquatic();public bool Alive=true,Prone;public readonly Breath Breathing=new Breath();}
- sealed partial class Rescue {public Func<bool> ActionBlock;public Func<int,int> SpeedTransform;public bool Dead,Prone;public int Hp=10,RevivalPenalty;public readonly Breath Breathing=new Breath();public int Ability(int a)=>10;}
+ sealed partial class Unit {public Action<int?,int> SourceDamageReceived;public int Id=7,X=8,Y=4,Spaces=1,SleepStage;public readonly Aquatic Aquatic=new Aquatic();public bool Alive=true,Prone;public readonly Breath Breathing=new Breath();}
+ sealed partial class Rescue {public Action<int?,int> SourceDamageReceived;public Func<bool> ActionBlock;public Func<int,int> SpeedTransform;public bool Dead,Prone;public int Hp=10,RevivalPenalty;public readonly Breath Breathing=new Breath();public int Ability(int a)=>10;}
  sealed partial class MapStub {
   public readonly Aquatic PlayerAquatic=new Aquatic(),MonsterAquatic=new Aquatic(),RescueAquatic=new Aquatic();
   public Vector2Int Player=new Vector2Int(0,0),Monster=new Vector2Int(7,0);public int PlayerSpaces=1,MonsterSpaces=1,Size=30,Scene,PlayerScene,MonsterScene,LastCoverSpaces,Cover;public bool Contained,MonsterContained;public bool? RescueCargoPlayer=null;public Vector2Int LastCover;
@@ -54,6 +54,9 @@ public sealed partial class TrainingGame
  if(map.RescuePosition.HasValue&&!rescueCarrier.Dead)yield return BattleMap.RescueId;
 #endif
  yield return 0;if(combat.Hp>0)yield return -1;foreach(var u in map.Units)if(u.Alive)yield return u.Id;}
+#if !CHARM_RUNTIME
+ const string CharmTargetError="Charm blocked";bool CharmBlocksHarm(int source,int target)=>false;bool CharmSafeCircle(int source,Vector2Int p,int n,int range)=>true;bool CharmSafePath(int source,Vector2Int from,Vector2Int to,int n,int range)=>true;bool CharmSafeArea(int source,Func<int,int,int,bool> covers)=>true;void NoteCharmDamage(int actor,int? source,int amount){}bool RescueCharmSaveAdvantage(int ability,bool charm)=>false;
+#endif
 #if !CALM_RUNTIME
  void NoteCalmDamage(int actor,int amount){}void NoteCalmDamage(int actor,int amount,Vector2Int p,int n,int scene){}
 #endif
@@ -93,7 +96,11 @@ public sealed partial class TrainingGame
  EndAnimalPack();concentrationSpell="";}yield break;}
  void ReconcileFallenRescue(){}void RefreshBestialSpirit(){}void NoticeCastingInterruption(){}int outcomeChecks;void CheckBattleOutcome(){outcomeChecks++;}
  bool SpeciesSaveAdvantage(bool p,int ability)=>false;bool BeaconHope(int actor)=>false;bool ResurrectionD20Disadvantage(bool player)=>weak;
- ArmorSaveRoll RollArmorSave(bool player,int ability,bool avoidsOrEndsFrightened=false,bool avoidsOrEndsPoisoned=false,bool advantage=false)=>RollD20Test(player,advantage:advantage||avoidsOrEndsPoisoned&&combat.HasPoisonConditionSaveAdvantage(player),ability:ability);
+ ArmorSaveRoll RollArmorSave(bool player,int ability,bool avoidsOrEndsFrightened=false,bool avoidsOrEndsPoisoned=false,bool advantage=false,bool avoidsOrEndsCharmed=false){
+#if CHARM_RUNTIME
+ charmTraitFlags.Add(avoidsOrEndsCharmed);advantage|=avoidsOrEndsCharmed&&charmTrait;
+#endif
+ return RollD20Test(player,advantage:advantage||avoidsOrEndsPoisoned&&combat.HasPoisonConditionSaveAdvantage(player),ability:ability); }
  int PlayerSavingThrowModifier(int a)=>2;int MonsterSavingThrowModifier(int a)=>0;int BondBonus(int actor)=>0;int SummonSaveModifier(Unit unit,int a)=>0;
  ArmorSaveRoll RollRescueSave(int a,bool advantage=false)=>RollSavingThrowDice(advantage,false);ArmorSaveRoll RollSummonSavingThrow(Unit u,int a,bool advantage=false)=>RollSavingThrowDice(advantage,false);
  IEnumerator ApplySaveAdjustments(bool player,bool automatic,SaveAdjustment result,int ability=-1,bool ignoreCover=false){yield break;}

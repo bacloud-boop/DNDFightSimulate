@@ -11,6 +11,7 @@ public sealed partial class TrainingGame
         if(page!="battle"||!map.Locked||rolling||reactionPending||spellTargeting||draggingToken>=0)return "请先完成当前操作。";
         if(combat.Aftermath?!combat.AftermathMagicActionAvailable:!combat.MagicActionAvailable)return "当前没有可用魔法动作，或不是玩家回合。";
         Vector2Int p;if(!DaggersDestination(out p))return "列与行须为地图内整数。";
+        if(!CharmSafeArea(0,(x,y,n)=>BattleMap.Overlap(p,1,new Vector2Int(x,y),n)))return CharmTargetError;
         if(combat.Round<=cloudDaggers.CastRound)return "只能在施法后的后续玩家回合传送匕首之云。";
         return BattleMap.FeetBetween(new Vector2Int(cloudDaggers.X,cloudDaggers.Y),p)>30?"落点距现存区域超过30尺。":"";
     }

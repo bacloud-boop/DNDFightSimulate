@@ -116,7 +116,8 @@ public sealed class SummonedUnit
     public Func<long[],long[]> IncomingDamage;
     public long[] PrepareIncomingDamage(long[] raw){if(Alive&&raw.Length>5&&raw[5]>0)FireExposure?.Invoke();return !Alive||IncomingDamage==null?raw:IncomingDamage(raw);}
     public int LastDamageReceived{get;private set;}
-    public int Damage(int amount,int type=-1,long[] resolvedTypes=null,bool critical=false,bool prepared=false){
+    public Action<int?,int> SourceDamageReceived;
+    public int Damage(int amount,int type=-1,long[] resolvedTypes=null,bool critical=false,bool prepared=false,int? sourceActor=null){
         if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));LastDamageReceived=0;bool wasAlive=Alive;
         if(resolvedTypes!=null&&!prepared&&(type==5||resolvedTypes.Length>5&&resolvedTypes[5]>0))FireExposure?.Invoke();
         long[] packet;
@@ -125,7 +126,7 @@ public sealed class SummonedUnit
         LastDamageReceived=amount;if(amount>0)SleepStage=0;int received=amount,absorbed=Math.Min(amount,TemporaryHp);TemporaryHp-=absorbed;amount-=absorbed;int before=Hp;
         bool guarded=before>0&&amount>=before&&LethalGuard!=null&&LethalGuard(received,packet,critical);
         Hp=guarded?1:Math.Max(0,Hp-amount);if(!Alive){TemporaryHp=0;EndTurn();ReactionAvailable=false;Dodging=false;movementSpent=0;dashes=0;}
-        if(wasAlive&&received>0){ConditionDamageReceived?.Invoke(received);DamageApplied?.Invoke(packet);}return before-Hp;
+        if(wasAlive&&received>0){SourceDamageReceived?.Invoke(sourceActor,received);ConditionDamageReceived?.Invoke(received);DamageApplied?.Invoke(packet);}return before-Hp;
     }
     public int Heal(int amount){if(!Alive||amount<=0)return 0;int before=Hp;Hp=(int)Math.Min(MaxHp,(long)Hp+amount);return Hp-before;}
 }
