@@ -17,6 +17,7 @@ public sealed class DirectSpell
     public int DiceCount(int totalLevel,int slotLevel) => Name=="Scorching Ray"?1+Math.Max(2,slotLevel):Name=="Magic Missile"?2+Math.Max(1,slotLevel):Healing?(BaseDice>0?BaseDice+Math.Max(0,slotLevel-Level)*UpcastDice:2*Math.Max(1,slotLevel)):Stable?0:BaseDice>0?BaseDice+Math.Max(0,slotLevel-Level)*UpcastDice:AcidSplash.DiceCount(totalLevel);
     public int EffectiveRange(int totalLevel) => Stable?Range*(1<<(AcidSplash.DiceCount(totalLevel)-1)):Range;
     public static readonly DirectSpell[] Available={
+        new DirectSpell("Lightning Arrows","闪电箭矢","自身回合远程武器命中或失手后立即附赠动作，声音、姿势。替换原攻击全部伤害与效果：命中4d8闪电，未命中半伤，暴击翻倍直接骰；周围10尺其他生物敏捷豁免2d8，成功半伤。每升环两组各＋1d8。",3,0,8,bonus:true),
         new DirectSpell("Ensnaring Strike","捕获打击","仅在自身回合武器命中后，立即消耗附赠动作施放。力量豁免失败束缚，大型及以上初始豁免有优势；目标回合开始每环1d6穿刺，动作力量（运动）成功结束。",1,0,6,bonus:true),
         new DirectSpell("Cordon of Arrows","警戒箭阵","1动作 · 接触 · 声音、姿势。自身占地内陆地格栽下至多4支箭，每升环多2支；30尺内首次移动进入格位与回合末分别触发，敏捷失败2d4穿刺，成功0，均耗箭。",2,5,4),
         new DirectSpell("Summon Beast","野兽召唤术","1动作 · 90尺可见空格 · 声音、姿势。召出小型大地／海洋野兽灵魄，HP与攻击随环阶增强；口头指令免费，天空形态暂缓。",2,90,8),

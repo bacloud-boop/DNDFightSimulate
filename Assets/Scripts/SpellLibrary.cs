@@ -104,6 +104,7 @@ public sealed partial class TrainingGame
         else if(definition.Name=="Animate Dead")DrawAnimateDeadChoices();
         else if(definition.Name=="Flame Strike")DrawFlameStrikeChoices();
         else if(definition.Name=="Conjure Volley")DrawVolleyChoices();
+        else if(definition.Name==LightningArrowName)GUILayout.Label("仅在自身回合远程武器命中或失手后立即选择，不能从法术书直接施放。替换原武器伤害、属性与魔法加值，以及印记等附带效果；原目标不承受溅射，玩家与盟友仍可能被溅射。",small);
         else if(definition.Name=="Ensnaring Strike")DrawEnsnaringInfo();
         else if(definition.Name=="Cordon of Arrows")DrawCordonChoices();
         else if(definition.Name=="Summon Beast")DrawSummonBeastChoices();
@@ -211,6 +212,7 @@ public sealed partial class TrainingGame
     string DirectSpellInvalidReason(DirectSpell spell,bool eligible)
     {
         if(!eligible)return "当前职业与种族不可施放。";
+        if(spell.Name==LightningArrowName)return "仅在自身回合远程武器命中或失手后立即触发。";
         if(spell.Name=="Ensnaring Strike")return "仅在自身回合武器命中后立即触发，不能直接施放。";
         if(spell.Name=="Hail of Thorns")return "仅在自己的回合远程武器命中后立即触发。";
         if(spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite")return "仅在自身回合的近战命中后立即触发，不能直接施放。";
@@ -344,7 +346,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ResolveDirectSpellCore(DirectSpell spell,bool targetPlayer,int caster,int slotLevel,bool embedded)
     {
-        if(spell.Name=="Ensnaring Strike"||spell.Name=="Hail of Thorns"||spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite")yield break;
+        if(spell.Name==LightningArrowName||spell.Name=="Ensnaring Strike"||spell.Name=="Hail of Thorns"||spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite")yield break;
         if(RevivalRules.Supported(spell.Name)){yield return CastRevival(spell.Name,targetPlayer,false);yield break;}
         if(SpeciesSpellCastError(spell.Name,caster,slotLevel)!="")yield break;
         Vector2Int entangleAnchor;VisionPoint(out entangleAnchor);

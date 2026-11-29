@@ -1,4 +1,4 @@
-param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$HailThorns,[switch]$CallLightning,[switch]$SleetStorm,[switch]$SpiritGuardians,[switch]$StinkingCloud,[switch]$GustWind,[switch]$Resistance,[switch]$Moonbeam,[switch]$Laughter,[switch]$Prayer,[switch]$Cordon,[switch]$Ensnaring)
+param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$HailThorns,[switch]$CallLightning,[switch]$SleetStorm,[switch]$SpiritGuardians,[switch]$StinkingCloud,[switch]$GustWind,[switch]$Resistance,[switch]$Moonbeam,[switch]$Laughter,[switch]$Prayer,[switch]$Cordon,[switch]$Ensnaring,[switch]$LightningArrow)
 $ErrorActionPreference='Stop'
 $mono="$UnityData/MonoBleedingEdge/bin/mono.exe";$csc="$UnityData/MonoBleedingEdge/lib/mono/4.5/csc.exe"
 $out=Join-Path $env:TEMP 'DNDFight_ConjureAnimalsRuntimeChecks.exe'
@@ -48,6 +48,12 @@ if($Ensnaring){
  $a=$weapon.IndexOf('        if(ensnaringHit.Before)yield return ResolveEnsnaringHit(ensnaringHit);');$b=$weapon.IndexOf('        dice=hitLabel+', $a)
  $adapter+='IEnumerator ProductionEnsnaringOrder(EnsnaringHit ensnaringHit,int damage){var hailHit=new HailHit();long[] weaponTypes=null;var reduced=new RayDamage{Raw=new long[13]};reduced.Raw[0]=damage;'+$weapon.Substring($a,$b-$a)+'yield break;}'
 }
+if($LightningArrow){
+ $weapon=Get-Content Assets/Scripts/TrainingGame.cs -Raw -Encoding utf8
+ $a=$weapon.IndexOf('        bool critical=hitRoll==20;');$b=$weapon.IndexOf('        string hitLabel=',$a)
+ if($a -lt 0 -or $b -lt 0){throw 'Production Lightning Arrow attack hook missing'}
+ $adapter+='IEnumerator ProductionLightningAttack(int hitRoll,int hitTotal,int targetArmor,bool underwaterMiss,bool melee=false){var attackWeapon=new ArrowWeapon{IsMelee=melee};string hitDetails="original hit";'+$weapon.Substring($a,$b-$a)+'originalWeaponEffects++;combat.ApplyDamage(7);rolling=false;}'
+}
 $adapter+='}'
 $file=Join-Path $env:TEMP 'DNDFight_ConjureAnimalsProductionAdapters.cs'
 Set-Content -LiteralPath $file -Encoding utf8 -Value ($geometry+$adapter.Replace('using System;using System.Collections;using System.Collections.Generic;using UnityEngine;',''))
@@ -67,6 +73,7 @@ if($Laughter){$extra=@('-define:LAUGHTER_RUNTIME','-main:LaughterChecksMain','As
 if($Prayer){$extra=@('-define:PRAYER_RUNTIME','-main:PrayerChecksMain','Assets/Scripts/PrayerCasting.cs','Assets/Scripts/HitDicePool.cs','Assets/Scripts/HitDiceRuntime.cs','Assets/Scripts/PrayerOfHealingSpell.cs','Tools/Tests/PrayerRuntimeChecks.cs')}
 if($Cordon){$extra=@('-define:CORDON_RUNTIME','-main:CordonChecksMain','Assets/Scripts/CordonArrowsEffect.cs','Assets/Scripts/CordonArrowsSpell.cs','Tools/Tests/CordonRuntimeChecks.cs')}
 if($Ensnaring){$extra=@('-define:ENSNARING_RUNTIME','-main:EnsnaringChecksMain','Assets/Scripts/EnsnaringStrikeEffect.cs','Assets/Scripts/EnsnaringStrikeSpell.cs','Tools/Tests/EnsnaringRuntimeChecks.cs')}
+if($LightningArrow){$extra=@('-define:LIGHTNING_ARROW_RUNTIME','-main:LightningArrowChecksMain','Assets/Scripts/LightningArrowSpell.cs','Tools/Tests/LightningArrowRuntimeChecks.cs')}
 & $mono $csc -nologo -nowarn:0649,0414 @extra "-out:$out" Tools/Tests/ConjureAnimalsRuntimeChecks.cs Tools/Tests/MapValueStubs.cs Assets/Scripts/ConjureAnimalsEffect.cs Assets/Scripts/ConjureAnimalsSpell.cs Assets/Scripts/ConjureAnimalsControl.cs Assets/Scripts/RouteCostMeter.cs Assets/Scripts/PoisonProtectionEffect.cs Assets/Scripts/CombatState.cs Assets/Scripts/PlayerClasses.cs Assets/Scripts/Subclasses2024.cs $file
 if($LASTEXITCODE -ne 0){throw 'Conjure Animals runtime harness compile failed'}
 & $mono $out

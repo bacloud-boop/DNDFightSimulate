@@ -136,14 +136,17 @@ public sealed partial class TrainingGame : MonoBehaviour
         int hitTotal=hitRoll+proficiencyBonus+abilityModifier;
         string hitDetails=attackKind+" · "+rollMode+(twoDice?" ["+firstHit+", "+secondHit+"]":"")+" D20="+hitRoll+"，熟练/魔法/复活 "+proficiencyBonus+"，"+abilityLabel+" "+abilityModifier+"，命中总值 "+hitTotal+" / 目标护甲 "+targetArmor;
         bool critical=hitRoll==20;
-        if(underwaterMiss||hitRoll==1 || (!critical && hitTotal<targetArmor)) {
+        bool weaponHit=!underwaterMiss&&hitRoll!=1&&(critical||hitTotal>=targetArmor);
+        if(!weaponHit)fighter.RecordMiss(classes[0]);
+        critical=weaponHit&&(critical||((combat.MonsterParalyzed||combat.MonsterSleepStage==2)&&map.DistanceFeet<=5));
+        var lightningArrow=new LightningArrowHit();
+        if(!attackWeapon.IsMelee)yield return OfferLightningArrow(-1,weaponHit,critical,lightningArrow);
+        if(lightningArrow.Replaced){history.Insert(0,hitDetails+"，此次攻击的原伤害与附带效果已由闪电箭矢替换。");rolling=false;yield break;}
+        if(!weaponHit) {
             dice=hitDetails+(underwaterMiss?"，水下超过通常射程，自动未命中":"，未命中")+"，伤害 0";
             history.Insert(0,attackWeapon.Name+" "+dice);
-            fighter.RecordMiss(classes[0]);
-
             rolling=false; yield break;
         }
-        critical=critical||((combat.MonsterParalyzed||combat.MonsterSleepStage==2)&&map.DistanceFeet<=5);
         string hitLabel=critical?"暴击（伤害骰数量翻倍）":"命中";
         dice=hitDetails+"，"+hitLabel;
         yield return new WaitForSecondsRealtime(fastAnimation?.15f:.5f);
