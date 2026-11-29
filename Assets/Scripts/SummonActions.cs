@@ -17,12 +17,12 @@ public sealed partial class TrainingGame
         =>SpiritSeesAt(unit,id,unit.X,unit.Y,target.x,target.y,targetSpaces);
     bool SpiritSeesAt(SummonedUnit unit,int id,double fromX,double fromY,double targetX,double targetY,int targetSpaces)
     {
-        if(!map.SameScene(unit.Id,id)||ActorBlinded(unit.Id)||unit.SleepStage==2)return false;
+        if(!map.SameScene(unit.Id,id)||ActorOtherBlinded(unit.Id)||HadarBlindAt(map.SceneOf(unit.Id),fromX,fromY,unit.Spaces)||unit.SleepStage==2)return false;
         bool invisible=(id==0||id==-1)&&InvisibleWithFaerie(id==0);
         if(invisible)return false;
         for(int dy=0;dy<unit.Spaces;dy++)for(int dx=0;dx<unit.Spaces;dx++)
         for(int y=0;y<targetSpaces;y++)for(int x=0;x<targetSpaces;x++)
-            if((map.SceneOf(unit.Id)>0?0:vision.Quality((fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5,IsSteed(unit)?0:BestialSpiritRules.Darkvision,worldRounds,0,false))<2)return true;
+            if((hadar.Scene!=map.SceneOf(unit.Id)||!hadar.Blocks((fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5,worldRounds))&&(map.SceneOf(unit.Id)>0?0:vision.Quality((fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5,IsSteed(unit)?0:BestialSpiritRules.Darkvision,worldRounds,0,false))<2)return true;
         return false;
     }
     bool TargetSeesSpirit(int target,SummonedUnit attacker)

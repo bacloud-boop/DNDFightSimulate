@@ -10,7 +10,8 @@ public sealed class VisionState
 {
     // 0 bright, 1 dim, 2 dark. Coordinates are in feet, at occupied cell centers.
     public int BaseLight,PlayerRange,MonsterRange;
-    public Func<double,double,long,bool> LightObscuration;
+    public Func<double,double,long,bool> LightObscuration,AbsoluteDarkness;
+    public Func<double,double,double,double,long,bool> DarknessPath;
     readonly long[] darkvisionEnd={-1,-1};
     public readonly List<VisionZone> Zones=new List<VisionZone>();
     readonly HashSet<int> dispelledLightGroups=new HashSet<int>();
@@ -54,7 +55,7 @@ public sealed class VisionState
         Zones.Add(added);
     }
     public int Light(double x,double y,long now){
-        Refresh(now);int magical=2;bool dark=false;
+        Refresh(now);if(AbsoluteDarkness!=null&&AbsoluteDarkness(x,y,now))return 2;int magical=2;bool dark=false;
         foreach(var z in Zones){if(z.Fog)continue;if(z.Dark){dark|=Contains(z,x,y,15);}else if(Contains(z,x,y,z.Radius))magical=Math.Min(magical,z.BrightRadius>0&&Contains(z,x,y,z.BrightRadius)?0:1);}
         return dark?magical:Math.Min(BaseLight,magical);
     }
@@ -76,6 +77,7 @@ public sealed class VisionState
         Refresh(now);double distance=Distance(ax,ay,bx,by);if(blindsight>0&&Math.Round(distance)<=blindsight)return 0;
         foreach(var fog in Zones)if(fog.Fog){double lo,hi;if(Interval(fog,ax,ay,bx,by,out lo,out hi))return 2;}
         bool obscured=LightObscuration!=null&&LightObscuration(bx,by,now);if(truesight)return obscured?1:0;
+        if(DarknessPath!=null&&DarknessPath(ax,ay,bx,by,now))return 2;
         if(MagicalBlock(ax,ay,bx,by,now))return 2;
         int light=Light(bx,by,now);if(darkvision>0&&Math.Round(distance)<=darkvision)light=Math.Max(0,light-1);return obscured?Math.Max(1,light):light;
     }

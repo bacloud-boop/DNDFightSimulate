@@ -4,7 +4,8 @@ using UnityEngine;
 public sealed partial class TrainingGame
 {
     readonly TurnBoundConditions turnConditions=new TurnBoundConditions();
-    bool ActorBlinded(int actor)=>SmiteBlinded(actor)||turnConditions.Has(actor,0,worldRounds)||feignDeath.Blind(actor,worldRounds)||((actor==0||actor==-1)&&sensory.Blinded(actor==0,worldRounds));
+    bool ActorBlinded(int actor)=>HadarBlind(actor)||ActorOtherBlinded(actor);
+    bool ActorOtherBlinded(int actor)=>SmiteBlinded(actor)||turnConditions.Has(actor,0,worldRounds)||feignDeath.Blind(actor,worldRounds)||((actor==0||actor==-1)&&sensory.Blinded(actor==0,worldRounds));
     int EndAuxiliaryCondition(int actor,int condition,long now)
     {
         int ended=turnConditions.End(actor,condition,now);if(condition==3&&stinkingCloud.ClearPoison(actor))ended++;if(condition==0)ended+=EndBlindingSmite(actor,now);if(condition==0&&feignDeath.EndBlind(actor,now))ended++;return ended;

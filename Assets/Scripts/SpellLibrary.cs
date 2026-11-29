@@ -112,6 +112,7 @@ public sealed partial class TrainingGame
         else if(definition.Name==LaughterEffect.Name)DrawLaughterChoices();
         else if(definition.Name=="Moonbeam")DrawMoonbeamChoices();
         else if(definition.Name=="Resistance")DrawResistanceChoices();
+        else if(definition.Name=="Hunger of Hadar")DrawHadarChoices();
         else if(definition.Name=="Stinking Cloud")DrawStinkingCloudChoices();
         else if(definition.Name=="Spirit Guardians")DrawGuardianChoices();
         else if(definition.Name=="Sleet Storm")DrawSleetStormChoices();
@@ -252,6 +253,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Moonbeam")return MoonbeamError();
         if(spell.Name=="Resistance")return ResistanceError();
         if(spell.Name=="Gust of Wind")return GustWindError();
+        if(spell.Name=="Hunger of Hadar")return HadarError();
         if(spell.Name=="Stinking Cloud")return StinkingCloudError();
         if(spell.Name=="Spirit Guardians")return GuardianError();
         if(spell.Name=="Sleet Storm")return SleetStormError();
@@ -382,6 +384,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Moonbeam"&&MoonbeamError()!="")yield break;
         int resistanceSelected=resistanceTarget,resistanceSelectedType=ResistanceTypes[resistanceType];if(spell.Name=="Resistance"&&ResistanceError()!="")yield break;
         BreathTemplate gustAim;PlayerGustTemplate(out gustAim);int gustEdge=gustChoice.Edge,gustOffset=gustChoice.Offset;if(spell.Name=="Gust of Wind"&&GustWindError()!="")yield break;
+        bool hadarSelectedCold=hadarCold;if(spell.Name=="Hunger of Hadar"&&HadarError()!="")yield break;
         if(spell.Name=="Stinking Cloud"&&StinkingCloudError()!="")yield break;
         int guardAppearance=guardianAppearance;var guardExcluded=new HashSet<int>(guardianExclusions);if(spell.Name=="Spirit Guardians"&&GuardianError()!="")yield break;
         if(spell.Name=="Sleet Storm"&&SleetStormError()!="")yield break;
@@ -444,7 +447,7 @@ public sealed partial class TrainingGame
         rolling=true;logScroll=Vector2.zero;
         if(spell.Name=="Produce Flame")EndProduceFlame();
         if(spell.Name=="Light")EndLightSpell("再次施放光亮术");
-        if(spell.Name=="Summon Beast"||spell.Name=="Prayer of Healing"||spell.Name==LaughterEffect.Name||spell.Name=="Moonbeam"||spell.Name=="Resistance"||spell.Name=="Gust of Wind"||spell.Name=="Stinking Cloud"||spell.Name=="Spirit Guardians"||spell.Name=="Sleet Storm"||spell.Name=="Call Lightning"||spell.Name=="Conjure Animals"||spell.Name=="Elemental Weapon"||spell.Name=="Crusader's Mantle"||spell.Name=="Flame Blade"||spell.Name=="Spiritual Weapon"||spell.Name=="Witch Bolt"||spell.Name=="Banishment"||spell.Name=="Vampiric Touch"||spell.Name=="Dragon’s Breath"||spell.Name=="Pass without Trace"||spell.Name=="Beacon of Hope"||spell.Name=="Aura of Vitality"||spell.Name=="Flaming Sphere"||spell.Name=="Heat Metal"||spell.Name=="Heroism"||spell.Name=="Cloud of Daggers"||spell.Name=="Web"||spell.Name=="Dancing Lights"||spell.Name=="Faerie Fire"||spell.Name=="Stoneskin"||spell.Name=="Sleep"||spell.Name=="Spike Growth"||spell.Name=="Entangle"||spell.Name=="Enlarge/Reduce"||spell.Name=="Ray of Enfeeblement")EndConcentration("开始新的专注法术");
+        if(spell.Name=="Hunger of Hadar"||spell.Name=="Summon Beast"||spell.Name=="Prayer of Healing"||spell.Name==LaughterEffect.Name||spell.Name=="Moonbeam"||spell.Name=="Resistance"||spell.Name=="Gust of Wind"||spell.Name=="Stinking Cloud"||spell.Name=="Spirit Guardians"||spell.Name=="Sleet Storm"||spell.Name=="Call Lightning"||spell.Name=="Conjure Animals"||spell.Name=="Elemental Weapon"||spell.Name=="Crusader's Mantle"||spell.Name=="Flame Blade"||spell.Name=="Spiritual Weapon"||spell.Name=="Witch Bolt"||spell.Name=="Banishment"||spell.Name=="Vampiric Touch"||spell.Name=="Dragon’s Breath"||spell.Name=="Pass without Trace"||spell.Name=="Beacon of Hope"||spell.Name=="Aura of Vitality"||spell.Name=="Flaming Sphere"||spell.Name=="Heat Metal"||spell.Name=="Heroism"||spell.Name=="Cloud of Daggers"||spell.Name=="Web"||spell.Name=="Dancing Lights"||spell.Name=="Faerie Fire"||spell.Name=="Stoneskin"||spell.Name=="Sleep"||spell.Name=="Spike Growth"||spell.Name=="Entangle"||spell.Name=="Enlarge/Reduce"||spell.Name=="Ray of Enfeeblement")EndConcentration("开始新的专注法术");
         var interruption=new SpellInterruption();yield return TryInterruptSpell(true,spell.Name,interruption);
         if(interruption.Cancelled){if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mind Spike")EndConcentration("开始新的专注法术");
@@ -477,6 +480,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Moonbeam"){yield return CastMoonbeam(entangleAnchor,caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Resistance"){CastResistance(resistanceSelected,resistanceSelectedType);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Gust of Wind"){yield return CastGustWind(gustAim,gustEdge,gustOffset,caster);if(!embedded)rolling=false;yield break;}
+        if(spell.Name=="Hunger of Hadar"){CastHadar(entangleAnchor,caster,slotLevel,hadarSelectedCold);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Stinking Cloud"){CastStinkingCloud(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Spirit Guardians"){CastGuardians(caster,slotLevel,guardExcluded,guardAppearance);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Sleet Storm"){CastSleetStorm(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}

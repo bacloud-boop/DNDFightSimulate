@@ -4,6 +4,7 @@ public sealed partial class TrainingGame
 {
  sealed class EmptyTerrain {public bool Cell(int x,int y,long now,int scene=0)=>false;public bool FullFootprint(int x,int y,int n,long now)=>false;}
  readonly EmptyTerrain entangle=new EmptyTerrain(),grease=new EmptyTerrain(),spikeGrowth=new EmptyTerrain(),web=new EmptyTerrain(),iceStorm=new EmptyTerrain();
+ bool HadarCell(int x,int y)=>false;
  void SyncTimedBuffs(){}void EndConcentration(string reason){concentrationSpell="";EndSleetStorm();}
  static TrainingGame Sleet(){var g=new TrainingGame();g.map.Player=new Vector2Int(0,10);g.CastSleetStorm(new Vector2Int(3,0),0);return g;}
  public static void CheckSleet()
