@@ -25,7 +25,11 @@ public sealed partial class TrainingGame
  bool CommandBody(int actor,out Vector2Int p,out int n){string name;return HealingHandsTarget(actor,out p,out n,out name);}
  int VisibilityBetween(bool player,double x,double y,int n,double tx,double ty,int m,bool invisible=false)=>!visible||calmBlind||invisible?2:vision.Quality(x*5,y*5,tx*5,ty*5,0,worldRounds);
  bool SpiritSeesAt(Unit unit,int target,double x,double y,double tx,double ty,int n)=>visible&&!calmBlind;
- void EndConcentration(string reason){EndCalmEmotions();concentrationSpell="";}
+ void EndConcentration(string reason){
+#if ENTHRALL_RUNTIME
+ EndEnthrall();
+#endif
+ EndCalmEmotions();concentrationSpell="";}
  static TrainingGame Calm(){var g=new TrainingGame();g.map.EnemyEligible=g.MonsterHostileTo;return g;}
  static void CR(TrainingGame g,IEnumerator routine){var stack=new Stack<IEnumerator>();stack.Push(routine);int ticks=0;while(stack.Count>0){if(++ticks>1000)throw new Exception("Calm coroutine stalled");var next=stack.Peek();if(!next.MoveNext()){stack.Pop();continue;}if(next.Current is IEnumerator)stack.Push((IEnumerator)next.Current);}}
  static void CalmCast(TrainingGame g,bool immunity=false,bool voluntary=true){var modes=new Dictionary<int,int>{{-1,immunity?0:1}};var toward=new Dictionary<int,HashSet<int>>{{-1,new HashSet<int>{0}}};var willing=voluntary?new HashSet<int>{0,-1}:new HashSet<int>();CR(g,g.CastCalmEmotions(new Vector2Int(3,0),5,modes,toward,willing));}

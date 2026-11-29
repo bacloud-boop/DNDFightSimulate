@@ -1,5 +1,6 @@
-param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$HailThorns,[switch]$CallLightning,[switch]$SleetStorm,[switch]$SpiritGuardians,[switch]$StinkingCloud,[switch]$GustWind,[switch]$Resistance,[switch]$Moonbeam,[switch]$Laughter,[switch]$Prayer,[switch]$Cordon,[switch]$Ensnaring,[switch]$LightningArrow,[switch]$Hadar,[switch]$Fear,[switch]$Calm,[switch]$Charm)
+param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$HailThorns,[switch]$CallLightning,[switch]$SleetStorm,[switch]$SpiritGuardians,[switch]$StinkingCloud,[switch]$GustWind,[switch]$Resistance,[switch]$Moonbeam,[switch]$Laughter,[switch]$Prayer,[switch]$Cordon,[switch]$Ensnaring,[switch]$LightningArrow,[switch]$Hadar,[switch]$Fear,[switch]$Calm,[switch]$Charm,[switch]$Enthrall)
 $ErrorActionPreference='Stop'
+if($Enthrall){$Charm=$true}
 $mono="$UnityData/MonoBleedingEdge/bin/mono.exe";$csc="$UnityData/MonoBleedingEdge/lib/mono/4.5/csc.exe"
 $out=Join-Path $env:TEMP 'DNDFight_ConjureAnimalsRuntimeChecks.exe'
 $map=Get-Content Assets/Scripts/BattleMap.cs -Raw -Encoding utf8
@@ -95,6 +96,7 @@ if($Prayer){$extra=@('-define:PRAYER_RUNTIME','-main:PrayerChecksMain','Assets/S
 if($Cordon){$extra=@('-define:CORDON_RUNTIME','-main:CordonChecksMain','Assets/Scripts/CordonArrowsEffect.cs','Assets/Scripts/CordonArrowsSpell.cs','Tools/Tests/CordonRuntimeChecks.cs')}
 if($Ensnaring){$extra=@('-define:ENSNARING_RUNTIME','-main:EnsnaringChecksMain','Assets/Scripts/EnsnaringStrikeEffect.cs','Assets/Scripts/EnsnaringStrikeSpell.cs','Tools/Tests/EnsnaringRuntimeChecks.cs')}
 if($Charm){$extra=@('-define:CALM_RUNTIME,CHARM_RUNTIME','-main:CharmChecksMain','Assets/Scripts/CalmEmotionsEffect.cs','Assets/Scripts/CalmEmotionsSpell.cs','Assets/Scripts/CharmEffects.cs','Assets/Scripts/CharmSpell.cs','Assets/Scripts/FearEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/CalmRuntimeChecks.cs','Tools/Tests/CharmRuntimeChecks.cs')}
+if($Enthrall){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,ENTHRALL_RUNTIME';$extra[1]='-main:EnthrallChecksMain';$extra+=@('Assets/Scripts/EnthrallEffect.cs','Assets/Scripts/EnthrallSpell.cs','Tools/Tests/EnthrallRuntimeChecks.cs')}
 if($Calm){$extra=@('-define:CALM_RUNTIME','-main:CalmChecksMain','Assets/Scripts/CalmEmotionsEffect.cs','Assets/Scripts/CalmEmotionsSpell.cs','Assets/Scripts/FearEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/CalmRuntimeChecks.cs')}
 if($Fear){$extra=@('-define:FEAR_RUNTIME','-main:FearChecksMain','Assets/Scripts/FearEffect.cs','Assets/Scripts/FearRoute.cs','Assets/Scripts/FearSpell.cs','Assets/Scripts/CommandEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/FearRuntimeChecks.cs')}
 if($Hadar){$extra=@('-define:HADAR_RUNTIME','-main:HadarChecksMain','Assets/Scripts/HadarEffect.cs','Assets/Scripts/HadarSpell.cs','Assets/Scripts/VisionState.cs','Tools/Tests/HadarRuntimeChecks.cs')}

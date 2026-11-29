@@ -42,6 +42,7 @@ public sealed partial class TrainingGame
         }
         GUI.enabled=previous;GUILayout.Label(skillMessage,small);
         if(!SkillProfileReady)GUILayout.Label("完成角色创建并应用后才能检定；职业改变后需重新确认。",small);
+        DrawPerceptionScores();
         DrawPlayerWebEscape();GUILayout.Space(12);GUILayout.Label("本次检定",heading);
         checkKind=GUILayout.SelectionGrid(checkKind,new[]{"纯属性","技能","工具"},3,new GUIStyle(button){fontSize=16,fixedHeight=36});
         if(checkKind==0)checkAbility=GUILayout.SelectionGrid(checkAbility,PlayerAttributes.Names,3,new GUIStyle(button){fontSize=16,fixedHeight=32});
@@ -69,7 +70,7 @@ public sealed partial class TrainingGame
     {
         Surface(new Rect(770,110,480,745),paperTexture);if(Btn(new Rect(1140,125,90,46),"关闭")){panel="";return;}
         GUILayout.BeginArea(new Rect(790,185,440,635));monsterSkillsScroll=GUILayout.BeginScrollView(monsterSkillsScroll);
-        GUILayout.Label("怪物技能资料",heading);GUILayout.Label("按资料卡录入，默认无熟练。本阶段不提供怪物手动检定。",small);
+        DrawPerceptionScores();GUILayout.Label("怪物技能资料",heading);GUILayout.Label("按资料卡录入，默认无熟练。本阶段不提供怪物手动检定。",small);
         bool previous=GUI.enabled;GUI.enabled=!combat.BattleStarted;
         for(int i=0;i<18;i++){GUILayout.Label(SkillCheckRules.Names[i],label);int next=GUILayout.SelectionGrid(monsterSkillDraft[i],new[]{"无熟练","熟练","专精"},3,new GUIStyle(button){fontSize=15,fixedHeight=32});if(next!=monsterSkillDraft[i]){monsterSkillDraft[i]=next;monsterSkillsDirty=true;}}
         if(GUILayout.Button("应用怪物技能资料",button)){Array.Copy(monsterSkillDraft,monsterSkillTiers,18);monsterSkillsDirty=false;skillMessage="怪物技能资料已应用。";}
@@ -103,6 +104,7 @@ public sealed partial class TrainingGame
         }
         if(PlayerPolymorphed)modifier=skill>=0?polymorph.Skill(skill,ability):AcidSplash.Modifier(score);
         modifier+=PlayerAquaticD20Penalty;
+        modifier+=enthrall.CheckPenalty(0,ability,skill,worldRounds);
         int traceBonus=passTrace.CheckBonus(0,ability,skill,BeaconHopeTarget(0),worldRounds);modifier+=traceBonus;
         if(traceBonus>0)history.Insert(0,"无踪步：本次敏捷（隐匿）检定 +10。");
         bool advantage=(!webEscape&&checkSocial&&CharmSocialAdvantage(checkSocialTarget))||SizeStrengthAdvantage(true,ability)||checkBuff.Advantage(true,ability,worldRounds)||!webEscape&&checkCircumstance==1||(skill>=0&&tier>0&&toolProf)||(!webEscape&&checkTracking&&skill>=0&&(skill==12||skill==13)&&mark.Active&&!mark.Hex);

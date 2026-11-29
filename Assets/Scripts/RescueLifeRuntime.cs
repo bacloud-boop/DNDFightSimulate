@@ -38,7 +38,7 @@ public sealed partial class TrainingGame
     }
     void DrawRescueLifeControls()
     {
-        DrawMissingBodyChoices();DrawRescueWebEscape();GUILayout.Label("生命状态："+rescueCarrier.LifeLabel+(PassTraceBenefit(BattleMap.RescueId)?" · 无踪步":"")+(BeaconHope(BattleMap.RescueId)?" · 希望信标":"")+(MovementFreedom(BattleMap.RescueId)?" · 行动自如":"")+CharmStatus(BattleMap.RescueId)+CalmStatus(BattleMap.RescueId)+" · AC "+rescueCarrier.ArmorClass+" · 临时生命 "+rescueCarrier.TemporaryHp+(ActorBlinded(BattleMap.RescueId)?" · 目盲":"")+(rescueCarrier.Restrained?" · 魔法束缚":""),small);
+        DrawMissingBodyChoices();DrawRescueWebEscape();GUILayout.Label("生命状态："+rescueCarrier.LifeLabel+(PassTraceBenefit(BattleMap.RescueId)?" · 无踪步":"")+(BeaconHope(BattleMap.RescueId)?" · 希望信标":"")+(MovementFreedom(BattleMap.RescueId)?" · 行动自如":"")+EnthrallStatus(BattleMap.RescueId)+CharmStatus(BattleMap.RescueId)+CalmStatus(BattleMap.RescueId)+" · AC "+rescueCarrier.ArmorClass+" · 临时生命 "+rescueCarrier.TemporaryHp+(ActorBlinded(BattleMap.RescueId)?" · 目盲":"")+(rescueCarrier.Restrained?" · 魔法束缚":""),small);
         DrawRescueBreathingStatus();
         if(rescueCarrier.NeedsDeathSave)GUILayout.Label("每推进6秒进行一次死亡豁免。",small);
         DrawExternalCasterRest();

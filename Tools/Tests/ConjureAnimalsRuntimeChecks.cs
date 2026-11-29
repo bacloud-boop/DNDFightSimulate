@@ -61,6 +61,9 @@ public sealed partial class TrainingGame
  void NoteCalmDamage(int actor,int amount){}void NoteCalmDamage(int actor,int amount,Vector2Int p,int n,int scene){}
 #endif
  IEnumerator PresentRoll(int sides,int[] values,string label){
+#if ENTHRALL_RUNTIME
+ var interrupt=enthrallDuringRoll;enthrallDuringRoll=null;interrupt?.Invoke();
+#endif
 #if CALM_RUNTIME
  calmRolls.Add(values);
 #endif
