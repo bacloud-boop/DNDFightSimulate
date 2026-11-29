@@ -4,12 +4,12 @@ public sealed partial class TrainingGame
 {
     IEnumerator RunAftermathPassiveTurns()
     {
-        // No manual AI/actions for paused units; Command alone may compel movement.
+        // No manual AI/actions for paused units; Command and Fear may compel movement.
         web.ExpireMissingSummonOwners(id=>FindSummon(id)!=null);
         foreach(var unit in new List<SummonedUnit>(map.Summons)){
             if(!unit.Alive||map.SceneOf(unit.Id)<0)continue;
             StartTerrainTurn(unit.Id,true);if(PendingTerrainCount>0)yield return DrainGreaseEntries();
-            bool compelled=commandEffect.Next(unit.Id)!=null;
+            bool compelled=commandEffect.Next(unit.Id)!=null||FearSpellActive(unit.Id);
             if(compelled){unit.BeginTurn(combat.Round,false);var result=new CommandResolution();yield return FollowCommand(unit.Id,result);}
             if(unit.Alive)yield return FinishSummonPassiveEffects(unit,true);
             if(unit.TurnActive)unit.EndTurn();else ApplySharedTurnEnd(unit.Id);RefreshBestialSpirit();
@@ -18,7 +18,7 @@ public sealed partial class TrainingGame
         // expires burning web cells started on its former turn.
         if(combat.Hp==0||combat.MonsterDeparted){web.StartTurn(-1);iceStorm.EndTurn(-1,++terrainTurn);yield break;}
         StartTerrainTurn(-1,true);if(PendingTerrainCount>0)yield return DrainGreaseEntries();
-        if(combat.Hp>0&&commandEffect.Next(-1)!=null){combat.StartMonsterTurn(false);map.StartMonsterMovementTurn(combat.MonsterSpeed);var result=new CommandResolution();yield return FollowCommand(-1,result);}
+        if(combat.Hp>0&&(commandEffect.Next(-1)!=null||FearSpellActive(-1))){combat.StartMonsterTurn(false);map.StartMonsterMovementTurn(combat.MonsterSpeed);var result=new CommandResolution();yield return FollowCommand(-1,result);}
         if(combat.Hp>0){yield return RepeatHoldPersonSave();FinishWaterBreathingTurn(false);yield return RepeatSensorySaves(false);combat.FinishMonsterTurnEffects();}
         else iceStorm.EndTurn(-1,terrainTurn);
         NoticeCastingInterruption();

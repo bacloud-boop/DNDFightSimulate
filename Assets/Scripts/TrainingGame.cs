@@ -215,7 +215,7 @@ public sealed partial class TrainingGame : MonoBehaviour
             if(map.NearestEnemyInReach(!combat.PlayerDead,int.MaxValue)<0){history.Insert(0,"木桩没有可攻击的非假死敌人，跳过行动。");yield return FinishMonsterSpellTurn();yield break;}
             if(Entangled(false)&&combat.MonsterCanAct&&combat.MonsterActionAvailable){
                 yield return EscapeMonsterEntangle();
-                if(!Entangled(false)){if(combat.MonsterProne&&combat.MonsterSpeed>0){combat.MonsterProne=false;map.SpendMonsterMovement(combat.MonsterSpeed/2);}yield return ChasePlayer();}
+                if(!Entangled(false)){yield return FollowFear(-1);if(combat.MonsterProne&&combat.MonsterSpeed>0){combat.MonsterProne=false;map.SpendMonsterMovement(combat.MonsterSpeed/2);}yield return ChasePlayer();}
                 yield return FinishMonsterSpellTurn();yield break;
             }
             if(combat.MonsterProne&&combat.MonsterCanAct&&combat.MonsterSpeed>0){combat.MonsterProne=false;map.SpendMonsterMovement(combat.MonsterSpeed/2);history.Insert(0,"木桩消耗"+(combat.MonsterSpeed/2)+"尺移动力起身。");}

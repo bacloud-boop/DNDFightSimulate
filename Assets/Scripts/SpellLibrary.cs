@@ -83,7 +83,7 @@ public sealed partial class TrainingGame
         if(selectedSpellName=="Gust of Wind"){DrawGustWindPanel();return;}
         if(selectedSpellName=="Conjure Barrage"){DrawBarragePanel();return;}
         if(selectedSpellName=="Lightning Bolt"){DrawLightningBoltPanel();return;}
-        if(selectedSpellName=="Cone of Cold"||selectedSpellName=="Burning Hands"||selectedSpellName=="Color Spray"){DrawBurningHandsPanel();return;}
+        if(selectedSpellName=="Fear"||selectedSpellName=="Cone of Cold"||selectedSpellName=="Burning Hands"||selectedSpellName=="Color Spray"){DrawBurningHandsPanel();return;}
         if(selectedSpellName=="Light"){DrawLightSpellPanel();return;}
         var definition=DirectSpell.Find(selectedSpellName);var metadata=SelectedSpellMetadata();
         if(definition==null||metadata==null){selectedSpellName="";return;}
@@ -287,6 +287,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Dissonant Whispers")return DissonantWhispersError();
         if(spell.Name=="Command")return CommandError(directSlotLevel);
         if(spell.Name=="Color Spray")return ColorSprayError();
+        if(spell.Name=="Fear"){BreathTemplate fear;return worldRounds<0||worldRounds>long.MaxValue-10?"世界时间超出范围。":PlayerBurningTemplate(out fear,30)?"":"请选择有效的30尺锥形源点与方向。";}
         if(spell.Name=="Burning Hands")return BurningHandsError();
         if(spell.Name=="Lightning Bolt")return LightningBoltError();
         if(spell.Name=="Light")return LightSpellError();
@@ -369,6 +370,7 @@ public sealed partial class TrainingGame
         BreathTemplate barrageAim=default(BreathTemplate);if(spell.Name=="Conjure Barrage"&&!PlayerBarrageTemplate(out barrageAim))yield break;
         if((spell.Name=="Conjure Barrage"||conjuredVolley)&&ConjuredWeaponsError(conjuredVolley)!="")yield break;
         BreathTemplate lightningAim=default(BreathTemplate);if(spell.Name=="Lightning Bolt"&&!PlayerLightningTemplate(out lightningAim))yield break;
+        BreathTemplate fearAim=default(BreathTemplate);if(spell.Name=="Fear"&&!PlayerBurningTemplate(out fearAim,30))yield break;
         BreathTemplate burningAim=default(BreathTemplate);if((spell.Name=="Burning Hands"||spell.Name=="Color Spray")&&!PlayerBurningTemplate(out burningAim))yield break;
         if(spell.Name=="Color Spray"&&ColorSprayError()!="")yield break;
         if(spell.Name=="Web"&&WebError()!="")yield break;
@@ -447,7 +449,7 @@ public sealed partial class TrainingGame
         rolling=true;logScroll=Vector2.zero;
         if(spell.Name=="Produce Flame")EndProduceFlame();
         if(spell.Name=="Light")EndLightSpell("再次施放光亮术");
-        if(spell.Name=="Hunger of Hadar"||spell.Name=="Summon Beast"||spell.Name=="Prayer of Healing"||spell.Name==LaughterEffect.Name||spell.Name=="Moonbeam"||spell.Name=="Resistance"||spell.Name=="Gust of Wind"||spell.Name=="Stinking Cloud"||spell.Name=="Spirit Guardians"||spell.Name=="Sleet Storm"||spell.Name=="Call Lightning"||spell.Name=="Conjure Animals"||spell.Name=="Elemental Weapon"||spell.Name=="Crusader's Mantle"||spell.Name=="Flame Blade"||spell.Name=="Spiritual Weapon"||spell.Name=="Witch Bolt"||spell.Name=="Banishment"||spell.Name=="Vampiric Touch"||spell.Name=="Dragon’s Breath"||spell.Name=="Pass without Trace"||spell.Name=="Beacon of Hope"||spell.Name=="Aura of Vitality"||spell.Name=="Flaming Sphere"||spell.Name=="Heat Metal"||spell.Name=="Heroism"||spell.Name=="Cloud of Daggers"||spell.Name=="Web"||spell.Name=="Dancing Lights"||spell.Name=="Faerie Fire"||spell.Name=="Stoneskin"||spell.Name=="Sleep"||spell.Name=="Spike Growth"||spell.Name=="Entangle"||spell.Name=="Enlarge/Reduce"||spell.Name=="Ray of Enfeeblement")EndConcentration("开始新的专注法术");
+        if(spell.Name=="Fear"||spell.Name=="Hunger of Hadar"||spell.Name=="Summon Beast"||spell.Name=="Prayer of Healing"||spell.Name==LaughterEffect.Name||spell.Name=="Moonbeam"||spell.Name=="Resistance"||spell.Name=="Gust of Wind"||spell.Name=="Stinking Cloud"||spell.Name=="Spirit Guardians"||spell.Name=="Sleet Storm"||spell.Name=="Call Lightning"||spell.Name=="Conjure Animals"||spell.Name=="Elemental Weapon"||spell.Name=="Crusader's Mantle"||spell.Name=="Flame Blade"||spell.Name=="Spiritual Weapon"||spell.Name=="Witch Bolt"||spell.Name=="Banishment"||spell.Name=="Vampiric Touch"||spell.Name=="Dragon’s Breath"||spell.Name=="Pass without Trace"||spell.Name=="Beacon of Hope"||spell.Name=="Aura of Vitality"||spell.Name=="Flaming Sphere"||spell.Name=="Heat Metal"||spell.Name=="Heroism"||spell.Name=="Cloud of Daggers"||spell.Name=="Web"||spell.Name=="Dancing Lights"||spell.Name=="Faerie Fire"||spell.Name=="Stoneskin"||spell.Name=="Sleep"||spell.Name=="Spike Growth"||spell.Name=="Entangle"||spell.Name=="Enlarge/Reduce"||spell.Name=="Ray of Enfeeblement")EndConcentration("开始新的专注法术");
         var interruption=new SpellInterruption();yield return TryInterruptSpell(true,spell.Name,interruption);
         if(interruption.Cancelled){if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mind Spike")EndConcentration("开始新的专注法术");
@@ -480,6 +482,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Moonbeam"){yield return CastMoonbeam(entangleAnchor,caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Resistance"){CastResistance(resistanceSelected,resistanceSelectedType);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Gust of Wind"){yield return CastGustWind(gustAim,gustEdge,gustOffset,caster);if(!embedded)rolling=false;yield break;}
+        if(spell.Name=="Fear"){yield return CastFear(fearAim,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Hunger of Hadar"){CastHadar(entangleAnchor,caster,slotLevel,hadarSelectedCold);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Stinking Cloud"){CastStinkingCloud(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Spirit Guardians"){CastGuardians(caster,slotLevel,guardExcluded,guardAppearance);if(!embedded)rolling=false;yield break;}

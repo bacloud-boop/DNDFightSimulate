@@ -87,7 +87,7 @@ public sealed partial class TrainingGame
         if(actor==0&&!PlayerInBeastForm&&!weaponGrip.Stowed){carriedWeapons.BeginBattle();if(carriedWeapons.Drop(selectedWeapon.Name,map.Player.x,map.Player.y,map.PlayerSpaces,WeaponFallsInWater(map.Player,map.PlayerSpaces),WeaponContainer(true))){weaponGrip.DropHeld();RefreshShillelagh();}}
         SyncWeaponInventory();
     }
-    IEnumerator FollowCommand(int actor,CommandResolution result)
+    IEnumerator FollowCommandOnly(int actor,CommandResolution result)
     {
         var order=commandEffect.Take(actor);if(order==null)yield break;result.Consumed=true;
         history.Insert(0,TransitActorName(actor)+"回合开始：执行命令术“"+CommandEffect.Names[(int)order.Word]+"”。");
@@ -122,7 +122,7 @@ public sealed partial class TrainingGame
     IEnumerator FollowPlayerCommand()
     {
         RefreshSteed();
-        if(ControlledSteed&&commandEffect.Next(steed.Id)!=null){var mounted=new CommandResolution();yield return FollowCommand(steed.Id,mounted);if(steed.Alive)yield return FinishSummonPassiveEffects(steed);steed.EndTurn();}
+        if(ControlledSteed&&(commandEffect.Next(steed.Id)!=null||FearSpellActive(steed.Id))){var mounted=new CommandResolution();yield return FollowCommand(steed.Id,mounted);if(steed.Alive)yield return FinishSummonPassiveEffects(steed);steed.EndTurn();}
         var result=new CommandResolution();yield return FollowCommand(0,result);if(!result.Consumed)yield break;
         if(combat.Aftermath){yield return EndAftermathTurn();yield break;}
         if(combat.BattleFinished)yield break;

@@ -46,6 +46,7 @@ public sealed partial class TrainingGame
  sealed class GreaseEntry {public int Actor=0,Field=1;}
 readonly Queue<GreaseEntry> greaseEntries=new Queue<GreaseEntry>();
 readonly Queue<int> packEntries=new Queue<int>();bool packFirst;IEnumerator ChoosePackEntryOrder(){packFirst=true;yield break;}IEnumerator ResolvePackEntry(int entry){yield break;}IEnumerator ResolveSleetSave(int actor,long revision){yield break;}IEnumerator ResolveGuardianSave(int actor,long revision,Vector2Int origin,int spaces){yield break;}IEnumerator RepeatLaughterSave(int actor,long revision,bool damage=false){yield break;}
+ bool FearSpellActive(int actor)=>false;IEnumerator RepeatFearSave(int actor,long revision){yield break;}
  bool HadarBlind(int actor)=>false;IEnumerator ResolveHadar(int actor,long revision,bool cold){yield break;}
  IEnumerator ResolveEnsnaringStart(int actor,long revision){yield break;}
  IEnumerator ResolveCordonShot(long id){yield break;}

@@ -219,6 +219,7 @@ public sealed class CombatState
     public bool TryUseMonsterAction(){if(!MonsterCanAct||!MonsterActionAvailable)return false;MonsterActionAvailable=false;BattleStarted=true;return true;}
     bool monsterBonusAvailable=true;public bool MonsterBonusActionAvailable {get=>monsterBonusAvailable&&!ActionsBlocked(false);private set=>monsterBonusAvailable=value;}
     public bool TryUseMonsterBonusAction(){if(!MonsterCanAct||!MonsterBonusActionAvailable)return false;MonsterBonusActionAvailable=false;BattleStarted=true;return true;}
+    public bool TryUseCompelledMonsterAction(){if(!Aftermath)return TryUseMonsterAction();if(!MonsterActionAvailable||Hp<=0||MonsterBanished||MonsterDeparted||MonsterParalyzed||MonsterFeignDeath||MonsterSleepStage>0||ConditionIncapacitated(false))return false;MonsterActionAvailable=false;BattleStarted=true;return true;}
     public void StartMonsterTurn(bool notify=true) {MonsterActionAvailable=true;MonsterBonusActionAvailable=true;MonsterReactionsBlocked=false;MonsterOpportunityBlocked=false;MonsterReactionAvailable=true;if(notify)TurnStarted?.Invoke(-1);}
     public void MarkBattleStarted() { BattleStarted=true; }
     public int ActionsRemaining { get; private set; } = 1;

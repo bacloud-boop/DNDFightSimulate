@@ -20,7 +20,7 @@ public sealed partial class TrainingGame
     {
         Surface(new Rect(440,150,720,600),paperTexture);GUILayout.BeginArea(new Rect(470,180,660,540));
         GUILayout.Label("持续效果 · 选择结算顺序",heading);startStatusScroll=GUILayout.BeginScrollView(startStatusScroll);
-        for(int i=0;i<startStatuses.Count;i++)if(GUILayout.Button(TransitActorName(startStatuses[i].Actor)+(startStatuses[i].Kind==10?" · 哈达之欲回合开始寒冷":startStatuses[i].Kind==11?" · 哈达之欲回合结束强酸":startStatuses[i].Kind==9?" · 捕获打击回合开始穿刺":startStatuses[i].Kind==8?" · 警戒箭阵敏捷豁免与箭矢":startStatuses[i].Kind==7?" · 塔莎狂笑术回合末感知豁免":startStatuses[i].Kind==6?" · 月华之光体质豁免与光耀":startStatuses[i].Kind==5?" · 造风术力量豁免与推离":startStatuses[i].Kind==4?" · 臭云术体质豁免":startStatuses[i].Kind==3?" · 灵体卫士感知豁免与伤害":startStatuses[i].Kind==2?" · 雪雨暴敏捷豁免":startStatuses[i].Kind==0?" · 再生术恢复1HP":" · 炽焰斩火焰与豁免"),button))startStatusChoice=i;
+        for(int i=0;i<startStatuses.Count;i++)if(GUILayout.Button(TransitActorName(startStatuses[i].Actor)+(startStatuses[i].Kind==12?" · 恐惧术回合末感知豁免":startStatuses[i].Kind==10?" · 哈达之欲回合开始寒冷":startStatuses[i].Kind==11?" · 哈达之欲回合结束强酸":startStatuses[i].Kind==9?" · 捕获打击回合开始穿刺":startStatuses[i].Kind==8?" · 警戒箭阵敏捷豁免与箭矢":startStatuses[i].Kind==7?" · 塔莎狂笑术回合末感知豁免":startStatuses[i].Kind==6?" · 月华之光体质豁免与光耀":startStatuses[i].Kind==5?" · 造风术力量豁免与推离":startStatuses[i].Kind==4?" · 臭云术体质豁免":startStatuses[i].Kind==3?" · 灵体卫士感知豁免与伤害":startStatuses[i].Kind==2?" · 雪雨暴敏捷豁免":startStatuses[i].Kind==0?" · 再生术恢复1HP":" · 炽焰斩火焰与豁免"),button))startStatusChoice=i;
         if(OtherTerrainCount>0&&GUILayout.Button("先结算其他治疗／地形效果",button))startStatusChoice=startStatuses.Count;
         GUILayout.EndScrollView();GUILayout.EndArea();
     }
@@ -28,6 +28,7 @@ public sealed partial class TrainingGame
     {
         if(startStatuses.Count==0)yield break;int index=startStatusChoice>=0&&startStatusChoice<startStatuses.Count?startStatusChoice:0;
         var entry=startStatuses[index];startStatuses.RemoveAt(index);
+        if(entry.Kind==12){yield return RepeatFearSave(entry.Actor,entry.Revision);yield break;}
         if(entry.Kind==10||entry.Kind==11){yield return ResolveHadar(entry.Actor,entry.Revision,entry.Kind==10);yield break;}
         if(entry.Kind==9){yield return ResolveEnsnaringStart(entry.Actor,entry.Revision);yield break;}
         if(entry.Kind==8){yield return ResolveCordonShot(entry.Group);yield break;}
