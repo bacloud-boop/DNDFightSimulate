@@ -146,6 +146,7 @@ public sealed partial class TrainingGame
         if(bane>0)yield return PresentRoll(4,new[]{bane},"灾祸术：本次自然攻击 -"+bane);
         if(value==1||(value!=20&&value+hitBonus<AttackArmor(true,false))){history.Insert(0,dice+"，未命中。");if(!PlayerPolymorphed)fighter.RecordMiss(classes[0]);rolling=false;yield break;}
         bool critical=value==20||(combat.MonsterHelpless&&map.DistanceFeet<=5);int damage=attack.Fixed;
+        var ensnaringHit=new EnsnaringHit();yield return OfferEnsnaringStrike(-1,ensnaringHit);
         var searingHit=new SmiteHitResult();yield return OfferSearingSmite(-1,critical,searingHit);
         int count=attack.Count*(critical?2:1);int[] values=new int[count];for(int i=0;i<count;i++){values[i]=UnityEngine.Random.Range(1,attack.Sides+1);damage+=values[i];}
         if(count>0)yield return PresentRoll(attack.Sides,values,"野兽伤害骰 + 固定 "+attack.Fixed+(critical?"（暴击，伤害骰翻倍）":""));
@@ -153,7 +154,7 @@ public sealed partial class TrainingGame
         var markDamage=new ExtraMarkDamage();yield return RollMarkDamage(false,critical,markDamage);
         var raw=new long[DamageTypes.Names.Length];raw[DamageTypes.Index(attack.DamageType)]=Math.Max(0,damage);raw[5]+=searingHit.Fire;raw[11]+=searingHit.Radiant;raw[12]+=searingHit.Thunder;raw[8]+=searingHit.Necrotic;raw[DamageTypes.Index("毒素")]+=poisonDamage;var sized=new RayDamage();yield return ApplySizeWeaponDamage(true,raw,DamageTypes.Index(attack.DamageType),critical,sized);raw=sized.Raw;if(markDamage.Raw>0)raw[mark.DamageType]+=markDamage.Raw;
         yield return AddCrusaderMantleDamage(0,critical,raw);
-        var reduced=new RayDamage();yield return ReduceRayPacket(true,raw,CrusaderMantleBenefits(0)||count>0||extra>0||searingHit.Fire>0||searingHit.Radiant>0||searingHit.Thunder>0||searingHit.Necrotic>0||markDamage.Rolled||sizeChange.Applies(true)&&sizeChange.Delta>0,attack.Chinese+attack.AttackName,reduced);damage=ResolveRayPacket(false,reduced.Raw);combat.ApplyDamage(damage);
+        var reduced=new RayDamage();yield return ReduceRayPacket(true,raw,CrusaderMantleBenefits(0)||count>0||extra>0||searingHit.Fire>0||searingHit.Radiant>0||searingHit.Thunder>0||searingHit.Necrotic>0||markDamage.Rolled||sizeChange.Applies(true)&&sizeChange.Delta>0,attack.Chinese+attack.AttackName,reduced);if(ensnaringHit.Before)yield return ResolveEnsnaringHit(ensnaringHit);damage=ResolveRayPacket(false,reduced.Raw);combat.ApplyDamage(damage);if(!ensnaringHit.Before)yield return ResolveEnsnaringHit(ensnaringHit);
         if(attack.KnockProne&&combat.Hp>0&&(MonsterPolymorphed?polymorph.Spaces==1:EffectiveCreatureSize(false)<=2)){combat.MonsterProne=true;history.Insert(0,"狼啮咬使中型或更小目标倒地。");}
         history.Insert(0,attack.Chinese+attack.AttackName+"："+damage+"点"+attack.DamageType+(extra>0?"及毒素":"")+"伤害"+(critical?"（暴击）":"")+"。");
         ApplyBlindingSmiteHit(-1,searingHit);BeginShiningSmite(-1,searingHit);

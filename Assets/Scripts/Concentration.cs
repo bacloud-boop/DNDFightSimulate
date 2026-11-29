@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
     bool IsConcentrating => concentrationSpell!="";
     void EndConcentration(string reason)
     {
-        if(!IsConcentrating)return;prayerChannel=null;EndLaughter();resistanceSpell.Clear();EndMoonbeam();EndGustWind();EndStinkingCloud();EndGuardians();EndSleetStorm();callLightning.Clear();EndAnimalPack();elementalWeapon.Clear();EndFlameBlade();EndSpiritualWeapon();EndShiningSmite();regenerateChannel=null;witchBolt.Clear();EndBanishment();vampiricTouch.Clear();dragonBreath.Clear();CancelAnimateDead();
+        if(!IsConcentrating)return;EndEnsnaring();prayerChannel=null;EndLaughter();resistanceSpell.Clear();EndMoonbeam();EndGustWind();EndStinkingCloud();EndGuardians();EndSleetStorm();callLightning.Clear();EndAnimalPack();elementalWeapon.Clear();EndFlameBlade();EndSpiritualWeapon();EndShiningSmite();regenerateChannel=null;witchBolt.Clear();EndBanishment();vampiricTouch.Clear();dragonBreath.Clear();CancelAnimateDead();
         EndPassTrace();EndBeaconHope();EndAuraVitality();EndFlamingSphere();heatMetal.Clear();EndHeroism();ClearStoneskin();ClearSleepEffects();EndFaerieFire();EndDancingLights();
         EndCloudDaggers();EndWeb();spikeGrowth.Clear();spikeEntries.Clear();EndEntangle();EndSizeChange();EndPolymorph();mindSpike.Clear();DismissBestialSpirit();
         enfeeblement.Clear();detectEvilGood.Clear();
@@ -22,7 +22,7 @@ public sealed partial class TrainingGame
     }
     void RefreshConcentration()
     {
-        RefreshLaughter();RefreshBestialSpirit();RefreshSleepConcentration();
+        RefreshEnsnaring();RefreshLaughter();RefreshBestialSpirit();RefreshSleepConcentration();
         if(!IsConcentrating||resolvingHoldPerson)return;
         if(combat.Hp==0)combat.MonsterParalyzed=false;
         if(combat.PlayerHp==0||combat.PlayerDead||combat.PlayerBanished||combat.PlayerParalyzed||combat.PlayerFeignDeath||combat.ConditionIncapacitated(true))EndConcentration("施法者失能或死亡");

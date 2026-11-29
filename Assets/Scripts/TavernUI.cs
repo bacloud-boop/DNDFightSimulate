@@ -95,6 +95,7 @@ public sealed partial class TrainingGame
         if(retaliationOrderPending){DrawRetaliationOrder();return;}
         if(orbBouncePending){DrawOrbBounce();return;}
         if(hailPromptPending){DrawHailPrompt();return;}
+        if(ensnaringPromptPending){DrawEnsnaringPrompt();return;}
         if(searingPromptPending){DrawSearingSmitePrompt();return;}
         if(cordonChoicePending){DrawCordonArrowChoice();return;}
         if(prayerChoicePending){DrawPrayerPrompt();return;}

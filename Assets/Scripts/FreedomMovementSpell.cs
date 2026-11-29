@@ -6,7 +6,7 @@ public sealed partial class TrainingGame
     readonly HashSet<int> freedomTargets=new HashSet<int>{0};
     bool freedomWilling;
     bool MovementFreedom(int actor)=>freedomMovement.Active(actor,worldRounds);
-    bool MagicalRestraint(int actor)=>!MovementFreedom(actor)&&(entangle.Restrained(actor,worldRounds)||web.Restrained(actor,worldRounds));
+    bool MagicalRestraint(int actor)=>!MovementFreedom(actor)&&(ensnare.Restrained(actor,worldRounds)||entangle.Restrained(actor,worldRounds)||web.Restrained(actor,worldRounds));
     void InitializeFreedomMovement()
     {
         map.MovementFreedom=MovementFreedom;

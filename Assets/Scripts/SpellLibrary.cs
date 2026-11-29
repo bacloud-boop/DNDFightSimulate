@@ -36,7 +36,7 @@ public sealed partial class TrainingGame
         Surface(new Rect(350,110,480,745),paperTexture);
         if(Btn(new Rect(720,125,90,46),"关闭")){panel="";return;}
         GUILayout.BeginArea(new Rect(375,185,430,635));
-        GUILayout.Label("2024法术集 · "+spellMetadata.count+"项",heading);DrawAnimateChannelControls();DrawRegenerateChannel();DrawPrayerChannel();
+        GUILayout.Label("2024法术集 · "+spellMetadata.count+"项",heading);DrawAnimateChannelControls();DrawRegenerateChannel();DrawPrayerChannel();DrawEnsnaringControls();
         if(witchBolt.Active(worldRounds)&&concentrationSpell=="巫术箭"&&GUILayout.Button("巫术箭放电（附赠动作）",button))selectedSpellName="Witch Bolt";
         if(VampiricTouchActive&&GUILayout.Button("使用现存吸血之触（魔法动作）",button))selectedSpellName="Vampiric Touch";
         if(IsConcentrating&&GUILayout.Button("结束专注："+concentrationSpell,button))EndConcentration("玩家主动结束");
@@ -104,6 +104,7 @@ public sealed partial class TrainingGame
         else if(definition.Name=="Animate Dead")DrawAnimateDeadChoices();
         else if(definition.Name=="Flame Strike")DrawFlameStrikeChoices();
         else if(definition.Name=="Conjure Volley")DrawVolleyChoices();
+        else if(definition.Name=="Ensnaring Strike")DrawEnsnaringInfo();
         else if(definition.Name=="Cordon of Arrows")DrawCordonChoices();
         else if(definition.Name=="Summon Beast")DrawSummonBeastChoices();
         else if(definition.Name=="Prayer of Healing")DrawPrayerChoices();
@@ -210,6 +211,7 @@ public sealed partial class TrainingGame
     string DirectSpellInvalidReason(DirectSpell spell,bool eligible)
     {
         if(!eligible)return "当前职业与种族不可施放。";
+        if(spell.Name=="Ensnaring Strike")return "仅在自身回合武器命中后立即触发，不能直接施放。";
         if(spell.Name=="Hail of Thorns")return "仅在自己的回合远程武器命中后立即触发。";
         if(spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite")return "仅在自身回合的近战命中后立即触发，不能直接施放。";
         if(banishment.Concentrating&&map.SceneOf(0)>0&&(SelectedSpellMetadata()?.concentration==true||spell.Name=="Prayer of Healing")&&spell.Name!="Banishment")return "请先结束放逐术专注，再选择返回场景中的新法术目标。";
@@ -342,7 +344,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ResolveDirectSpellCore(DirectSpell spell,bool targetPlayer,int caster,int slotLevel,bool embedded)
     {
-        if(spell.Name=="Hail of Thorns"||spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite")yield break;
+        if(spell.Name=="Ensnaring Strike"||spell.Name=="Hail of Thorns"||spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite")yield break;
         if(RevivalRules.Supported(spell.Name)){yield return CastRevival(spell.Name,targetPlayer,false);yield break;}
         if(SpeciesSpellCastError(spell.Name,caster,slotLevel)!="")yield break;
         Vector2Int entangleAnchor;VisionPoint(out entangleAnchor);

@@ -147,6 +147,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         string hitLabel=critical?"暴击（伤害骰数量翻倍）":"命中";
         dice=hitDetails+"，"+hitLabel;
         yield return new WaitForSecondsRealtime(fastAnimation?.15f:.5f);
+        var ensnaringHit=new EnsnaringHit();yield return OfferEnsnaringStrike(-1,ensnaringHit);
         var hailHit=new HailHit();if(!attackWeapon.IsMelee)yield return OfferHailThorns(-1,hailHit);
         var searingHit=new SmiteHitResult();if(attackWeapon.IsMelee)yield return OfferSearingSmite(-1,critical,searingHit);
         int damageModifier=attackWeapon.DiceCount==0&&!trueStrike?0:attackKind=="轻型附赠攻击"?Mathf.Min(0,abilityModifier):abilityModifier;
@@ -177,9 +178,11 @@ public sealed partial class TrainingGame : MonoBehaviour
         long[] weaponTypes=null;
         string modifierText=(damageModifier>=0?"+":"")+damageModifier;
         outcomeDeferDepth++;try{
+        if(ensnaringHit.Before)yield return ResolveEnsnaringHit(ensnaringHit);
         if(hailHit.Before)yield return ResolveHailThorns(hailHit);
         if(combat.Hp>0){damage=combat.AdjustIncomingDamagePacket(false,reduced.Raw);weaponTypes=combat.CaptureAdjustedDamage(false);combat.ApplyDamage(damage,resolvedTypes:weaponTypes);}else damage=0;
         if(!hailHit.Before)yield return ResolveHailThorns(hailHit);
+        if(!ensnaringHit.Before)yield return ResolveEnsnaringHit(ensnaringHit);
         dice=hitLabel+" · "+damageDice+"，"+abilityLabel+" "+modifierText+"，伤害 "+damage;
         history.Insert(0,hitDetails+" "+hitLabel+"；"+attackWeapon.Name+" "+damageDice+"，"+abilityLabel+" "+modifierText+"，本次伤害 "+damage+"。");
         ApplyBlindingSmiteHit(-1,searingHit);BeginShiningSmite(-1,searingHit);

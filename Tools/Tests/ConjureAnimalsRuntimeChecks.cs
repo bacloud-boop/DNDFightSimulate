@@ -47,6 +47,9 @@ public sealed partial class TrainingGame
  bool HealingHandsTarget(int actor,out Vector2Int p,out int n,out string name){p=actor==0?map.Player:map.Monster;n=actor==0?map.PlayerSpaces:map.MonsterSpaces;name=actor.ToString();if(actor==0)return !combat.PlayerDead;if(actor==-1)return combat.Hp>0;var u=FindSummon(actor);if(u==null||!u.Alive)return false;p=new Vector2Int(u.X,u.Y);n=u.Spaces;return true;}
  IEnumerable<int> BreathActors(){yield return 0;if(combat.Hp>0)yield return -1;foreach(var u in map.Units)if(u.Alive)yield return u.Id;}
  IEnumerator PresentRoll(int sides,int[] values,string label){
+#if ENSNARING_RUNTIME
+ ensnaringShownSides.Add(sides);ensnaringShownDice.Add(values);
+#endif
 #if CORDON_RUNTIME
  cordonShownSides.Add(sides);cordonShownDice.Add(values);
 #endif
@@ -67,6 +70,9 @@ public sealed partial class TrainingGame
  IEnumerator ChooseStartStatusOrder(){startStatusFirst=true;yield break;}IEnumerator ResolveStartStatus(){var entry=startStatuses[0];startStatuses.RemoveAt(0);
 #if SLEET_RUNTIME
  if(entry.Kind==2)yield return ResolveSleetSave(entry.Actor,entry.Revision);
+#endif
+#if ENSNARING_RUNTIME
+ if(entry.Kind==9)yield return ResolveEnsnaringStart(entry.Actor,entry.Revision);
 #endif
 #if CORDON_RUNTIME
  if(entry.Kind==8)yield return ResolveCordonShot(entry.Group);

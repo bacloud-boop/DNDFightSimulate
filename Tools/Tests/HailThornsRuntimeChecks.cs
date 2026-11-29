@@ -3,6 +3,8 @@ using System.Collections;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
+ sealed class EnsnaringHit{public bool Before;}IEnumerator ResolveEnsnaringHit(EnsnaringHit hit){yield break;}
+
  sealed class HailTurns {public bool Active;}
  sealed class HailCaster {public bool CanCast=true;}
  sealed class SpellInterruption {public bool Cancelled;}
