@@ -29,12 +29,12 @@ public static class FireStormRules
     public static bool Covers(IEnumerable<Block> blocks,int x,int y,int spaces=1)=>blocks.Any(b=>b.Covers(x,y,spaces));
     // Bounded coverage search. Adjacent pairs allow separate groups without
     // adding an isolated block. Every returned plan obeys the same validator.
-    public static List<Block> Choose(int size,Body caster,IReadOnlyList<Body> enemies,Func<int,int,bool> range)
+    public static List<Block> Choose(int size,Body caster,IReadOnlyList<Body> enemies,Func<int,int,bool> range,Func<Block,bool> accept=null)
     {
         var candidates=new List<Block>();var hits=new List<HashSet<int>>();
         if(size<2||size>20||enemies==null||range==null)return new List<Block>();
         for(int y=0;y<size-1;y++)for(int x=0;x<size-1;x++){
-            var block=new Block(x,y);if(block.Covers(caster.X,caster.Y,caster.Spaces)||!Valid(new[]{block},size,range))continue;
+            var block=new Block(x,y);if(accept!=null&&!accept(block)||block.Covers(caster.X,caster.Y,caster.Spaces)||!Valid(new[]{block},size,range))continue;
             candidates.Add(block);hits.Add(new HashSet<int>(enemies.Where(e=>block.Covers(e.X,e.Y,e.Spaces)).Select(e=>e.Id)));
         }
         var moves=new List<int[]>();for(int i=0;i<candidates.Count;i++){

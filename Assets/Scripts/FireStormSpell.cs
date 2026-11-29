@@ -39,10 +39,10 @@ public sealed partial class TrainingGame
     bool TryPlanMonsterFireStorm(out List<FireStormRules.Block> plan)
     {
         plan=new List<FireStormRules.Block>();if(map.IsContained(false))return false;
-        var enemies=new List<FireStormRules.Body>();foreach(int actor in BreathActors())if((actor==0||actor>0)&&!Feigning(actor)&&!NeutralUndead(actor)){
+        var enemies=new List<FireStormRules.Body>();foreach(int actor in BreathActors())if((actor==0||actor>0)&&MonsterHostileTo(actor)){
             Vector2Int p;int n;string name;if((actor!=0||!map.IsContained(true))&&HealingHandsTarget(actor,out p,out n,out name))enemies.Add(new FireStormRules.Body(actor,p.x,p.y,n));
         }
-        plan=FireStormRules.Choose(map.Size,new FireStormRules.Body(-1,map.Monster.x,map.Monster.y,map.MonsterSpaces),enemies,(x,y)=>map.DistanceToCell(false,new Vector2Int(x,y))<=150);return plan.Count>0;
+        plan=FireStormRules.Choose(map.Size,new FireStormRules.Body(-1,map.Monster.x,map.Monster.y,map.MonsterSpaces),enemies,(x,y)=>map.DistanceToCell(false,new Vector2Int(x,y))<=150,block=>MonsterCalmSafe(block.Covers));return plan.Count>0;
     }
     Vector2Int FireStormSaveOrigin(int actor,IReadOnlyList<FireStormRules.Block> blocks)
     {

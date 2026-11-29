@@ -10,8 +10,8 @@ public sealed partial class TrainingGame
         int best=0,nearest=int.MaxValue;
         for(int y=0;y<map.Size;y++)for(int x=0;x<map.Size;x++){
             var p=new Vector2Int(x,y);int distance=map.DistanceToCell(false,p);if(distance>150)continue;
-            var targets=IceStormTargets(-1,p);if(targets.Contains(-1)||!acidArrows.CanAddMany(targets))continue;
-            int count=targets.Count(id=>id!=BattleMap.RescueId&&!Feigning(id)&&!NeutralUndead(id));
+            var targets=IceStormTargets(-1,p);if(targets.Contains(-1)||targets.Any(id=>CalmIndifferent(-1,id))||!acidArrows.CanAddMany(targets))continue;
+            int count=targets.Count(id=>id!=BattleMap.RescueId&&MonsterHostileTo(id));
             if(count>best||count==best&&count>0&&distance<nearest){best=count;nearest=distance;center=p;}
         }
         return best>0;

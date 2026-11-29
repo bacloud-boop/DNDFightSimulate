@@ -24,7 +24,7 @@ public sealed partial class TrainingGame
    }
    return false;
   }
-  if(!MonsterCanCastAttack||!combat.MonsterCanAct||!combat.MonsterReactionAvailable||combat.MonsterReactionsBlocked||combat.MonsterOpportunityBlocked||!BattleMap.LeavesReach(from,to,map.Monster,MonsterAttackReach,n,map.MonsterSpaces))return false;
+  if(CalmIndifferent(-1,actor)||!MonsterCanCastAttack||!combat.MonsterCanAct||!combat.MonsterReactionAvailable||combat.MonsterReactionsBlocked||combat.MonsterOpportunityBlocked||!BattleMap.LeavesReach(from,to,map.Monster,MonsterAttackReach,n,map.MonsterSpaces))return false;
   if(actor==0){if(PlayerInBeastForm&&BeastAttack.Find(PlayerBeast.name).Agile)return false;int ps,ms;return OpportunitySight(true,from,to,MonsterAttackReach,out ps,out ms);}
   var moving=FindSummon(actor);if(moving==null||moving.Disengaged)return false;double exit=VisionState.ReachExit(from.x,from.y,to.x,to.y,n,map.Monster.x,map.Monster.y,map.MonsterSpaces,MonsterAttackReach);var target=MovingBodyAt(from,to,n,exit);
   return exit>=0&&VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,target.X,target.Y,n)<2;

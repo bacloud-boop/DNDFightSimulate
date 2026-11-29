@@ -39,10 +39,10 @@ public sealed partial class TrainingGame
     bool TryPlanDragonBreath(int source,out BreathTemplate template)
     {
         Vector2Int p;int n;string name;template=default(BreathTemplate);if(!HealingHandsTarget(source,out p,out n,out name))return false;
-        var enemies=new List<BreathBody>();foreach(int actor in BreathActors())if((source==-1?(actor==0||actor>0):actor==-1)&&!Feigning(actor)&&!NeutralUndead(actor)){
+        var enemies=new List<BreathBody>();foreach(int actor in BreathActors())if((source==-1?(actor==0||actor>0):actor==-1)&&!Feigning(actor)&&!NeutralUndead(actor)&&(source!=-1||MonsterHostileTo(actor))){
             Vector2Int q;int m;if((actor!=0&&actor!=-1||!map.IsContained(actor==0))&&HealingHandsTarget(actor,out q,out m,out name))enemies.Add(new BreathBody(actor,q.x,q.y,m));
         }
-        return BreathWeaponRules.Choose(map.Size,p.x,p.y,n,enemies,out template,false);
+        return BreathWeaponRules.Choose(map.Size,p.x,p.y,n,enemies,out template,false,accept:source==-1?(System.Func<BreathTemplate,bool>)MonsterCalmSafeTemplate:null);
     }
     IEnumerator UseDragonBreath(int actor,BreathTemplate template,bool automatic=false)
     {

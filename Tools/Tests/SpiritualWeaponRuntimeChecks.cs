@@ -53,7 +53,7 @@ public sealed partial class TrainingGame {
  Unit FindSummon(int id)=>map.SceneSummons.Find(u=>u.Id==id);
  int SpellAbilityIndex(int caster)=>3;int EffectiveMonsterAbility(int ability)=>10;
  bool MonsterSeesPlayer=>visible;bool PlayerSeesMonster=>visible;
- int Visibility(bool viewer,bool player)=>visible?0:2;int VisibilityAt(bool viewer,Vector2Int p,int n)=>visible?0:2;bool MonsterCanSeeTarget(int target)=>visible;bool SpiritSees(Unit u,int source,Vector2Int p,int n)=>visible;
+ int Visibility(bool viewer,bool player)=>visible?0:2;int VisibilityAt(bool viewer,Vector2Int p,int n)=>visible?0:2;bool MonsterDodgeAgainst(int source)=>false;bool MonsterCanSeeTarget(int target)=>visible;bool SpiritSees(Unit u,int source,Vector2Int p,int n)=>visible;
  bool FaerieAdvantage(int target,bool sees)=>false;bool Entangled(bool player)=>false;bool FearDisadvantage(bool player)=>false;bool RayAttackDisadvantage(bool player,int ability)=>false;bool ResurrectionD20Disadvantage(bool player)=>false;bool BlurDisadvantage(bool viewer,bool target)=>false;
  bool PerceivesWithSpecialSense(bool viewer,bool target)=>false;
  void BreakOrdinaryInvisibility(bool player,string context){invisibilityBreaks++;}

@@ -7,10 +7,10 @@ public sealed partial class TrainingGame
     bool TryPlanMonsterConeOfCold(out BreathTemplate template)
     {
         var enemies=new List<BreathBody>();
-        foreach(int actor in BreathActors())if((actor==0||actor>0)&&!Feigning(actor)&&!NeutralUndead(actor)){
+        foreach(int actor in BreathActors())if((actor==0||actor>0)&&MonsterHostileTo(actor)){
             Vector2Int p;int n;string name;if((actor!=0||!map.IsContained(true))&&HealingHandsTarget(actor,out p,out n,out name))enemies.Add(new BreathBody(actor,p.x,p.y,n));
         }
-        return BreathWeaponRules.Choose(map.Size,map.Monster.x,map.Monster.y,map.MonsterSpaces,enemies,out template,false,ConeOfColdRules.LengthFeet);
+        return BreathWeaponRules.Choose(map.Size,map.Monster.x,map.Monster.y,map.MonsterSpaces,enemies,out template,false,ConeOfColdRules.LengthFeet,accept:MonsterCalmSafeTemplate);
     }
     bool ConeTargetDead(int actor)=>actor==0?combat.PlayerDead:actor==-1?combat.Hp==0:actor==BattleMap.RescueId?rescueCarrier.Dead:FindSummon(actor)==null||!FindSummon(actor).Alive;
     void FreezeConeVictim(int actor)

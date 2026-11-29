@@ -44,20 +44,21 @@ public static class BreathWeaponRules
     }
     // Keep the cone/breath selector's defaults unchanged. This selector considers
     // lines only, and breaks equal coverage toward the nearest covered enemy.
-    public static bool ChooseLine(int mapSize,int x,int y,int spaces,IReadOnlyList<BreathBody> enemies,out BreathTemplate best,int lengthFeet=100)
+    public static bool ChooseLine(int mapSize,int x,int y,int spaces,IReadOnlyList<BreathBody> enemies,out BreathTemplate best,int lengthFeet=100,Func<BreathTemplate,bool> accept=null)
     {
         best=default(BreathTemplate);if(mapSize<1||spaces<1||enemies==null||enemies.Count==0||lengthFeet<1)return false;
         int most=0;long nearest=long.MaxValue;
         for(int edge=0;edge<5;edge++)for(int offset=0;offset<=(edge==4?0:spaces*2);offset++)
         for(int row=0;row<=mapSize*2;row++)for(int column=0;column<=mapSize*2;column++){
             BreathTemplate candidate;if(!BreathTemplate.TryCreate(x,y,spaces,edge,offset,column*.5,row*.5,true,out candidate,false,lengthFeet)||candidate.Intersects(x,y,spaces))continue;
+            if(accept!=null&&!accept(candidate))continue;
             int count=0;long close=long.MaxValue;
             foreach(var body in enemies)if(candidate.Intersects(body.X,body.Y,body.Spaces)){count++;close=Math.Min(close,BodyDistanceSquared(x,y,spaces,body));}
             if(count>most||count==most&&count>0&&close<nearest){most=count;nearest=close;best=candidate;}
         }return most>0;
     }
     // Aim points include grid intersections, edge midpoints and cell centers.
-    public static bool Choose(int mapSize,int x,int y,int spaces,IReadOnlyList<BreathBody> enemies,out BreathTemplate best,bool allowLine=true,int coneLengthFeet=15,bool excludeSource=true)
+    public static bool Choose(int mapSize,int x,int y,int spaces,IReadOnlyList<BreathBody> enemies,out BreathTemplate best,bool allowLine=true,int coneLengthFeet=15,bool excludeSource=true,Func<BreathTemplate,bool> accept=null)
     {
         best=default(BreathTemplate);int most=0;
         if(enemies==null||enemies.Count==0||coneLengthFeet<1)return false;
@@ -65,6 +66,7 @@ public static class BreathWeaponRules
         for(int row=0;row<=mapSize*2;row++)for(int column=0;column<=mapSize*2;column++){
             BreathTemplate candidate;if(!BreathTemplate.TryCreate(x,y,spaces,edge,offset,column*.5,row*.5,shape==1,out candidate,false,shape==1?30:coneLengthFeet))continue;
             if(excludeSource&&candidate.Intersects(x,y,spaces))continue;
+            if(accept!=null&&!accept(candidate))continue;
             int count=0;foreach(var body in enemies)if(candidate.Intersects(body.X,body.Y,body.Spaces))count++;
             if(count>most){most=count;best=candidate;}
         }return most>0;

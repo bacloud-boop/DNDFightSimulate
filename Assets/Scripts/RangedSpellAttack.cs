@@ -16,7 +16,7 @@ public sealed partial class TrainingGame
         bool prone=primary?(player?combat.PlayerProne:combat.MonsterProne):unit.Prone,restrained=primary?Entangled(player):unit.Restrained;
         bool advantage=FaerieAdvantage(target,sees)|!targetSees|helpless|(prone&&distance<=5)|restrained;
         if(playerSource)advantage|=fighter.ConsumeAdvantage(classes[0]);if(primary)advantage|=combat.ConsumeGuidingLight(player);
-        bool disadvantage=(!sees||prone&&distance>5)|FearDisadvantage(playerSource)|Entangled(playerSource)|RayAttackDisadvantage(playerSource,playerSource?SpellAbilityIndex(caster):monsterSpells.Ability);
+        bool disadvantage=(target==-1&&MonsterDodgeAgainst(source))||(!sees||prone&&distance>5)|FearDisadvantage(playerSource)|Entangled(playerSource)|RayAttackDisadvantage(playerSource,playerSource?SpellAbilityIndex(caster):monsterSpells.Ability);
         disadvantage|=playerSource?combat.PlayerPoisoned||combat.PlayerProne||ResurrectionD20Disadvantage(true):combat.MonsterPoisoned||combat.MonsterProne;
         if(player)disadvantage|=BlurDisadvantage(playerSource,true);
         if(unit!=null)disadvantage|=unit.Dodging&&unit.EffectiveSpeed>0&&targetSees;

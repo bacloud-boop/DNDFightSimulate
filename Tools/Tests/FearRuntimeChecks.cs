@@ -19,7 +19,7 @@ public sealed partial class TrainingGame
   public void Dash(){}public void GrantMonsterDash(int amount){MonsterMovementRemaining+=amount;}
   public bool WithCreatureTransitStep(int actor,Func<bool> action)=>action();public bool WithMovementCost(Vector2Int to,int cost,Func<bool> action)=>action();public bool MoveRescue(Vector2Int to,Func<int,bool> move)=>move(5);
  }
- bool HeroismImmune(int actor)=>fearImmune;bool CanSeeOwnBody()=>visible;bool MonsterSeesPlayer=>visible;bool ActorBlinded(int actor)=>false;bool InvisibleWithFaerie(bool player)=>false;
+ bool FearConditionImmune(int actor)=>fearImmune;bool HeroismImmune(int actor)=>fearImmune;bool CanSeeOwnBody()=>visible;bool MonsterSeesPlayer=>visible;bool ActorBlinded(int actor)=>false;bool InvisibleWithFaerie(bool player)=>false;
  bool SpiritSees(Unit unit,int id,Vector2Int p,int n)=>visible;
  bool LaughterAlive(int actor)=>actor==0?!combat.PlayerDead:actor==-1?combat.Hp>0:FindSummon(actor)?.Alive==true;
  List<int> BreathTargets(int source,BreathTemplate template){var result=new List<int>{-1};foreach(var unit in map.Units)result.Add(unit.Id);return result;}

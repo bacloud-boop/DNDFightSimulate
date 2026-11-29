@@ -112,6 +112,7 @@ public sealed partial class TrainingGame
         else if(definition.Name==LaughterEffect.Name)DrawLaughterChoices();
         else if(definition.Name=="Moonbeam")DrawMoonbeamChoices();
         else if(definition.Name=="Resistance")DrawResistanceChoices();
+        else if(definition.Name=="Calm Emotions")DrawCalmChoices();
         else if(definition.Name=="Hunger of Hadar")DrawHadarChoices();
         else if(definition.Name=="Stinking Cloud")DrawStinkingCloudChoices();
         else if(definition.Name=="Spirit Guardians")DrawGuardianChoices();
@@ -253,6 +254,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Moonbeam")return MoonbeamError();
         if(spell.Name=="Resistance")return ResistanceError();
         if(spell.Name=="Gust of Wind")return GustWindError();
+        if(spell.Name=="Calm Emotions")return CalmError();
         if(spell.Name=="Hunger of Hadar")return HadarError();
         if(spell.Name=="Stinking Cloud")return StinkingCloudError();
         if(spell.Name=="Spirit Guardians")return GuardianError();
@@ -386,6 +388,8 @@ public sealed partial class TrainingGame
         if(spell.Name=="Moonbeam"&&MoonbeamError()!="")yield break;
         int resistanceSelected=resistanceTarget,resistanceSelectedType=ResistanceTypes[resistanceType];if(spell.Name=="Resistance"&&ResistanceError()!="")yield break;
         BreathTemplate gustAim;PlayerGustTemplate(out gustAim);int gustEdge=gustChoice.Edge,gustOffset=gustChoice.Offset;if(spell.Name=="Gust of Wind"&&GustWindError()!="")yield break;
+        var calmSelectedModes=new Dictionary<int,int>(calmModes);var calmSelectedToward=new Dictionary<int,HashSet<int>>();var calmSelectedWilling=new HashSet<int>(calmWilling);
+        if(spell.Name=="Calm Emotions"){if(CalmError()!="")yield break;foreach(int actor in CalmTargets(entangleAnchor))calmSelectedToward[actor]=new HashSet<int>(CalmDraftToward(actor));}
         bool hadarSelectedCold=hadarCold;if(spell.Name=="Hunger of Hadar"&&HadarError()!="")yield break;
         if(spell.Name=="Stinking Cloud"&&StinkingCloudError()!="")yield break;
         int guardAppearance=guardianAppearance;var guardExcluded=new HashSet<int>(guardianExclusions);if(spell.Name=="Spirit Guardians"&&GuardianError()!="")yield break;
@@ -449,7 +453,7 @@ public sealed partial class TrainingGame
         rolling=true;logScroll=Vector2.zero;
         if(spell.Name=="Produce Flame")EndProduceFlame();
         if(spell.Name=="Light")EndLightSpell("再次施放光亮术");
-        if(spell.Name=="Fear"||spell.Name=="Hunger of Hadar"||spell.Name=="Summon Beast"||spell.Name=="Prayer of Healing"||spell.Name==LaughterEffect.Name||spell.Name=="Moonbeam"||spell.Name=="Resistance"||spell.Name=="Gust of Wind"||spell.Name=="Stinking Cloud"||spell.Name=="Spirit Guardians"||spell.Name=="Sleet Storm"||spell.Name=="Call Lightning"||spell.Name=="Conjure Animals"||spell.Name=="Elemental Weapon"||spell.Name=="Crusader's Mantle"||spell.Name=="Flame Blade"||spell.Name=="Spiritual Weapon"||spell.Name=="Witch Bolt"||spell.Name=="Banishment"||spell.Name=="Vampiric Touch"||spell.Name=="Dragon’s Breath"||spell.Name=="Pass without Trace"||spell.Name=="Beacon of Hope"||spell.Name=="Aura of Vitality"||spell.Name=="Flaming Sphere"||spell.Name=="Heat Metal"||spell.Name=="Heroism"||spell.Name=="Cloud of Daggers"||spell.Name=="Web"||spell.Name=="Dancing Lights"||spell.Name=="Faerie Fire"||spell.Name=="Stoneskin"||spell.Name=="Sleep"||spell.Name=="Spike Growth"||spell.Name=="Entangle"||spell.Name=="Enlarge/Reduce"||spell.Name=="Ray of Enfeeblement")EndConcentration("开始新的专注法术");
+        if(spell.Name=="Calm Emotions"||spell.Name=="Fear"||spell.Name=="Hunger of Hadar"||spell.Name=="Summon Beast"||spell.Name=="Prayer of Healing"||spell.Name==LaughterEffect.Name||spell.Name=="Moonbeam"||spell.Name=="Resistance"||spell.Name=="Gust of Wind"||spell.Name=="Stinking Cloud"||spell.Name=="Spirit Guardians"||spell.Name=="Sleet Storm"||spell.Name=="Call Lightning"||spell.Name=="Conjure Animals"||spell.Name=="Elemental Weapon"||spell.Name=="Crusader's Mantle"||spell.Name=="Flame Blade"||spell.Name=="Spiritual Weapon"||spell.Name=="Witch Bolt"||spell.Name=="Banishment"||spell.Name=="Vampiric Touch"||spell.Name=="Dragon’s Breath"||spell.Name=="Pass without Trace"||spell.Name=="Beacon of Hope"||spell.Name=="Aura of Vitality"||spell.Name=="Flaming Sphere"||spell.Name=="Heat Metal"||spell.Name=="Heroism"||spell.Name=="Cloud of Daggers"||spell.Name=="Web"||spell.Name=="Dancing Lights"||spell.Name=="Faerie Fire"||spell.Name=="Stoneskin"||spell.Name=="Sleep"||spell.Name=="Spike Growth"||spell.Name=="Entangle"||spell.Name=="Enlarge/Reduce"||spell.Name=="Ray of Enfeeblement")EndConcentration("开始新的专注法术");
         var interruption=new SpellInterruption();yield return TryInterruptSpell(true,spell.Name,interruption);
         if(interruption.Cancelled){if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mind Spike")EndConcentration("开始新的专注法术");
@@ -482,6 +486,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Moonbeam"){yield return CastMoonbeam(entangleAnchor,caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Resistance"){CastResistance(resistanceSelected,resistanceSelectedType);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Gust of Wind"){yield return CastGustWind(gustAim,gustEdge,gustOffset,caster);if(!embedded)rolling=false;yield break;}
+        if(spell.Name=="Calm Emotions"){yield return CastCalmEmotions(entangleAnchor,caster,calmSelectedModes,calmSelectedToward,calmSelectedWilling);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Fear"){yield return CastFear(fearAim,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Hunger of Hadar"){CastHadar(entangleAnchor,caster,slotLevel,hadarSelectedCold);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Stinking Cloud"){CastStinkingCloud(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
@@ -566,7 +571,7 @@ public sealed partial class TrainingGame
         if(spell.Attack){
             bonus+=PlayerAquaticD20Penalty;
             // A hostile creature within 5 feet imposes ranged-attack disadvantage.
-            bool disadvantage=BlurDisadvantage(true,targetPlayer)||Visibility(true,targetPlayer)==2||!spell.Melee&&combat.MonsterCanAct&&MonsterSeesPlayer&&map.DistanceFeet<=5;
+            bool disadvantage=(!targetPlayer&&MonsterDodgeAgainst(0))||BlurDisadvantage(true,targetPlayer)||Visibility(true,targetPlayer)==2||!spell.Melee&&combat.MonsterCanAct&&MonsterSeesPlayer&&map.DistanceFeet<=5;
             bool advantage=fighter.ConsumeAdvantage(classes[0])||FaerieAdvantage(targetPlayer?0:-1,Visibility(true,targetPlayer)<2)||Visibility(targetPlayer,true)==2||(!targetPlayer&&(combat.MonsterHelpless||(combat.MonsterProne&&map.DistanceFeet<=5)));
             advantage=Entangled(targetPlayer)|combat.ConsumeGuidingLight(targetPlayer)||advantage;
             disadvantage=ResurrectionD20Disadvantage(true)|FearDisadvantage(true)|Entangled(true)|RayAttackDisadvantage(true,SpellAbilityIndex(caster))||combat.PlayerPoisoned||combat.PlayerProne||disadvantage||(!targetPlayer&&combat.MonsterProne&&map.DistanceFeet>5);

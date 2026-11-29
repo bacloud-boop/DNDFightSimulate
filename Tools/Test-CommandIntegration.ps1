@@ -1,4 +1,4 @@
-param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$Fear)
+param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$Fear,[switch]$Calm)
 $ErrorActionPreference='Stop'
 $mono="$UnityData/MonoBleedingEdge/bin/mono.exe"
 $csc="$UnityData/MonoBleedingEdge/lib/mono/4.5/csc.exe"
@@ -8,7 +8,8 @@ $names=@($names | Select-Object -Unique)
 $names+=@('FeignDeathEffect','CombatState','PlayerClasses','Subclasses2024','SensoryAfflictions','RestorationRules','HealRules','MassHealRules')
 $names+=@('CommandEffect','CommandRoute','CommandMap','FighterFeatures','TurnBoundConditions','BreathWeaponRules','MonsterSpellSequence','CloudOfDaggersEffect','WebEffect','AftermathTurns','VisionState','DirectSpell')
 if($Fear){$names+=@('FearEffect','FearRoute')}
-$check=if($Fear){'FearRouteChecks'}else{'CommandChecks'}
+if($Calm){$names+=@('CalmEmotionsEffect','FireStormRules')}
+$check=if($Calm){'CalmModelChecks'}elseif($Fear){'FearRouteChecks'}else{'CommandChecks'}
 $files=@("Tools/Tests/$check.cs",'Tools/Tests/MapValueStubs.cs','Tools/Tests/WeaponModelStubs.cs')
 foreach($name in ($names|Select-Object -Unique)){$files+="Assets/Scripts/$name.cs"}
 $out=Join-Path $env:TEMP ("DNDFight_"+$check+".exe")

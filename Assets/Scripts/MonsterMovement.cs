@@ -7,6 +7,7 @@ public sealed partial class TrainingGame
     Vector2 monsterVisualCell;
     IEnumerator ChasePlayer(int? reachOverride=null,bool needsWeapon=true)
     {
+        if(CalmMonsterIdle)yield break;
         int reach=reachOverride??MonsterTurnReach;
         if(!combat.MonsterCanMove)yield break;
         if(needsWeapon&&monsterGroundWeapon.Dropped&&!MonsterPolymorphed&&combat.MonsterCanAct){yield return RecoverMonsterWeapon();if(monsterGroundWeapon.Dropped)yield break;}

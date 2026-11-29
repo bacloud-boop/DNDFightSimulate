@@ -5,6 +5,7 @@ public sealed partial class TrainingGame
 {
     IEnumerator ResolveMonsterSpiritAttack(SummonedUnit unit,CreatureCover.Body? targetAt=null)
     {
+        if(unit!=null&&CalmIndifferent(-1,unit.Id))yield break;
         if(unit==null||!unit.Alive||!combat.MonsterCanAct||!MonsterCanCastAttack)yield break;
         double x=targetAt.HasValue?targetAt.Value.X:unit.X,y=targetAt.HasValue?targetAt.Value.Y:unit.Y;
         bool sees=VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,x,y,unit.Spaces)<2;

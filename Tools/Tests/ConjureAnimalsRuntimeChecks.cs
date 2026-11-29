@@ -44,9 +44,23 @@ public sealed partial class TrainingGame
  bool VisionPoint(out Vector2Int p){int x,y;bool valid=int.TryParse(visionColumn,out x)&int.TryParse(visionRow,out y);p=new Vector2Int(x-1,y-1);return valid&&map.Inside(p,1);}
  int VisibilityAt(bool viewer,Vector2Int cell,int spaces)=>visible?0:2;
  bool ConjuredTargetVisible(bool player,int actor)=>visible;string TransitActorName(int actor)=>actor.ToString();
- bool HealingHandsTarget(int actor,out Vector2Int p,out int n,out string name){p=actor==0?map.Player:map.Monster;n=actor==0?map.PlayerSpaces:map.MonsterSpaces;name=actor.ToString();if(actor==0)return !combat.PlayerDead;if(actor==-1)return combat.Hp>0;var u=FindSummon(actor);if(u==null||!u.Alive)return false;p=new Vector2Int(u.X,u.Y);n=u.Spaces;return true;}
- IEnumerable<int> BreathActors(){yield return 0;if(combat.Hp>0)yield return -1;foreach(var u in map.Units)if(u.Alive)yield return u.Id;}
+ bool HealingHandsTarget(int actor,out Vector2Int p,out int n,out string name){p=actor==0?map.Player:map.Monster;n=actor==0?map.PlayerSpaces:map.MonsterSpaces;name=actor.ToString();
+#if CALM_RUNTIME
+ if(actor==BattleMap.RescueId&&map.RescuePosition.HasValue){p=map.RescuePosition.Value;n=map.RescueSpaces;return !rescueCarrier.Dead;}
+#endif
+ if(actor==0)return !combat.PlayerDead;if(actor==-1)return combat.Hp>0;var u=FindSummon(actor);if(u==null||!u.Alive)return false;p=new Vector2Int(u.X,u.Y);n=u.Spaces;return true;}
+ IEnumerable<int> BreathActors(){
+#if CALM_RUNTIME
+ if(map.RescuePosition.HasValue&&!rescueCarrier.Dead)yield return BattleMap.RescueId;
+#endif
+ yield return 0;if(combat.Hp>0)yield return -1;foreach(var u in map.Units)if(u.Alive)yield return u.Id;}
+#if !CALM_RUNTIME
+ void NoteCalmDamage(int actor,int amount){}void NoteCalmDamage(int actor,int amount,Vector2Int p,int n,int scene){}
+#endif
  IEnumerator PresentRoll(int sides,int[] values,string label){
+#if CALM_RUNTIME
+ calmRolls.Add(values);
+#endif
 #if FEAR_RUNTIME
  fearSaveDice.Add(values);
 #endif
