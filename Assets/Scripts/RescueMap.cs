@@ -8,7 +8,7 @@ public sealed partial class BattleMap
     public bool CanDeployRescue(Vector2Int cell,int spaces,bool edgeOnly)
     {
         if(!Locked||RescuePosition.HasValue||!CanPlaceSummon(cell,spaces))return false;
-        return !edgeOnly||cell.x==0||cell.y==0||cell.x+spaces==Size||cell.y+spaces==Size;
+        return (!edgeOnly||cell.x==0||cell.y==0||cell.x+spaces==Size||cell.y+spaces==Size)&&PreviewRescueRecovery(cell,spaces);
     }
     public bool DeployRescue(Vector2Int cell,int spaces,bool edgeOnly)
     {
@@ -18,7 +18,7 @@ public sealed partial class BattleMap
     {
         if(!Locked||!RescuePosition.HasValue||cell==RescuePosition.Value||!RescueDestinationClear(cell))return false;
         var from=RescuePosition.Value;
-        return CreaturePathClear(RescueId,from,cell,RescueSpaces);
+        return CreaturePathClear(RescueId,from,cell,RescueSpaces)&&RescueRecoveryPathSafe(from,cell);
     }
     public bool MoveRescue(Vector2Int cell,Func<int,bool> spendMovement)
     {

@@ -127,9 +127,9 @@ public sealed partial class BattleMap
             double dx=x+recovery*.5-body.x-bodySpaces*.5,dy=y+recovery*.5-body.y-bodySpaces*.5,d=dx*dx+dy*dy;if(d<best){best=d;result=cell;}
         }return best<double.MaxValue;
     }
-    bool RecoverySafe(Vector2Int player,Vector2Int monster){Vector2Int ignored;return (!OnScene(0)||IsContained(true)||FindRecovery(player,PlayerSpaces,playerRecoverySpaces,monster,OccupiedSpaces(false),out ignored,riderMountId))&&(!OnScene(-1)||IsContained(false)||FindRecovery(monster,MonsterSpaces,monsterRecoverySpaces,player,OccupiedSpaces(true),out ignored));}
+    bool RecoverySafe(Vector2Int player,Vector2Int monster){Vector2Int ignored;return (!OnScene(0)||IsContained(true)||FindRecovery(player,PlayerSpaces,playerRecoverySpaces,monster,OccupiedSpaces(false),out ignored,riderMountId))&&(!OnScene(-1)||IsContained(false)||FindRecovery(monster,MonsterSpaces,monsterRecoverySpaces,player,OccupiedSpaces(true),out ignored))&&RemainsRecoverySafe(player,monster);}
     bool RecoveryPathSafe(bool player,Vector2Int from,Vector2Int to){
-        if(playerRecoverySpaces==0&&monsterRecoverySpaces==0)return true;
+        if(playerRecoverySpaces==0&&monsterRecoverySpaces==0&&!HasRemainsRecovery)return true;
         int steps=System.Math.Max(System.Math.Abs(to.x-from.x),System.Math.Abs(to.y-from.y))*2;
         for(int i=0;i<=steps;i++){double t=steps==0?0:(double)i/steps;var point=new Vector2Int(Mathf.RoundToInt((float)(from.x+(to.x-from.x)*t)),Mathf.RoundToInt((float)(from.y+(to.y-from.y)*t)));if(!RecoverySafe(player?point:Player,player?Monster:point))return false;}return true;
     }

@@ -31,6 +31,7 @@ public sealed class RetainedRemains
         animalOriginalWeight=originalWeight.Copy();animalOriginalSize=originalSize;animalExpires=expires;animalSourceActive=sourceActive;AnimalFormName=form;BodySize=animalSize;Spaces=BodySpaces(animalSize);CopyWeight(new BodyWeight(animalWeight.BodyPounds,0));return true;
     }
     public bool AnimalRestorationDue(long now)=>GearMelded&&now>=0&&(now>=animalExpires||!animalSourceActive(now));
+    public long AnimalRestorationOunces=>GearMelded?animalOriginalWeight.TotalOunces:Weight.TotalOunces;
     public int AnimalRestorationSpaces=>GearMelded?BodySpaces(animalOriginalSize):Spaces;
     // The map owner validates and commits a legal placement before the size and mass change.
     public bool RestoreAnimalForm(long now,Func<int,bool> place){if(!AnimalRestorationDue(now)||place==null||!place(AnimalRestorationSpaces))return false;BodySize=animalOriginalSize;Spaces=BodySpaces(BodySize);CopyWeight(animalOriginalWeight);animalOriginalWeight=null;animalSourceActive=null;AnimalFormName="";return true;}
