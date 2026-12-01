@@ -54,6 +54,12 @@ public sealed partial class TrainingGame
  if(map.RescuePosition.HasValue&&!rescueCarrier.Dead)yield return BattleMap.RescueId;
 #endif
  yield return 0;if(combat.Hp>0)yield return -1;foreach(var u in map.Units)if(u.Alive)yield return u.Id;}
+#if !FRIENDS_RUNTIME
+ void NoteFriendsSave(int source){}void NoteFriendsAttack(int source){}void NoteFriendsSourceDamage(int? source,int amount){}
+#if CHARM_RUNTIME
+ bool FriendsEntry(CharmEffects.Entry entry)=>false;void RefreshFriends(){}
+#endif
+#endif
 #if !SANCTUARY_RUNTIME
  bool neutralSanctuaryBlock;
  sealed class SanctuaryPlan {public readonly List<int> Targets;public bool Accepted;public SanctuaryPlan(int actor,string scope=""){Targets=new List<int>{actor};}public SanctuaryPlan(IEnumerable<int> actors,string scope=""){Targets=new List<int>(actors);}}

@@ -1,5 +1,6 @@
-param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$HailThorns,[switch]$CallLightning,[switch]$SleetStorm,[switch]$SpiritGuardians,[switch]$StinkingCloud,[switch]$GustWind,[switch]$Resistance,[switch]$Moonbeam,[switch]$Laughter,[switch]$Prayer,[switch]$Cordon,[switch]$Ensnaring,[switch]$LightningArrow,[switch]$Hadar,[switch]$Fear,[switch]$Calm,[switch]$Charm,[switch]$Enthrall,[switch]$Tentacles,[switch]$Hypnotic,[switch]$Protection,[switch]$Sanctuary)
+param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$HailThorns,[switch]$CallLightning,[switch]$SleetStorm,[switch]$SpiritGuardians,[switch]$StinkingCloud,[switch]$GustWind,[switch]$Resistance,[switch]$Moonbeam,[switch]$Laughter,[switch]$Prayer,[switch]$Cordon,[switch]$Ensnaring,[switch]$LightningArrow,[switch]$Hadar,[switch]$Fear,[switch]$Calm,[switch]$Charm,[switch]$Enthrall,[switch]$Tentacles,[switch]$Hypnotic,[switch]$Protection,[switch]$Sanctuary,[switch]$Friends)
 $ErrorActionPreference='Stop'
+if($Friends){$Sanctuary=$true}
 if($Sanctuary){$Protection=$true}
 if($Enthrall -or $Tentacles -or $Hypnotic -or $Protection){$Charm=$true}
 $mono="$UnityData/MonoBleedingEdge/bin/mono.exe";$csc="$UnityData/MonoBleedingEdge/lib/mono/4.5/csc.exe"
@@ -110,6 +111,11 @@ if($Tentacles){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,TENTACLES_RUNTIME';
 if($Hypnotic){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,HYPNOTIC_RUNTIME';$extra[1]='-main:HypnoticChecksMain';$extra+=@('Assets/Scripts/HypnoticPatternSpell.cs','Assets/Scripts/HypnoticPatternVision.cs','Assets/Scripts/HadarEffect.cs','Assets/Scripts/SleetStormEffect.cs','Tools/Tests/HypnoticRuntimeChecks.cs')}
 if($Protection){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,PROTECTION_RUNTIME';$extra[1]='-main:ProtectionChecksMain';$extra+=@('Assets/Scripts/EvilGoodProtectionEffect.cs','Assets/Scripts/EvilGoodProtectionSpell.cs','Tools/Tests/ProtectionRuntimeChecks.cs','Assets/Scripts/RangedSpellAttack.cs')}
 if($Sanctuary){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,PROTECTION_RUNTIME,SANCTUARY_RUNTIME';$extra[1]='-main:SanctuaryChecksMain';$extra+=@('Assets/Scripts/SanctuaryEffects.cs','Assets/Scripts/SanctuarySpell.cs','Assets/Scripts/SanctuaryTargeting.cs','Assets/Scripts/DirectSpell.cs','Assets/Scripts/MonsterSpellCatalog.cs','Assets/Scripts/MagicMissile.cs','Assets/Scripts/ScorchingRay.cs','Tools/Tests/SanctuaryRuntimeChecks.cs')}
+if($Friends){
+ $paid=$library.IndexOf('if(!embedded&&!(spell.Bonus?');$record=$library.IndexOf('friendsRepeated=BeginFriendsCast');$counter=$library.IndexOf('var interruption=new SpellInterruption();yield return TryInterruptSpell',$paid)
+ if($paid -lt 0 -or $record -le $paid -or $counter -le $record){throw 'Friends must record after action payment and before counterspell'}
+}
+if($Friends){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,PROTECTION_RUNTIME,SANCTUARY_RUNTIME,FRIENDS_RUNTIME';$extra[1]='-main:FriendsChecksMain';$extra+=@('Assets/Scripts/FriendsCastHistory.cs','Assets/Scripts/FriendsSpell.cs','Tools/Tests/FriendsRuntimeChecks.cs')}
 if($Calm){$extra=@('-define:CALM_RUNTIME','-main:CalmChecksMain','Assets/Scripts/CalmEmotionsEffect.cs','Assets/Scripts/CalmEmotionsSpell.cs','Assets/Scripts/FearEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/CalmRuntimeChecks.cs')}
 if($Fear){$extra=@('-define:FEAR_RUNTIME','-main:FearChecksMain','Assets/Scripts/FearEffect.cs','Assets/Scripts/FearRoute.cs','Assets/Scripts/FearSpell.cs','Assets/Scripts/CommandEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/FearRuntimeChecks.cs')}
 if($Hadar){$extra=@('-define:HADAR_RUNTIME','-main:HadarChecksMain','Assets/Scripts/HadarEffect.cs','Assets/Scripts/HadarSpell.cs','Assets/Scripts/VisionState.cs','Tools/Tests/HadarRuntimeChecks.cs')}

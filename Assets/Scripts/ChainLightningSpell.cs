@@ -24,7 +24,7 @@ public sealed partial class TrainingGame
     sealed class MappedSave {public bool Failed;}
     IEnumerator RollMappedSpellSave(int id,int ability,int dc,int sourceId,string title,MappedSave result)
     {
-        if(id!=0&&id!=-1){var unit=FindSummon(id);if(unit==null)yield break;var save=new SummonSave();yield return RollSummonSave(unit,ability,dc,map.Player,save,sourceId);result.Failed=save.Failed;yield break;}
+        NoteFriendsSave(0);if(id!=0&&id!=-1){var unit=FindSummon(id);if(unit==null)yield break;var save=new SummonSave();yield return RollSummonSave(unit,ability,dc,map.Player,save,sourceId);result.Failed=save.Failed;yield break;}
         bool player=id==0,automatic=(ability==0||ability==1)&&(player?combat.PlayerHp==0||combat.PlayerParalyzed:combat.MonsterHelpless);
         var roll=RollArmorSave(player,ability);int modifier=player?PlayerSavingThrowModifier(ability):MonsterSavingThrowModifier(ability);
         var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(player,automatic,adjustment,ability,ignoreCover:true);modifier+=adjustment.Value;

@@ -16,7 +16,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator RollSummonSave(SummonedUnit unit,int ability,int dc,Vector2Int center,SummonSave result,int? sourceId=null)
     {
-        if(unit.SleepStage==2&&(ability==0||ability==1)){result.Failed=true;yield break;}
+        NoteFriendsSave(sourceId??0);if(unit.SleepStage==2&&(ability==0||ability==1)){result.Failed=true;yield break;}
         int modifier=BondBonus(unit.Id)+SummonSaveModifier(unit,ability)+unit.Breathing.D20Penalty;
         if(ability==1)modifier+=sourceId.HasValue?map.CreatureCoverBonus(sourceId.Value,unit.Id):map.CreatureCoverFromPoint(center,unit.Id);
         var roll=RollSummonSavingThrow(unit,ability);

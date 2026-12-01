@@ -21,7 +21,7 @@ public sealed partial class TrainingGame
     IEnumerator ResolveEnfeeblement(bool player,int caster)
     {
         long dc=8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);
-        var roll=RollArmorSave(player,2);int modifier=player?PlayerSavingThrowModifier(2):MonsterSavingThrowModifier(2);
+        NoteFriendsSave(0);var roll=RollArmorSave(player,2);int modifier=player?PlayerSavingThrowModifier(2):MonsterSavingThrowModifier(2);
         var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(player,false,adjustment,2);modifier+=adjustment.Value;
         dice="衰弱射线 · "+(player?"玩家":"木桩")+"体质豁免";
         yield return PresentRoll(20,roll.Dice,roll.Value+" + "+modifier+" / DC "+dc);
@@ -33,7 +33,7 @@ public sealed partial class TrainingGame
     IEnumerator RepeatEnfeeblementSave(bool player)
     {
         if(!RayWeakened(player)||(player?combat.PlayerDead:combat.Hp==0))yield break;
-        var roll=RollArmorSave(player,2);int modifier=player?PlayerSavingThrowModifier(2):MonsterSavingThrowModifier(2);
+        NoteFriendsSave(0);var roll=RollArmorSave(player,2);int modifier=player?PlayerSavingThrowModifier(2):MonsterSavingThrowModifier(2);
         var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(player,false,adjustment,2);modifier+=adjustment.Value;
         dice="衰弱射线 · 回合末体质豁免";
         yield return PresentRoll(20,roll.Dice,roll.Value+" + "+modifier+" / DC "+enfeeblement.Dc);

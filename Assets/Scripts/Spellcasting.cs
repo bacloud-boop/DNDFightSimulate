@@ -87,7 +87,7 @@ public sealed partial class TrainingGame
         if(!hitsMonster&&!hitsPlayer&&summonTargets.Count==0){dice="酸液飞溅：无目标，已消耗动作。";history.Insert(0,dice);rolling=false;yield break;}
         for(int i=0;i<2;i++)if(hit[i]){
             string target=i==0?"木桩":"玩家";
-            var armorSave=RollArmorSave(i==1,1);int value=armorSave.Value,modifier=MonsterSavingThrowModifier(1);
+            NoteFriendsSave(0);var armorSave=RollArmorSave(i==1,1);int value=armorSave.Value,modifier=MonsterSavingThrowModifier(1);
             if(i==1)modifier=PlayerSavingThrowModifier(1);
             bool automaticFailure=i==0?combat.MonsterHelpless:combat.PlayerHp==0||combat.PlayerParalyzed;
             var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(i==1,automaticFailure,adjustment,1,spellCenter);modifier+=adjustment.Value;

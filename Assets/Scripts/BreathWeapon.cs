@@ -38,7 +38,7 @@ public sealed partial class TrainingGame
         =>RollMappedAbilitySave(target,caster,dc,failed,context,1);
     IEnumerator RollMappedAbilitySave(int target,int caster,long dc,HashSet<int> failed,string context,int ability,Vector2Int? effectOrigin=null,int effectOriginSpaces=1,bool avoidsFrightened=false,bool avoidsPoisoned=false,bool advantage=false,bool avoidsCharmed=false)
     {
-        advantage|=(avoidsCharmed||avoidsFrightened)&&EvilGoodOpposes(target,caster);
+        NoteFriendsSave(caster);advantage|=(avoidsCharmed||avoidsFrightened)&&EvilGoodOpposes(target,caster);
         bool automatic=false;long modifier;int value;int[] shown;
         if(target==0||target==-1){
             bool player=target==0;automatic=(ability==0||ability==1)&&(player?combat.PlayerHp==0||combat.PlayerParalyzed:combat.MonsterHelpless);
