@@ -84,8 +84,8 @@ public sealed partial class BattleMap
         }
         return false;
     }
-    public void RemoveSummon(int id){if(id==riderMountId)DismountRider();foreach(var unit in summons)if(unit.Id==id)unit.Dismiss();summons.RemoveAll(unit=>unit.Id==id);}
-    public void ClearSummons(){if(Riding)DismountRider();riderMountId=0;foreach(var unit in summons)unit.Dismiss();summons.Clear();}
+    public void RemoveSummon(int id){auxiliaryRecoverySpaces.Remove(id);recoverySizeIndices.Remove(id);if(id==riderMountId)DismountRider();foreach(var unit in summons)if(unit.Id==id)unit.Dismiss();summons.RemoveAll(unit=>unit.Id==id);}
+    public void ClearSummons(){if(Riding)DismountRider();riderMountId=0;foreach(var unit in summons){auxiliaryRecoverySpaces.Remove(unit.Id);recoverySizeIndices.Remove(unit.Id);unit.Dismiss();}summons.Clear();}
     // A pure target selector: null means no living candidate is currently in reach.
     // Callers may evaluate it again after movement; ties remain stable (player first).
     public int NearestEnemyInReach(bool playerAlive,int reachFeet)
