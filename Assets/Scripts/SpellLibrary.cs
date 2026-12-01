@@ -13,7 +13,15 @@ public sealed partial class TrainingGame
     int energyChoice=2;bool energyTargetWilling;
     static readonly int[] EnergyTypes={3,4,5,7,12};
     readonly HashSet<string> learnedUtilitySpells=new HashSet<string>();
-    static bool IsLearningOnly(string name) => name=="Comprehend Languages"||name=="Arcane Lock"||name=="Animal Messenger"||name=="Alarm"||name=="Goodberry"||name=="Find Familiar"||name=="Teleport"||name=="Plane Shift"||name=="Gate"||name=="Spider Climb"||name=="Control Water";
+    static bool IsLearningOnly(string name) => name=="Fly"||name=="Levitate"||name=="Feather Fall"||name=="Gaseous Form"||name=="Wind Walk"||name=="Comprehend Languages"||name=="Arcane Lock"||name=="Animal Messenger"||name=="Alarm"||name=="Goodberry"||name=="Find Familiar"||name=="Teleport"||name=="Plane Shift"||name=="Gate"||name=="Spider Climb"||name=="Control Water";
+    static string LearningScopeSummary(string name){string effect;switch(name){
+        case "Fly":effect="接触自愿目标，获得60尺飞行速度与悬浮，专注至多10分钟；每升环可多选1名目标，法术结束时仍在空中者可能坠落。";break;
+        case "Levitate":effect="60尺内可见生物或至多500磅的非固定物件可垂直升起至多20尺；不自愿生物体质豁免。维持专注并控制高度，结束时缓缓落地。";break;
+        case "Feather Fall":effect="坠落触发的反应，可影响60尺内至多5名坠落生物，使下降速度变为每回合60尺；持续期间落地不受坠落伤害。";break;
+        case "Gaseous Form":effect="接触自愿生物，使其连同装备变为雾状，只有10尺飞行移动并能悬浮，获得物理伤害抗性及多项行动限制；专注至多1小时。";break;
+        case "Wind Walk":effect="施法1分钟，使自己及30尺内至多10名自愿生物变为云雾，获得300尺飞行速度与悬浮；变回原形需要1分钟，效果持续8小时。";break;
+        default:return "仅开放学习，不能施放或带入预先生成的效果。";
+    }return effect+"\n飞行、高度与坠落按既定范围暂缓，本阶段仅开放学习，不生成战斗或战前效果。";}
     static bool AftermathLightSpell(string name)=>name==SanctuaryName||name==EvilGoodName||name==HypnoticName||name=="Animate Objects"||name=="Enthrall"||IsCharmSpell(name)||name=="Cordon of Arrows"||name=="Summon Beast"||name=="Prayer of Healing"||name=="Fire Shield"||name=="Flame Blade"||name=="Regenerate"||name=="Dragon’s Breath"||name=="Light"||name=="Dancing Lights"||name=="Feign Death"||name=="Water Walk"||name=="Freedom of Movement"||name=="Aura of Vitality"||name=="Beacon of Hope"||name=="Pass without Trace"||name=="Continual Flame"||name=="Produce Flame"||name=="Animate Dead";
     int directCastingClass=1,directSlotLevel=1;
     bool directTargetPlayer,directBothTargets;
@@ -61,7 +69,7 @@ public sealed partial class TrainingGame
             bool reactionSpell=spell.name=="Shield"||spell.name=="Counterspell"||spell.name=="Hellish Rebuke";
             string status=reactionSpell?"反应触发时选择施放":available?(spell.name=="Reincarnate"?"复生与新躯体已接入 · 部分种族特性待接入":spell.name=="Polymorph"?"战斗结算已接入 · 10种地面形态":"战斗结算已接入"):IsLearningOnly(spell.name)?((spell.name=="Alarm"?alarmLearned:learnedUtilitySpells.Contains(spell.name))?"已学习 · 战斗禁用":"可学习 · 战斗禁用"):"待接入";
             string text=(chinese==""?spell.name:chinese+" · "+spell.name)+"\n"+(spell.level==0?"戏法":spell.level+"环")+" · "+SchoolChinese(spell.school)+" · "+status;
-            string tooltip=spell.name=="Hellish Rebuke"?"炼狱叱喝｜Hellish Rebuke\n一环塑能 · 反应 · 声音、姿势\n受到60尺内可见生物的伤害后可消耗反应。伤害来源敏捷豁免，失败2d10火焰，成功减半；每升环+1d10。守护之链转移不触发。":spell.name=="Counterspell"?CounterspellRules.Summary:reactionSpell?"护盾术｜Shield\n一环防护 · 反应 · 声音、姿势\n被攻击命中或成为魔法飞弹目标时选择施放。AC+5，免疫魔法飞弹，至下一玩家回合开始。选择前隐藏命中骰值与总值。":direct!=null?direct.Summary:spell.name=="Acid Splash"?AcidSplash.Summary:spell.name=="Alarm"?AlarmSpell.Summary:spell.name+"\n施法时间："+spell.castingTime+"\n距离："+spell.range+"\n成分："+string.Join("、",spell.components)+"\n持续："+spell.duration+"\n"+(IsLearningOnly(spell.name)?"仅开放学习，不能施放或带入预先生成的效果。":"效果待接入。");
+            string tooltip=spell.name=="Hellish Rebuke"?"炼狱叱喝｜Hellish Rebuke\n一环塑能 · 反应 · 声音、姿势\n受到60尺内可见生物的伤害后可消耗反应。伤害来源敏捷豁免，失败2d10火焰，成功减半；每升环+1d10。守护之链转移不触发。":spell.name=="Counterspell"?CounterspellRules.Summary:reactionSpell?"护盾术｜Shield\n一环防护 · 反应 · 声音、姿势\n被攻击命中或成为魔法飞弹目标时选择施放。AC+5，免疫魔法飞弹，至下一玩家回合开始。选择前隐藏命中骰值与总值。":direct!=null?direct.Summary:spell.name=="Acid Splash"?AcidSplash.Summary:spell.name=="Alarm"?AlarmSpell.Summary:spell.name+"\n施法时间："+spell.castingTime+"\n距离："+spell.range+"\n成分："+string.Join("、",spell.components)+"\n持续："+spell.duration+"\n"+(IsLearningOnly(spell.name)?LearningScopeSummary(spell.name):"效果待接入。");
             bool previous=GUI.enabled;GUI.enabled=eligible&&(available||(IsLearningOnly(spell.name)&&!combat.BattleStarted));
             if(GUILayout.Button(new GUIContent(text,tooltip),new GUIStyle(button){fixedHeight=76,fontSize=17})){
                 if(IsLearningOnly(spell.name)){learnedUtilitySpells.Add(spell.name);if(spell.name=="Alarm")alarmLearned=true;}
