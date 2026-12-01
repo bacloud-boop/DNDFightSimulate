@@ -55,7 +55,7 @@ public sealed partial class TrainingGame
             bool disadvantage=EvilGoodAttackPenalty(unit.Id,targetId)||(targetId==-1&&MonsterDodgeAgainst(unit.Id))||unit.Poisoned!=null&&unit.Poisoned()||FearDisadvantage(unit.Id)||unit.Prone||unit.Restrained||!sees||UnderwaterCombatRules.Disadvantage(unit.Aquatic.Submerged,true,true,SummonSwimSpeed(unit),SummonDamageType(unit)==1);
             if(targetId==0)disadvantage|=senses.Blurred(worldRounds);
             var other=FindSummon(targetId);if(other!=null&&other.Dodging&&other.Speed>other.Breathing.SpeedPenalty&&targetSees)disadvantage=true;
-            int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0;
+            advantage|=Foresight(unit.Id);int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0;
             int value=second==0?first:advantage?Mathf.Max(first,second):Mathf.Min(first,second);
             int bonus=SummonAttackBonus(unit)+unit.Breathing.D20Penalty;
             int cover=targetAt.HasValue?map.CreatureCoverAt(unit.Id,targetId,new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):map.CreatureCoverBonus(unit.Id,targetId),armor=(targetId==0?combat.PlayerArmorClass:targetId==-1?combat.MonsterArmorClass:other.Armor)+cover;

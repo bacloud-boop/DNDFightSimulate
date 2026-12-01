@@ -10,6 +10,7 @@ public sealed partial class TrainingGame
     sealed class SummonSave {public bool Failed;}
     ArmorSaveRoll RollSummonSavingThrow(SummonedUnit unit,int ability,bool advantage=false,bool disadvantage=false)
     {
+        advantage|=Foresight(unit.Id);
         advantage|=ability==1&&unit.Dodging&&unit.EffectiveSpeed>0||ability==3&&BeaconHope(unit.Id);
         disadvantage|=ability==1&&unit.Restrained||Undead(unit)!=null&&Undead(unit).ArmorIndex>0&&(ability==0||ability==1);
         return RollSavingThrowDice(advantage,disadvantage);

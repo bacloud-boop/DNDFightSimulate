@@ -138,7 +138,7 @@ public sealed partial class TrainingGame
         bool advantage=Entangled(false)|(!PlayerPolymorphed&&fighter.ConsumeAdvantage(classes[0]))||FaerieAdvantage(-1,PlayerSeesMonster)||!MonsterSeesPlayer||combat.MonsterHelpless||(combat.MonsterProne&&map.DistanceFeet<=5);
         bool disadvantage=EvilGoodAttackPenalty(0,-1)|MonsterDodgeAgainst(0)|ResurrectionD20Disadvantage(true)|FearDisadvantage(true)|Entangled(true)|RayAttackDisadvantage(true,attack.Ability)||UnderwaterCombatRules.Disadvantage(map.PlayerAquatic.Submerged,true,true,PlayerSwimSpeed,attack.DamageType=="穿刺")||combat.PlayerPoisoned||combat.PlayerProne||!PlayerSeesMonster;bool rollHigh=advantage&&!disadvantage,rollLow=disadvantage&&!advantage;
         advantage=combat.ConsumeGuidingLight(false)||advantage;rollHigh=advantage&&!disadvantage;rollLow=disadvantage&&!advantage;
-        int first=UnityEngine.Random.Range(1,21),second=rollHigh||rollLow?UnityEngine.Random.Range(1,21):0;
+        advantage|=Foresight(0);rollHigh=advantage&&!disadvantage;rollLow=disadvantage&&!advantage;int first=UnityEngine.Random.Range(1,21),second=rollHigh||rollLow?UnityEngine.Random.Range(1,21):0;
         int value=rollHigh?Math.Max(first,second):rollLow?Math.Min(first,second):first;
         BreakOrdinaryInvisibility(true,"进行攻击检定");
         dice=attack.Chinese+" · "+attack.AttackName+(opportunity?"借机攻击":"");

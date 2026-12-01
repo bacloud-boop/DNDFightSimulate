@@ -13,6 +13,6 @@ public sealed partial class TrainingGame
         if(actor==BattleMap.RescueId)return AcidSplash.Modifier(rescueCarrier.Ability(3))+(long)rescueCarrier.SkillTier(12)*rescueCarrier.ProficiencyBonus+rescueCarrier.RevivalPenalty+rescueCarrier.Breathing.D20Penalty;
         var unit=FindSummon(actor);return unit==null?0:AcidSplash.Modifier(SummonAbility(unit,3))+(long)unit.Breathing.D20Penalty;
     }
-    long PassivePerception(int actor,bool advantage=false,bool disadvantage=false)=>enthrall.Passive(actor,PerceptionBaseBonus(actor),advantage,disadvantage,worldRounds);
+    long PassivePerception(int actor,bool advantage=false,bool disadvantage=false)=>enthrall.Passive(actor,PerceptionBaseBonus(actor),advantage||Foresight(actor),disadvantage,worldRounds);
     void DrawPerceptionScores(){GUILayout.Label("被动察觉 · 固定部分（普通／优势／劣势）",heading);foreach(int actor in BreathActors())GUILayout.Label(TransitActorName(actor)+"："+PassivePerception(actor)+" / "+PassivePerception(actor,true)+" / "+PassivePerception(actor,false,true)+EnthrallStatus(actor),small);GUILayout.Label("10＋察觉固定加值，再按情境优势／劣势±5；同时存在时抵消。数值含注目术，当前探索结果沿用手动DC核对；视听条件、指定目标及需掷骰的临时加值按实际检定处理。",small);}
 }

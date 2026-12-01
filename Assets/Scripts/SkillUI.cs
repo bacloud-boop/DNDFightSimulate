@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -107,7 +107,7 @@ public sealed partial class TrainingGame
         modifier+=enthrall.CheckPenalty(0,ability,skill,worldRounds);
         int traceBonus=passTrace.CheckBonus(0,ability,skill,BeaconHopeTarget(0),worldRounds);modifier+=traceBonus;
         if(traceBonus>0)history.Insert(0,"无踪步：本次敏捷（隐匿）检定 +10。");
-        bool advantage=(!webEscape&&checkSocial&&CharmSocialAdvantage(checkSocialTarget))||SizeStrengthAdvantage(true,ability)||checkBuff.Advantage(true,ability,worldRounds)||!webEscape&&checkCircumstance==1||(skill>=0&&tier>0&&toolProf)||(!webEscape&&checkTracking&&skill>=0&&(skill==12||skill==13)&&mark.Active&&!mark.Hex);
+        bool advantage=Foresight(0)||(!webEscape&&checkSocial&&CharmSocialAdvantage(checkSocialTarget))||SizeStrengthAdvantage(true,ability)||checkBuff.Advantage(true,ability,worldRounds)||!webEscape&&checkCircumstance==1||(skill>=0&&tier>0&&toolProf)||(!webEscape&&checkTracking&&skill>=0&&(skill==12||skill==13)&&mark.Active&&!mark.Hex);
         bool disadvantage=HeatDisadvantage(0)||ResurrectionD20Disadvantage(true)||FearDisadvantage(true)||SizeStrengthDisadvantage(true,ability)||RayStrengthDisadvantage(true,ability)||ArmorD20Disadvantage(true,ability)||(skill==3&&playerArmor.StealthPenalty(PlayerArmorMelded))||combat.PlayerPoisoned||(skill==12&&checkVisual&&Visibility(true,false)==1)||!webEscape&&checkCircumstance==2||mark.CheckDisadvantage(true,ability),two=advantage!=disadvantage;
         int first=UnityEngine.Random.Range(1,21),second=two?UnityEngine.Random.Range(1,21):0;
         int raw=SkillCheckRules.SelectDie(first,second,advantage,disadvantage),effective=SkillCheckRules.EffectiveDie(raw,!PlayerPolymorphed&&classes[7]>=7,effectiveTier>0||beastProficient?1:0);

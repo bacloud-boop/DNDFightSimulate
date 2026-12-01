@@ -26,6 +26,9 @@ public sealed partial class TrainingGame
  int VisibilityBetween(bool player,double x,double y,int n,double tx,double ty,int m,bool invisible=false)=>!visible||calmBlind||invisible?2:vision.Quality(x*5,y*5,tx*5,ty*5,0,worldRounds);
  bool SpiritSeesAt(Unit unit,int target,double x,double y,double tx,double ty,int n)=>visible&&!calmBlind;
  void EndConcentration(string reason){
+#if FORESIGHT_RUNTIME
+ foresightChannel=null;
+#endif
 #if ENTHRALL_RUNTIME
  EndEnthrall();
 #endif

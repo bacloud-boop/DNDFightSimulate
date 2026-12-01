@@ -1,5 +1,6 @@
-param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$HailThorns,[switch]$CallLightning,[switch]$SleetStorm,[switch]$SpiritGuardians,[switch]$StinkingCloud,[switch]$GustWind,[switch]$Resistance,[switch]$Moonbeam,[switch]$Laughter,[switch]$Prayer,[switch]$Cordon,[switch]$Ensnaring,[switch]$LightningArrow,[switch]$Hadar,[switch]$Fear,[switch]$Calm,[switch]$Charm,[switch]$Enthrall,[switch]$Tentacles,[switch]$Hypnotic,[switch]$Protection,[switch]$Sanctuary,[switch]$Friends,[switch]$Duel)
+param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$HailThorns,[switch]$CallLightning,[switch]$SleetStorm,[switch]$SpiritGuardians,[switch]$StinkingCloud,[switch]$GustWind,[switch]$Resistance,[switch]$Moonbeam,[switch]$Laughter,[switch]$Prayer,[switch]$Cordon,[switch]$Ensnaring,[switch]$LightningArrow,[switch]$Hadar,[switch]$Fear,[switch]$Calm,[switch]$Charm,[switch]$Enthrall,[switch]$Tentacles,[switch]$Hypnotic,[switch]$Protection,[switch]$Sanctuary,[switch]$Friends,[switch]$Duel,[switch]$Foresight)
 $ErrorActionPreference='Stop'
+if($Foresight){$Friends=$true}
 if($Duel){$Friends=$true}
 if($Friends){$Sanctuary=$true}
 if($Sanctuary){$Protection=$true}
@@ -87,6 +88,16 @@ if($Hypnotic){
  $a=$wake.IndexOf(' bool CanWakeHypnotic(');$b=$wake.IndexOf(' void DrawHypnoticWakeChoices(',$a)
  $adapter+=$wake.Substring($a,$b-$a)
 }
+if($Foresight){
+ $src=Get-Content Assets/Scripts/SummonSpellEffects.cs -Raw -Encoding utf8
+ $a=$src.IndexOf('    ArmorSaveRoll RollSummonSavingThrow(');$b=$src.IndexOf('    IEnumerator RollSummonSave(',$a)
+ $adapter+=$src.Substring($a,$b-$a).Replace('SummonedUnit','Unit')
+ $src=Get-Content Assets/Scripts/WebSpell.cs -Raw -Encoding utf8
+ $a=$src.IndexOf('    ArmorSaveRoll RollRescueSave(');$b=$src.IndexOf('    void InitializeWeb(',$a)
+ $adapter+=$src.Substring($a,$b-$a)
+ $src=Get-Content Assets/Scripts/SpellLibrary.cs -Raw -Encoding utf8
+ if($src.IndexOf('if(spell.Name==ForesightName)foresight.Clear();') -lt $src.IndexOf('if(!embedded&&!(spell.Bonus?') -or $src.IndexOf('if(spell.Name==ForesightName)foresight.Clear();') -gt $src.IndexOf('var interruption=new SpellInterruption();')){throw 'Foresight recast must end prior effect after payment before counterspell'}
+}
 $adapter+='}'
 $file=Join-Path $env:TEMP 'DNDFight_ConjureAnimalsProductionAdapters.cs'
 Set-Content -LiteralPath $file -Encoding utf8 -Value ($geometry+$adapter.Replace('using System;using System.Collections;using System.Collections.Generic;using UnityEngine;',''))
@@ -118,6 +129,7 @@ if($Friends){
 }
 if($Friends){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,PROTECTION_RUNTIME,SANCTUARY_RUNTIME,FRIENDS_RUNTIME';$extra[1]='-main:FriendsChecksMain';$extra+=@('Assets/Scripts/FriendsCastHistory.cs','Assets/Scripts/FriendsSpell.cs','Tools/Tests/FriendsRuntimeChecks.cs')}
 if($Duel){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,PROTECTION_RUNTIME,SANCTUARY_RUNTIME,FRIENDS_RUNTIME,DUEL_RUNTIME';$extra[1]='-main:DuelChecksMain';$extra+=@('Assets/Scripts/CompelledDuelEffect.cs','Assets/Scripts/CompelledDuelSpell.cs','Assets/Scripts/DuelSpellTargets.cs','Tools/Tests/DuelRuntimeChecks.cs','Assets/Scripts/FireStormRules.cs')}
+if($Foresight){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,PROTECTION_RUNTIME,SANCTUARY_RUNTIME,FRIENDS_RUNTIME,FORESIGHT_RUNTIME';$extra[1]='-main:ForesightChecksMain';$extra+=@('Assets/Scripts/ForesightEffect.cs','Assets/Scripts/ForesightSpell.cs','Assets/Scripts/AnimateDeadControl.cs','Tools/Tests/ForesightRuntimeChecks.cs')}
 if($Calm){$extra=@('-define:CALM_RUNTIME','-main:CalmChecksMain','Assets/Scripts/CalmEmotionsEffect.cs','Assets/Scripts/CalmEmotionsSpell.cs','Assets/Scripts/FearEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/CalmRuntimeChecks.cs')}
 if($Fear){$extra=@('-define:FEAR_RUNTIME','-main:FearChecksMain','Assets/Scripts/FearEffect.cs','Assets/Scripts/FearRoute.cs','Assets/Scripts/FearSpell.cs','Assets/Scripts/CommandEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/FearRuntimeChecks.cs')}
 if($Hadar){$extra=@('-define:HADAR_RUNTIME','-main:HadarChecksMain','Assets/Scripts/HadarEffect.cs','Assets/Scripts/HadarSpell.cs','Assets/Scripts/VisionState.cs','Tools/Tests/HadarRuntimeChecks.cs')}

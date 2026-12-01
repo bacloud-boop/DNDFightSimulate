@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
-bool wardHostBlocks;void NoteFriendsSave(int source){}
+bool Foresight(int actor)=>false;bool wardHostBlocks;void NoteFriendsSave(int source){}
 #if !SANCTUARY_ORB_RUNTIME
  sealed class SanctuaryPlan {public readonly List<int> Targets;public bool Accepted;public SanctuaryPlan(int id,string scope=""){Targets=new List<int>{id};}}
  IEnumerator CheckSanctuary(int source,SanctuaryPlan plan,Func<int,int,bool> legal,bool automatic=false,bool redirect=true,bool separateAttacks=false){plan.Accepted=!wardHostBlocks;yield break;}

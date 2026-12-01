@@ -73,7 +73,7 @@ public sealed partial class TrainingGame
             int type=weapon==null?0:weapon.Type,normal=definition==null?reach:definition.ReachFeet;
             disadvantage|=UnderwaterCombatRules.Disadvantage(unit.Aquatic.Submerged,true,melee,SummonSwimSpeed(unit),type==1);
             if(target==0)disadvantage|=senses.Blurred(worldRounds);if(other!=null)disadvantage|=other.Dodging&&other.EffectiveSpeed>0&&targetSees;
-            int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
+            advantage|=Foresight(unit.Id);int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
             int modifier=weapon==null?AcidSplash.Modifier(f.Rules.Ability(0)):UndeadWeaponModifier(f),bonus=2+modifier+unit.Breathing.D20Penalty+EnchantedWeaponAttack(weapon==null?0:weapon.Object.Id);
             int cover=targetAt.HasValue?map.CreatureCoverAt(unit.Id,target,new CreatureCover.Body(unit.X,unit.Y,1),targetAt.Value):map.CreatureCoverBonus(unit.Id,target),armor=(target==0?combat.PlayerArmorClass:target==-1?combat.MonsterArmorClass:other.Armor)+cover;
             mirrorIntercepted=false;if(target==0&&value!=1&&(value==20||(long)value+bonus>=armor)){yield return ResolvePlayerHitDefense(value,(long)value+bonus,sees,false,cover);armor=combat.PlayerArmorClass+cover;}

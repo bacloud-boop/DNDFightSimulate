@@ -24,6 +24,7 @@ public sealed partial class TrainingGame
   if(IsCharmSpell(name))return charmTargets.Contains(actor);
   if(name=="Sanctuary")return sanctuaryTarget==actor;
   if(name=="Friends")return friendsTarget==actor;
+  if(name=="Foresight")return foresightTarget==actor;
   if(name=="Compelled Duel")return duelTarget==actor;
   if(name=="Protection from Evil and Good")return evilGoodTarget==actor;
   if(name=="Command")return commandTargets.Contains(actor);

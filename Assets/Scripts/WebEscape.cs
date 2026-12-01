@@ -23,7 +23,7 @@ public sealed partial class TrainingGame
         bool busy=rolling;string saved=panel;rolling=true;panel="";
         try{
             long modifier=AcidSplash.Modifier(rescueCarrier.Strength)+(long)rescueCarrier.SkillTier(0)*rescueCarrier.ProficiencyBonus+rescueCarrier.RevivalPenalty;
-            int raw=Random.Range(1,21);yield return PresentRoll(20,new[]{raw},"救援者挣脱蛛网 · 力量（运动）："+raw+" + "+modifier+" / DC "+web.Dc);
+            var roll=RollSavingThrowDice(Foresight(BattleMap.RescueId),false);int raw=roll.Value;yield return PresentRoll(20,roll.Dice,"救援者挣脱蛛网 · 力量（运动）："+raw+" + "+modifier+" / DC "+web.Dc);
             if(raw+modifier>=web.Dc){web.Release(BattleMap.RescueId);SyncTimedBuffs();history.Insert(0,"救援者挣脱蛛网，消耗1动作；已用移动力不返还。");}else history.Insert(0,"救援者未挣脱蛛网，消耗1动作。");
         }finally{rolling=busy;panel=saved;}
     }

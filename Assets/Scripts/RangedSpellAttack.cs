@@ -27,7 +27,7 @@ public sealed partial class TrainingGame
             disadvantage|=combat.PlayerCanAct&&PlayerSeesMonster&&map.DistanceFeet<=5;
             foreach(var ally in map.SceneSummons)if(ally.Alive&&ally.ControllerReady&&!ally.FeignDeath&&ally.SleepStage==0&&BattleMap.BodyDistance(origin,n,new Vector2Int(ally.X,ally.Y),ally.Spaces)<=5&&SpiritSees(ally,source,origin,n))disadvantage=true;
         }
-        NoteSanctuaryAttack(source,target);int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
+        advantage|=Foresight(source);NoteSanctuaryAttack(source,target);int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
         int bless=(playerSource?combat.PlayerBlessed:combat.MonsterBlessed)?UnityEngine.Random.Range(1,5):0,bane=(playerSource?combat.PlayerBaned:combat.MonsterBaned)?UnityEngine.Random.Range(1,5):0,ward=player&&combat.PlayerBladeWard?UnityEngine.Random.Range(1,5):0;
         long bonus=(playerSource?(long)classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)])+PlayerAquaticD20Penalty:MonsterSpellSequence.AttackBonus(combat.MonsterProficiencyBonus,EffectiveMonsterAbility(monsterSpells.Ability))+combat.MonsterRevivalPenalty+monsterBreathing.D20Penalty)+bless-bane-ward;
         // Conditions keyed to the attacker (Prone and helpless criticals) still use

@@ -54,6 +54,9 @@ public sealed partial class TrainingGame
  if(map.RescuePosition.HasValue&&!rescueCarrier.Dead)yield return BattleMap.RescueId;
 #endif
  yield return 0;if(combat.Hp>0)yield return -1;foreach(var u in map.Units)if(u.Alive)yield return u.Id;}
+#if !FORESIGHT_RUNTIME
+ bool Foresight(int actor)=>false;bool ForesightAttackPenalty(int source,int target)=>false;int foresightTarget;
+#endif
 #if !DUEL_RUNTIME
  bool DuelAttackPenalty(int source,int target)=>false;void NoteDuelAttack(int source,int? target){}void NoteDuelDamage(int? source,int amount,int? target){}void NoteDuelSpellTargets(IEnumerable<int> targets){}void NoteDuelSpellTarget(int target){}void NoteDuelCircle(Vector2Int center,int n,int radius){}
 #endif
@@ -141,7 +144,11 @@ public sealed partial class TrainingGame
 #endif
  return RollD20Test(player,advantage:advantage||avoidsOrEndsPoisoned&&combat.HasPoisonConditionSaveAdvantage(player),ability:ability); }
  int PlayerSavingThrowModifier(int a)=>2;int MonsterSavingThrowModifier(int a)=>0;int BondBonus(int actor)=>0;int SummonSaveModifier(Unit unit,int a)=>0;
+
+#if !FORESIGHT_RUNTIME
  ArmorSaveRoll RollRescueSave(int a,bool advantage=false)=>RollSavingThrowDice(advantage,false);ArmorSaveRoll RollSummonSavingThrow(Unit u,int a,bool advantage=false)=>RollSavingThrowDice(advantage,false);
+
+#endif
  IEnumerator ApplySaveAdjustments(bool player,bool automatic,SaveAdjustment result,int ability=-1,bool ignoreCover=false){yield break;}
  IEnumerator ChooseStartStatusOrder(){startStatusFirst=true;yield break;}IEnumerator ResolveStartStatus(){var entry=startStatuses[0];startStatuses.RemoveAt(0);
 #if TENTACLES_RUNTIME

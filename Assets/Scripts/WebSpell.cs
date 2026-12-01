@@ -12,6 +12,7 @@ public sealed partial class TrainingGame
     bool RescueCharmSaveAdvantage(int ability,bool charm)=>charm&&rescueCarrier.Species.SaveAdvantage(ability,charm:true);
     ArmorSaveRoll RollRescueSave(int ability,bool advantage=false,bool disadvantage=false)
     {
+        advantage|=Foresight(BattleMap.RescueId);
         advantage|=ability==3&&BeaconHope(BattleMap.RescueId);
         disadvantage|=ability==1&&rescueCarrier.Restrained;
         return RollSavingThrowDice(advantage,disadvantage);

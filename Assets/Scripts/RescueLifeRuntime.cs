@@ -13,7 +13,7 @@ public sealed partial class TrainingGame
         if(!map.RescuePosition.HasValue||!rescueCarrier.NeedsDeathSave)yield break;
         string saved=panel;panel="";bool busy=rolling;rolling=true;
         try{
-            var roll=RollSavingThrowDice(BeaconHope(BattleMap.RescueId),false);int die=roll.Value;
+            var roll=RollSavingThrowDice(BeaconHope(BattleMap.RescueId)||Foresight(BattleMap.RescueId),false);int die=roll.Value;
             yield return PresentRoll(20,roll.Dice,"救援者死亡豁免 · D20 "+die+"，调整 "+(rescueCarrier.RevivalPenalty+rescueCarrier.Breathing.D20Penalty+BondBonus(BattleMap.RescueId)));
             rescueCarrier.ResolveDeathSave(die,worldRounds,BondBonus(BattleMap.RescueId));rescueCarrier.ObserveLife(worldRounds);ReconcileFallenRescue();
             history.Insert(0,"救援者："+rescueCarrier.LifeLabel+"，死亡豁免成功 "+rescueCarrier.DeathSuccesses+" / 3，失败 "+rescueCarrier.DeathFailures+" / 3。");
@@ -38,7 +38,7 @@ public sealed partial class TrainingGame
     }
     void DrawRescueLifeControls()
     {
-        DrawMissingBodyChoices();DrawHypnoticWakeChoices(BattleMap.RescueId);DrawRescueWebEscape();GUILayout.Label("生命状态："+rescueCarrier.LifeLabel+(PassTraceBenefit(BattleMap.RescueId)?" · 无踪步":"")+(BeaconHope(BattleMap.RescueId)?" · 希望信标":"")+(MovementFreedom(BattleMap.RescueId)?" · 行动自如":"")+DuelStatus(BattleMap.RescueId)+SanctuaryStatus(BattleMap.RescueId)+EvilGoodStatus(BattleMap.RescueId)+HypnoticStatus(BattleMap.RescueId)+EnthrallStatus(BattleMap.RescueId)+CharmStatus(BattleMap.RescueId)+CalmStatus(BattleMap.RescueId)+" · AC "+rescueCarrier.ArmorClass+" · 临时生命 "+rescueCarrier.TemporaryHp+(ActorBlinded(BattleMap.RescueId)?" · 目盲":"")+(rescueCarrier.Restrained?" · 魔法束缚":""),small);
+        DrawMissingBodyChoices();DrawHypnoticWakeChoices(BattleMap.RescueId);DrawRescueWebEscape();GUILayout.Label("生命状态："+rescueCarrier.LifeLabel+(PassTraceBenefit(BattleMap.RescueId)?" · 无踪步":"")+(BeaconHope(BattleMap.RescueId)?" · 希望信标":"")+(MovementFreedom(BattleMap.RescueId)?" · 行动自如":"")+ForesightStatus(BattleMap.RescueId)+DuelStatus(BattleMap.RescueId)+SanctuaryStatus(BattleMap.RescueId)+EvilGoodStatus(BattleMap.RescueId)+HypnoticStatus(BattleMap.RescueId)+EnthrallStatus(BattleMap.RescueId)+CharmStatus(BattleMap.RescueId)+CalmStatus(BattleMap.RescueId)+" · AC "+rescueCarrier.ArmorClass+" · 临时生命 "+rescueCarrier.TemporaryHp+(ActorBlinded(BattleMap.RescueId)?" · 目盲":"")+(rescueCarrier.Restrained?" · 魔法束缚":""),small);
         DrawRescueBreathingStatus();
         if(rescueCarrier.NeedsDeathSave)GUILayout.Label("每推进6秒进行一次死亡豁免。",small);
         DrawExternalCasterRest();
