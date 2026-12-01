@@ -21,7 +21,7 @@ public sealed partial class TrainingGame
         hailChoice=0;hailPromptPending=true;try{while(hailChoice==0)yield return null;}finally{hailPromptPending=false;}
         if(hailChoice!=1||!HailReady||!combat.TryUseBonusAction())yield break;
         Vector2Int origin;int spaces;string name;if(!HealingHandsTarget(target,out origin,out spaces,out name))yield break;
-        int slot=hailSlot;bool before=hailBefore;spellCastSequence++;PlayerCastWhileSubmerged("Hail of Thorns");
+        int slot=hailSlot;bool before=hailBefore;spellCastSequence++;NoteDuelCircle(origin,spaces,5);PlayerCastWhileSubmerged("Hail of Thorns");
         var stopped=new SpellInterruption();yield return TryInterruptSpell(true,"Hail of Thorns",stopped);
         if(stopped.Cancelled){history.Insert(0,"荆棘之雨被反制，附赠动作已消耗，原武器命中继续。");yield break;}
         result.Slot=slot;result.Dc=8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(2)]);result.Origin=origin;result.Spaces=spaces;result.Before=before;

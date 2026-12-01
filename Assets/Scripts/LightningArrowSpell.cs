@@ -29,7 +29,7 @@ public sealed partial class TrainingGame
             if((actor==0||actor==-1)&&map.IsContained(actor==0))continue;
             if(BattleMap.BodyDistance(origin,spaces,p,n)<=10)targets.Add(actor);
         }
-        spellCastSequence++;PlayerCastWhileSubmerged(LightningArrowName);
+        spellCastSequence++;NoteDuelSpellTarget(target);NoteDuelCircle(origin,spaces,10);PlayerCastWhileSubmerged(LightningArrowName);
         var stopped=new SpellInterruption();yield return TryInterruptSpell(true,LightningArrowName,stopped);
         if(stopped.Cancelled){history.Insert(0,"闪电箭矢被反制，附赠动作已消耗，保留原武器攻击结果。");yield break;}
         var sanctuary=new SanctuaryPlan(target,"本次闪电箭矢");yield return PrepareSanctuary(0,sanctuary,int.MaxValue,redirect:false);if(!sanctuary.Accepted)yield break;

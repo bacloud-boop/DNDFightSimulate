@@ -21,7 +21,7 @@ public sealed partial class TrainingGame
         thunderwaveIncludeSelf=GUILayout.Toggle(thunderwaveIncludeSelf,"将源点自身纳入范围",label);
         GUILayout.Label("15尺立方（3×3格）\n目标："+(monster?"木桩":"无木桩")+(thunderwaveIncludeSelf?"、玩家":"")+"\n体质豁免；失败推离10尺。",small);
         bool previous=GUI.enabled;GUI.enabled=!rolling&&CharmSafeTargets(0,thunderwaveIncludeSelf?new[]{0,-1}:monster?new[]{-1}:new int[0])&&combat.MagicActionAvailable&&CanCastInCurrentForm&&ArmorSpellAllowed("Thunderwave");
-        if(GUILayout.Button("确认施法",button)){var origin=map.Player;int originSpaces=map.PlayerSpaces;int dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(thunderCaster)]);if(SpellVoiceAllowed(true,"Thunderwave")&&combat.TryUseMagicAction()){PlayerCastWhileSubmerged("Thunderwave");spellTargeting=false;thunderwaveTargeting=false;StartCoroutine(ResolveThunderwave(monster,thunderwaveIncludeSelf,dc,thunderSlot,origin,originSpaces));}}
+        if(GUILayout.Button("确认施法",button)){var origin=map.Player;int originSpaces=map.PlayerSpaces;int dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(thunderCaster)]);if(SpellVoiceAllowed(true,"Thunderwave")&&combat.TryUseMagicAction()){if(monster)NoteDuelSpellTarget(-1);PlayerCastWhileSubmerged("Thunderwave");spellTargeting=false;thunderwaveTargeting=false;StartCoroutine(ResolveThunderwave(monster,thunderwaveIncludeSelf,dc,thunderSlot,origin,originSpaces));}}
         GUI.enabled=previous;if(GUILayout.Button("取消",button)){spellTargeting=false;thunderwaveTargeting=false;}
         GUILayout.EndArea();
     }

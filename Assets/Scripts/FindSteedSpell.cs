@@ -84,7 +84,7 @@ public sealed partial class TrainingGame
         int cost=map.PlayerSpeed/2;
         if(!map.Riding){GUI.enabled=GUI.enabled&&RidingState.SizeAllowed(EffectiveCreatureSize(true),steed.Size)&&map.CanMountSummon(steed.Id)&&map.PlayerSpeed>0&&map.MovementRemaining>=cost&&RiderWeight()>=0&&CarryingRules.CanCarryOunces(18,steed.Size,0,RiderWeight());
             if(GUILayout.Button("上马 · "+cost+"尺玩家移动力",button)&&map.SpendPlayerMovement(cost)){map.MountSummon(steed.Id);combat.MarkBattleStarted();RefreshSteed();}}
-        else {Vector2Int cell;GUI.enabled=GUI.enabled&&map.MovementRemaining>=cost&&map.FindDismount(map.RiderBodySpaces,out cell)&&FearAllowsMovement(0,cell);
+        else {Vector2Int cell;GUI.enabled=GUI.enabled&&map.MovementRemaining>=cost&&map.FindDismount(map.RiderBodySpaces,out cell)&&FearAllowsMovement(0,cell)&&DuelMoveAllowed(0,cell);
             if(GUILayout.Button("下马 · "+cost+"尺玩家移动力",button)&&map.DismountRider()){map.SpendPlayerMovement(cost);combat.MarkBattleStarted();}}
         GUI.enabled=enabled;
     }

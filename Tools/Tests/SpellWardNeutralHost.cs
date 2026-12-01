@@ -11,10 +11,10 @@ bool wardHostBlocks;void NoteFriendsSave(int source){}
  IEnumerator CheckSanctuary(int source,SanctuaryPlan plan,Func<int,int,bool> legal,bool automatic=false,bool redirect=true,bool separateAttacks=false){plan.Accepted=!wardHostBlocks;yield break;}
 #endif
  IEnumerator PrepareSanctuary(int source,SanctuaryPlan plan,int range,bool sight=false,bool primary=false,bool automatic=false,bool redirect=true,Vector2Int? origin=null,int originSpaces=1,bool separateAttacks=false)=>CheckSanctuary(source,plan,(id,index)=>true,automatic,redirect);
- void NoteSanctuaryAttack(int source){
+ void NoteSanctuaryAttack(int source,int? target=null){
 #if SANCTUARY_ORB_RUNTIME
  sanctuaryEffects.End(source);
 #endif
  }
- bool EvilGoodAttackPenalty(int source,int target)=>false;
+ bool EvilGoodAttackPenalty(int source,int target)=>false;void NoteDuelSpellTargets(IEnumerable<int> targets){}void NoteDuelSpellTarget(int target){}
 }

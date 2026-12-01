@@ -34,6 +34,9 @@ public sealed partial class TrainingGame
  EndBlackTentacles();
 #endif
 
+#if DUEL_RUNTIME
+ EndDuel();
+#endif
 #if FRIENDS_RUNTIME
  EndFriends();
 #endif

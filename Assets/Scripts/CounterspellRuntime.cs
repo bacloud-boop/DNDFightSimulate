@@ -30,7 +30,7 @@ public sealed partial class TrainingGame
             counterspellPending=false;if(counterspellDecision!=1)yield break;
         }
         if(!combat.TryUseReaction(counterPlayer))yield break;
-        long dc=counterPlayer?8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(counterspellClass)]):MonsterSpellDc;
+        if(counterPlayer)NoteDuelSpellTarget(-1);long dc=counterPlayer?8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(counterspellClass)]):MonsterSpellDc;
         history.Insert(0,(counterPlayer?"玩家":"木桩")+"消耗反应施放法术反制。");
         // Counterspell is itself a spell. Spent reactions naturally bound the chain.
         var reply=new SpellInterruption();yield return TryInterruptSpell(counterPlayer,"Counterspell",reply);

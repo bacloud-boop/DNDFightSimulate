@@ -61,7 +61,7 @@ public sealed partial class TrainingGame
         if(!opportunity&&!bonusAttack&&definition!=null&&definition.HasLight){f.LastLightKey=definition.InventoryKey;f.LightRound=combat.Round;}
         bool busy=summonActing;summonActing=true;
         try{
-            var sanctuary=new SanctuaryPlan(target,"本次亡灵攻击");yield return CheckSanctuary(unit.Id,sanctuary,(id,index)=>id!=unit.Id&&(opportunity?id==target:SanctuaryLegal(unit.Id,id,reach)),redirect:!opportunity);if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];if(!SummonTarget(target,out cell,out spaces,out name))yield break;distance=targetAt.HasValue?distance:BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces);NoteSanctuaryAttack(unit.Id);
+            var sanctuary=new SanctuaryPlan(target,"本次亡灵攻击");yield return CheckSanctuary(unit.Id,sanctuary,(id,index)=>id!=unit.Id&&(opportunity?id==target:SanctuaryLegal(unit.Id,id,reach)),redirect:!opportunity);if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];if(!SummonTarget(target,out cell,out spaces,out name))yield break;distance=targetAt.HasValue?distance:BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces);NoteSanctuaryAttack(unit.Id,target);
             bool sees=targetAt.HasValue?SpiritSeesAt(unit,target,unit.X,unit.Y,targetAt.Value.X,targetAt.Value.Y,spaces):SpiritSees(unit,target,cell,spaces),targetSees=TargetSeesSpirit(target,unit);
             if(targetAt.HasValue&&target==-1)targetSees=VisibilityBetween(false,targetAt.Value.X,targetAt.Value.Y,spaces,unit.X,unit.Y,unit.Spaces)<2;
             var other=FindSummon(target);bool helpless=target==0?combat.PlayerHp==0||combat.PlayerParalyzed:target==-1?combat.MonsterHelpless:other!=null&&other.SleepStage==2;

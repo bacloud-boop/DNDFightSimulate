@@ -1,5 +1,6 @@
-param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$HailThorns,[switch]$CallLightning,[switch]$SleetStorm,[switch]$SpiritGuardians,[switch]$StinkingCloud,[switch]$GustWind,[switch]$Resistance,[switch]$Moonbeam,[switch]$Laughter,[switch]$Prayer,[switch]$Cordon,[switch]$Ensnaring,[switch]$LightningArrow,[switch]$Hadar,[switch]$Fear,[switch]$Calm,[switch]$Charm,[switch]$Enthrall,[switch]$Tentacles,[switch]$Hypnotic,[switch]$Protection,[switch]$Sanctuary,[switch]$Friends)
+param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$HailThorns,[switch]$CallLightning,[switch]$SleetStorm,[switch]$SpiritGuardians,[switch]$StinkingCloud,[switch]$GustWind,[switch]$Resistance,[switch]$Moonbeam,[switch]$Laughter,[switch]$Prayer,[switch]$Cordon,[switch]$Ensnaring,[switch]$LightningArrow,[switch]$Hadar,[switch]$Fear,[switch]$Calm,[switch]$Charm,[switch]$Enthrall,[switch]$Tentacles,[switch]$Hypnotic,[switch]$Protection,[switch]$Sanctuary,[switch]$Friends,[switch]$Duel)
 $ErrorActionPreference='Stop'
+if($Duel){$Friends=$true}
 if($Friends){$Sanctuary=$true}
 if($Sanctuary){$Protection=$true}
 if($Enthrall -or $Tentacles -or $Hypnotic -or $Protection){$Charm=$true}
@@ -116,6 +117,7 @@ if($Friends){
  if($paid -lt 0 -or $record -le $paid -or $counter -le $record){throw 'Friends must record after action payment and before counterspell'}
 }
 if($Friends){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,PROTECTION_RUNTIME,SANCTUARY_RUNTIME,FRIENDS_RUNTIME';$extra[1]='-main:FriendsChecksMain';$extra+=@('Assets/Scripts/FriendsCastHistory.cs','Assets/Scripts/FriendsSpell.cs','Tools/Tests/FriendsRuntimeChecks.cs')}
+if($Duel){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,PROTECTION_RUNTIME,SANCTUARY_RUNTIME,FRIENDS_RUNTIME,DUEL_RUNTIME';$extra[1]='-main:DuelChecksMain';$extra+=@('Assets/Scripts/CompelledDuelEffect.cs','Assets/Scripts/CompelledDuelSpell.cs','Assets/Scripts/DuelSpellTargets.cs','Tools/Tests/DuelRuntimeChecks.cs','Assets/Scripts/FireStormRules.cs')}
 if($Calm){$extra=@('-define:CALM_RUNTIME','-main:CalmChecksMain','Assets/Scripts/CalmEmotionsEffect.cs','Assets/Scripts/CalmEmotionsSpell.cs','Assets/Scripts/FearEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/CalmRuntimeChecks.cs')}
 if($Fear){$extra=@('-define:FEAR_RUNTIME','-main:FearChecksMain','Assets/Scripts/FearEffect.cs','Assets/Scripts/FearRoute.cs','Assets/Scripts/FearSpell.cs','Assets/Scripts/CommandEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/FearRuntimeChecks.cs')}
 if($Hadar){$extra=@('-define:HADAR_RUNTIME','-main:HadarChecksMain','Assets/Scripts/HadarEffect.cs','Assets/Scripts/HadarSpell.cs','Assets/Scripts/VisionState.cs','Tools/Tests/HadarRuntimeChecks.cs')}

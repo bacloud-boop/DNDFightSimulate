@@ -54,6 +54,9 @@ public sealed partial class TrainingGame
  if(map.RescuePosition.HasValue&&!rescueCarrier.Dead)yield return BattleMap.RescueId;
 #endif
  yield return 0;if(combat.Hp>0)yield return -1;foreach(var u in map.Units)if(u.Alive)yield return u.Id;}
+#if !DUEL_RUNTIME
+ bool DuelAttackPenalty(int source,int target)=>false;void NoteDuelAttack(int source,int? target){}void NoteDuelDamage(int? source,int amount,int? target){}void NoteDuelSpellTargets(IEnumerable<int> targets){}void NoteDuelSpellTarget(int target){}void NoteDuelCircle(Vector2Int center,int n,int radius){}
+#endif
 #if !FRIENDS_RUNTIME
  void NoteFriendsSave(int source){}void NoteFriendsAttack(int source){}void NoteFriendsSourceDamage(int? source,int amount){}
 #if CHARM_RUNTIME
@@ -63,7 +66,7 @@ public sealed partial class TrainingGame
 #if !SANCTUARY_RUNTIME
  bool neutralSanctuaryBlock;
  sealed class SanctuaryPlan {public readonly List<int> Targets;public bool Accepted;public SanctuaryPlan(int actor,string scope=""){Targets=new List<int>{actor};}public SanctuaryPlan(IEnumerable<int> actors,string scope=""){Targets=new List<int>(actors);}}
- void EndSanctuary(int actor,string reason){}void NoteSanctuaryDamage(int? source,int amount){}void NoteSanctuaryAttack(int source){}
+ void EndSanctuary(int actor,string reason){}void NoteSanctuaryDamage(int? source,int amount,int? target=null){}void NoteSanctuaryAttack(int source,int? target=null){}
  IEnumerator PrepareSanctuary(int source,SanctuaryPlan plan,int range,bool sight=false,bool primary=false,bool automatic=false,bool redirect=true,Vector2Int? origin=null,int originSpaces=1,bool separateAttacks=false){plan.Accepted=!neutralSanctuaryBlock;yield break;}
  IEnumerator CheckSanctuary(int source,SanctuaryPlan plan,Func<int,int,bool> legal,bool automatic=false,bool redirect=true,bool separateAttacks=false){plan.Accepted=!neutralSanctuaryBlock;yield break;}
 #endif

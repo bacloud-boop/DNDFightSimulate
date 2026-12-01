@@ -97,7 +97,7 @@ public sealed partial class TrainingGame
         }
         bool critical=false,half=false;
         if(spell.Attack){
-            NoteSanctuaryAttack(-1);bool sees=MonsterCanSeeTarget(target),targetSees=player?PlayerSeesMonster:SpiritSees(unit,-1,map.Monster,map.MonsterSpaces);
+            NoteSanctuaryAttack(-1,target);bool sees=MonsterCanSeeTarget(target),targetSees=player?PlayerSeesMonster:SpiritSees(unit,-1,map.Monster,map.MonsterSpaces);
             bool advantage=FaerieAdvantage(target,sees)||unit!=null&&unit.Prone&&distance<=5||player&&Entangled(true)||unit!=null&&unit.Restrained||!targetSees||player&&(combat.PlayerHp==0||combat.PlayerParalyzed||combat.PlayerProne&&distance<=5);
             bool disadvantage=EvilGoodAttackPenalty(-1,target)||FearDisadvantage(false)||Entangled(false)|RayAttackDisadvantage(false,monsterSpells.Ability)||unit!=null&&unit.Prone&&distance>5||!sees||combat.MonsterPoisoned||combat.MonsterProne||player&&BlurDisadvantage(false,true)||player&&combat.PlayerProne&&distance>5||unit!=null&&unit.Dodging&&targetSees&&unit.EffectiveSpeed>0;
             if(player)advantage=combat.ConsumeGuidingLight(true)||advantage;

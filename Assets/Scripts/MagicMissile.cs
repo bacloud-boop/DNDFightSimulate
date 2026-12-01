@@ -24,7 +24,7 @@ public sealed partial class TrainingGame
     IEnumerator ResolveMagicMissile(int count)
     {
         var targets=new bool[count];var rolls=new int[count];var damages=new int[count];var resolvedPackets=new long[count][];
-        var plan=new SanctuaryPlan(System.Array.ConvertAll(missileTargetsPlayer,x=>x?0:-1),"整次魔法飞弹");plan.Targets.RemoveRange(count,plan.Targets.Count-count);yield return PrepareSanctuary(0,plan,120,true,true);if(!plan.Accepted)yield break;
+        var plan=new SanctuaryPlan(System.Array.ConvertAll(missileTargetsPlayer,x=>x?0:-1),"整次魔法飞弹");plan.Targets.RemoveRange(count,plan.Targets.Count-count);yield return PrepareSanctuary(0,plan,120,true,true);if(!plan.Accepted)yield break;NoteDuelSpellTargets(plan.Targets);
         for(int i=0;i<count;i++){targets[i]=plan.Targets[i]==0;rolls[i]=Random.Range(1,5);}
         if(System.Array.Exists(targets,x=>x))yield return OfferShield(false);
         for(int i=0;i<count;i++){

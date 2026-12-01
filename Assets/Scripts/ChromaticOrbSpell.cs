@@ -36,7 +36,7 @@ public sealed partial class TrainingGame
         outcomeDeferDepth++;
         try{while(true){
             if(!PlayerCanSustainCast||combat.PlayerBanished||!OrbTargetAllowed(target,origin,spaces,used.Count==0?90:30,used))yield break;
-            var sanctuary=new SanctuaryPlan(target,used.Count==0?"整次繁彩球":"剩余繁彩球弹射");yield return CheckSanctuary(0,sanctuary,(id,index)=>OrbTargetAllowed(id,origin,spaces,used.Count==0?90:30,used));if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];
+            var sanctuary=new SanctuaryPlan(target,used.Count==0?"整次繁彩球":"剩余繁彩球弹射");yield return CheckSanctuary(0,sanctuary,(id,index)=>OrbTargetAllowed(id,origin,spaces,used.Count==0?90:30,used));if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];NoteDuelSpellTarget(target);
             Vector2Int impact;int impactSpaces;string name;if(!SummonTarget(target,out impact,out impactSpaces,out name))yield break;
             used.Add(target);var hit=new SpellAttackResult();
             if(used.Count==1)yield return RollMappedSpellAttack(0,target,caster,"繁彩球",hit,sanctuaryChecked:true);

@@ -42,7 +42,7 @@ public sealed partial class TrainingGame
                 if(hellishDecision!=1){history.Insert(0,"玩家放弃炼狱叱喝，保留反应。");continue;}
                 if(!CanHellishCast||SpeciesSpellCastError(HellishRebukeRules.Name,hellishCaster,hellishSlot)!=""||!HellishTarget(target,out distance,out sees)||distance>60||!sees||!combat.TryUseDamageReaction())continue;
                 int caster=hellishCaster,slot=hellishSlot;
-                ConsumeSpeciesSpell(HellishRebukeRules.Name,caster);PlayerCastWhileSubmerged(HellishRebukeRules.Name);
+                NoteDuelSpellTarget(target);ConsumeSpeciesSpell(HellishRebukeRules.Name,caster);PlayerCastWhileSubmerged(HellishRebukeRules.Name);
                 var interruption=new SpellInterruption();yield return TryInterruptSpell(true,HellishRebukeRules.Name,interruption);
                 BreakOrdinaryInvisibility(true,"施放炼狱叱喝");
                 if(interruption.Cancelled)continue;

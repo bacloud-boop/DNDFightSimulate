@@ -25,7 +25,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ResolveAcidArrow(int source,int caster,int slot,int target)
     {
-        var sanctuary=new SanctuaryPlan(target,"整次强酸箭");yield return CheckSanctuary(source,sanctuary,(id,index)=>AcidArrowTargetAvailable(id)&&acidArrows.CanAdd(id)&&!AcidArrowIsolated(source,id)&&SanctuaryLegal(source,id,90),source==-1);if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];
+        var sanctuary=new SanctuaryPlan(target,"整次强酸箭");yield return CheckSanctuary(source,sanctuary,(id,index)=>AcidArrowTargetAvailable(id)&&acidArrows.CanAdd(id)&&!AcidArrowIsolated(source,id)&&SanctuaryLegal(source,id,90),source==-1);if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];if(source==0)NoteDuelSpellTarget(target);
         if(AcidArrowResidue.InitialDice(slot)==0||!AcidArrowTargetAvailable(target)||!acidArrows.CanAdd(target))yield break;
         Vector2Int from,to;int n,m;string name;if(AcidArrowIsolated(source,target)||!CommandBody(source,out from,out n)||!SummonTarget(target,out to,out m,out name)||BattleMap.BodyDistance(from,n,to,m)>90)yield break;
         var attack=new SpellAttackResult();yield return RollMappedSpellAttack(source,target,caster,"马友夫强酸箭",attack,sanctuaryChecked:true);

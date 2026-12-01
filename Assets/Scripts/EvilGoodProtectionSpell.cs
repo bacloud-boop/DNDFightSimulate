@@ -5,7 +5,7 @@ public sealed partial class TrainingGame
  readonly EvilGoodProtectionEffect evilGoodProtection=new EvilGoodProtectionEffect();int evilGoodTarget;bool evilGoodWilling;
  int ProtectionSourceType(int actor)=>actor==0?PlayerPolymorphed?1:9:actor==-1?MonsterPolymorphed?1:monsterProfile.TypeIndex:actor==BattleMap.RescueId?9:FindSummon(actor)?.CreatureType??-1;
  bool EvilGoodOpposes(int target,int source)=>evilGoodProtection.Opposes(target,ProtectionSourceType(source),worldRounds);
- bool EvilGoodAttackPenalty(int source,int target)=>EvilGoodOpposes(target,source);
+ bool EvilGoodAttackPenalty(int source,int target)=>EvilGoodOpposes(target,source)||DuelAttackPenalty(source,target);
  bool NewCharmImmune(int target,int source)=>CharmConditionImmune(target)||EvilGoodOpposes(target,source);
  bool NewFearImmune(int target,int source)=>FearConditionImmune(target)||EvilGoodOpposes(target,source);
  void EndEvilGoodProtection()=>evilGoodProtection.Clear();
