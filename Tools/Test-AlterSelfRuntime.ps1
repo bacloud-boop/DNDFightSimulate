@@ -12,7 +12,9 @@ $a=$source.IndexOf('    bool WaterBreathingAllowed(');$b=$source.IndexOf('    vo
 $adapter+=$source.Substring($a,$b-$a)
 $source=Get-Content Assets/Scripts/FindSteedSpell.cs -Raw -Encoding utf8
 $a=$source.IndexOf('    long RiderWeight(');$b=$source.IndexOf('    int SummonSaveModifier(',$a)
-$adapter+=$source.Substring($a,$b-$a)+'}'
+$adapter+=$source.Substring($a,$b-$a)
+$source=Get-Content Assets/Scripts/PoisonProtectionSpell.cs -Raw -Encoding utf8
+$adapter+=[regex]::Match($source,'bool BeastDamageResistance\([^\r\n]+').Value+'}'
 $path=Join-Path (Get-Location) 'Temp/AlterSelfProductionAdapter.cs'
 [IO.File]::WriteAllText($path,$adapter,[Text.UTF8Encoding]::new($false))
 $out=Join-Path $env:TEMP 'DNDFight_AlterSelfChecks.exe'

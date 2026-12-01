@@ -1,12 +1,16 @@
-﻿public sealed class BeastAttack
+public sealed class BeastAttack
 {
     public readonly string Form,Chinese,AttackName,DamageType;
     public readonly int HitBonus,Count,Sides,Fixed,ExtraCount,ExtraSides;
     public readonly bool Agile,KnockProne;
+    public bool PoisonResistant=>Form=="Badger"||Form=="Giant Badger";
     public int Ability=>Form=="Rat"||Form=="Spider"||Form=="Cat"||Form=="Weasel"?1:0;
     public BeastAttack(string form,string chinese,string attack,int hit,int count,int sides,int fixedValue,string damage,bool agile=false,bool prone=false,int extraCount=0,int extraSides=0)
     {Form=form;Chinese=chinese;AttackName=attack;HitBonus=hit;Count=count;Sides=sides;Fixed=fixedValue;DamageType=damage;Agile=agile;KnockProne=prone;ExtraCount=extraCount;ExtraSides=extraSides;}
     public static readonly BeastAttack[] Supported={
+        new BeastAttack("Badger","獾","啮咬",2,0,0,1,"穿刺"),
+        new BeastAttack("Giant Badger","巨獾","啮咬",3,2,4,1,"穿刺"),
+        new BeastAttack("Camel","骆驼","啮咬",4,1,4,2,"钝击"),
         new BeastAttack("Rat","老鼠","啮咬",2,0,0,1,"穿刺",agile:true),
         new BeastAttack("Spider","蜘蛛","啮咬",4,0,0,1,"穿刺",extraCount:1,extraSides:4),
         new BeastAttack("Wolf","狼","啮咬",4,1,6,2,"穿刺",prone:true),

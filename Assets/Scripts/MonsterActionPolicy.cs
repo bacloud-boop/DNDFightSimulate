@@ -1,9 +1,13 @@
 using System;
 using System.Collections.Generic;
+public enum AnimalFormExitPolicy {KeepForm,RevertWhenPossible}
 public enum MonsterActionKind {Species,SpellCycle,DragonBreath,CustomAttack}
 public sealed class MonsterActionPolicy
 {
     public static readonly string[] Names={"种族主动特性","法术循环","龙息术喷吐","自定义攻击"};
+    public AnimalFormExitPolicy AnimalFormExit {get;private set;}=AnimalFormExitPolicy.KeepForm;
+    public bool SetAnimalFormExit(int choice){if(choice<0||choice>1)return false;AnimalFormExit=(AnimalFormExitPolicy)choice;return true;}
+    public bool ShouldExitAnimalForm(bool transformed,bool canAct,bool bonusAvailable,bool placementLegal)=>AnimalFormExit==AnimalFormExitPolicy.RevertWhenPossible&&transformed&&canAct&&bonusAvailable&&placementLegal;
     int[] order={0,1,2,3};bool[] enabled={true,true,true,true};
     public IReadOnlyList<int> Order=>Array.AsReadOnly(order);
     public bool Enabled(int kind)=>kind>=0&&kind<4&&enabled[kind];
@@ -16,5 +20,5 @@ public sealed class MonsterActionPolicy
     }
     public bool Move(int at,int offset){int next=at+offset;if(at<0||at>3||next<0||next>3)return false;int old=order[at];order[at]=order[next];order[next]=old;return true;}
     public void SetEnabled(int kind,bool value){if(kind>=0&&kind<4)enabled[kind]=value;}
-    public MonsterActionPolicy Copy(){var copy=new MonsterActionPolicy();copy.Configure(order,enabled);return copy;}
+    public MonsterActionPolicy Copy(){var copy=new MonsterActionPolicy();copy.Configure(order,enabled);copy.AnimalFormExit=AnimalFormExit;return copy;}
 }
