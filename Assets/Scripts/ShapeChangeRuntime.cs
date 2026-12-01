@@ -31,6 +31,41 @@ public sealed partial class TrainingGame
         return layer!=null && layer.Kind==ShapeChangeKind.AnimalShapes;
     }
 
+    bool PlayerFormReplacesStatistics=>PlayerPolymorphed||AnimalShapeVisible(0);
+
+    int UntransformedAbility(int actor,int ability)
+    {
+        if(actor==0)return attributes[ability];
+        if(actor==-1)return monsterAttributes[ability];
+        if(actor==BattleMap.RescueId)return rescueCarrier.Ability(ability);
+        var unit=FindSummon(actor);
+        if(unit==null)throw new InvalidOperationException("Missing transformation target");
+        return SummonBaseAbility(unit,ability);
+    }
+
+    int TransformationAbility(int actor,int ability,long beforeOrder=long.MaxValue)
+    {
+        if(ability<0 || ability>=6)throw new ArgumentOutOfRangeException(nameof(ability));
+        var layer=CurrentTransformation(actor,beforeOrder);
+        if(layer==null)return UntransformedAbility(actor,ability);
+        if(layer.Kind==ShapeChangeKind.Polymorph)return ((PolymorphEffect)layer.Source).Ability(ability);
+        // Wild Shape and Animal Shapes keep the currently effective underlying mental scores.
+        // Re-querying the lower layer makes its expiry, removal and base-score changes immediate.
+        if(ability>=3)return TransformationAbility(actor,ability,layer.AppliedOrder);
+        return FindBeast(layer.Form).abilities[ability];
+    }
+
+    AnimalShapeStats CurrentAnimalShapeStats(int actor)
+    {
+        var layer=CurrentTransformation(actor);
+        if(layer==null || layer.Kind!=ShapeChangeKind.AnimalShapes)return null;
+        var beast=FindBeast(layer.Form);
+        var retained=(int[])beast.abilities.Clone();
+        for(int ability=3;ability<6;ability++)
+            retained[ability]=TransformationAbility(actor,ability,layer.AppliedOrder);
+        return new AnimalShapeStats(beast.abilities,beast.saves,beast.skillModifiers,retained);
+    }
+
     bool TakeCurrentAnimalShapeGrant(int actor,out int amount)
     {
         amount=0;

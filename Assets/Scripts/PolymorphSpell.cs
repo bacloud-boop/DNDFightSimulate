@@ -14,8 +14,12 @@ public sealed partial class TrainingGame
     Vector2Int polymorphAnchor;
     bool polymorphAnchorChosen,polymorphTargetDraft,polymorphFailSave;
     BeastRecord PolymorphBeast=>polymorph.Active?FindBeast(polymorph.Form):null;
-    int EffectiveMonsterAbility(int ability)=>MonsterPolymorphed?polymorph.Ability(ability):monsterAttributes[ability];
-    int MonsterSavingThrowModifier(int ability)=>MonsterPolymorphed?polymorph.Save(ability):AcidSplash.Modifier(monsterAttributes[ability]);
+    int EffectiveMonsterAbility(int ability)=>TransformationAbility(-1,ability);
+    int MonsterSavingThrowModifier(int ability)
+    {
+        var animal=CurrentAnimalShapeStats(-1);
+        return animal!=null?animal.Save(ability):MonsterPolymorphed?polymorph.Save(ability):AcidSplash.Modifier(monsterAttributes[ability]);
+    }
     int MonsterAttackReach=>MonsterPolymorphed?5:combat.MonsterAttackRange;
     bool MonsterMeleeAttack=>MonsterPolymorphed||combat.MonsterAttackIsMelee;
     MonsterDamage CurrentMonsterDamage()

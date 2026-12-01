@@ -19,8 +19,13 @@ public sealed partial class TrainingGame
         if(sizeChange.Applies(true))mass=sizeChange.Delta>0?mass*8:System.Math.Max(1,mass/8);
         return mass+PlayerEquipmentWeight+(playerCorpseLoad.Loaded?playerCorpseLoad.WeightOunces:0);
     }
-    int SummonSaveModifier(SummonedUnit u,int ability)=>Undead(u)!=null?Undead(u).Rules.Save(ability):AcidSplash.Modifier(SummonAbility(u,ability));
-    int SummonAbility(SummonedUnit u,int ability)=>Animated(u)!=null?Animated(u).Rules.Ability(ability):Undead(u)!=null?Undead(u).Rules.Ability(ability):IsSteed(u)?steedRules.Ability(ability):bestialSpirit.Rules.Ability(ability);
+    int SummonSaveModifier(SummonedUnit u,int ability)
+    {
+        var animal=CurrentAnimalShapeStats(u.Id);
+        return animal!=null?animal.Save(ability):Undead(u)!=null?Undead(u).Rules.Save(ability):AcidSplash.Modifier(SummonAbility(u,ability));
+    }
+    int SummonAbility(SummonedUnit u,int ability)=>TransformationAbility(u.Id,ability);
+    int SummonBaseAbility(SummonedUnit u,int ability)=>Animated(u)!=null?Animated(u).Rules.Ability(ability):Undead(u)!=null?Undead(u).Rules.Ability(ability):IsSteed(u)?steedRules.Ability(ability):bestialSpirit.Rules.Ability(ability);
     int SummonAttackBonus(SummonedUnit u)=>Animated(u)!=null?Animated(u).Rules.AttackBonus:Undead(u)!=null?2+UndeadWeaponModifier(Undead(u)):IsSteed(u)?classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(steedCaster)]):bestialSpirit.Rules.AttackBonus;
     int SummonDamageBonus(SummonedUnit u)=>Animated(u)!=null?Animated(u).Rules.Bonus:Undead(u)!=null?UndeadWeaponModifier(Undead(u)):IsSteed(u)?steedRules.DamageBonus:bestialSpirit.Rules.FixedDamage;
     int SummonDamageType(SummonedUnit u)=>Animated(u)!=null?6:Undead(u)!=null?(Undead(u).Equipped==null?0:Undead(u).Equipped.Type):IsSteed(u)?steedRules.DamageType:1;

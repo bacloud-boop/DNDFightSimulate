@@ -32,6 +32,7 @@ public sealed partial class TrainingGame
     }
     int PlayerSavingThrowModifier(int ability)
     {
+        var animal=CurrentAnimalShapeStats(0);if(animal!=null)return animal.Save(ability);
         if(PlayerPolymorphed)return polymorph.Save(ability);
         int modifier=AcidSplash.Modifier(EffectivePlayerAbility(ability));
         bool beastProficient=IsWildShaped&&wildForm.saves[ability]>AcidSplash.Modifier(wildForm.abilities[ability]);

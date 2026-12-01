@@ -4,6 +4,8 @@ public sealed partial class TrainingGame
 {
     long PerceptionBaseBonus(int actor)
     {
+        var animal=CurrentAnimalShapeStats(actor);
+        if(animal!=null){long penalty=actor==0?PlayerAquaticD20Penalty:actor==-1?combat.MonsterRevivalPenalty+monsterBreathing.D20Penalty:actor==BattleMap.RescueId?rescueCarrier.RevivalPenalty+rescueCarrier.Breathing.D20Penalty:FindSummon(actor).Breathing.D20Penalty;return animal.Skill(12)+penalty;}
         if(actor==0){int score=EffectivePlayerAbility(3),tier=EffectivePlayerSkillTier(12);int value=SkillCheckRules.Modifier(score,tier,classes.ProficiencyBonus,true,!PlayerPolymorphed&&classes[5]>=2);
             if(PlayerPolymorphed)value=polymorph.Skill(12,3);
             else if(IsWildShaped&&wildForm.skillModifiers!=null&&wildForm.skillModifiers.Length==18&&wildForm.skillModifiers[12]>-999){int beast=wildForm.skillModifiers[12],basis=AcidSplash.Modifier(wildForm.abilities[3]);if(beast>basis){int beastTier=Math.Min(2,Math.Max(1,(beast-basis)/2));value=Math.Max(value,Math.Max(beast,AcidSplash.Modifier(score)+classes.ProficiencyBonus*beastTier));}}

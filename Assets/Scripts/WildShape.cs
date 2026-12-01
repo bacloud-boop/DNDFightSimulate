@@ -17,7 +17,7 @@ public sealed partial class TrainingGame
     Vector2Int FormReferenceCell => IsWildShaped?map.Player+wildNormalOffset:map.Player;
     bool IsWildShaped => wildForm!=null;
     bool CanCastInCurrentForm => !PlayerPolymorphed&&(!IsWildShaped||classes[11]>=18);
-    int EffectivePlayerAbility(int index) => PlayerPolymorphed?polymorph.Ability(index): IsWildShaped&&index<3?wildForm.abilities[index]:attributes[index];
+    int EffectivePlayerAbility(int index) => TransformationAbility(0,index);
     BeastRecord FindBeast(string name)
     {
         if(beastRecords==null)beastRecords=JsonUtility.FromJson<BeastRecords>(Resources.Load<TextAsset>("Rules2024/Beasts").text);

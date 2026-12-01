@@ -4,7 +4,8 @@ using System.Collections.Generic;
 // Run the production TrainingGame selector against native effect and combat models.
 public sealed partial class TrainingGame
 {
-    sealed class Beast { public string name; public float challenge; public int hp; }
+    sealed class Beast { public string name; public float challenge; public int hp;public int[] abilities={13,11,17,10,2,5},saves={1,0,3,2,-2,-3},skillModifiers=Skills(); }
+    static int[] Skills(){var skills=new int[18];for(int i=0;i<18;i++)skills[i]=-999;skills[4]=-2;skills[12]=2;return skills;}
     readonly Dictionary<string,Beast> beasts=new Dictionary<string,Beast>
     {
         {"Rat",new Beast{name="Rat",challenge=0,hp=1}},
@@ -14,10 +15,29 @@ public sealed partial class TrainingGame
     };
     readonly CombatState combat=new CombatState();
     readonly PolymorphEffect polymorph=new PolymorphEffect();
-    readonly object druid=new object(),rescue=new object();
+    readonly object druid=new object();
+    sealed class Breath {public int D20Penalty=0;}
+    sealed class RescueScores {public int ProficiencyBonus=>0;public int RevivalPenalty=0;public readonly Breath Breathing=new Breath();public int SkillTier(int skill)=>0;public int[] Scores={10,10,10,14,16,18};public int Ability(int ability)=>Scores[ability];}
+    readonly RescueScores rescueCarrier=new RescueScores();
+    readonly int[] attributes={12,14,16,18,20,10},monsterAttributes={10,10,10,8,12,6};
+    sealed class SummonedUnit {public int Id;public readonly Breath Breathing=new Breath();public int[] Scores={10,10,10,6,8,12};}
+    readonly SummonedUnit follower=new SummonedUnit{Id=8};
+    SummonedUnit FindSummon(int actor)=>actor==follower.Id?follower:null;
+    int SummonBaseAbility(SummonedUnit unit,int ability)=>unit.Scores[ability];
+    readonly PlayerClasses classes=new PlayerClasses();
+    readonly Breath monsterBreathing=new Breath();
+    int PlayerAquaticD20Penalty=>0;
+    bool PlayerPolymorphed=>polymorph.Active&&polymorph.TargetPlayer;
+    bool MonsterPolymorphed=>polymorph.Active&&!polymorph.TargetPlayer;
+    bool IsWildShaped=>wildForm!=null;
+    int EffectivePlayerSkillTier(int skill)=>0;
+    int EffectiveMonsterSkillTier(int skill)=>0;
+    sealed class UndeadRules {public int Save(int ability)=>0;}
+    sealed class UndeadRecord {public readonly UndeadRules Rules=new UndeadRules();}
+    UndeadRecord Undead(SummonedUnit unit)=>null;
     Beast wildForm;
     long worldRounds,wildShapeAppliedOrder,wildShapeAppliedAt,wildShapeEndsAt;
-    object FriendsIdentity(int actor)=>actor==0||actor==-1?(object)combat:actor==7?rescue:null;
+    object FriendsIdentity(int actor)=>actor==0||actor==-1?(object)combat:actor==BattleMap.RescueId?(object)rescueCarrier:FindSummon(actor);
     Beast FindBeast(string form){Beast beast;return beasts.TryGetValue(form,out beast)?beast:null;}
     static void C(bool value,string message){if(!value)throw new Exception(message);}
     void Wild(string form,long now,long expires)
@@ -40,6 +60,45 @@ public sealed partial class TrainingGame
     {
         var top=CurrentTransformation(0);
         C(top!=null&&top.Kind==kind&&top.Form==form,message);
+    }
+    public static void CheckDynamicAnimalStats()
+    {
+        var g=new TrainingGame();
+        g.polymorph.Begin(true,"Rat",0,10,30,0,0,1,new[]{8,6,10,4,2,6},new int[6],new int[18]);
+        var cast=g.Animal(0,"Bear",0);var initial=g.CurrentAnimalShapeStats(0);
+        C(initial.Ability(0)==13&&initial.Ability(1)==11&&initial.Ability(2)==17,"animal physical scores override lower polymorph");
+        C(g.EffectivePlayerAbility(4)==2&&initial.Ability(3)==4&&initial.Ability(4)==2&&initial.Ability(5)==6,"animal mental scores inherit active lower polymorph");
+        C(initial.Save(3)==-1&&initial.Save(4)==-2&&initial.Skill(4)==-2&&initial.Skill(12)==-1,"saves and mental skills retain beast proficiency with lower mental modifiers");
+        C(g.PlayerSavingThrowModifier(4)==-2&&g.PerceptionBaseBonus(0)==-1&&g.PlayerFormReplacesStatistics,"actual player save/perception entry points use animal proficiency and current mental scores");
+        long expires=cast.Expires,order=cast.Find(0,g.combat,0).AppliedOrder;
+        g.worldRounds=600;var restored=g.CurrentAnimalShapeStats(0);
+        C(restored.Ability(3)==18&&restored.Ability(4)==20&&restored.Ability(5)==10&&restored.Ability(0)==13,"lower polymorph expiry restores base mental scores without changing animal body");
+        C(restored.Save(3)==6&&restored.Save(4)==7&&restored.Skill(4)==7&&restored.Skill(12)==6,"dynamic mental restoration updates saving throws and trained skills");
+        C(g.EffectivePlayerAbility(4)==20&&g.PlayerSavingThrowModifier(4)==7&&g.PerceptionBaseBonus(0)==6,"actual player stat/save/perception entry points update after lower expiry");
+        C(cast.Expires==expires&&cast.Find(0,g.combat,600).AppliedOrder==order&&!cast.Find(0,g.combat,600).InitialGrantOffered,"stat reads never renew order/duration or offer temporary HP");
+        g.attributes[4]=18;C(g.TransformationAbility(0,4)==18&&g.CurrentAnimalShapeStats(0).Skill(4)==6&&initial.Ability(4)==2,"base changes are dynamic while old result snapshots stay immutable");
+        g.polymorph.Clear();C(g.CurrentAnimalShapeStats(0).Ability(3)==18,"clearing expired lower source preserves current animal layer");
+        g.Poly(true,"Rat",600);C(g.CurrentAnimalShapeStats(0)==null&&g.TransformationAbility(0,0)==10,"newer polymorph suppresses animal stat projection");
+        g.polymorph.Clear();C(g.CurrentAnimalShapeStats(0).Ability(4)==18,"removing upper source reveals animal with current base mental scores");
+
+        g=new TrainingGame();g.Wild("Wolf",0,1);cast=g.Animal(0,"Bear",0);
+        C(g.CurrentAnimalShapeStats(0).Ability(3)==18,"wild shape retains original mental scores under animal layer");
+        g.worldRounds=1;C(g.CurrentAnimalShapeStats(0).Ability(3)==18&&g.TransformationAbility(0,0)==13,"expired hidden wild shape does not remove animal form");
+        cast.Revert(0,g.combat,1);C(g.TransformationAbility(0,0)==12&&g.CurrentAnimalShapeStats(0)==null,"reversion reveals original physical scores after old wild shape expired");
+
+        g=new TrainingGame();g.Poly(false,"Rat",0);g.Animal(-1,"Bear",0);
+        C(g.CurrentAnimalShapeStats(-1).Ability(4)==10&&g.CurrentAnimalShapeStats(0)==null,"monster inherits its own lower layer, not player's");
+        g.worldRounds=600;C(g.CurrentAnimalShapeStats(-1).Ability(3)==8&&g.CurrentAnimalShapeStats(-1).Ability(4)==12,"monster restores its configured mental scores at lower expiry");
+        C(g.EffectiveMonsterAbility(4)==12&&g.MonsterSavingThrowModifier(4)==3&&g.PerceptionBaseBonus(-1)==1,"actual monster entry points use restored mental values and beast proficiency");
+        g.Animal(BattleMap.RescueId,"Bear",600);g.Animal(8,"Wolf",600);
+        C(g.CurrentAnimalShapeStats(BattleMap.RescueId).Ability(4)==16&&g.CurrentAnimalShapeStats(8).Ability(4)==8,"rescue and summon inherit independent original mental data");
+        g.rescueCarrier.Scores[4]=14;g.follower.Scores[4]=6;
+        C(g.CurrentAnimalShapeStats(BattleMap.RescueId).Ability(4)==14&&g.CurrentAnimalShapeStats(8).Ability(4)==6,"rescue and summon base mental changes remain dynamic");
+        C(g.SummonAbility(g.follower,4)==6&&g.SummonSaveModifier(g.follower,4)==0&&g.PerceptionBaseBonus(8)==0,"actual summon ability/save/perception entry points use animal form");
+        C(g.PerceptionBaseBonus(BattleMap.RescueId)==4,"rescue perception uses animal proficiency with its own mental ability");
+        C(g.TransformationAbility(0,4)==20,"other actor transformation never changes player scores");
+        bool invalid=false;try{g.TransformationAbility(0,6);}catch(ArgumentOutOfRangeException){invalid=true;}C(invalid,"ability index validated");
+        Console.WriteLine("PASS: production dynamic mental inheritance across expiry/removal, beast saves/skills, unchanged duration/resources, immutable results and all actor origins");
     }
     public static void CheckShapeChanges()
     {
@@ -98,4 +157,8 @@ public sealed partial class TrainingGame
         Console.WriteLine("PASS: production cross-form selector, same-round ordering, CR priority, native resource atomicity, expiry/reversion, body visibility, first HP grant and actor isolation");
     }
 }
-class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckShapeChanges();} }
+class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();} }
+
+static class BattleMap {public const int RescueId=7;}
+
+static class Mathf {public static int Max(int a,int b)=>Math.Max(a,b);}
