@@ -43,7 +43,7 @@ public sealed partial class TrainingGame
         GUI.enabled=previous;GUILayout.Label(skillMessage,small);
         if(!SkillProfileReady)GUILayout.Label("完成角色创建并应用后才能检定；职业改变后需重新确认。",small);
         DrawPerceptionScores();
-        DrawPlayerWebEscape();GUILayout.Space(12);GUILayout.Label("本次检定",heading);
+        DrawHypnoticWakeChoices(0);DrawPlayerWebEscape();GUILayout.Space(12);GUILayout.Label("本次检定",heading);
         checkKind=GUILayout.SelectionGrid(checkKind,new[]{"纯属性","技能","工具"},3,new GUIStyle(button){fontSize=16,fixedHeight=36});
         if(checkKind==0)checkAbility=GUILayout.SelectionGrid(checkAbility,PlayerAttributes.Names,3,new GUIStyle(button){fontSize=16,fixedHeight=32});
         if(checkKind==1){checkSkill=GUILayout.SelectionGrid(checkSkill,SkillCheckRules.Names,3,new GUIStyle(button){fontSize=16,fixedHeight=32});

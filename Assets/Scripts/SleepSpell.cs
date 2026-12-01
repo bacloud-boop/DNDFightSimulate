@@ -84,6 +84,7 @@ public sealed partial class TrainingGame
     }
     void DrawSummonWakeOptions(SummonedUnit actor)
     {
+        DrawHypnoticWakeChoices(actor.Id);
         var origin=new Vector2Int(actor.X,actor.Y);
         if(combat.MonsterSleepStage>0&&BattleMap.BodyDistance(origin,actor.Spaces,map.Monster,map.MonsterSpaces)<=5&&GUILayout.Button("摇醒木桩（召唤物动作）",button)&&actor.TryUseAction())WakeSleepMonster();
         foreach(var target in map.Summons)

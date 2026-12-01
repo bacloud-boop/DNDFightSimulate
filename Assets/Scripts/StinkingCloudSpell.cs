@@ -45,9 +45,10 @@ public sealed partial class TrainingGame
         if(failed.Contains(actor)&&!Feigning(actor)){stinkingCloud.Poison(actor,terrainTurn,worldRounds);history.Insert(0,name+"臭云术豁免失败，中毒至本回合结束，不能使用动作或附赠动作。");}
         else history.Insert(0,name+"未受臭云术中毒影响。");
     }
-    bool StinkingBlocks(bool viewerPlayer,double ax,double ay,double bx,double by)
+    bool StinkingBlocks(bool viewerPlayer,double ax,double ay,double bx,double by)=>StinkingBlocksActor(viewerPlayer?0:-1,ax,ay,bx,by);
+    bool StinkingBlocksActor(int actor,double ax,double ay,double bx,double by)
     {
-        if(!stinkingCloud.Active(worldRounds)||stinkingCloud.Scene!=map.SceneOf(viewerPlayer?0:-1)||ActorDiving(viewerPlayer?0:-1))return false;
+        if(!stinkingCloud.Active(worldRounds)||stinkingCloud.Scene!=map.SceneOf(actor)||ActorDiving(actor))return false;
         double dx=bx-ax,dy=by-ay,length=dx*dx+dy*dy,t=length==0?0:System.Math.Max(0,System.Math.Min(1,((stinkingCloud.X*5-ax)*dx+(stinkingCloud.Y*5-ay)*dy)/length));double x=ax+t*dx-stinkingCloud.X*5,y=ay+t*dy-stinkingCloud.Y*5;return x*x+y*y<=400.000001;
     }
     void DrawStinkingCloudArea(Rect board)

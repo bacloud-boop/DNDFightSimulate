@@ -1,6 +1,6 @@
-param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$HailThorns,[switch]$CallLightning,[switch]$SleetStorm,[switch]$SpiritGuardians,[switch]$StinkingCloud,[switch]$GustWind,[switch]$Resistance,[switch]$Moonbeam,[switch]$Laughter,[switch]$Prayer,[switch]$Cordon,[switch]$Ensnaring,[switch]$LightningArrow,[switch]$Hadar,[switch]$Fear,[switch]$Calm,[switch]$Charm,[switch]$Enthrall,[switch]$Tentacles)
+param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$HailThorns,[switch]$CallLightning,[switch]$SleetStorm,[switch]$SpiritGuardians,[switch]$StinkingCloud,[switch]$GustWind,[switch]$Resistance,[switch]$Moonbeam,[switch]$Laughter,[switch]$Prayer,[switch]$Cordon,[switch]$Ensnaring,[switch]$LightningArrow,[switch]$Hadar,[switch]$Fear,[switch]$Calm,[switch]$Charm,[switch]$Enthrall,[switch]$Tentacles,[switch]$Hypnotic)
 $ErrorActionPreference='Stop'
-if($Enthrall -or $Tentacles){$Charm=$true}
+if($Enthrall -or $Tentacles -or $Hypnotic){$Charm=$true}
 $mono="$UnityData/MonoBleedingEdge/bin/mono.exe";$csc="$UnityData/MonoBleedingEdge/lib/mono/4.5/csc.exe"
 $out=Join-Path $env:TEMP 'DNDFight_ConjureAnimalsRuntimeChecks.exe'
 $map=Get-Content Assets/Scripts/BattleMap.cs -Raw -Encoding utf8
@@ -76,6 +76,14 @@ if($Charm){
  $a=$library.IndexOf('bool charmEngagedBeforeCast=combat.BattleStarted');$b=$library.IndexOf('if(!embedded&&!(spell.Bonus?', $a)
  if($a -lt 0 -or $b -le $a){throw 'Charm engagement must be snapshotted before action payment'}
 }
+if($Hypnotic){
+ $hooks=Get-Content Assets/Scripts/LaughterSpell.cs -Raw -Encoding utf8
+ $a=$hooks.IndexOf('combat.ExtraIncapacitated=');$b=$hooks.IndexOf('combat.ConditionDamageReceived=',$a)
+ $adapter+='void InstallHypnoticProductionConditionHooks(){'+$hooks.Substring($a,$b-$a)+'}'
+ $wake=Get-Content Assets/Scripts/HypnoticWakeActions.cs -Raw -Encoding utf8
+ $a=$wake.IndexOf(' bool CanWakeHypnotic(');$b=$wake.IndexOf(' void DrawHypnoticWakeChoices(',$a)
+ $adapter+=$wake.Substring($a,$b-$a)
+}
 $adapter+='}'
 $file=Join-Path $env:TEMP 'DNDFight_ConjureAnimalsProductionAdapters.cs'
 Set-Content -LiteralPath $file -Encoding utf8 -Value ($geometry+$adapter.Replace('using System;using System.Collections;using System.Collections.Generic;using UnityEngine;',''))
@@ -98,6 +106,7 @@ if($Ensnaring){$extra=@('-define:ENSNARING_RUNTIME','-main:EnsnaringChecksMain',
 if($Charm){$extra=@('-define:CALM_RUNTIME,CHARM_RUNTIME','-main:CharmChecksMain','Assets/Scripts/CalmEmotionsEffect.cs','Assets/Scripts/CalmEmotionsSpell.cs','Assets/Scripts/CharmEffects.cs','Assets/Scripts/CharmSpell.cs','Assets/Scripts/FearEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/CalmRuntimeChecks.cs','Tools/Tests/CharmRuntimeChecks.cs')}
 if($Enthrall){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,ENTHRALL_RUNTIME';$extra[1]='-main:EnthrallChecksMain';$extra+=@('Assets/Scripts/EnthrallEffect.cs','Assets/Scripts/EnthrallSpell.cs','Tools/Tests/EnthrallRuntimeChecks.cs')}
 if($Tentacles){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,TENTACLES_RUNTIME';$extra[1]='-main:TentaclesChecksMain';$extra+=@('Assets/Scripts/BlackTentaclesEffect.cs','Assets/Scripts/BlackTentaclesSpell.cs','Tools/Tests/BlackTentaclesRuntimeChecks.cs')}
+if($Hypnotic){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,HYPNOTIC_RUNTIME';$extra[1]='-main:HypnoticChecksMain';$extra+=@('Assets/Scripts/HypnoticPatternSpell.cs','Assets/Scripts/HypnoticPatternVision.cs','Assets/Scripts/HadarEffect.cs','Assets/Scripts/SleetStormEffect.cs','Tools/Tests/HypnoticRuntimeChecks.cs')}
 if($Calm){$extra=@('-define:CALM_RUNTIME','-main:CalmChecksMain','Assets/Scripts/CalmEmotionsEffect.cs','Assets/Scripts/CalmEmotionsSpell.cs','Assets/Scripts/FearEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/CalmRuntimeChecks.cs')}
 if($Fear){$extra=@('-define:FEAR_RUNTIME','-main:FearChecksMain','Assets/Scripts/FearEffect.cs','Assets/Scripts/FearRoute.cs','Assets/Scripts/FearSpell.cs','Assets/Scripts/CommandEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/FearRuntimeChecks.cs')}
 if($Hadar){$extra=@('-define:HADAR_RUNTIME','-main:HadarChecksMain','Assets/Scripts/HadarEffect.cs','Assets/Scripts/HadarSpell.cs','Assets/Scripts/VisionState.cs','Tools/Tests/HadarRuntimeChecks.cs')}

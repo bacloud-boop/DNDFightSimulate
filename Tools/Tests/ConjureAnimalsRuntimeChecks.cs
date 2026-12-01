@@ -152,6 +152,11 @@ public sealed partial class TrainingGame
 #if !TENTACLES_RUNTIME
  bool TentaclesCell(int x,int y)=>false;bool Tentacled(int actor)=>false;IEnumerator EscapeBlackTentacles(int actor){yield break;}
 #endif
+
+#if !HYPNOTIC_RUNTIME
+ bool Hypnotized(int actor)=>false;bool HypnoticSpeedZero(int actor)=>false;void RefreshHypnotic(){}
+#endif
+ readonly Queue<int> objectOverflows=new Queue<int>();
  IEnumerator DrainObjectOverflows(){yield break;}
  static void C(bool ok,string reason){if(!ok)throw new Exception(reason);}
  static void Run(TrainingGame g,IEnumerator routine){int ticks=0;var stack=new Stack<IEnumerator>();stack.Push(routine);while(stack.Count>0){if(++ticks>10000)throw new Exception("Coroutine did not complete");var r=stack.Peek();if(!r.MoveNext()){stack.Pop();continue;}if(g.packPromptPending)g.packDecision=g.packConfirm?1:2;if(g.packOrderPending)g.packDecision=g.packPreferFirst?1:2;if(r.Current is IEnumerator)stack.Push((IEnumerator)r.Current);}}

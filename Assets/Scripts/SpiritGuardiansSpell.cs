@@ -13,7 +13,7 @@ public sealed partial class TrainingGame
         return map.IsContained(true)?actor==-1:!((actor==0||actor==-1)&&map.IsContained(actor==0));
     }
     bool GuardianAffected(int actor){Vector2Int p;int n;return GuardianBody(actor,out p,out n)&&BattleMap.BodyDistance(map.Player,map.PlayerSpaces,p,n)<=15;}
-    int GuardianSpeed(int actor,int speed)=>GuardianAffected(actor)&&!MovementFreedom(actor)?speed/2:speed;
+    int GuardianSpeed(int actor,int speed)=>HypnoticSpeedZero(actor)?0:GuardianAffected(actor)&&!MovementFreedom(actor)?speed/2:speed;
     bool GuardianEndAvailable(int actor)=>GuardianAffected(actor)&&guardians.Available(actor,terrainTurn,worldRounds);
     string GuardianError()=>worldRounds<0||worldRounds>long.MaxValue-100?"世界时间超出范围。":"";
     void DrawGuardianChoices()

@@ -1,0 +1,8 @@
+using UnityEngine;
+public sealed partial class TrainingGame
+{
+ bool HypnoticWakerReady(int actor){if(rolling||reactionPending||spellTargeting)return false;if(actor==0)return PlayerTurnAllowed&&combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerFeignDeath&&!combat.PlayerParalyzed&&!combat.ConditionIncapacitated(true)&&(combat.Aftermath?combat.AftermathMagicActionAvailable:combat.ActionAvailable);if(actor==BattleMap.RescueId)return RescueTurnAllowed&&rescueCarrier.Conscious&&rescueCarrier.TurnActive&&rescueCarrier.ActionsRemaining>0;var u=FindSummon(actor);return u!=null&&!NeutralUndead(actor)&&u.ControllerReady&&u.TurnActive&&u.ActionAvailable&&!summonActing&&(summonTurns.Active&&summonTurns.Current==u||u==steed&&ControlledSteed);}
+ bool CanWakeHypnotic(int actor,int target)=>actor!=target&&charms.Pattern(target,worldRounds)&&LaughterAlive(target)&&HypnoticWakerReady(actor)&&HealingHandsCanTouch(actor,target);
+ void WakeHypnotic(int actor,int target){if(!CanWakeHypnotic(actor,target))return;var unit=actor>0?FindSummon(actor):null;if(actor==0?!combat.TryUseObjectAction():actor==BattleMap.RescueId?!rescueCarrier.UseAction():unit==null||!unit.TryUseAction())return;foreach(var entry in new System.Collections.Generic.List<CharmEffects.Entry>(charms.Entries))if(entry.Target==target&&entry.Hypnotic)EndCharm(entry,"其他生物动作摇醒");SyncTimedBuffs();history.Insert(0,TransitActorName(actor)+"消耗1动作摇醒"+TransitActorName(target)+"，其他状态保留。");}
+ void DrawHypnoticWakeChoices(int actor){bool old=GUI.enabled;foreach(int target in BreathActors())if(target!=actor&&charms.Pattern(target,worldRounds)){GUI.enabled=old&&CanWakeHypnotic(actor,target);if(GUILayout.Button("摇醒 "+TransitActorName(target)+" · 催眠图纹（1动作，5尺接触）",button))WakeHypnotic(actor,target);}GUI.enabled=old;}
+}
