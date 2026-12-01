@@ -18,7 +18,7 @@ public sealed partial class BattleMap
         foreach(var body in AllRemains())if(body.Id!=exceptId&&!Overlap(from,spaces,new Vector2Int(body.X,body.Y),RemainsSpaces(body))&&SegmentCrossesBody(from,to,spaces,new Vector2Int(body.X,body.Y),RemainsSpaces(body)))return true;
         return false;
     }
-    sealed class RemainsRecoveryGroup {public RetainedRemains Body;public int Spaces;public readonly List<Vector2Int> Cells=new List<Vector2Int>();}
+    sealed class RemainsRecoveryGroup {public int Actor,Spaces;public readonly List<Vector2Int> Cells=new List<Vector2Int>();}
     bool HasRemainsRecovery {get{foreach(var b in AllRemains())if(OnScene(b.Id)&&(b.GearMelded||b==pendingRemains&&pendingRemainsRecovery>0))return true;return false;}}
     bool NeedsRemainsGround(RetainedRemains body)=>RemainsNeedsGroundOnRestore==null||RemainsNeedsGroundOnRestore(body);
     bool PlanRemainsRecovery(Vector2Int player,Vector2Int monster,out Dictionary<int,Vector2Int> plan){
@@ -26,7 +26,7 @@ public sealed partial class BattleMap
         foreach(var body in AllRemains()){
             if(!OnScene(body.Id)||!(body.GearMelded||body==pendingRemains&&pendingRemainsRecovery>0))continue;
             bool carried=RescueCargoId==body.Id&&!RescueCargoDragging;if(carried&&!NeedsRemainsGround(body))continue;
-            int n=body==pendingRemains&&pendingRemainsRecovery>0?pendingRemainsRecovery:body.AnimalRestorationSpaces;var group=new RemainsRecoveryGroup{Body=body,Spaces=n};var origin=new Vector2Int(body.X,body.Y);
+            int n=body==pendingRemains&&pendingRemainsRecovery>0?pendingRemainsRecovery:body.AnimalRestorationSpaces;var group=new RemainsRecoveryGroup{Actor=body.Id,Spaces=n};var origin=new Vector2Int(body.X,body.Y);
             int minX=System.Math.Max(0,carried?RescuePosition.Value.x-n:body.X-n+1),maxX=System.Math.Min(Size-n,carried?RescuePosition.Value.x+RescueSpaces:body.X+body.Spaces-1),minY=System.Math.Max(0,carried?RescuePosition.Value.y-n:body.Y-n+1),maxY=System.Math.Min(Size-n,carried?RescuePosition.Value.y+RescueSpaces:body.Y+body.Spaces-1);
             for(int y=minY;y<=maxY;y++)for(int x=minX;x<=maxX;x++){
                 var cell=new Vector2Int(x,y);bool fits=carried?RescuePosition.HasValue&&BodyDistance(cell,n,RescuePosition.Value,RescueSpaces)<=5:n>=body.Spaces?x<=body.X&&y<=body.Y&&x+n>=body.X+body.Spaces&&y+n>=body.Y+body.Spaces:x>=body.X&&y>=body.Y&&x+n<=body.X+body.Spaces&&y+n<=body.Y+body.Spaces;
@@ -35,11 +35,22 @@ public sealed partial class BattleMap
             group.Cells.Sort((a,b)=>{double ax=a.x+n*.5-origin.x-body.Spaces*.5,ay=a.y+n*.5-origin.y-body.Spaces*.5,bx=b.x+n*.5-origin.x-body.Spaces*.5,by=b.y+n*.5-origin.y-body.Spaces*.5;int d=(ax*ax+ay*ay).CompareTo(bx*bx+by*by);return d!=0?d:a.y!=b.y?a.y.CompareTo(b.y):a.x.CompareTo(b.x);});
             if(group.Cells.Count==0)return false;groups.Add(group);
         }
+        if(!AddActorRecovery(groups,0,player,PlayerSpaces,playerRecoverySpaces,monster,OccupiedSpaces(false))||!AddActorRecovery(groups,-1,monster,MonsterSpaces,monsterRecoverySpaces,player,OccupiedSpaces(true)))return false;
         var available=new HashSet<int>();int required=0;foreach(var g in groups){required+=g.Spaces*g.Spaces;foreach(var c in g.Cells)for(int dy=0;dy<g.Spaces;dy++)for(int dx=0;dx<g.Spaces;dx++)available.Add(c.x+dx+(c.y+dy)*Size);}if(required>available.Count)return false;
         groups.Sort((a,b)=>a.Cells.Count!=b.Cells.Count?a.Cells.Count.CompareTo(b.Cells.Count):b.Spaces.CompareTo(a.Spaces));return PackRemainsRecovery(groups,0,plan);
     }
-    bool PackRemainsRecovery(List<RemainsRecoveryGroup> groups,int index,Dictionary<int,Vector2Int> plan){if(index==groups.Count)return true;var group=groups[index];foreach(var cell in group.Cells){bool clear=true;for(int j=0;j<index;j++){var other=groups[j];if(Overlap(cell,group.Spaces,plan[other.Body.Id],other.Spaces)){clear=false;break;}}if(!clear)continue;plan[group.Body.Id]=cell;if(PackRemainsRecovery(groups,index+1,plan))return true;plan.Remove(group.Body.Id);}return false;}
-    bool RemainsRecoverySafe(Vector2Int player,Vector2Int monster){if(!HasRemainsRecovery)return true;Dictionary<int,Vector2Int> plan;return PlanRemainsRecovery(player,monster,out plan);}
+    bool AddActorRecovery(List<RemainsRecoveryGroup> groups,int actor,Vector2Int origin,int occupied,int recovery,Vector2Int other,int otherSpaces){
+        if(recovery==0||!OnScene(actor)||IsContained(actor==0)||IsCarried(actor==0))return true;
+        var group=new RemainsRecoveryGroup{Actor=actor,Spaces=recovery};
+        for(int y=System.Math.Max(0,origin.y-recovery+1);y<=System.Math.Min(Size-recovery,origin.y+occupied-1);y++)for(int x=System.Math.Max(0,origin.x-recovery+1);x<=System.Math.Min(Size-recovery,origin.x+occupied-1);x++){
+            var cell=new Vector2Int(x,y);bool fits=recovery>=occupied?x<=origin.x&&y<=origin.y&&x+recovery>=origin.x+occupied&&y+recovery>=origin.y+occupied:x>=origin.x&&y>=origin.y&&x+recovery<=origin.x+occupied&&y+recovery<=origin.y+occupied;
+            if(!fits||!SummonFootprintClear(cell,recovery,actor==0?riderMountId:0)||Overlap(cell,recovery,other,otherSpaces))continue;group.Cells.Add(cell);
+        }
+        group.Cells.Sort((a,b)=>{double ax=a.x+recovery*.5-origin.x-occupied*.5,ay=a.y+recovery*.5-origin.y-occupied*.5,bx=b.x+recovery*.5-origin.x-occupied*.5,by=b.y+recovery*.5-origin.y-occupied*.5;int d=(ax*ax+ay*ay).CompareTo(bx*bx+by*by);return d!=0?d:a.y!=b.y?a.y.CompareTo(b.y):a.x.CompareTo(b.x);});
+        if(group.Cells.Count==0)return false;groups.Add(group);return true;
+    }
+    bool PackRemainsRecovery(List<RemainsRecoveryGroup> groups,int index,Dictionary<int,Vector2Int> plan){if(index==groups.Count)return true;var group=groups[index];foreach(var cell in group.Cells){bool clear=true;for(int j=0;j<index;j++){var other=groups[j];if(Overlap(cell,group.Spaces,plan[other.Actor],other.Spaces)){clear=false;break;}}if(!clear)continue;plan[group.Actor]=cell;if(PackRemainsRecovery(groups,index+1,plan))return true;plan.Remove(group.Actor);}return false;}
+    bool RemainsRecoverySafe(Vector2Int player,Vector2Int monster){if(!HasRemainsRecovery&&playerRecoverySpaces==0&&monsterRecoverySpaces==0)return true;Dictionary<int,Vector2Int> plan;return PlanRemainsRecovery(player,monster,out plan);}
     public bool RestoreRemainsAnimalForm(int id,long now){int viewed=Scene;try{Scene=SceneOf(id);return RestoreRemainsAnimalFormInScene(id,now);}finally{Scene=viewed;}}
     bool RestoreRemainsAnimalFormInScene(int id,long now){
         var body=Remains.Find(id);if(body==null||!body.AnimalRestorationDue(now))return false;Dictionary<int,Vector2Int> plan;if(!PlanRemainsRecovery(Player,Monster,out plan))return false;
@@ -48,11 +59,11 @@ public sealed partial class BattleMap
         SyncWaterPositions();MovementObserved?.Invoke(id,from,anchor,oldSpaces,body.Spaces,true);return true;
     }
     bool PreviewRescueRecovery(Vector2Int cell,int spaces,int mode=0,int attachId=0,bool dragging=false){
-        if(!HasRemainsRecovery)return true;var oldRescue=RescuePosition;int oldSpaces=RescueSpaces;var oldCargo=RescueCargoId;bool oldDrag=RescueCargoDragging;var oldOffset=rescueCargoOffset;int? movedCargo=mode==1?(int?)attachId:oldCargo;Vector2Int oldBody=Vector2Int.zero;int ignored;if(movedCargo.HasValue&&!CargoBody(movedCargo.Value,out oldBody,out ignored))return false;
+        if(!HasRemainsRecovery&&playerRecoverySpaces==0&&monsterRecoverySpaces==0)return true;var oldRescue=RescuePosition;int oldSpaces=RescueSpaces;var oldCargo=RescueCargoId;bool oldDrag=RescueCargoDragging;var oldOffset=rescueCargoOffset;int? movedCargo=mode==1?(int?)attachId:oldCargo;Vector2Int oldBody=Vector2Int.zero;int ignored;if(movedCargo.HasValue&&!CargoBody(movedCargo.Value,out oldBody,out ignored))return false;
         try{RescuePosition=cell;RescueSpaces=spaces;if(mode==1){RescueCargoId=attachId;RescueCargoDragging=dragging;rescueCargoOffset=new Vector2Int(oldBody.x-cell.x,oldBody.y-cell.y);if(!dragging)SetCargoBody(attachId,cell);}else if(mode==2){SetCargoBody(oldCargo.Value,cell);RescueCargoId=null;RescueCargoDragging=false;RescuePosition=oldRescue;RescueSpaces=oldSpaces;}else if(oldCargo.HasValue)SetCargoBody(oldCargo.Value,cell+(oldDrag?oldOffset:Vector2Int.zero));return RecoverySafe(Player,Monster);}
         finally{RescuePosition=oldRescue;RescueSpaces=oldSpaces;RescueCargoId=oldCargo;RescueCargoDragging=oldDrag;rescueCargoOffset=oldOffset;if(movedCargo.HasValue)SetCargoBody(movedCargo.Value,oldBody);}
     }
-    bool RescueRecoveryPathSafe(Vector2Int from,Vector2Int to){if(!HasRemainsRecovery)return true;foreach(var cell in MovementAnchors(from,to))if(!PreviewRescueRecovery(cell,RescueSpaces))return false;return true;}
+    bool RescueRecoveryPathSafe(Vector2Int from,Vector2Int to){if(!HasRemainsRecovery&&playerRecoverySpaces==0&&monsterRecoverySpaces==0)return true;foreach(var cell in MovementAnchors(from,to))if(!PreviewRescueRecovery(cell,RescueSpaces))return false;return true;}
     void SetReincarnationBody(int actor,Vector2Int anchor,int spaces){if(actor==0){Player=anchor;PlayerSpaces=spaces;}else if(actor==-1){Monster=anchor;MonsterSpaces=spaces;}else{RescuePosition=anchor;RescueSpaces=spaces;}}
     public bool CanReincarnateAt(bool player,Vector2Int anchor,int spaces)=>CanReincarnateAt(player?0:-1,anchor,spaces);
     public bool CanReincarnateAt(int actor,Vector2Int anchor,int spaces,int retainedRecoverySpaces=0)

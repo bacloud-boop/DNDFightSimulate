@@ -1,6 +1,6 @@
 param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data')
 $ErrorActionPreference='Stop'
-$models=@('SummonedUnit','CreatureProfile','ChallengeRatings','AquaticState','BreathingState','PolymorphEffect','OtherworldlySteedRules','RidingState','SummonTurnQueue','BestialSpiritRules','BestialSpiritSession','CombatState','PlayerClasses','Subclasses2024','HitDicePool','UnderwaterCombatRules','BestialSpiritCasting','SummonBeastSpell')
+$models=@('SummonedUnit','CreatureProfile','ChallengeRatings','AquaticState','BreathingState','PolymorphEffect','ShapeChangeOrder','OtherworldlySteedRules','RidingState','SummonTurnQueue','BestialSpiritRules','BestialSpiritSession','CombatState','PlayerClasses','Subclasses2024','HitDicePool','UnderwaterCombatRules','BestialSpiritCasting','SummonBeastSpell')
 $maps=@('BattleMap','ContainmentMap','SummonMap','WaterMap','WaterMovement','DifficultTerrainMap','GreaseMovementMap','RescueMap','RescueCargoMap','RescueReleasePlanner','RidingMap','CreatureCoverMap','CreatureCover','RouteCostMeter','JumpMap','CreatureTransitMap','CreatureTransitRules','RetainedRemainsMap','RetainedRemains','BodyWeight','WeightUnits')
 $sources=@('Tools/Tests/BestialSpiritCastingChecks.cs','Tools/Tests/MapValueStubs.cs')+($models+$maps).ForEach({"Assets/Scripts/$_.cs"})
 $output=Join-Path $env:TEMP 'DNDFight_BestialSpiritCastingChecks.exe'

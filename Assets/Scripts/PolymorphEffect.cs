@@ -7,6 +7,8 @@ public sealed class PolymorphEffect
     public bool TargetPlayer {get;private set;}
     public string Form {get;private set;}="";
     public long Expires {get;private set;}
+    public long AppliedOrder {get;private set;}
+    public long AppliedAt {get;private set;}
     int[] abilities,saves,skills;
     public int Armor {get;private set;}
     public int Speed {get;private set;}
@@ -25,6 +27,7 @@ public sealed class PolymorphEffect
         if(string.IsNullOrEmpty(form)||now<0||now>long.MaxValue-600||armor<0||speed<0||darkvision<0||blindsight<0||spaces<1||spaces>4||scores==null||scores.Length!=6||saveModifiers==null||saveModifiers.Length!=6||skillModifiers==null||skillModifiers.Length!=18)throw new ArgumentException("Invalid polymorph form");
         var nextScores=(int[])scores.Clone();var nextSaves=(int[])saveModifiers.Clone();var nextSkills=(int[])skillModifiers.Clone();
         for(int i=0;i<6;i++)if(nextScores[i]<1||nextScores[i]>30)throw new ArgumentException("Invalid beast ability");
+        long order=ShapeChangeOrder.Next();AppliedOrder=order;AppliedAt=now;
         TargetPlayer=player;Form=form;Expires=now+600;Armor=armor;Speed=speed;Darkvision=darkvision;Blindsight=blindsight;Spaces=spaces;
         abilities=nextScores;saves=nextSaves;skills=nextSkills;Active=true;
     }
@@ -32,5 +35,5 @@ public sealed class PolymorphEffect
     public int Save(int index)=>saves[index];
     public int Skill(int index,int ability)=>skills[index]>-999?skills[index]:(int)Math.Floor((abilities[ability]-10)/2.0);
     public bool ShouldEnd(long now,int temporaryHp,bool dead)=>Active&&(now>=Expires||temporaryHp<=0||dead);
-    public void Clear(){Active=false;Form="";}
+    public void Clear(){Active=false;Form="";AppliedOrder=0;}
 }

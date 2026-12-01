@@ -24,9 +24,9 @@ public sealed partial class BattleMap
     bool DismountCellLegal(Vector2Int cell,int spaces)
     {
         if(!Inside(cell,spaces)||!SummonFootprintClear(cell,spaces)||Overlap(cell,spaces,Monster,OccupiedSpaces(false)))return false;
-        Vector2Int ignored;
-        return FindRecovery(cell,spaces,playerRecoverySpaces,Monster,OccupiedSpaces(false),out ignored)
-            &&FindRecovery(Monster,MonsterSpaces,monsterRecoverySpaces,cell,spaces,out ignored);
+        var old=Player;int oldBody=playerBodySpaces,oldMount=riderMountId;
+        try{Player=cell;playerBodySpaces=spaces;riderMountId=0;return RecoverySafe(Player,Monster);}
+        finally{Player=old;playerBodySpaces=oldBody;riderMountId=oldMount;}
     }
     public bool FindDismount(int spaces,out Vector2Int cell)
     {
