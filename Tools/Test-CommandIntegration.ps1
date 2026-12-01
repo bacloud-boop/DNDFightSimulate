@@ -1,4 +1,4 @@
-param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$Fear,[switch]$Calm,[switch]$Charm,[switch]$Animation)
+param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$Fear,[switch]$Calm,[switch]$Charm,[switch]$Animation,[switch]$Tentacles)
 $ErrorActionPreference='Stop'
 $mono="$UnityData/MonoBleedingEdge/bin/mono.exe"
 $csc="$UnityData/MonoBleedingEdge/lib/mono/4.5/csc.exe"
@@ -11,7 +11,8 @@ if($Fear){$names+=@('FearEffect','FearRoute')}
 if($Calm){$names+=@('CalmEmotionsEffect','FireStormRules')}
 if($Charm){$names+=@('CharmEffects','EnthrallEffect')}
 if($Animation){$names+=@('AnimatedObjectRules','ObjectIntegrity','EquipmentObjects','ArmorDefinition','ArmorEquipment','ArmorFormulaRules')}
-$check=if($Animation){'AnimatedObjectsChecks'}elseif($Charm){'CharmModelChecks'}elseif($Calm){'CalmModelChecks'}elseif($Fear){'FearRouteChecks'}else{'CommandChecks'}
+if($Tentacles){$names+=@('BlackTentaclesEffect')}
+$check=if($Tentacles){'BlackTentaclesChecks'}elseif($Animation){'AnimatedObjectsChecks'}elseif($Charm){'CharmModelChecks'}elseif($Calm){'CalmModelChecks'}elseif($Fear){'FearRouteChecks'}else{'CommandChecks'}
 $files=@("Tools/Tests/$check.cs",'Tools/Tests/MapValueStubs.cs','Tools/Tests/WeaponModelStubs.cs')
 foreach($name in ($names|Select-Object -Unique)){$files+="Assets/Scripts/$name.cs"}
 $out=Join-Path $env:TEMP ("DNDFight_"+$check+".exe")

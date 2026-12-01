@@ -35,6 +35,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator EscapeMonsterEntangle(bool useWeb=false,bool useEnsnare=false)
     {
+        if(!useWeb&&!useEnsnare&&Tentacled(-1)){yield return EscapeBlackTentacles(-1);yield break;}
         if(!useWeb&&!useEnsnare&&Ensnared(-1)){yield return EscapeMonsterEntangle(false,true);yield break;}
         if(!useEnsnare&&!useWeb&&!entangle.Restrained(-1,worldRounds)&&web.Restrained(-1,worldRounds)){yield return EscapeMonsterEntangle(true);yield break;}
         if(useEnsnare&&!Ensnared(-1))yield break;
@@ -49,6 +50,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator EscapeSpiritEntangle(SummonedUnit unit,bool useWeb=false,bool useEnsnare=false)
     {
+        if(!useWeb&&!useEnsnare&&unit!=null&&Tentacled(unit.Id)){yield return EscapeBlackTentacles(unit.Id);yield break;}
         if(!useWeb&&!useEnsnare&&unit!=null&&Ensnared(unit.Id)){yield return EscapeSpiritEntangle(unit,false,true);yield break;}
         if(!useEnsnare&&!useWeb&&unit!=null&&!entangle.Restrained(unit.Id,worldRounds)&&web.Restrained(unit.Id,worldRounds)){yield return EscapeSpiritEntangle(unit,true);yield break;}
         if(unit==null||!(useEnsnare?Ensnared(unit.Id):useWeb?web.Restrained(unit.Id,worldRounds):entangle.Restrained(unit.Id,worldRounds))||!unit.TryUseAction())yield break;long dc=useEnsnare?ensnare.Dc:useWeb?web.Dc:entangle.Dc;

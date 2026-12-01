@@ -4,6 +4,7 @@ public sealed partial class TrainingGame
 {
     void DrawPlayerWebEscape()
     {
+        DrawTentaclesEscape(0);
         if(MovementFreedom(0)||!web.Restrained(0,worldRounds))return;bool old=GUI.enabled;
         GUI.enabled=old&&!rolling&&!reactionPending&&!spellTargeting&&(combat.Aftermath?combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerFeignDeath&&!combat.PlayerParalyzed&&combat.ActionsRemaining>0:combat.ActionAvailable);
         if(GUILayout.Button("挣脱蛛网 · 力量（运动）DC "+web.Dc+"（1动作）",button)){panel="";StartCoroutine(RollSkillCheck((int)web.Dc,true));}
@@ -11,6 +12,7 @@ public sealed partial class TrainingGame
     }
     void DrawRescueWebEscape()
     {
+        DrawTentaclesEscape(BattleMap.RescueId);
         if(MovementFreedom(BattleMap.RescueId)||!web.Restrained(BattleMap.RescueId,worldRounds))return;bool old=GUI.enabled;
         GUI.enabled=old&&!rolling&&rescueCarrier.Conscious&&rescueCarrier.TurnActive&&rescueCarrier.ActionsRemaining>0;
         if(GUILayout.Button("挣脱蛛网（救援者动作） · DC "+web.Dc,button))StartCoroutine(EscapeRescueWeb());GUI.enabled=old;

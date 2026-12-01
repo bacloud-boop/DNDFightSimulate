@@ -96,6 +96,10 @@ public sealed partial class TrainingGame
 #if HADAR_RUNTIME
  EndHadar();
 #endif
+
+#if TENTACLES_RUNTIME
+ EndBlackTentacles();
+#endif
  EndAnimalPack();concentrationSpell="";}yield break;}
  void ReconcileFallenRescue(){}void RefreshBestialSpirit(){}void NoticeCastingInterruption(){}int outcomeChecks;void CheckBattleOutcome(){outcomeChecks++;}
  bool SpeciesSaveAdvantage(bool p,int ability)=>false;bool BeaconHope(int actor)=>false;bool ResurrectionD20Disadvantage(bool player)=>weak;
@@ -108,6 +112,9 @@ public sealed partial class TrainingGame
  ArmorSaveRoll RollRescueSave(int a,bool advantage=false)=>RollSavingThrowDice(advantage,false);ArmorSaveRoll RollSummonSavingThrow(Unit u,int a,bool advantage=false)=>RollSavingThrowDice(advantage,false);
  IEnumerator ApplySaveAdjustments(bool player,bool automatic,SaveAdjustment result,int ability=-1,bool ignoreCover=false){yield break;}
  IEnumerator ChooseStartStatusOrder(){startStatusFirst=true;yield break;}IEnumerator ResolveStartStatus(){var entry=startStatuses[0];startStatuses.RemoveAt(0);
+#if TENTACLES_RUNTIME
+ if(entry.Kind==13)yield return ResolveTentaclesEntry(entry.Actor,entry.Revision);
+#endif
 #if SLEET_RUNTIME
  if(entry.Kind==2)yield return ResolveSleetSave(entry.Actor,entry.Revision);
 #endif
@@ -141,6 +148,10 @@ public sealed partial class TrainingGame
  yield break;}
  IEnumerator ChooseAuraVitalityOrder(){auraFirst=true;yield break;}IEnumerator ResolveAuraVitalityHealing(int x){yield break;}IEnumerator ChooseHeroismStartOrder(){heroismFirst=true;yield break;}IEnumerator ResolveHeroismStart(int x){yield break;}
  IEnumerator ChooseDaggersEntryOrder(){terrainDaggersFirst=false;yield break;}IEnumerator ResolveDaggersEntry(int x){yield break;}IEnumerator ResolveSpikeEntry(int x){yield break;}IEnumerator ResolveWebEntry(int x){yield break;}IEnumerator ResolveGreaseSave(int a,int f,string s){order.Add("grease");yield break;}
+
+#if !TENTACLES_RUNTIME
+ bool TentaclesCell(int x,int y)=>false;bool Tentacled(int actor)=>false;IEnumerator EscapeBlackTentacles(int actor){yield break;}
+#endif
  IEnumerator DrainObjectOverflows(){yield break;}
  static void C(bool ok,string reason){if(!ok)throw new Exception(reason);}
  static void Run(TrainingGame g,IEnumerator routine){int ticks=0;var stack=new Stack<IEnumerator>();stack.Push(routine);while(stack.Count>0){if(++ticks>10000)throw new Exception("Coroutine did not complete");var r=stack.Peek();if(!r.MoveNext()){stack.Pop();continue;}if(g.packPromptPending)g.packDecision=g.packConfirm?1:2;if(g.packOrderPending)g.packDecision=g.packPreferFirst?1:2;if(r.Current is IEnumerator)stack.Push((IEnumerator)r.Current);}}

@@ -29,6 +29,10 @@ public sealed partial class TrainingGame
 #if ENTHRALL_RUNTIME
  EndEnthrall();
 #endif
+
+#if TENTACLES_RUNTIME
+ EndBlackTentacles();
+#endif
  EndCalmEmotions();concentrationSpell="";}
  static TrainingGame Calm(){var g=new TrainingGame();g.map.EnemyEligible=g.MonsterHostileTo;return g;}
  static void CR(TrainingGame g,IEnumerator routine){var stack=new Stack<IEnumerator>();stack.Push(routine);int ticks=0;while(stack.Count>0){if(++ticks>1000)throw new Exception("Calm coroutine stalled");var next=stack.Peek();if(!next.MoveNext()){stack.Pop();continue;}if(next.Current is IEnumerator)stack.Push((IEnumerator)next.Current);}}

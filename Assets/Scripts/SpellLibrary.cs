@@ -112,6 +112,7 @@ public sealed partial class TrainingGame
         else if(definition.Name==LaughterEffect.Name)DrawLaughterChoices();
         else if(definition.Name=="Moonbeam")DrawMoonbeamChoices();
         else if(definition.Name=="Resistance")DrawResistanceChoices();
+        else if(definition.Name==TentaclesName)DrawBlackTentaclesChoices();
         else if(definition.Name=="Animate Objects")DrawAnimateObjectsChoices();
         else if(definition.Name=="Enthrall")DrawEnthrallChoices();
         else if(IsCharmSpell(definition.Name))DrawCharmChoices(definition.Name);
@@ -258,6 +259,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Moonbeam")return MoonbeamError();
         if(spell.Name=="Resistance")return ResistanceError();
         if(spell.Name=="Gust of Wind")return GustWindError();
+        if(spell.Name==TentaclesName)return BlackTentaclesError();
         if(spell.Name=="Animate Objects")return AnimateObjectsError(directCastingClass,directSlotLevel);
         if(spell.Name=="Enthrall")return EnthrallError();
         if(IsCharmSpell(spell.Name))return CharmError(spell.Name,directSlotLevel);
@@ -363,6 +365,7 @@ public sealed partial class TrainingGame
         if(RevivalRules.Supported(spell.Name)){yield return CastRevival(spell.Name,targetPlayer,false);yield break;}
         if(SpeciesSpellCastError(spell.Name,caster,slotLevel)!="")yield break;
         bool charmEngagedBeforeCast=combat.BattleStarted&&!combat.Aftermath;var charmSelected=new List<int>(charmTargets);var enthrallSelected=new List<int>(enthrallTargets);var enthrallFighting=CaptureEnthrallFighting(enthrallSelected,charmEngagedBeforeCast);
+        if(spell.Name==TentaclesName&&BlackTentaclesError()!="")yield break;
         if(spell.Name=="Animate Objects"&&AnimateObjectsError(caster,slotLevel)!="")yield break;
         if(spell.Name=="Enthrall"&&EnthrallError()!="")yield break;
         if(IsCharmSpell(spell.Name)&&CharmError(spell.Name,slotLevel)!="")yield break;
@@ -499,6 +502,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Moonbeam"){yield return CastMoonbeam(entangleAnchor,caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Resistance"){CastResistance(resistanceSelected,resistanceSelectedType);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Gust of Wind"){yield return CastGustWind(gustAim,gustEdge,gustOffset,caster);if(!embedded)rolling=false;yield break;}
+        if(spell.Name==TentaclesName){yield return CastBlackTentacles(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Animate Objects"){CastAnimateObjects(caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Enthrall"){yield return CastEnthrall(enthrallSelected,caster,enthrallFighting);if(!embedded)rolling=false;yield break;}
         if(IsCharmSpell(spell.Name)){yield return CastCharm(spell.Name,caster,charmSelected,charmEngagedBeforeCast);if(!embedded)rolling=false;yield break;}
