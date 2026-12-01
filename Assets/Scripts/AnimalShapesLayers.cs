@@ -24,6 +24,12 @@ public sealed class AnimalShapesLayers
   }
   return best==null?null:new Winner(best.Session,form,bestCr);
  }
+ // A suppressed source cannot grant HP. Only the first actually applied form supplies its pool.
+ public bool TakeVisibleGrant(AnimalShapesSession source,int actor,object identity,long now,Func<string,int> hitPoints,out int amount){amount=0;var winner=Resolve(actor,identity,now);if(winner==null||winner.Session!=source||hitPoints==null)return false;var target=source.Find(actor,identity,now);if(target==null||target.InitialGrantOffered)return false;return source.TakeInitialGrant(actor,identity,now,winner.Form,hitPoints(winner.Form),out amount);}
+ public bool RevertAll(int actor,object identity,long now,Func<bool> restorationLegal,Func<bool> spendBonus){
+  if(restorationLegal==null||spendBonus==null)return false;var active=new List<AnimalShapesSession>();foreach(var c in casts){if(c.Generation!=c.Session.Generation)continue;var target=c.Session.Find(actor,identity,now);if(target!=null&&target.Transformed)active.Add(c.Session);}
+  if(active.Count==0||!restorationLegal()||!spendBonus())return false;foreach(var session in active)session.Revert(actor,identity,now);return true;
+ }
  // Ended sessions remain available to their runtime owner for source-specific cleanup.
  public void Forget(AnimalShapesSession session){casts.RemoveAll(c=>c.Session==session);}
  public void Clear(){casts.Clear();nextOrder=0;}

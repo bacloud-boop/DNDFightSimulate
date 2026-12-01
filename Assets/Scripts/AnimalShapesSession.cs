@@ -6,18 +6,20 @@ public sealed class AnimalShapesSession
  public const long Duration=14400;
  public sealed class Target
  {
-  public int Actor{get;}public object Identity{get;}public string FirstForm{get;}public int FirstTemporaryHp{get;}
+  public int Actor{get;}public object Identity{get;}public string InitialForm{get;}public int InitialTemporaryHp{get;}
+  public string FirstForm{get;internal set;}="";public int FirstTemporaryHp{get;internal set;}
   public string Form{get;internal set;}public bool Transformed{get;internal set;}public bool InitialGrantOffered{get;internal set;}
-  public Target(int actor,object identity,string firstForm,int hp){Actor=actor;Identity=identity;FirstForm=firstForm;FirstTemporaryHp=hp;Form=firstForm;Transformed=true;}
+  public Target(int actor,object identity,string firstForm,int hp){Actor=actor;Identity=identity;InitialForm=firstForm;InitialTemporaryHp=hp;Form=firstForm;Transformed=true;}
  }
  readonly Dictionary<int,Target> targets=new Dictionary<int,Target>();
  public long Generation{get;private set;}
  public IEnumerable<Target> Targets=>targets.Values;public long Started{get;private set;}=-1;public long Expires{get;private set;}=-1;
  public bool Active(long now)=>targets.Count>0&&now>=Started&&now<Expires;
  public static bool ValidTime(long now)=>now>=0&&now<=long.MaxValue-Duration;
- public bool Begin(IEnumerable<Target> selected,long now){if(selected==null||!ValidTime(now))return false;var copy=new Dictionary<int,Target>();foreach(var t in selected){if(t==null||t.Identity==null||string.IsNullOrEmpty(t.FirstForm)||t.FirstTemporaryHp<1||copy.ContainsKey(t.Actor))return false;copy.Add(t.Actor,new Target(t.Actor,t.Identity,t.FirstForm,t.FirstTemporaryHp));}if(copy.Count==0)return false;Generation++;targets.Clear();foreach(var t in copy)targets.Add(t.Key,t.Value);Started=now;Expires=now+Duration;return true;}
+ public bool Begin(IEnumerable<Target> selected,long now){if(selected==null||!ValidTime(now))return false;var copy=new Dictionary<int,Target>();foreach(var t in selected){if(t==null||t.Identity==null||string.IsNullOrEmpty(t.InitialForm)||t.InitialTemporaryHp<1||copy.ContainsKey(t.Actor))return false;copy.Add(t.Actor,new Target(t.Actor,t.Identity,t.InitialForm,t.InitialTemporaryHp));}if(copy.Count==0)return false;Generation++;targets.Clear();foreach(var t in copy)targets.Add(t.Key,t.Value);Started=now;Expires=now+Duration;return true;}
  public Target Find(int actor,object identity,long now){Target t;return Active(now)&&identity!=null&&targets.TryGetValue(actor,out t)&&ReferenceEquals(identity,t.Identity)?t:null;}
- public bool TakeInitialGrant(int actor,object identity,long now,out int amount){amount=0;var t=Find(actor,identity,now);if(t==null||t.InitialGrantOffered)return false;t.InitialGrantOffered=true;amount=t.FirstTemporaryHp;return true;}
+ public bool TakeInitialGrant(int actor,object identity,long now,out int amount){amount=0;var t=Find(actor,identity,now);return t!=null&&t.Form==t.InitialForm&&TakeInitialGrant(actor,identity,now,t.Form,t.InitialTemporaryHp,out amount);}
+ public bool TakeInitialGrant(int actor,object identity,long now,string actualForm,int actualHp,out int amount){amount=0;var t=Find(actor,identity,now);if(t==null||!t.Transformed||t.InitialGrantOffered||actualForm!=t.Form||string.IsNullOrEmpty(actualForm)||actualHp<1)return false;t.InitialGrantOffered=true;t.FirstForm=actualForm;t.FirstTemporaryHp=amount=actualHp;return true;}
  public bool Revert(int actor,object identity,long now){var t=Find(actor,identity,now);if(t==null||!t.Transformed)return false;t.Transformed=false;return true;}
  public bool TransformAgain(int actor,object identity,string form,bool willing,long now){var t=Find(actor,identity,now);if(t==null||!willing||string.IsNullOrEmpty(form))return false;t.Form=form;t.Transformed=true;return true;}
  public sealed class Change
@@ -28,7 +30,7 @@ public sealed class AnimalShapesSession
  // Placement validation is supplied once for the entire immutable snapshot, never one target at a time.
  public bool BeginBatch(IEnumerable<Target> selected,long now,Func<IReadOnlyList<Target>,bool> placementValid,Func<bool> spendAction){
   if(selected==null||placementValid==null||spendAction==null||!ValidTime(now))return false;
-  var snapshot=new List<Target>();var ids=new HashSet<int>();foreach(var t in selected){if(t==null||t.Identity==null||string.IsNullOrEmpty(t.FirstForm)||t.FirstTemporaryHp<1||!ids.Add(t.Actor))return false;snapshot.Add(new Target(t.Actor,t.Identity,t.FirstForm,t.FirstTemporaryHp));}
+  var snapshot=new List<Target>();var ids=new HashSet<int>();foreach(var t in selected){if(t==null||t.Identity==null||string.IsNullOrEmpty(t.InitialForm)||t.InitialTemporaryHp<1||!ids.Add(t.Actor))return false;snapshot.Add(new Target(t.Actor,t.Identity,t.InitialForm,t.InitialTemporaryHp));}
   if(snapshot.Count==0||!placementValid(snapshot.AsReadOnly())||!spendAction())return false;return Begin(snapshot,now);
  }
  public bool TransformBatch(IEnumerable<Change> changes,long now,Func<IReadOnlyList<Change>,bool> placementValid,Func<bool> spendAction){
