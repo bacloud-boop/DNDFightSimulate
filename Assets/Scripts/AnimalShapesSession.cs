@@ -19,5 +19,22 @@ public sealed class AnimalShapesSession
  public bool TakeInitialGrant(int actor,object identity,long now,out int amount){amount=0;var t=Find(actor,identity,now);if(t==null||t.InitialGrantOffered)return false;t.InitialGrantOffered=true;amount=t.FirstTemporaryHp;return true;}
  public bool Revert(int actor,object identity,long now){var t=Find(actor,identity,now);if(t==null||!t.Transformed)return false;t.Transformed=false;return true;}
  public bool TransformAgain(int actor,object identity,string form,bool willing,long now){var t=Find(actor,identity,now);if(t==null||!willing||string.IsNullOrEmpty(form))return false;t.Form=form;t.Transformed=true;return true;}
+ public sealed class Change
+ {
+  public int Actor{get;}public object Identity{get;}public string Form{get;}public bool Willing{get;}
+  public Change(int actor,object identity,string form,bool willing){Actor=actor;Identity=identity;Form=form;Willing=willing;}
+ }
+ // Placement validation is supplied once for the entire immutable snapshot, never one target at a time.
+ public bool BeginBatch(IEnumerable<Target> selected,long now,Func<IReadOnlyList<Target>,bool> placementValid,Func<bool> spendAction){
+  if(selected==null||placementValid==null||spendAction==null||!ValidTime(now))return false;
+  var snapshot=new List<Target>();var ids=new HashSet<int>();foreach(var t in selected){if(t==null||t.Identity==null||string.IsNullOrEmpty(t.FirstForm)||t.FirstTemporaryHp<1||!ids.Add(t.Actor))return false;snapshot.Add(new Target(t.Actor,t.Identity,t.FirstForm,t.FirstTemporaryHp));}
+  if(snapshot.Count==0||!placementValid(snapshot.AsReadOnly())||!spendAction())return false;return Begin(snapshot,now);
+ }
+ public bool TransformBatch(IEnumerable<Change> changes,long now,Func<IReadOnlyList<Change>,bool> placementValid,Func<bool> spendAction){
+  if(!Active(now)||changes==null||placementValid==null||spendAction==null)return false;
+  var snapshot=new List<Change>();var entries=new List<Target>();var ids=new HashSet<int>();foreach(var change in changes){if(change==null||!change.Willing||string.IsNullOrEmpty(change.Form)||!ids.Add(change.Actor))return false;var t=Find(change.Actor,change.Identity,now);if(t==null)return false;snapshot.Add(new Change(change.Actor,change.Identity,change.Form,true));entries.Add(t);}
+  if(snapshot.Count==0||!placementValid(snapshot.AsReadOnly())||!spendAction())return false;
+  for(int i=0;i<entries.Count;i++){entries[i].Form=snapshot[i].Form;entries[i].Transformed=true;}return true;
+ }
  public void Clear(){targets.Clear();Started=Expires=-1;}
 }
