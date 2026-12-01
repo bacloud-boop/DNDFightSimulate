@@ -19,8 +19,8 @@ public sealed partial class TrainingGame
         foreach(int actor in new[]{0,-1}){
             if(!map.BodyPresent(actor))continue;
             var armor=actor==0?playerArmor:monsterArmor;int size=actor==0?NaturalPlayerSize:monsterProfile.SizeIndex;
-            equipmentObjects.Slot(actor,EquipmentObjectKind.Armor,armor.ArmorIndex,armor.Armor.Name,armor.WearingArmor,size,preparing);
-            equipmentObjects.Slot(actor,EquipmentObjectKind.Shield,0,"盾牌",armor.Shield,size,preparing);
+            equipmentObjects.Slot(actor,EquipmentObjectKind.Armor,armor.ArmorIndex,armor.Armor.Name,!armor.Custom&&armor.ArmorIndex>0,size,preparing);
+            equipmentObjects.Slot(actor,EquipmentObjectKind.Shield,0,"盾牌",armor.HasPhysicalShield,size,preparing);
         }
         foreach(var body in map.Remains.Bodies)if(body.NonWeaponGearRecovered)equipmentObjects.Recover(body.Id,0);
     }
@@ -45,7 +45,7 @@ public sealed partial class TrainingGame
     }
     int EquipmentScene(EquipmentObjectRecord item)
     {
-        if(item==null)return -1;if(item.Follower.HasValue)return map.SceneOf(item.Follower.Value);
+        if(item==null)return -1;if(item.AnimatedActor.HasValue)return map.SceneOf(item.AnimatedActor.Value);if(item.Follower.HasValue)return map.SceneOf(item.Follower.Value);
         if(item.Kind==EquipmentObjectKind.Weapon){if(item.Owner==-1&&monsterGroundWeapon.Dropped)return monsterGroundWeapon.Scene;
             if(item.Owner==0){var weapon=carriedWeapons.Find(item.InventoryKey);if(weapon!=null){if(weapon.Location==WeaponLocation.Ground)return weapon.Ground.Scene;if(weapon.Location==WeaponLocation.Remains)return map.SceneOf(weapon.RemainsId);}}}
         if(item.Place==EquipmentObjectPlace.Remains)return map.SceneOf(item.RemainsId);
@@ -55,6 +55,7 @@ public sealed partial class TrainingGame
     bool EquipmentObjectPoseCore(EquipmentObjectRecord item,out EquipmentPose pose)
     {
         pose=null;if(item==null)return false;
+        if(item.AnimatedActor.HasValue){AnimatedEquipment a;if(animatedObjects.TryGetValue(item.AnimatedActor.Value,out a)){pose=new EquipmentPose{Scene=map.SceneOf(a.Unit.Id),Location="活化物件",Submerged=a.Unit.Aquatic.Submerged};EquipmentCenter(pose,new Vector2Int(a.Unit.X,a.Unit.Y),a.Unit.Spaces);return true;}return false;}
         if(item.Follower.HasValue)return UndeadEquipmentPose(item,out pose);
         if(item.Kind==EquipmentObjectKind.Weapon){
             GroundWeaponState ground;

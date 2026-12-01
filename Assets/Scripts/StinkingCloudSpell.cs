@@ -5,7 +5,7 @@ public sealed partial class TrainingGame
 {
     readonly StinkingCloudEffect stinkingCloud=new StinkingCloudEffect();
     bool ActorDiving(int actor)=>actor==0?map.PlayerAquatic.Submerged:actor==-1?map.MonsterAquatic.Submerged:actor==BattleMap.RescueId?map.RescueAquatic.Submerged:FindSummon(actor)!=null&&FindSummon(actor).Aquatic.Submerged;
-    bool Nauseated(int actor)=>!Feigning(actor)&&stinkingCloud.Poisoned(actor,terrainTurn,worldRounds);
+    bool Nauseated(int actor)=>FindSummon(actor)?.PoisonImmune!=true&&!Feigning(actor)&&stinkingCloud.Poisoned(actor,terrainTurn,worldRounds);
     void InitializeStinkingCloud()
     {
         combat.ExternalPoisoned=player=>Nauseated(player?0:-1);combat.ExternalPoisonClear=player=>stinkingCloud.ClearPoison(player?0:-1);combat.ActionBlock=player=>Nauseated(player?0:-1);

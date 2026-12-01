@@ -59,8 +59,8 @@ public sealed partial class TrainingGame
  void DrawGroundWeapons(Rect board)
  {
   float step=board.width/map.Size;
-  foreach(var item in carriedWeapons.Items)if(item.Ground.Scene==map.Scene&&item.Location==WeaponLocation.Ground&&!item.Ground.ContainedBy.HasValue)GUI.Label(new Rect(board.x+(item.Ground.CenterX2*.5f-.5f)*step,board.y+(item.Ground.CenterY2*.5f-.5f)*step,step,step),item.Ground.Submerged?"⚔↓":"⚔",centered);
-  if(monsterGroundWeapon.Scene==map.Scene&&monsterGroundWeapon.Dropped&&!monsterGroundWeapon.ContainedBy.HasValue)GUI.Label(new Rect(board.x+(monsterGroundWeapon.CenterX2*.5f-.5f)*step,board.y+(monsterGroundWeapon.CenterY2*.5f-.5f)*step,step,step),monsterGroundWeapon.Submerged?"⚔↓":"⚔",centered);
+  foreach(var item in carriedWeapons.Items)if(item.Ground.Scene==map.Scene&&item.Location==WeaponLocation.Ground&&!item.Ground.Unavailable&&!item.Ground.ContainedBy.HasValue)GUI.Label(new Rect(board.x+(item.Ground.CenterX2*.5f-.5f)*step,board.y+(item.Ground.CenterY2*.5f-.5f)*step,step,step),item.Ground.Submerged?"⚔↓":"⚔",centered);
+  if(monsterGroundWeapon.Scene==map.Scene&&monsterGroundWeapon.Dropped&&!monsterGroundWeapon.Unavailable&&!monsterGroundWeapon.ContainedBy.HasValue)GUI.Label(new Rect(board.x+(monsterGroundWeapon.CenterX2*.5f-.5f)*step,board.y+(monsterGroundWeapon.CenterY2*.5f-.5f)*step,step,step),monsterGroundWeapon.Submerged?"⚔↓":"⚔",centered);
  }
  void ResetWeaponInventory(){carriedWeapons.ResetBattle();monsterGroundWeapon.Reset();SyncWeaponInventory();}
 }

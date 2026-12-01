@@ -89,6 +89,7 @@ public sealed partial class TrainingGame
     }
     bool IssueSummonVerbalCommand(SummonedUnit unit,SummonCommand command)
     {
+        if(Animated(unit)!=null)return IssueAnimatedOrder(unit,command);
         if(Undead(unit)!=null&&!Undead(unit).Verbal)return IssueUndeadOrder(unit,command);
         if(unit==null||!map.SameScene(0,unit.Id)||!unit.Alive||!combat.PlayerCanAct||PlayerInBeastForm||summonTurns.Active||rolling||reactionPending)return false;
         bool registered=false;foreach(var candidate in map.Summons)if(ReferenceEquals(candidate,unit)){registered=true;break;}

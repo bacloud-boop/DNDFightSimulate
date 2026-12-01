@@ -39,18 +39,22 @@ public sealed partial class TrainingGame
         GUILayout.Label("装备物件",heading);GUILayout.Label("物件基础体型默认跟随原身体体型，可在首次操作前调整。战斗中遮盖／揭开使用物件交互：每回合一次自由交互，额外操作消耗动作。",small);
         foreach(var item in items)if(GUILayout.Button((selectedEquipmentObject==item.Id?"✓ ":"")+item.Name+" · 来源"+ActorName(item.Owner),button))selectedEquipmentObject=item.Id;
         GUILayout.EndScrollView();GUILayout.EndArea();
-        GUILayout.BeginArea(new Rect(800,195,400,610));var selected=equipmentObjects.Find(selectedEquipmentObject);
+        GUILayout.BeginArea(new Rect(800,195,400,610));equipmentDetailScroll=GUILayout.BeginScrollView(equipmentDetailScroll);var selected=equipmentObjects.Find(selectedEquipmentObject);
         if(selected!=null){
             EquipmentPose pose;bool onMap=EquipmentObjectPose(selected,out pose);GUILayout.Label(selected.Name,heading);GUILayout.Label(onMap?pose.Location:"场外存放",small);
             bool enabled=GUI.enabled;GUI.enabled=enabled&&!combat.BattleStarted&&!rolling;
             int size=GUILayout.SelectionGrid(selected.Size,CreatureProfile.SizeNames,3,new GUIStyle(button){fontSize=16,fixedHeight=36});if(size!=selected.Size)equipmentObjects.Configure(selected.Id,size,selected.Covered);
-            bool metal=GUILayout.Toggle(selected.Metal,"金属物件（灼热金属可选目标）",label);if(metal!=selected.Metal)equipmentObjects.Configure(selected.Id,selected.Size,selected.Covered,metal);GUI.enabled=enabled;
+            bool metal=GUILayout.Toggle(selected.Metal,"金属物件（灼热金属可选目标）",label);if(metal!=selected.Metal)equipmentObjects.Configure(selected.Id,selected.Size,selected.Covered,metal);
+            int material=GUILayout.SelectionGrid((int)selected.Integrity.Material,ObjectIntegrity.MaterialNames,2,new GUIStyle(button){fontSize=14,fixedHeight=32});
+            bool fragile=GUILayout.Toggle(selected.Integrity.Fragile,"易碎物件（否则采用坚固物件平均HP）",label);
+            if(material!=(int)selected.Integrity.Material||fragile!=selected.Integrity.Fragile)equipmentObjects.ConfigureIntegrity(selected.Id,(ObjectMaterial)material,fragile);
+            GUI.enabled=enabled;DrawObjectIntegrity(selected);
             if(onMap)GUILayout.Label("当前体型："+CreatureProfile.SizeNames[EffectiveObjectSize(selected,pose)]+(pose.Melded?" · 装备已融入":"")+"\n遮盖："+(selected.Covered?"完全遮盖，阻光":"未遮盖")+"\n"+(objectLight.ObjectId==selected.Id&&objectLight.Active(worldRounds)?"附着光亮术，最多剩余 "+Math.Max(0,objectLight.Expires-worldRounds)*6+" 秒":""),label);
             string error=!combat.BattleStarted?"":EquipmentHandleError(selected);GUI.enabled=enabled&&!rolling&&error=="";
             if(GUILayout.Button(selected.Covered?"揭开物件":"完全遮盖物件（不透明遮盖）",button))ToggleEquipmentCover(selected);GUI.enabled=enabled;
             if(error!="")GUILayout.Label(error,small);
             GUILayout.Label("体型与金属标记仅能在首次操作前更改；盾牌默认金属，武器与护甲按常见材质预填。重量仍由装备资料结算。回收进背包的护甲／盾牌先按遮盖状态存放，可再揭开；不会自动穿戴。",small);
         }
-        GUILayout.EndArea();
+        GUILayout.EndScrollView();GUILayout.EndArea();
     }
 }

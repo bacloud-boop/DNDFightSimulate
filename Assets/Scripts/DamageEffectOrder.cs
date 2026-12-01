@@ -5,7 +5,7 @@ public sealed partial class TrainingGame
 {
     bool drainingDamageEffects,damageOrderPending;int damageOrderChoice=-1;
     readonly List<int> damageOrderKeys=new List<int>();readonly List<string> damageOrderLabels=new List<string>();
-    bool PendingDamageEffects=>laughterSaves.Count>0||undeadSaves.Count>0||hellishDamage.Count>0||bondConcentration.Count>0;
+    bool PendingDamageEffects=>objectOverflows.Count>0||laughterSaves.Count>0||undeadSaves.Count>0||hellishDamage.Count>0||bondConcentration.Count>0;
     IEnumerator DrainDamageEffects()
     {
         if(drainingDamageEffects||!PendingDamageEffects)yield break;
@@ -13,7 +13,7 @@ public sealed partial class TrainingGame
         try{while(PendingDamageEffects){
             // Reduction and fortitude rolls are already resolved numerically;
             // show those first. Only unresolved consequences need an order choice.
-            yield return DrainResistanceRolls();yield return DrainUndeadSaves();
+            yield return DrainObjectOverflows();yield return DrainResistanceRolls();yield return DrainUndeadSaves();
             damageOrderKeys.Clear();damageOrderLabels.Clear();
             while(laughterSaves.Count>0&&(laughterSaves.Peek().Revision!=laughter.Revision||!Laughing(laughterSaves.Peek().Actor)||!LaughterAlive(laughterSaves.Peek().Actor)))laughterSaves.Dequeue();
             if(laughterSaves.Count>0){damageOrderKeys.Add(0);damageOrderLabels.Add(TransitActorName(laughterSaves.Peek().Actor)+" · 狂笑受伤感知豁免（优势）");}

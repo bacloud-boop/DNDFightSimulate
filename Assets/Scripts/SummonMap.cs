@@ -33,6 +33,7 @@ public sealed partial class BattleMap
         try{unit.X=anchor.x;unit.Y=anchor.y;SetActorScene(unit.Id,Scene);summons.Add(unit);return RecoverySafe(Player,Monster);}
         finally{summons.Remove(unit);unit.X=oldX;unit.Y=oldY;SetActorScene(unit.Id,oldScene);}
     }
+    public bool CanAddSummonGroup(List<SummonedUnit> units,List<Vector2Int> cells){if(units==null||cells==null||units.Count!=cells.Count)return false;var added=new List<SummonedUnit>();var positions=new List<Vector2Int>();var scenes=new List<int>();try{for(int i=0;i<units.Count;i++){var u=units[i];if(!CanAddSummon(u,cells[i]))return false;positions.Add(new Vector2Int(u.X,u.Y));scenes.Add(SceneOf(u.Id));u.X=cells[i].x;u.Y=cells[i].y;SetActorScene(u.Id,Scene);summons.Add(u);added.Add(u);}return true;}finally{for(int i=added.Count-1;i>=0;i--){summons.Remove(added[i]);added[i].X=positions[i].x;added[i].Y=positions[i].y;SetActorScene(added[i].Id,scenes[i]);}}}
     // Pure replacement preview: do not dismiss the previous creature, spend
     // resources, or emit callbacks while the player is choosing a cell.
     public bool CanAddReplacingSummon(SummonedUnit unit,Vector2Int anchor,int previousId=0)

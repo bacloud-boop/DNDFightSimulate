@@ -5,11 +5,12 @@ public sealed partial class TrainingGame
     readonly LightSpellEffect objectLight=new LightSpellEffect();
     int lightObjectId,selectedEquipmentObject;
     string lightRed="255",lightGreen="230",lightBlue="170",equipmentReturnPanel="";
-    Vector2 lightScroll,equipmentScroll;
+    Vector2 lightScroll,equipmentScroll,equipmentDetailScroll;
     bool LightColors(out int red,out int green,out int blue){red=green=blue=0;return int.TryParse(lightRed,out red)&&int.TryParse(lightGreen,out green)&&int.TryParse(lightBlue,out blue)&&red>=0&&red<=255&&green>=0&&green<=255&&blue>=0&&blue<=255;}
     string LightSpellError()
     {
         SyncEquipmentObjects();var item=equipmentObjects.Find(lightObjectId);EquipmentPose pose;
+        if(item!=null&&item.AnimatedActor.HasValue)return "活化生物不属于新施放光亮术的物件目标。";
         if(!EquipmentObjectPose(item,out pose))return "请选择场内存在的武器、护甲或盾牌。";
         if(EffectiveObjectSize(item,pose)>3)return "光亮术只能作用于大型或更小的物件。";
         if(pose.Carrier.HasValue&&pose.Carrier.Value!=0)return "2024光亮术不能选择其他角色穿戴或携带的物件。";

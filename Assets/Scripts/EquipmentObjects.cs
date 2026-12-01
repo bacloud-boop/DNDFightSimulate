@@ -4,6 +4,9 @@ public enum EquipmentObjectKind {Weapon,Armor,Shield}
 public enum EquipmentObjectPlace {Equipped,Remains,Carried,Unavailable}
 public sealed class EquipmentObjectRecord
 {
+    public ObjectIntegrity Integrity {get;internal set;}
+    public int? AnimatedActor;
+    public bool Destroyed=>Integrity!=null&&Integrity.Destroyed;
     public int Id {get;internal set;}
     public int Owner {get;internal set;}
     public EquipmentObjectKind Kind {get;internal set;}
@@ -21,7 +24,7 @@ public sealed class EquipmentObjectRecord
 // Identity remains stable through corpse storage and recovery; preparation options survive a reset.
 public sealed class EquipmentObjectCatalog
 {
-    struct Options {public int Size;public bool Covered,Metal;}
+    struct Options {public int Size;public bool Covered,Metal;public ObjectMaterial Material;public bool Fragile;public int Threshold;}
     public static bool DefaultMetal(EquipmentObjectKind kind,string name,int definition)
     {
         if(kind==EquipmentObjectKind.Shield)return true;if(kind==EquipmentObjectKind.Armor)return definition>=5;
@@ -35,9 +38,9 @@ public sealed class EquipmentObjectCatalog
     EquipmentObjectRecord Create(int owner,EquipmentObjectKind kind,string key,string name,int definition,int defaultSize)
     {
         Options option;bool configured=preparation.TryGetValue(key,out option);
-        var record=new EquipmentObjectRecord{Id=nextId++,Owner=owner,Kind=kind,Key=key,Name=name,Definition=definition,Size=configured?option.Size:Math.Max(0,Math.Min(5,defaultSize)),Covered=configured&&option.Covered,Metal=configured?option.Metal:DefaultMetal(kind,name,definition),Place=EquipmentObjectPlace.Equipped};objects.Add(record);return record;
+        var record=new EquipmentObjectRecord{Id=nextId++,Owner=owner,Kind=kind,Key=key,Name=name,Definition=definition,Size=configured?option.Size:Math.Max(0,Math.Min(5,defaultSize)),Covered=configured&&option.Covered,Metal=configured?option.Metal:DefaultMetal(kind,name,definition),Place=EquipmentObjectPlace.Equipped};record.Integrity=new ObjectIntegrity(record.Size,configured?option.Material:record.Metal?ObjectMaterial.Iron:kind==EquipmentObjectKind.Armor||name=="鞭"||name=="投石索"?ObjectMaterial.Cloth:ObjectMaterial.Wood,configured&&option.Fragile,configured?option.Threshold:0);objects.Add(record);return record;
     }
-    void DefaultSize(EquipmentObjectRecord record,int size,bool preparing){if(preparing&&!preparation.ContainsKey(record.Key))record.Size=Math.Max(0,Math.Min(5,size));}
+    void DefaultSize(EquipmentObjectRecord record,int size,bool preparing){if(preparing&&!preparation.ContainsKey(record.Key)){int next=Math.Max(0,Math.Min(5,size));if(record.Size!=next){record.Size=next;record.Integrity.Configure(next,record.Integrity.Material,record.Integrity.Fragile,record.Integrity.Threshold);}}}
     public EquipmentObjectRecord Weapon(int owner,string weaponKey,string name,int defaultSize,bool preparing)
     {
         string key=owner+":weapon:"+weaponKey;EquipmentObjectRecord record;if(!weapons.TryGetValue(key,out record)){record=Create(owner,EquipmentObjectKind.Weapon,key,name,0,defaultSize);record.InventoryKey=weaponKey;weapons.Add(key,record);}DefaultSize(record,defaultSize,preparing);return record;
@@ -53,8 +56,10 @@ public sealed class EquipmentObjectCatalog
     }
     public bool Configure(int id,int size,bool covered,bool? metal=null)
     {
-        var record=Find(id);if(record==null||size<0||size>5)return false;record.Size=size;record.Covered=covered;if(metal.HasValue)record.Metal=metal.Value;preparation[record.Key]=new Options{Size=size,Covered=covered,Metal=record.Metal};return true;
+        var record=Find(id);if(record==null||size<0||size>5)return false;if(record.Size!=size||metal.HasValue&&record.Metal!=metal.Value){var material=metal.HasValue&&record.Metal!=metal.Value?(metal.Value?ObjectMaterial.Iron:ObjectMaterial.Wood):record.Integrity.Material;record.Integrity.Configure(size,material,record.Integrity.Fragile,record.Integrity.Threshold);}record.Size=size;record.Covered=covered;record.Metal=record.Integrity.Metal;Save(record);return true;
     }
+    void Save(EquipmentObjectRecord record){preparation[record.Key]=new Options{Size=record.Size,Covered=record.Covered,Metal=record.Metal,Material=record.Integrity.Material,Fragile=record.Integrity.Fragile,Threshold=record.Integrity.Threshold};}
+    public bool ConfigureIntegrity(int id,ObjectMaterial material,bool fragile,int threshold=0){var record=Find(id);if(record==null||!record.Integrity.Configure(record.Size,material,fragile,threshold))return false;record.Metal=record.Integrity.Metal;Save(record);return true;}
     public bool Cover(int id,bool covered,Func<bool> interact)
     {
         var record=Find(id);if(record==null||record.Covered==covered||interact==null||!interact())return false;record.Covered=covered;return true;

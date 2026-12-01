@@ -45,6 +45,7 @@ public sealed class SummonedUnit
     public int SleepStage {get;set;}
     public int SleepRepeatRound {get;set;}
     public bool Stoneskin {get;set;}
+    public bool CharmImmune,FearImmune,ParalysisImmune,PoisonImmune;
     public bool NoSleep {get;set;}
     public bool ExhaustionImmune {get;set;}
     public Func<bool> ExtraIncapacitated,ExtraProne;public Action<int> ConditionDamageReceived;
@@ -115,17 +116,17 @@ public sealed class SummonedUnit
     public void Dismiss(){Hp=0;TemporaryHp=0;EndTurn();ReactionAvailable=false;Dodging=false;movementSpent=0;dashes=0;}
     public Func<long[],long[]> IncomingDamage;
     public long[] PrepareIncomingDamage(long[] raw){if(Alive&&raw.Length>5&&raw[5]>0)FireExposure?.Invoke();return !Alive||IncomingDamage==null?raw:IncomingDamage(raw);}
-    public int LastDamageReceived{get;private set;}
+    public int LastDamageReceived{get;private set;}public int LastDamageOverflow{get;private set;}
     public Action<int?,int> SourceDamageReceived;
     public int Damage(int amount,int type=-1,long[] resolvedTypes=null,bool critical=false,bool prepared=false,int? sourceActor=null){
-        if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));LastDamageReceived=0;bool wasAlive=Alive;
+        if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));LastDamageReceived=LastDamageOverflow=0;bool wasAlive=Alive;
         if(resolvedTypes!=null&&!prepared&&(type==5||resolvedTypes.Length>5&&resolvedTypes[5]>0))FireExposure?.Invoke();
         long[] packet;
         if(resolvedTypes!=null){packet=(long[])resolvedTypes.Clone();long sum=0;for(int i=0;i<packet.Length;i++){long v=Math.Max(0,packet[i]);if(IntrinsicImmunity!=null&&IntrinsicImmunity(i))v=0;else if(IntrinsicVulnerability!=null&&IntrinsicVulnerability(i))v=(v>int.MaxValue/2?int.MaxValue:v*2);packet[i]=Math.Min(int.MaxValue-sum,v);sum+=packet[i];}amount=(int)sum;}
         else {var raw=new long[14];int index=type>=0&&type<13?type:13;raw[index]=amount;raw=PrepareIncomingDamage(raw);amount=(int)Math.Min(int.MaxValue,Math.Max(0,raw[index]));if(IntrinsicImmunity!=null&&IntrinsicImmunity(type))amount=0;else {if(ResistsType(type)||type==5&&Aquatic.Submerged)amount/=2;if(IntrinsicVulnerability!=null&&IntrinsicVulnerability(type))amount=(int)Math.Min(int.MaxValue,(long)amount*2);}packet=new long[14];packet[type>=0&&type<13?type:13]=amount;}
         LastDamageReceived=amount;if(amount>0)SleepStage=0;int received=amount,absorbed=Math.Min(amount,TemporaryHp);TemporaryHp-=absorbed;amount-=absorbed;int before=Hp;
         bool guarded=before>0&&amount>=before&&LethalGuard!=null&&LethalGuard(received,packet,critical);
-        Hp=guarded?1:Math.Max(0,Hp-amount);if(!Alive){TemporaryHp=0;EndTurn();ReactionAvailable=false;Dodging=false;movementSpent=0;dashes=0;}
+        LastDamageOverflow=guarded?0:(int)Math.Max(0,(long)amount-before);Hp=guarded?1:Math.Max(0,Hp-amount);if(!Alive){TemporaryHp=0;EndTurn();ReactionAvailable=false;Dodging=false;movementSpent=0;dashes=0;}
         if(wasAlive&&received>0){SourceDamageReceived?.Invoke(sourceActor,received);ConditionDamageReceived?.Invoke(received);DamageApplied?.Invoke(packet);}return before-Hp;
     }
     public int Heal(int amount){if(!Alive||amount<=0)return 0;int before=Hp;Hp=(int)Math.Min(MaxHp,(long)Hp+amount);return Hp-before;}

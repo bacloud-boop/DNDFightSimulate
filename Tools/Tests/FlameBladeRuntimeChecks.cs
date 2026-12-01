@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using UnityEngine;
 namespace UnityEngine {
@@ -6,13 +6,14 @@ namespace UnityEngine {
  public static class Resources {public static T Load<T>(string path)=>default(T);}
  public static class JsonUtility {public static T FromJson<T>(string json)=>default(T);}
 }
-public sealed class Weapon {public string Name="长剑";public bool RequiresTwoHands=false;}
+public sealed class Weapon {public string Name="长剑";public string InventoryKey=>Name;public bool RequiresTwoHands=false;}
 public sealed class SpellMetadata {public string name;public string[] components;}
 public sealed class SpellMetadataSet {public SpellMetadata[] spells;}
 class FlameBladeChecksMain {public static void Main()=>TrainingGame.CheckFlameBlade();}
 public sealed partial class TrainingGame {
  sealed class CarriedStub {public bool Present=true;public bool Carried(string name)=>Present;}sealed class ResurrectionCasterStub {public bool CanCast=true;}
  readonly CarriedStub carriedWeapons=new CarriedStub();readonly ResurrectionCasterStub playerResurrectionCaster=new ResurrectionCasterStub();readonly WeaponGripState weaponGrip=new WeaponGripState();readonly AmmunitionState ammunition=new AmmunitionState();readonly VisionState vision=new VisionState{BaseLight=2};Weapon selectedWeapon=new Weapon();
+ bool ObjectWeaponDestroyed(int owner,string key)=>false;
  bool PlayerHasShield=false,PlayerInBeastForm=false,PlayerArmorUntrained=false,voiceAllowed=true;
  SpellMetadataSet spellMetadata=new SpellMetadataSet{spells=new[]{new SpellMetadata{name="Shield",components=new[]{"声音","姿势"}},new SpellMetadata{name="Divine Smite",components=new[]{"声音"}}}};
  bool SpellVoiceAllowed(bool player,string name)=>voiceAllowed;

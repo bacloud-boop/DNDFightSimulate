@@ -10,7 +10,7 @@ public sealed partial class TrainingGame
     string ElementalWeaponError(int id)
     {
         SyncEquipmentObjects();var item=equipmentObjects.Find(id);EquipmentPose pose;
-        if(item==null||item.Kind!=EquipmentObjectKind.Weapon||!EquipmentObjectPose(item,out pose))return "请选择场内存在的实体武器。";
+        if(item==null||item.AnimatedActor.HasValue||item.Kind!=EquipmentObjectKind.Weapon||!EquipmentObjectPose(item,out pose))return "请选择场内存在的实体武器。";
         if(!EquipmentInTouch(pose))return "武器须在5尺内可接触；融入形态不可触碰，水下武器须先潜水。";
         if(WeaponObjectMagical(id))return "目标已经是魔法武器，请选择非魔法武器。";
         return worldRounds<0||worldRounds>long.MaxValue-600?"世界时间超出范围。":"";

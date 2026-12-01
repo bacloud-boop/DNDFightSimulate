@@ -1,0 +1,27 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+public sealed partial class TrainingGame
+{
+ readonly BattleMap map=new BattleMap();readonly EquipmentObjectCatalog equipmentObjects=new EquipmentObjectCatalog();readonly WeaponInventory carriedWeapons=new WeaponInventory(new[]{"短棒","匕首"},"短棒");readonly GroundWeaponState monsterGroundWeapon=new GroundWeaponState(-1);
+ readonly PlayerClasses classes=new PlayerClasses();readonly int[] attributes={10,10,10,10,18,10};readonly CombatState combat=new CombatState();readonly SummonTurnQueue summonTurns=new SummonTurnQueue();readonly List<string> history=new List<string>();long worldRounds;int nextSummonId=1,concentrationExpiresRound;long concentrationExpiresWorld;string concentrationSpell="";bool rolling,reactionPending,PlayerTurnAllowed=true,visible=true,magical;
+ sealed class EquipmentPose{public int Scene;public double X,Y;public bool Hidden,Melded;public int? Carrier;}
+ sealed class UndeadItem {public EquipmentObjectRecord Object;public GroundWeaponState Ground;}
+ sealed class UndeadFollower{public readonly List<UndeadItem> Items=new List<UndeadItem>();}
+ readonly Dictionary<int,UndeadFollower> undeadFollowers=new Dictionary<int,UndeadFollower>();
+ void SyncEquipmentObjects(){}void SyncObjectBreakage(){}int SpellAbilityIndex(int caster)=>4;bool WeaponObjectMagical(int id)=>magical;
+ bool EquipmentObjectPose(EquipmentObjectRecord item,out EquipmentPose pose){pose=null;var ground=AnimationGround(item);if(ground==null||!ground.Dropped)return false;pose=new EquipmentPose{Scene=ground.Scene,X=(ground.CenterX2-1)*2.5,Y=(ground.CenterY2-1)*2.5};return true;}
+ int EffectiveObjectSize(EquipmentObjectRecord item,EquipmentPose pose)=>item.Size;int HeatDistance(EquipmentPose pose)=>BattleMap.FeetBetween(map.Player,new Vector2Int((int)(pose.X/5),(int)(pose.Y/5)));
+ int VisibilityBetween(bool p,double x,double y,int n,double a,double b,int m)=>visible?0:2;bool WeaponFallsInWater(Vector2Int p,int n)=>map.IsWater(p);
+ void EndConcentration(string reason){EndAnimatedObjects();concentrationSpell="";}
+ static void C(bool ok,string reason){if(!ok)throw new Exception(reason);}
+ static TrainingGame Setup(bool water=false){var g=new TrainingGame();g.map.Place(false,new Vector2Int(9,9));if(water)g.map.SetWater(new Vector2Int(3,3),true);g.map.Lock();g.carriedWeapons.TrySetCarried("匕首",true,_=>true);g.carriedWeapons.BeginBattle();g.carriedWeapons.Drop("短棒",3,3,water:water);g.carriedWeapons.Drop("匕首",5,3);var a=g.equipmentObjects.Weapon(0,"短棒","短棒",2,true);var b=g.equipmentObjects.Weapon(0,"匕首","匕首",2,true);g.animationChoices[a.Id]=new Vector2Int(3,3);g.animationChoices[b.Id]=new Vector2Int(5,3);return g;}
+ static void Run(TrainingGame g,IEnumerator e){int ticks=0;while(e.MoveNext()){if(++ticks>100)throw new Exception("overflow stalled");if(g.objectOverflowPrompt!=null)g.objectSectionChoice=0;if(e.Current is IEnumerator)Run(g,(IEnumerator)e.Current);}}
+ public static void CheckRuntime(){var g=Setup();List<AnimationPlan> plans;string error;C(g.AnimationPlans(1,5,out plans,out error)&&plans.Count==2&&g.map.Summons.Count==0,"actual planner validates complete selection without spawning");g.magical=true;C(!g.AnimationPlans(1,5,out plans,out error),"magical weapons rejected");g.magical=false;g.visible=false;C(!g.AnimationPlans(1,5,out plans,out error),"unseen targets rejected");g.visible=true;g.animationChoices[1]=new Vector2Int(4,4);C(!g.AnimationPlans(1,5,out plans,out error)&&g.combat.MagicActionAvailable,"nonoverlapping placement rejected without paying");g.animationChoices[1]=new Vector2Int(3,3);
+ C(g.combat.TryUseMagicAction(),"dispatcher pays one action");g.CastAnimateObjects(1,5);C(g.animatedObjects.Count==2&&g.map.Summons.Count==2&&g.concentrationSpell==AnimatedTitle&&g.concentrationExpiresWorld==10,"actual cast creates planned creatures and one-minute concentration");var one=g.map.Summons[0];C(g.IssueAnimatedOrder(one,SummonCommand.AssistCombat)&&!g.combat.BonusActionAvailable&&g.map.Summons[1].Orders.Kind==SummonCommandKind.AssistCombat,"one mental bonus commands group");one.Damage(15,6);C(g.animatedObjects.Count==1&&g.map.Summons.Count==1&&g.equipmentObjects.Find(1).AnimatedActor==null&&g.objectOverflows.Count==1,"actual zero HP callback restores identity and queues overkill");Run(g,g.DrainObjectOverflows());C(g.equipmentObjects.Find(1).Integrity.Hp==13&&!g.carriedWeapons.Find("短棒").Ground.Unavailable,"original HP loses only five spill, no duplicated creature damage");g.EndConcentration("test");C(g.animatedObjects.Count==0&&g.map.Summons.Count==0&&g.equipmentObjects.Find(2).Integrity.Hp==18,"ending spell restores survivor without object damage");
+ g=Setup();g.animationChoices.Remove(2);g.equipmentObjects.Configure(1,4,false);g.CastAnimateObjects(1,5);one=g.map.Summons[0];one.Damage(100,6);Run(g,g.DrainObjectOverflows());C(g.equipmentObjects.Find(1).Integrity.Sections[0].Hp==0&&!g.equipmentObjects.Find(1).Destroyed&&g.equipmentObjects.Find(1).Integrity.Sections[1].Hp==27,"huge overflow prompts section selection, other sections survive");
+ g=Setup(true);g.animationChoices.Remove(2);g.CastAnimateObjects(1,5);C(g.map.Summons[0].Aquatic.Submerged,"sunken original starts submerged when full animated footprint is water");
+ Console.WriteLine("PASS: actual animation planning/casting, paid action, mental group orders, damage callback, temp creature removal, original HP spill and selected huge section restoration");}
+}
+class AnimationRuntimeMain {static void Main()=>TrainingGame.CheckRuntime();}

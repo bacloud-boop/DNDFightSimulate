@@ -7,7 +7,7 @@ public sealed partial class TrainingGame
  readonly CalmEmotionsEffect calmEmotions=new CalmEmotionsEffect();
  readonly Dictionary<int,int> calmModes=new Dictionary<int,int>();readonly Dictionary<int,HashSet<int>> calmToward=new Dictionary<int,HashSet<int>>();readonly HashSet<int> calmWilling=new HashSet<int>();bool calmCasting;
  bool CalmConditionImmune(int actor)=>calmEmotions.Immune(actor,worldRounds);
- bool FearConditionImmune(int actor)=>HeroismImmune(actor)||CalmConditionImmune(actor);
+ bool FearConditionImmune(int actor)=>HeroismImmune(actor)||CalmConditionImmune(actor)||FindSummon(actor)?.FearImmune==true;
  bool CalmIndifferent(int actor,int target)=>calmEmotions.Indifferent(actor,target,worldRounds);
  bool MonsterHostileTo(int target)=>!Feigning(target)&&!NeutralUndead(target)&&!MonsterAvoidsTarget(target);
  bool MonsterDodgeAgainst(int source)=>combat.MonsterDodgeActive&&MonsterCanSeeTarget(source);

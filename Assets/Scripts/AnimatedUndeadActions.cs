@@ -49,6 +49,7 @@ public sealed partial class TrainingGame
         if(f!=null&&CharmBlocksHarm(f.Unit.Id,target)){history.Insert(0,CharmTargetError);yield break;}
         var unit=f.Unit;Vector2Int cell;int spaces;string name;
         if(!unit.Alive||!unit.ControllerReady||combat.Aftermath||combat.BattleFinished||target==unit.Id||!SummonTarget(target,out cell,out spaces,out name))yield break;
+        if(f.Equipped!=null&&f.Equipped.Object.Destroyed){history.Insert(0,"武器已毁坏，请改用其他武器或自然攻击。");yield break;}
         var weapon=f.Equipped;bool melee=weapon==null||weapon.Melee;
         int distance=targetAt.HasValue?SummonGeometry.Distance(new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces),reach=UndeadReach(f);
         if(opportunity&&!melee){weapon=null;melee=true;reach=5;}

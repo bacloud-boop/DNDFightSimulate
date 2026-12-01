@@ -1,0 +1,19 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+public sealed partial class TrainingGame
+{
+ sealed class ObjectOverflow {public EquipmentObjectRecord Item;public long Damage;}
+ readonly Queue<ObjectOverflow> objectOverflows=new Queue<ObjectOverflow>();ObjectOverflow objectOverflowPrompt;int objectSectionChoice=-1;bool drainingObjects;
+ void OnAnimatedDamage(AnimatedEquipment a){if(!a.Unit.Alive&&animatedObjects.ContainsKey(a.Unit.Id))ReturnAnimatedObject(a,a.Unit.LastDamageOverflow);}
+ void ReturnAnimatedObject(AnimatedEquipment a,int overflow=0){int scene=map.SceneOf(a.Unit.Id),x=a.Unit.X,y=a.Unit.Y,n=a.Unit.Spaces;bool water=a.Unit.Aquatic.Submerged||WeaponFallsInWater(new Vector2Int(x,y),n);animatedObjects.Remove(a.Unit.Id);a.Item.AnimatedActor=null;map.RemoveSummon(a.Unit.Id);a.Ground.Reset();a.Ground.Drop(x,y,n,water);a.Ground.Scene=scene;
+  if(overflow>0){var packet=new long[14];packet[13]=overflow;long eligible=a.Item.Integrity.EligibleDamage(packet);if(eligible>0){objectOverflows.Enqueue(new ObjectOverflow{Item=a.Item,Damage=eligible});a.Ground.Unavailable=true;}}
+  history.Insert(0,a.Unit.Name+"复原为原物件，保留原物件HP；溢出伤害 "+overflow+"。");summonTurns.Reconcile();}
+ void EndAnimatedObjects(){foreach(var a in new List<AnimatedEquipment>(animatedObjects.Values))ReturnAnimatedObject(a);}
+ void ResetAnimatedObjects(){EndAnimatedObjects();objectOverflows.Clear();objectOverflowPrompt=null;objectSectionChoice=-1;animationChoices.Clear();}
+ void RefreshAnimatedObjects(){foreach(var a in new List<AnimatedEquipment>(animatedObjects.Values))if(!a.Unit.Alive)ReturnAnimatedObject(a);}
+ IEnumerator DrainObjectOverflows(){if(drainingObjects){while(drainingObjects)yield return null;yield break;}drainingObjects=true;bool busy=rolling;rolling=true;try{while(objectOverflows.Count>0){var entry=objectOverflows.Dequeue();var integrity=entry.Item.Integrity;int index=-1,count=0;for(int i=0;i<integrity.Sections.Count;i++)if(integrity.Sections[i].Hp>0){index=i;count++;}if(count>1){objectOverflowPrompt=entry;objectSectionChoice=-1;while(objectSectionChoice<0)yield return null;index=objectSectionChoice;objectOverflowPrompt=null;}if(index>=0){int lost=integrity.ApplySection(index,entry.Damage);history.Insert(0,entry.Item.Name+"分区"+(index+1)+"承受溢出伤害，HP减少"+lost+(integrity.Destroyed?"；物件整体毁坏。":"。"));}var ground=AnimationGround(entry.Item);if(ground!=null)ground.Unavailable=false;SyncObjectBreakage();}}finally{objectOverflowPrompt=null;drainingObjects=false;rolling=busy;}}
+ void DrawObjectOverflowPrompt(){Fill(new Rect(0,0,1600,900),new Color(0,0,0,.9f));Surface(new Rect(440,200,720,500),paperTexture);GUILayout.BeginArea(new Rect(470,230,660,440));GUILayout.Label(objectOverflowPrompt.Item.Name+" · 选择承受溢出伤害的分区",heading);GUILayout.Label("本次伤害 "+objectOverflowPrompt.Damage+"；分区内超额伤害不转移，全部分区归零才整体毁坏。",small);var list=objectOverflowPrompt.Item.Integrity.Sections;for(int i=0;i<list.Count;i++)if(list[i].Hp>0&&GUILayout.Button("分区"+(i+1)+" · HP "+list[i].Hp+" / "+list[i].MaxHp,button))objectSectionChoice=i;GUILayout.EndArea();}
+ bool IssueAnimatedOrder(SummonedUnit unit,SummonCommand order){if(Animated(unit)==null||!unit.Alive||!map.SameScene(0,unit.Id)||BattleMap.BodyDistance(map.Player,map.PlayerSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)>500||rolling||reactionPending||summonTurns.Active||!PlayerTurnAllowed||combat.PlayerHp<=0||combat.PlayerDead||combat.ConditionIncapacitated(true))return false;if(unit.Orders.Equals(order))return true;if(!(combat.Aftermath?combat.TryUseAftermathBonusAction():combat.TryUseBonusAction()))return false;foreach(var a in animatedObjects.Values)if(a.Unit.Alive&&map.SameScene(0,a.Unit.Id)&&BattleMap.BodyDistance(map.Player,map.PlayerSpaces,new Vector2Int(a.Unit.X,a.Unit.Y),a.Unit.Spaces)<=500){bool changed;a.Unit.ReceiveVerbalOrders(order,out changed);}history.Insert(0,"附赠动作精神命令500尺内活化物件，无需声音；笼统指令跨回合保留。");return true;}
+}

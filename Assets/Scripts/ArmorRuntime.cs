@@ -13,7 +13,7 @@ public sealed partial class TrainingGame
     bool PlayerHasShield=>playerArmor.Shield&&!PlayerArmorMelded;
     bool PlayerWeaponReactionReady=>PlayerInBeastForm||!weaponGrip.Stowed&&WeaponHandError(selectedWeapon)=="";
     bool MonsterArmorAttackDisadvantage=>!MonsterPolymorphed&&combat.MonsterAttackIsWeapon&&monsterArmor.Untrained(monsterArmorTraining);
-    bool MonsterCanCastAttack=>MonsterPolymorphed||!UndeadClaimsCustomWeapon()&&(combat.MonsterAttackIsWeapon?(!combat.MonsterWeaponIsHeld||!monsterGroundWeapon.Dropped):!monsterArmor.Untrained(monsterArmorTraining));
+    bool MonsterCanCastAttack=>MonsterPolymorphed||!UndeadClaimsCustomWeapon()&&(combat.MonsterAttackIsWeapon?(!combat.MonsterWeaponIsHeld||!monsterGroundWeapon.Dropped&&!ObjectWeaponDestroyed(-1,"custom")):!monsterArmor.Untrained(monsterArmorTraining));
     int PlayerArmorSpeedPenalty=>playerArmor.SpeedPenalty(EffectivePlayerAbility(0),PlayerArmorMelded);
     int MonsterArmorSpeedPenalty=>monsterArmor.SpeedPenalty(EffectiveMonsterAbility(0),MonsterPolymorphed);
     bool ArmorD20Disadvantage(bool player,int ability)=>(player?playerArmor:monsterArmor).D20Disadvantage(ability,player?PlayerArmorTraining:monsterArmorTraining,player?PlayerArmorMelded:MonsterPolymorphed);
@@ -26,7 +26,7 @@ public sealed partial class TrainingGame
         foreach(var entry in spellMetadata.spells)if(entry.name==spell)return Array.IndexOf(entry.components,"姿势")<0;
         return true;
     }
-    string WeaponHandError(Weapon weapon)=>!carriedWeapons.Carried(weapon.Name)?"武器未携带或已掉落。":!FlameBladeEffect.CanAttack(weapon.RequiresTwoHands,PlayerHasShield,FlameBladeHeld)?"盾牌或焰刃占手，无法使用所选武器攻击。":!ammunition.CanFire(weapon.Name,PlayerReloadHandFree)?"武器未装填；需要空手才能随攻击装填。":"";
+    string WeaponHandError(Weapon weapon)=>ObjectWeaponDestroyed(0,weapon.InventoryKey)?"武器已毁坏，不能攻击。":!carriedWeapons.Carried(weapon.Name)?"武器未携带或已掉落。":!FlameBladeEffect.CanAttack(weapon.RequiresTwoHands,PlayerHasShield,FlameBladeHeld)?"盾牌或焰刃占手，无法使用所选武器攻击。":!ammunition.CanFire(weapon.Name,PlayerReloadHandFree)?"武器未装填；需要空手才能随攻击装填。":"";
     sealed class ArmorSaveRoll {public int Value;public int[] Dice;}
     ArmorSaveRoll RollArmorSave(bool player,int ability,bool disadvantage=false,bool avoidsOrEndsPoisoned=false,bool avoidsOrEndsCharmed=false,bool avoidsOrEndsFrightened=false,bool advantage=false)
     {
@@ -38,6 +38,7 @@ public sealed partial class TrainingGame
     }
     void SyncArmorEquipment()
     {
+        SyncObjectBreakage();
         mageArmor.Observe(true,MageArmorTargetWearing(true),worldRounds);mageArmor.Observe(false,MageArmorTargetWearing(false),worldRounds);
         int dex=EffectivePlayerAbility(1);
         int armor=ArmorFormulaRules.BestBase(playerArmor,dex,EffectivePlayerAbility(2),EffectivePlayerAbility(3),!PlayerPolymorphed&&classes[10]>0,!PlayerPolymorphed&&classes[8]>0,PlayerArmorMelded?PlayerBeast.armor:-1,PlayerArmorMelded,mageArmor.BaseArmor(true,dex,worldRounds));

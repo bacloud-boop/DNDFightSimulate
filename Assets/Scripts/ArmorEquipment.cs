@@ -2,19 +2,20 @@ using System;
 public sealed class ArmorEquipment
 {
     public int ArmorIndex {get;private set;}
-    public bool Shield {get;private set;}
+    bool shield;public bool HasPhysicalShield=>shield;public bool Shield=>shield&&!ShieldBroken;
+    public bool ArmorBroken,ShieldBroken;
     public bool Custom {get;private set;}
     public int CustomAc {get;private set;}=10;
     public ArmorDefinition Armor=>ArmorDefinition.All[ArmorIndex];
-    public bool WearingArmor=>!Custom&&ArmorIndex>0;
-    public int Weight=> (Custom?0:Armor.Weight)+(Shield?6:0);
+    public bool WearingArmor=>!Custom&&ArmorIndex>0&&!ArmorBroken;
+    public int Weight=> (Custom?0:Armor.Weight)+(shield?6:0);
     public ArmorEquipment(bool custom=false){Custom=custom;}
     public bool Apply(int index,bool shield,bool custom,int customAc=10)
     {
         if(index<0||index>=ArmorDefinition.All.Length||customAc<5||customAc>30)return false;
-        ArmorIndex=custom?0:index;Shield=shield;Custom=custom;CustomAc=customAc;return true;
+        ArmorIndex=custom?0:index;this.shield=shield;ArmorBroken=ShieldBroken=false;Custom=custom;CustomAc=customAc;return true;
     }
-    public int BaseArmor(int dexterity)=>Custom?CustomAc:Armor.ArmorClass(dexterity);
+    public int BaseArmor(int dexterity)=>Custom?CustomAc:ArmorBroken?10+(int)Math.Floor((dexterity-10)/2.0):Armor.ArmorClass(dexterity);
     public int ShieldBonus(ArmorTraining training,bool melded=false)=>!melded&&Shield&&(training&ArmorTraining.Shield)!=0?2:0;
     public bool Untrained(ArmorTraining training,bool melded=false)=>!melded&&WearingArmor&&(training&Armor.Category)==0;
     public bool D20Disadvantage(int ability,ArmorTraining training,bool melded=false)=>Untrained(training,melded)&&(ability==0||ability==1);

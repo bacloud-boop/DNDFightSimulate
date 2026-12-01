@@ -27,6 +27,7 @@ public sealed partial class TrainingGame
     {
         if(unit==null||!unit.Alive)yield break;
         yield return FinishUnitEndEffects(unit.Id,unit);
+        yield return DrainObjectOverflows();
         if(unit.Alive){ObserveWaterBreathing();if(unit.Breathing.EndTurn(terrainTurn,worldRounds+(aftermath?0:1))&&unit.Breathing.Fatal)unit.Dismiss();}
     }
 }

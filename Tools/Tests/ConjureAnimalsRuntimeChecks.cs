@@ -17,7 +17,7 @@ public sealed partial class TrainingGame
 {
  sealed class Aquatic {public bool Submerged;}
  sealed class Breath {public int D20Penalty;}
- sealed partial class Unit {public Action<int?,int> SourceDamageReceived;public int Id=7,X=8,Y=4,Spaces=1,SleepStage;public readonly Aquatic Aquatic=new Aquatic();public bool Alive=true,Prone;public readonly Breath Breathing=new Breath();}
+ sealed partial class Unit {public bool CharmImmune,FearImmune,PoisonImmune;public Action<int?,int> SourceDamageReceived;public int Id=7,X=8,Y=4,Spaces=1,SleepStage;public readonly Aquatic Aquatic=new Aquatic();public bool Alive=true,Prone;public readonly Breath Breathing=new Breath();}
  sealed partial class Rescue {public Action<int?,int> SourceDamageReceived;public Func<bool> ActionBlock;public Func<int,int> SpeedTransform;public bool Dead,Prone;public int Hp=10,RevivalPenalty;public readonly Breath Breathing=new Breath();public int Ability(int a)=>10;}
  sealed partial class MapStub {
   public readonly Aquatic PlayerAquatic=new Aquatic(),MonsterAquatic=new Aquatic(),RescueAquatic=new Aquatic();
@@ -141,6 +141,7 @@ public sealed partial class TrainingGame
  yield break;}
  IEnumerator ChooseAuraVitalityOrder(){auraFirst=true;yield break;}IEnumerator ResolveAuraVitalityHealing(int x){yield break;}IEnumerator ChooseHeroismStartOrder(){heroismFirst=true;yield break;}IEnumerator ResolveHeroismStart(int x){yield break;}
  IEnumerator ChooseDaggersEntryOrder(){terrainDaggersFirst=false;yield break;}IEnumerator ResolveDaggersEntry(int x){yield break;}IEnumerator ResolveSpikeEntry(int x){yield break;}IEnumerator ResolveWebEntry(int x){yield break;}IEnumerator ResolveGreaseSave(int a,int f,string s){order.Add("grease");yield break;}
+ IEnumerator DrainObjectOverflows(){yield break;}
  static void C(bool ok,string reason){if(!ok)throw new Exception(reason);}
  static void Run(TrainingGame g,IEnumerator routine){int ticks=0;var stack=new Stack<IEnumerator>();stack.Push(routine);while(stack.Count>0){if(++ticks>10000)throw new Exception("Coroutine did not complete");var r=stack.Peek();if(!r.MoveNext()){stack.Pop();continue;}if(g.packPromptPending)g.packDecision=g.packConfirm?1:2;if(g.packOrderPending)g.packDecision=g.packPreferFirst?1:2;if(r.Current is IEnumerator)stack.Push((IEnumerator)r.Current);}}
  static TrainingGame New(int slot=3){var g=new TrainingGame();g.CastConjureAnimals(new Vector2Int(3,0),0,slot,0);return g;}
