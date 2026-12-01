@@ -20,7 +20,7 @@ public sealed partial class TrainingGame
     IEnumerator ResolveWrathfulSmiteHit(int target,SmiteHitResult hit)
     {
         if(!hit.Wrathful||!BanishLiving(target))yield break;
-        if(FearConditionImmune(target)){history.Insert(0,"激愤斩：目标免疫恐慌，额外暗蚀伤害仍结算。");yield break;}
+        if(NewFearImmune(target,0)){history.Insert(0,"激愤斩：目标免疫恐慌，额外暗蚀伤害仍结算。");yield break;}
         var failed=new HashSet<int>();yield return RollMappedAbilitySave(target,0,hit.WrathfulDc,failed,"激愤斩",3,avoidsFrightened:true);
         if(failed.Contains(target)){wrathfulSmite.Add(target,hit.WrathfulDc,worldRounds);history.Insert(0,"激愤斩：感知豁免失败，恐慌至多1分钟；看见施法者时攻击与属性检定劣势，不能自愿靠近。无需专注。");}
         else history.Insert(0,"激愤斩：感知豁免成功，不陷入恐慌，附加暗蚀伤害不减半。");

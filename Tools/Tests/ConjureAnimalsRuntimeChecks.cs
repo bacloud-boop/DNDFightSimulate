@@ -54,6 +54,19 @@ public sealed partial class TrainingGame
  if(map.RescuePosition.HasValue&&!rescueCarrier.Dead)yield return BattleMap.RescueId;
 #endif
  yield return 0;if(combat.Hp>0)yield return -1;foreach(var u in map.Units)if(u.Alive)yield return u.Id;}
+#if !PROTECTION_RUNTIME
+ bool EvilGoodOpposes(int target,int source)=>false;bool EvilGoodAttackPenalty(int source,int target)=>false;
+#if CHARM_RUNTIME
+ bool NewCharmImmune(int target,int source)=>CharmConditionImmune(target);
+#else
+ bool NewCharmImmune(int target,int source)=>false;
+#endif
+#if CALM_RUNTIME || FEAR_RUNTIME
+ bool NewFearImmune(int target,int source)=>FearConditionImmune(target);
+#else
+ bool NewFearImmune(int target,int source)=>false;
+#endif
+#endif
 #if !CHARM_RUNTIME
  const string CharmTargetError="Charm blocked";bool CharmBlocksHarm(int source,int target)=>false;bool CharmSafeCircle(int source,Vector2Int p,int n,int range)=>true;bool CharmSafePath(int source,Vector2Int from,Vector2Int to,int n,int range)=>true;bool CharmSafeArea(int source,Func<int,int,int,bool> covers)=>true;void NoteCharmDamage(int actor,int? source,int amount){}bool RescueCharmSaveAdvantage(int ability,bool charm)=>false;
 #endif

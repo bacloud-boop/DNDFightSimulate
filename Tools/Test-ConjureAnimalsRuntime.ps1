@@ -1,6 +1,6 @@
-param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$HailThorns,[switch]$CallLightning,[switch]$SleetStorm,[switch]$SpiritGuardians,[switch]$StinkingCloud,[switch]$GustWind,[switch]$Resistance,[switch]$Moonbeam,[switch]$Laughter,[switch]$Prayer,[switch]$Cordon,[switch]$Ensnaring,[switch]$LightningArrow,[switch]$Hadar,[switch]$Fear,[switch]$Calm,[switch]$Charm,[switch]$Enthrall,[switch]$Tentacles,[switch]$Hypnotic)
+param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data',[switch]$HailThorns,[switch]$CallLightning,[switch]$SleetStorm,[switch]$SpiritGuardians,[switch]$StinkingCloud,[switch]$GustWind,[switch]$Resistance,[switch]$Moonbeam,[switch]$Laughter,[switch]$Prayer,[switch]$Cordon,[switch]$Ensnaring,[switch]$LightningArrow,[switch]$Hadar,[switch]$Fear,[switch]$Calm,[switch]$Charm,[switch]$Enthrall,[switch]$Tentacles,[switch]$Hypnotic,[switch]$Protection)
 $ErrorActionPreference='Stop'
-if($Enthrall -or $Tentacles -or $Hypnotic){$Charm=$true}
+if($Enthrall -or $Tentacles -or $Hypnotic -or $Protection){$Charm=$true}
 $mono="$UnityData/MonoBleedingEdge/bin/mono.exe";$csc="$UnityData/MonoBleedingEdge/lib/mono/4.5/csc.exe"
 $out=Join-Path $env:TEMP 'DNDFight_ConjureAnimalsRuntimeChecks.exe'
 $map=Get-Content Assets/Scripts/BattleMap.cs -Raw -Encoding utf8
@@ -107,6 +107,7 @@ if($Charm){$extra=@('-define:CALM_RUNTIME,CHARM_RUNTIME','-main:CharmChecksMain'
 if($Enthrall){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,ENTHRALL_RUNTIME';$extra[1]='-main:EnthrallChecksMain';$extra+=@('Assets/Scripts/EnthrallEffect.cs','Assets/Scripts/EnthrallSpell.cs','Tools/Tests/EnthrallRuntimeChecks.cs')}
 if($Tentacles){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,TENTACLES_RUNTIME';$extra[1]='-main:TentaclesChecksMain';$extra+=@('Assets/Scripts/BlackTentaclesEffect.cs','Assets/Scripts/BlackTentaclesSpell.cs','Tools/Tests/BlackTentaclesRuntimeChecks.cs')}
 if($Hypnotic){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,HYPNOTIC_RUNTIME';$extra[1]='-main:HypnoticChecksMain';$extra+=@('Assets/Scripts/HypnoticPatternSpell.cs','Assets/Scripts/HypnoticPatternVision.cs','Assets/Scripts/HadarEffect.cs','Assets/Scripts/SleetStormEffect.cs','Tools/Tests/HypnoticRuntimeChecks.cs')}
+if($Protection){$extra[0]='-define:CALM_RUNTIME,CHARM_RUNTIME,PROTECTION_RUNTIME';$extra[1]='-main:ProtectionChecksMain';$extra+=@('Assets/Scripts/EvilGoodProtectionEffect.cs','Assets/Scripts/EvilGoodProtectionSpell.cs','Tools/Tests/ProtectionRuntimeChecks.cs','Assets/Scripts/RangedSpellAttack.cs')}
 if($Calm){$extra=@('-define:CALM_RUNTIME','-main:CalmChecksMain','Assets/Scripts/CalmEmotionsEffect.cs','Assets/Scripts/CalmEmotionsSpell.cs','Assets/Scripts/FearEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/CalmRuntimeChecks.cs')}
 if($Fear){$extra=@('-define:FEAR_RUNTIME','-main:FearChecksMain','Assets/Scripts/FearEffect.cs','Assets/Scripts/FearRoute.cs','Assets/Scripts/FearSpell.cs','Assets/Scripts/CommandEffect.cs','Assets/Scripts/BreathWeaponRules.cs','Assets/Scripts/VisionState.cs','Tools/Tests/FearRuntimeChecks.cs')}
 if($Hadar){$extra=@('-define:HADAR_RUNTIME','-main:HadarChecksMain','Assets/Scripts/HadarEffect.cs','Assets/Scripts/HadarSpell.cs','Assets/Scripts/VisionState.cs','Tools/Tests/HadarRuntimeChecks.cs')}

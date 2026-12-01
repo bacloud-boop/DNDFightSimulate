@@ -14,7 +14,7 @@ public sealed partial class TrainingGame
     static readonly int[] EnergyTypes={3,4,5,7,12};
     readonly HashSet<string> learnedUtilitySpells=new HashSet<string>();
     static bool IsLearningOnly(string name) => name=="Comprehend Languages"||name=="Arcane Lock"||name=="Animal Messenger"||name=="Alarm"||name=="Goodberry"||name=="Find Familiar"||name=="Teleport"||name=="Plane Shift"||name=="Gate"||name=="Spider Climb"||name=="Control Water";
-    static bool AftermathLightSpell(string name)=>name==HypnoticName||name=="Animate Objects"||name=="Enthrall"||IsCharmSpell(name)||name=="Cordon of Arrows"||name=="Summon Beast"||name=="Prayer of Healing"||name=="Fire Shield"||name=="Flame Blade"||name=="Regenerate"||name=="Dragon’s Breath"||name=="Light"||name=="Dancing Lights"||name=="Feign Death"||name=="Water Walk"||name=="Freedom of Movement"||name=="Aura of Vitality"||name=="Beacon of Hope"||name=="Pass without Trace"||name=="Continual Flame"||name=="Produce Flame"||name=="Animate Dead";
+    static bool AftermathLightSpell(string name)=>name==EvilGoodName||name==HypnoticName||name=="Animate Objects"||name=="Enthrall"||IsCharmSpell(name)||name=="Cordon of Arrows"||name=="Summon Beast"||name=="Prayer of Healing"||name=="Fire Shield"||name=="Flame Blade"||name=="Regenerate"||name=="Dragon’s Breath"||name=="Light"||name=="Dancing Lights"||name=="Feign Death"||name=="Water Walk"||name=="Freedom of Movement"||name=="Aura of Vitality"||name=="Beacon of Hope"||name=="Pass without Trace"||name=="Continual Flame"||name=="Produce Flame"||name=="Animate Dead";
     int directCastingClass=1,directSlotLevel=1;
     bool directTargetPlayer,directBothTargets;
     static readonly string[] EnglishClassNames={"Fighter","Wizard","Ranger","Sorcerer","Warlock","Bard","Cleric","Rogue","Monk","Paladin","Barbarian","Druid"};
@@ -112,6 +112,7 @@ public sealed partial class TrainingGame
         else if(definition.Name==LaughterEffect.Name)DrawLaughterChoices();
         else if(definition.Name=="Moonbeam")DrawMoonbeamChoices();
         else if(definition.Name=="Resistance")DrawResistanceChoices();
+        else if(definition.Name==EvilGoodName)DrawEvilGoodChoices();
         else if(definition.Name==HypnoticName)DrawHypnoticChoices();
         else if(definition.Name==TentaclesName)DrawBlackTentaclesChoices();
         else if(definition.Name=="Animate Objects")DrawAnimateObjectsChoices();
@@ -260,6 +261,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Moonbeam")return MoonbeamError();
         if(spell.Name=="Resistance")return ResistanceError();
         if(spell.Name=="Gust of Wind")return GustWindError();
+        if(spell.Name==EvilGoodName)return EvilGoodError();
         if(spell.Name==HypnoticName)return HypnoticError();
         if(spell.Name==TentaclesName)return BlackTentaclesError();
         if(spell.Name=="Animate Objects")return AnimateObjectsError(directCastingClass,directSlotLevel);
@@ -367,6 +369,7 @@ public sealed partial class TrainingGame
         if(RevivalRules.Supported(spell.Name)){yield return CastRevival(spell.Name,targetPlayer,false);yield break;}
         if(SpeciesSpellCastError(spell.Name,caster,slotLevel)!="")yield break;
         bool charmEngagedBeforeCast=combat.BattleStarted&&!combat.Aftermath;var charmSelected=new List<int>(charmTargets);var enthrallSelected=new List<int>(enthrallTargets);var enthrallFighting=CaptureEnthrallFighting(enthrallSelected,charmEngagedBeforeCast);
+        int evilGoodSelected=evilGoodTarget;if(spell.Name==EvilGoodName&&EvilGoodError()!="")yield break;
         if(spell.Name==HypnoticName&&HypnoticError()!="")yield break;
         if(spell.Name==TentaclesName&&BlackTentaclesError()!="")yield break;
         if(spell.Name=="Animate Objects"&&AnimateObjectsError(caster,slotLevel)!="")yield break;
@@ -472,7 +475,7 @@ public sealed partial class TrainingGame
         rolling=true;logScroll=Vector2.zero;
         if(spell.Name=="Produce Flame")EndProduceFlame();
         if(spell.Name=="Light")EndLightSpell("再次施放光亮术");
-        if(spell.Name=="Calm Emotions"||spell.Name=="Fear"||spell.Name=="Hunger of Hadar"||spell.Name=="Summon Beast"||spell.Name=="Prayer of Healing"||spell.Name==LaughterEffect.Name||spell.Name=="Moonbeam"||spell.Name=="Resistance"||spell.Name=="Gust of Wind"||spell.Name=="Stinking Cloud"||spell.Name=="Spirit Guardians"||spell.Name=="Sleet Storm"||spell.Name=="Call Lightning"||spell.Name=="Conjure Animals"||spell.Name=="Elemental Weapon"||spell.Name=="Crusader's Mantle"||spell.Name=="Flame Blade"||spell.Name=="Spiritual Weapon"||spell.Name=="Witch Bolt"||spell.Name=="Banishment"||spell.Name=="Vampiric Touch"||spell.Name=="Dragon’s Breath"||spell.Name=="Pass without Trace"||spell.Name=="Beacon of Hope"||spell.Name=="Aura of Vitality"||spell.Name=="Flaming Sphere"||spell.Name=="Heat Metal"||spell.Name=="Heroism"||spell.Name=="Cloud of Daggers"||spell.Name=="Web"||spell.Name=="Dancing Lights"||spell.Name=="Faerie Fire"||spell.Name=="Stoneskin"||spell.Name=="Sleep"||spell.Name=="Spike Growth"||spell.Name=="Entangle"||spell.Name=="Enlarge/Reduce"||spell.Name=="Ray of Enfeeblement")EndConcentration("开始新的专注法术");
+        if(spell.Name==EvilGoodName||spell.Name=="Calm Emotions"||spell.Name=="Fear"||spell.Name=="Hunger of Hadar"||spell.Name=="Summon Beast"||spell.Name=="Prayer of Healing"||spell.Name==LaughterEffect.Name||spell.Name=="Moonbeam"||spell.Name=="Resistance"||spell.Name=="Gust of Wind"||spell.Name=="Stinking Cloud"||spell.Name=="Spirit Guardians"||spell.Name=="Sleet Storm"||spell.Name=="Call Lightning"||spell.Name=="Conjure Animals"||spell.Name=="Elemental Weapon"||spell.Name=="Crusader's Mantle"||spell.Name=="Flame Blade"||spell.Name=="Spiritual Weapon"||spell.Name=="Witch Bolt"||spell.Name=="Banishment"||spell.Name=="Vampiric Touch"||spell.Name=="Dragon’s Breath"||spell.Name=="Pass without Trace"||spell.Name=="Beacon of Hope"||spell.Name=="Aura of Vitality"||spell.Name=="Flaming Sphere"||spell.Name=="Heat Metal"||spell.Name=="Heroism"||spell.Name=="Cloud of Daggers"||spell.Name=="Web"||spell.Name=="Dancing Lights"||spell.Name=="Faerie Fire"||spell.Name=="Stoneskin"||spell.Name=="Sleep"||spell.Name=="Spike Growth"||spell.Name=="Entangle"||spell.Name=="Enlarge/Reduce"||spell.Name=="Ray of Enfeeblement")EndConcentration("开始新的专注法术");
         var interruption=new SpellInterruption();yield return TryInterruptSpell(true,spell.Name,interruption);
         if(interruption.Cancelled){if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mind Spike")EndConcentration("开始新的专注法术");
@@ -505,6 +508,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Moonbeam"){yield return CastMoonbeam(entangleAnchor,caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Resistance"){CastResistance(resistanceSelected,resistanceSelectedType);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Gust of Wind"){yield return CastGustWind(gustAim,gustEdge,gustOffset,caster);if(!embedded)rolling=false;yield break;}
+        if(spell.Name==EvilGoodName){CastEvilGoodProtection(evilGoodSelected);if(!embedded)rolling=false;yield break;}
         if(spell.Name==HypnoticName){yield return CastHypnotic(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name==TentaclesName){yield return CastBlackTentacles(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Animate Objects"){CastAnimateObjects(caster,slotLevel);if(!embedded)rolling=false;yield break;}
@@ -595,7 +599,7 @@ public sealed partial class TrainingGame
         if(spell.Attack){
             bonus+=PlayerAquaticD20Penalty;
             // A hostile creature within 5 feet imposes ranged-attack disadvantage.
-            bool disadvantage=(!targetPlayer&&MonsterDodgeAgainst(0))||BlurDisadvantage(true,targetPlayer)||Visibility(true,targetPlayer)==2||!spell.Melee&&combat.MonsterCanAct&&MonsterSeesPlayer&&map.DistanceFeet<=5;
+            bool disadvantage=EvilGoodAttackPenalty(0,targetPlayer?0:-1)||(!targetPlayer&&MonsterDodgeAgainst(0))||BlurDisadvantage(true,targetPlayer)||Visibility(true,targetPlayer)==2||!spell.Melee&&combat.MonsterCanAct&&MonsterSeesPlayer&&map.DistanceFeet<=5;
             bool advantage=fighter.ConsumeAdvantage(classes[0])||FaerieAdvantage(targetPlayer?0:-1,Visibility(true,targetPlayer)<2)||Visibility(targetPlayer,true)==2||(!targetPlayer&&(combat.MonsterHelpless||(combat.MonsterProne&&map.DistanceFeet<=5)));
             advantage=Entangled(targetPlayer)|combat.ConsumeGuidingLight(targetPlayer)||advantage;
             disadvantage=ResurrectionD20Disadvantage(true)|FearDisadvantage(true)|Entangled(true)|RayAttackDisadvantage(true,SpellAbilityIndex(caster))||combat.PlayerPoisoned||combat.PlayerProne||disadvantage||(!targetPlayer&&combat.MonsterProne&&map.DistanceFeet>5);

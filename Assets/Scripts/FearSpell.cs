@@ -28,7 +28,7 @@ public sealed partial class TrainingGame
   try{
    var failed=new HashSet<int>();foreach(int actor in BreathTargets(0,template))yield return RollMappedAbilitySave(actor,0,fearSpell.Dc,failed,"恐惧术",3,avoidsFrightened:true);
    if(revision!=fearSpell.Revision)yield break;
-   foreach(int actor in failed)if(LaughterAlive(actor)){if(!FearConditionImmune(actor))fearSpell.Add(actor);CommandDrop(actor);if(actor==0&&FlameBladeHeld)ReleaseFlameBlade("恐惧术丢弃手持物");if(actor>0){var follower=Undead(FindSummon(actor));if(follower!=null&&follower.Equipped!=null)DropUndeadItem(follower,follower.Equipped);}history.Insert(0,"恐惧术："+TransitActorName(actor)+(FearConditionImmune(actor)?"感知失败，丢弃手持物；免疫恐慌。":"感知失败，丢弃手持物并恐慌；每回合自动疾走并沿风险路段最少的路线逃离。"));}
+   foreach(int actor in failed)if(LaughterAlive(actor)){if(!NewFearImmune(actor,0))fearSpell.Add(actor);CommandDrop(actor);if(actor==0&&FlameBladeHeld)ReleaseFlameBlade("恐惧术丢弃手持物");if(actor>0){var follower=Undead(FindSummon(actor));if(follower!=null&&follower.Equipped!=null)DropUndeadItem(follower,follower.Equipped);}history.Insert(0,"恐惧术："+TransitActorName(actor)+(NewFearImmune(actor,0)?"感知失败，丢弃手持物；免疫恐慌。":"感知失败，丢弃手持物并恐慌；每回合自动疾走并沿风险路段最少的路线逃离。"));}
   }finally{fearCasting=false;RefreshFearSpell();}
  }
  bool FearEndAvailable(int actor)=>fearSpell.Available(actor,terrainTurn,false,worldRounds)&&LaughterAlive(actor)&&!FearSourceSeen(actor);

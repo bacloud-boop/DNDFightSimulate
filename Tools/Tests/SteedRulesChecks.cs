@@ -12,6 +12,7 @@ class SteedRulesChecks
         Check(steed.TryUseSpecial(()=>true)&&!steed.TryUseSpecial(()=>true),"one special per long rest");
         steed.LongRest();Check(steed.SpecialAvailable,"long rest restores special");
         Check(steed.Ability(3)==12&&steed.Ability(4)==6,"simulator wisdom-before-intelligence order");
+        Check(steed.CreateUnit(1).CreatureType==2&&new OtherworldlySteedRules(2,SteedKind.Fey).CreateUnit(2).CreatureType==6&&new OtherworldlySteedRules(2,SteedKind.Fiend).CreateUnit(3).CreatureType==7,"steed creature types match chosen celestial/fey/fiend form");
         Console.WriteLine("PASS: steed statistics, shared footprint, control and special resource atomicity");
     }
 }

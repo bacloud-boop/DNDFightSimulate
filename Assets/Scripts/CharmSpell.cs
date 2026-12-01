@@ -24,9 +24,9 @@ public sealed partial class TrainingGame
  IEnumerator CastCharm(string spell,int caster,List<int> targets,bool engaged)
  {
   long dc=8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);
-  foreach(int actor in targets){if(!CharmCanSelect(actor,spell))continue;if(CharmConditionImmune(actor)){history.Insert(0,TransitActorName(actor)+"免疫魅惑，不受"+spell+"影响。");continue;}
+  foreach(int actor in targets){if(!CharmCanSelect(actor,spell))continue;if(NewCharmImmune(actor,0)){history.Insert(0,TransitActorName(actor)+"免疫魅惑，不受"+spell+"影响。");continue;}
    bool animal=spell=="Animal Friendship",fighting=!animal&&engaged&&CharmEngagementTarget(actor);var failed=new HashSet<int>();yield return RollMappedAbilitySave(actor,0,dc,failed,spell+(fighting?"（交战优势）":""),3,advantage:fighting,avoidsCharmed:true);
-   if(failed.Contains(actor)&&LaughterAlive(actor)&&!CharmConditionImmune(actor)){charms.Add(animal?"化兽为友":spell=="Charm Person"?"魅惑类人":"魅惑怪物",0,actor,worldRounds,CharmDuration(spell),!animal,!animal);history.Insert(0,TransitActorName(actor)+(animal?"被魅惑24小时，不改变原态度。":"被魅惑，对施法者友善。")+"施法者与盟友伤害会解除。");}
+   if(failed.Contains(actor)&&LaughterAlive(actor)&&!NewCharmImmune(actor,0)){charms.Add(animal?"化兽为友":spell=="Charm Person"?"魅惑类人":"魅惑怪物",0,actor,worldRounds,CharmDuration(spell),!animal,!animal);history.Insert(0,TransitActorName(actor)+(animal?"被魅惑24小时，不改变原态度。":"被魅惑，对施法者友善。")+"施法者与盟友伤害会解除。");}
   }
  }
  bool CharmSocialAdvantage(int target)=>target!=0&&CharmedBy(target,0);

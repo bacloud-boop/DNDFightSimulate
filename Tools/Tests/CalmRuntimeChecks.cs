@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class TrainingGame
 {
  object label=new object();
- sealed class Profile {public bool IsHumanoid=true,IsBeast;}
+ sealed class Profile {public bool IsHumanoid=true,IsBeast;public int TypeIndex=9;}
  sealed class CalmSpecies {public int Darkvision;}
  sealed partial class Unit {public int CreatureType=1;}
  sealed partial class Rescue {public CalmSpecies Species=new CalmSpecies();}
@@ -34,6 +34,9 @@ public sealed partial class TrainingGame
  EndBlackTentacles();
 #endif
 
+#if PROTECTION_RUNTIME
+ EndEvilGoodProtection();
+#endif
 #if HYPNOTIC_RUNTIME
  EndHypnotic();
 #endif
