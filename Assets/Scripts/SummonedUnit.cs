@@ -19,8 +19,9 @@ public sealed class SummonedUnit
     public string Name {get;}
     public int MaxHp {get;}
     public int Hp {get;private set;}
-    public int TemporaryHp {get;private set;}
-    public void ChooseTemporaryHp(int amount,bool takeNew){if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));if(Alive&&takeNew)TemporaryHp=amount;}
+    int temporaryHp;public long TemporaryHpRevision {get;private set;}
+    public int TemporaryHp {get=>temporaryHp;private set{if(value==0)TemporaryHpRevision++;temporaryHp=value;}}
+    public void ChooseTemporaryHp(int amount,bool takeNew){if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));if(Alive&&takeNew){TemporaryHpRevision++;TemporaryHp=amount;}}
     public Func<int> BaseArmorOverride;public Func<bool> ControllerAllows;
     public bool ControllerReady=>ControllerAllows==null||ControllerAllows();
     public Func<int,bool> IntrinsicImmunity,IntrinsicVulnerability;public Func<int,long[],bool,bool> LethalGuard;

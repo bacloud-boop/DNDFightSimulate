@@ -10,8 +10,9 @@ public sealed partial class RescueCarrier
     public readonly SpeciesSpellUses SpeciesSpells=new SpeciesSpellUses();
     bool bonusAvailable=true;public bool BonusActionAvailable {get=>bonusAvailable&&!ConditionIncapacitated&&!(ActionBlock!=null&&ActionBlock());private set=>bonusAvailable=value;}
     bool reactionAvailable=true;public bool ReactionAvailable {get=>reactionAvailable&&!ConditionIncapacitated;private set=>reactionAvailable=value;}
-    public int TemporaryHp {get;private set;}
-    public void ChooseTemporaryHp(int amount,bool takeNew){if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));if(!Dead&&takeNew)TemporaryHp=amount;}
+    int temporaryHp;public long TemporaryHpRevision {get;private set;}
+    public int TemporaryHp {get=>temporaryHp;private set{if(value==0)TemporaryHpRevision++;temporaryHp=value;}}
+    public void ChooseTemporaryHp(int amount,bool takeNew){if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));if(!Dead&&takeNew){TemporaryHpRevision++;TemporaryHp=amount;}}
     public long LastLongRestStart {get;private set;}=-1;
     public bool ConfigureProfile(int[] scores,SpeciesProfile species,int proficiency,int size,int speed,int bodyPounds,int equipmentPounds,int baseMaxHp)
     {
@@ -29,7 +30,7 @@ public sealed partial class RescueCarrier
     {
         if((Species.Kind!=Species2024.Orc&&Species.Kind!=Species2024.Dwarf)||!Conscious||!TurnActive||!BonusActionAvailable||!SpeciesAbilities.CanUse(Species.Kind,ProficiencyBonus,now))return false;
         if(!TryUseBonusAction()||!SpeciesAbilities.Use(Species.Kind,ProficiencyBonus,now))return false;
-        if(Species.Kind==Species2024.Orc){Dashes++;TemporaryHp=Math.Max(TemporaryHp,Math.Max(0,ProficiencyBonus));}return true;
+        if(Species.Kind==Species2024.Orc){Dashes++;if(ProficiencyBonus>TemporaryHp)ChooseTemporaryHp(ProficiencyBonus,true);}return true;
     }
     public bool UseHealingHands(long now){if(Species.Kind!=Species2024.Aasimar||!SpeciesAbilities.CanUse(Species.Kind,ProficiencyBonus,now)||!UseAction())return false;return SpeciesAbilities.Use(Species.Kind,ProficiencyBonus,now);}
     public bool CanLongRest(long now)=>Conscious&&!Load.Loaded&&now>=0&&now<=long.MaxValue-Species.LongRestRounds&&(LastLongRestStart<0||now-LastLongRestStart>=14400);

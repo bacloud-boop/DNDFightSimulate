@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed partial class TrainingGame
 {
     readonly PolymorphEffect polymorph=new PolymorphEffect();
+    TemporaryHpLease polymorphTemporaryHp;
     bool PlayerPolymorphed=>polymorph.Active&&polymorph.TargetPlayer;
     bool PlayerInBeastForm=>PlayerPolymorphed||IsWildShaped;
     BeastRecord PlayerBeast=>PlayerPolymorphed?PolymorphBeast:wildForm;
@@ -75,7 +76,7 @@ public sealed partial class TrainingGame
         concentrationSpell="变形术";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+600;
         fighter.CancelAttackAction();actionWeapon=null;
         if(player)combat.SetPlayerArmorOverride(form.armor);else combat.MonsterFormArmor= form.armor;
-        yield return OfferTemporaryHp(player,form.hp,"变形术");SyncTimedBuffs();
+        polymorphTemporaryHp=null;yield return OfferActorTemporaryHp(player?0:-1,form.hp,"变形术",takeNew=>{if(takeNew)polymorphTemporaryHp=CaptureTemporaryHp(player?0:-1);});SyncTimedBuffs();
         history.Insert(0,"变形术："+(player?"玩家":"木桩")+"变为"+BeastAttack.Find(form.name).Chinese+"；保留生命、生命骰与生物类型，替换六属性与野兽数据，装备融入，不能施法或使用职业特性。");
         RefreshPolymorph();
     }
@@ -91,10 +92,10 @@ public sealed partial class TrainingGame
         if(!polymorph.Active)return;
         bool player=polymorph.TargetPlayer;
         if(!map.RestoreForm(player)){history.Insert(0,"变形术复原占地暂不可用，等待放出流程。");return;}
-        polymorph.Clear();
+        ClearOwnedTemporaryHp(polymorphTemporaryHp);polymorphTemporaryHp=null;polymorph.Clear();
         if(player){combat.SetPlayerArmorOverride(IsWildShaped?(int?)wildForm.armor:null);wildNormalOffset=Vector2Int.zero;}
         else combat.MonsterFormArmor=null;
         fighter.CancelAttackAction();actionWeapon=null;SyncTimedBuffs();
-        history.Insert(0,"变形术结束，恢复仍有效的底层形态；已有临时生命按通常规则保留。");
+        history.Insert(0,"变形术结束，恢复仍有效的底层形态；移除本法术给予的剩余临时生命，其他来源保留。");
     }
 }

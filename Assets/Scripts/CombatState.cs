@@ -143,18 +143,20 @@ public sealed class CombatState
     public void BlockHealing(bool player){if(player)playerHealingBlockedUntil=Round+1;else monsterHealingBlockedUntil=Round+1;}
     public void ExpirePlayerTurnEffects(){if(Round>=playerPoisonUntil)playerPoisonUntil=0;if(Round>=monsterPoisonUntil)monsterPoisonUntil=0;if(Round>=playerSliverUntil)playerSliverUntil=0;if(Round>=monsterSliverUntil)monsterSliverUntil=0;if(Round>=playerGuidedUntil)playerGuidedUntil=0;if(Round>=monsterGuidedUntil)monsterGuidedUntil=0;if(Round>=playerMockeryUntil)playerMockeryUntil=0;if(Round>=playerHealingBlockedUntil)playerHealingBlockedUntil=0;if(Round>=monsterHealingBlockedUntil)monsterHealingBlockedUntil=0;}
     public void ClearShortDurationEffects(){PlayerReactionsBlocked=MonsterReactionsBlocked=false;playerPoisonUntil=monsterPoisonUntil=0;playerSliverUntil=monsterSliverUntil=0;playerGuidedUntil=0;monsterGuidedUntil=0;ShieldActive=false;PlayerSlowed=false;MonsterSlowed=false;PlayerOpportunityBlocked=false;MonsterOpportunityBlocked=false;playerMockeryUntil=0;monsterMockery=false;playerHealingBlockedUntil=0;monsterHealingBlockedUntil=0;}
-    public int MonsterTemporaryHp {get;private set;}
-    public void GrantMonsterTemporaryHp(int amount){if(Hp>0)MonsterTemporaryHp=Math.Max(MonsterTemporaryHp,Math.Max(0,amount));}
+    int monsterTemporaryHp;public long MonsterTemporaryHpRevision {get;private set;}
+    public int MonsterTemporaryHp {get=>monsterTemporaryHp;private set{if(value==0)MonsterTemporaryHpRevision++;monsterTemporaryHp=value;}}
+    public void GrantMonsterTemporaryHp(int amount){if(Hp>0&&amount>MonsterTemporaryHp){MonsterTemporaryHpRevision++;MonsterTemporaryHp=amount;}}
     public void ClearMonsterTemporaryHp(){MonsterTemporaryHp=0;}
-    public int PlayerTemporaryHp {get;private set;}
-    public void GrantPlayerTemporaryHp(int amount){PlayerTemporaryHp=Math.Max(PlayerTemporaryHp,Math.Max(0,amount));}
+    int playerTemporaryHp;public long PlayerTemporaryHpRevision {get;private set;}
+    public int PlayerTemporaryHp {get=>playerTemporaryHp;private set{if(value==0)PlayerTemporaryHpRevision++;playerTemporaryHp=value;}}
+    public void GrantPlayerTemporaryHp(int amount){if(amount>PlayerTemporaryHp){PlayerTemporaryHpRevision++;PlayerTemporaryHp=amount;}}
     public void ClearPlayerTemporaryHp(){PlayerTemporaryHp=0;}
     // A choice replaces the single pool; it never adds the two grants together.
     public void ChooseTemporaryHp(bool player,int amount,bool takeNew)
     {
         if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));
-        if(player){if(takeNew)PlayerTemporaryHp=amount;}
-        else if(takeNew&&Hp>0)MonsterTemporaryHp=amount;
+        if(player){if(takeNew){PlayerTemporaryHpRevision++;PlayerTemporaryHp=amount;}}
+        else if(takeNew&&Hp>0){MonsterTemporaryHpRevision++;MonsterTemporaryHp=amount;}
     }
     int? playerArmorOverride;
     public bool ShieldActive {get;private set;}
