@@ -12,17 +12,19 @@ namespace UnityEngine
 public static class BattleMap {public const int RescueId=int.MinValue;public static int BodyDistance(UnityEngine.Vector2Int a,int n,UnityEngine.Vector2Int b,int m)=>Math.Abs(a.x-b.x)*5;}
 public sealed partial class TrainingGame
 {
+    const string CharmTargetError="Charm blocked";bool CharmBlocksHarm(int source,int target)=>false;
     sealed class MapStub {public bool Locked=true;public UnityEngine.Vector2Int Player=new UnityEngine.Vector2Int();public int PlayerSpaces=1;}
     sealed class CombatStub
     {
+        public long[] PrepareIncomingDamage(bool player,long[] raw)=>raw;
         public int PlayerHp=10,PlayerMaxHp=100,Hp=100,Actions=1,Restricted;public bool PlayerDead=false,Resist,Immune,HealingBlocked;
         public bool PlayerCanAct=>PlayerHp>0&&!PlayerDead&&Hp>0;public bool MagicActionAvailable=>PlayerCanAct&&Actions>Restricted;
         public bool TryUseMagicAction(){if(!MagicActionAvailable)return false;Actions--;return true;}
         public long[] ResolveTypedPacket(bool player,long[] raw){var result=(long[])raw.Clone();if(Immune)result[8]=0;else if(Resist)result[8]/=2;return result;}
         public int HealPlayer(int value){if(PlayerDead||HealingBlocked)return 0;int before=PlayerHp;PlayerHp=Math.Min(PlayerMaxHp,PlayerHp+value);return PlayerHp-before;}
     }
-    sealed class TurnStub {public bool Active=false;}sealed class SpellAttackResult {public bool Hit,Critical,Intercepted;}
-    sealed class UnitStub {public bool Resistant=false;public bool ResistsType(int type)=>Resistant;}
+    sealed class TurnStub {public bool Active=false;}sealed class SpellAttackResult {public bool Hit,Critical,Intercepted,SanctuaryBlocked;public int Target;}
+    sealed class UnitStub {public long[] PrepareIncomingDamage(long[] raw)=>raw;public bool Resistant=false;public bool ResistsType(int type)=>Resistant;}
     sealed class RayDamage {public long[] Raw;}sealed class ExtraMarkDamage {public int Raw=0;}sealed class MarkStub {public int DamageType=8;}
     readonly MapStub map=new MapStub();readonly CombatStub combat=new CombatStub();readonly TurnStub summonTurns=new TurnStub();readonly MarkStub mark=new MarkStub();readonly UnitStub unit=new UnitStub();
     string page="battle",panel="spells",concentrationSpell="",dice;long worldRounds,concentrationExpiresWorld;int concentrationExpiresRound,directSlotLevel=3,draggingToken=-1,outcomeDeferDepth;
@@ -31,7 +33,7 @@ public sealed partial class TrainingGame
     bool AcidArrowTargetAvailable(int target)=>target==0?!combat.PlayerDead:target==-1?combat.Hp>0:true;
     bool SummonTarget(int target,out UnityEngine.Vector2Int p,out int n,out string name){p=new UnityEngine.Vector2Int(target==0?0:distance,0);n=1;name=target.ToString();return true;}
     bool AcidArrowIsolated(int source,int target)=>isolated;List<int> BreathActors()=>new List<int>{0,-1,7};string TransitActorName(int id)=>id.ToString();UnitStub FindSummon(int id)=>unit;
-    IEnumerator RollMappedSpellAttack(int source,int target,int caster,string title,SpellAttackResult result,bool melee=false){meleeUsed=melee;seenCaster=caster;result.Hit=hit;result.Critical=critical;result.Intercepted=intercepted;yield break;}
+    IEnumerator RollMappedSpellAttack(int source,int target,int caster,string title,SpellAttackResult result,bool melee=false,bool sanctuaryChecked=false){result.Target=target;meleeUsed=melee;seenCaster=caster;result.Hit=hit;result.Critical=critical;result.Intercepted=intercepted;yield break;}
     IEnumerator PresentRoll(int sides,int[] rolls,string text){seenSlotDamage=rolls.Sum();yield break;}
     IEnumerator RollMarkDamage(bool player,bool crit,ExtraMarkDamage result){yield break;}
     IEnumerator ReduceRayPacket(bool player,long[] raw,bool rolled,string label,RayDamage result){result.Raw=raw;yield break;}

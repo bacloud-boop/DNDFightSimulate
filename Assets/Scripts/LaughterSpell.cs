@@ -14,13 +14,13 @@ public sealed partial class TrainingGame
     {
         combat.ExtraIncapacitated=p=>Laughing(p?0:-1)||Hypnotized(p?0:-1);combat.ExtraProne=p=>Laughing(p?0:-1);
         combat.ConditionDamageReceived=(p,n)=>{QueueLaughterDamage(p?0:-1,n);NoteRestDamage(p?0:-1,n);NoteCalmDamage(p?0:-1,n);};
-        rescueCarrier.SourceDamageReceived=(s,n)=>NoteCharmDamage(BattleMap.RescueId,s,n);
+        rescueCarrier.SourceDamageReceived=(s,n)=>{NoteSanctuaryDamage(s,n);NoteCharmDamage(BattleMap.RescueId,s,n);};
         rescueCarrier.ExtraIncapacitated=()=>Laughing(BattleMap.RescueId)||Hypnotized(BattleMap.RescueId);rescueCarrier.ExtraProne=()=>Laughing(BattleMap.RescueId);
         rescueCarrier.ConditionDamageReceived=n=>{QueueLaughterDamage(BattleMap.RescueId,n);NoteRestDamage(BattleMap.RescueId,n);NoteCalmDamage(BattleMap.RescueId,n);};
     }
     void HookLaughterSummon(SummonedUnit unit)
     {
-        unit.SourceDamageReceived=(s,n)=>NoteCharmDamage(unit.Id,s,n);
+        unit.SourceDamageReceived=(s,n)=>{NoteSanctuaryDamage(s,n);NoteCharmDamage(unit.Id,s,n);};
         unit.ExtraIncapacitated=()=>Laughing(unit.Id)||Hypnotized(unit.Id);unit.ExtraProne=()=>Laughing(unit.Id);
         unit.ConditionDamageReceived=n=>{QueueLaughterDamage(unit.Id,n);NoteRestDamage(unit.Id,n);NoteCalmDamage(unit.Id,n,new Vector2Int(unit.X,unit.Y),unit.Spaces,map.SceneOf(unit.Id));};
     }

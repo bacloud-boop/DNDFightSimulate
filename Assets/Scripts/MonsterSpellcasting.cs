@@ -52,6 +52,8 @@ public sealed partial class TrainingGame
         }
         var stopped=new SpellInterruption();yield return TryInterruptSpell(false,spell.Name,stopped);
         if(!stopped.Cancelled){
+            var sanctuaryTargets=new SanctuaryPlan(new System.Collections.Generic.List<int>{target},"整次木桩法术");if(spell.Name=="Scorching Ray")for(int i=1;i<spell.DiceCount(monsterSpells.CasterLevel,entry.Slot);i++)sanctuaryTargets.Targets.Add(target);bool guarded=spell.Name!="Melf’s Acid Arrow"&&spell.Name!="Dissonant Whispers"&&!area&&!cone&&!storm&&!spell.Healing&&(spell.Attack||!string.IsNullOrEmpty(spell.DamageType));if(guarded){yield return CheckSanctuary(-1,sanctuaryTargets,(id,index)=>MonsterHostileTo(id)&&SanctuaryLegal(-1,id,spell.Range,MonsterSpellNeedsSight(spell)),true,separateAttacks:spell.Name=="Scorching Ray");if(!sanctuaryTargets.Accepted)stopped.Cancelled=true;else target=sanctuaryTargets.Targets[0];}
+            if(!stopped.Cancelled){
             if(storm)yield return ResolveFireStorm(false,0,stormPlan);
             else if(spell.Name=="Melf’s Acid Arrow")yield return ResolveAcidArrow(-1,0,entry.Slot,target);
             else if(spell.Name=="Dissonant Whispers")yield return ResolveDissonantWhispers(-1,0,entry.Slot,target);
@@ -67,10 +69,11 @@ public sealed partial class TrainingGame
             else if(area)yield return ResolveMonsterAreaSpell(spell,entry.Slot,areaCenter);
             else if(spell.Name=="Magic Missile")yield return MonsterMagicMissile(spell,entry.Slot,target);
             else if(spell.Name=="Scorching Ray")for(int n=0;n<spell.DiceCount(monsterSpells.CasterLevel,entry.Slot);n++){
-                if(!MonsterSpellReady)break;int victim=MonsterSpellTarget(spell);if(victim==-2)break;
+                if(!MonsterSpellReady)break;int victim=sanctuaryTargets.Targets[n];if(!LivingSpellTarget(victim))break;
                 yield return MonsterNumericSpell(spell,entry.Slot,victim,2);
             }
             else yield return MonsterNumericSpell(spell,entry.Slot,target);
+            }
         }
         activeFireStorm=null;monsterAreaPreview=false;burningPreview=false;BreakOrdinaryInvisibility(false,"施法");RefreshBestialSpirit();CheckBattleOutcome();
     }
@@ -94,7 +97,7 @@ public sealed partial class TrainingGame
         }
         bool critical=false,half=false;
         if(spell.Attack){
-            bool sees=MonsterCanSeeTarget(target),targetSees=player?PlayerSeesMonster:SpiritSees(unit,-1,map.Monster,map.MonsterSpaces);
+            NoteSanctuaryAttack(-1);bool sees=MonsterCanSeeTarget(target),targetSees=player?PlayerSeesMonster:SpiritSees(unit,-1,map.Monster,map.MonsterSpaces);
             bool advantage=FaerieAdvantage(target,sees)||unit!=null&&unit.Prone&&distance<=5||player&&Entangled(true)||unit!=null&&unit.Restrained||!targetSees||player&&(combat.PlayerHp==0||combat.PlayerParalyzed||combat.PlayerProne&&distance<=5);
             bool disadvantage=EvilGoodAttackPenalty(-1,target)||FearDisadvantage(false)||Entangled(false)|RayAttackDisadvantage(false,monsterSpells.Ability)||unit!=null&&unit.Prone&&distance>5||!sees||combat.MonsterPoisoned||combat.MonsterProne||player&&BlurDisadvantage(false,true)||player&&combat.PlayerProne&&distance>5||unit!=null&&unit.Dodging&&targetSees&&unit.EffectiveSpeed>0;
             if(player)advantage=combat.ConsumeGuidingLight(true)||advantage;

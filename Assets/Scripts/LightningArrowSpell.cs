@@ -32,6 +32,7 @@ public sealed partial class TrainingGame
         spellCastSequence++;PlayerCastWhileSubmerged(LightningArrowName);
         var stopped=new SpellInterruption();yield return TryInterruptSpell(true,LightningArrowName,stopped);
         if(stopped.Cancelled){history.Insert(0,"闪电箭矢被反制，附赠动作已消耗，保留原武器攻击结果。");yield break;}
+        var sanctuary=new SanctuaryPlan(target,"本次闪电箭矢");yield return PrepareSanctuary(0,sanctuary,int.MaxValue,redirect:false);if(!sanctuary.Accepted)yield break;
         result.Replaced=true;outcomeDeferDepth++;
         try{
             int count=(slot+1)*(hit&&critical?2:1),sum=0;var rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=Random.Range(1,9);sum+=rolls[i];}

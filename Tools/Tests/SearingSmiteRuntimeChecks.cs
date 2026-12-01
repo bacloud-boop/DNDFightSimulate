@@ -20,6 +20,8 @@ public static class PlayerAttributes {public static readonly string[] Names={"�
 public static class AcidSplash {public static readonly string[] Names={"力量","敏捷","体质","感知","智力","魅力"};public static int Modifier(int score)=>(int)Math.Floor((score-10)/2.0);}
 public sealed partial class TrainingGame
 {
+ IEnumerator DrainObjectOverflows(){yield break;}IEnumerator ResolveTentaclesEntry(int actor,long revision){yield break;}
+
  sealed class ClassStub {public int ProficiencyBonus=2;public int this[int id]=>id==9?1:0;}
  sealed class CombatStub {public int Hp=10,Round=1,MonsterSleepStage=0;public bool PlayerDead=false;public bool PlayerCanAct=true,BonusActionAvailable=true;public bool TryUseBonusAction(){if(!PlayerCanAct||!BonusActionAvailable)return false;BonusActionAvailable=false;return true;}}
  sealed class TurnsStub {public bool Active=false;}sealed class SpellInterruption {public bool Cancelled;}
@@ -55,7 +57,7 @@ readonly Queue<int> spikeEntries=new Queue<int>(),webEntries=new Queue<int>(),da
  readonly List<string> history=new List<string>();readonly int[] attributes={10,10,10,10,10,10};
  bool CanCastInCurrentForm=true,voice=true,countered,saveSuccess,alive=true,preferFire,chooseOther;int terrainActor=0,spellCastSequence,chosenCast=1,damage,saveCalls,turnHp=5,outcomeDeferDepth;long worldRounds=0,terrainTurn=1;
  object paperTexture=new object(),heading=new object(),label=new object(),small=new object(),button=new object();
- bool heroImmune,sourceVisible=true;bool FearConditionImmune(int target)=>heroImmune;bool HeroismImmune(int target)=>heroImmune;bool SteedFear(int target)=>false;bool ConjuredTargetVisible(bool player,int actor)=>sourceVisible;
+ bool heroImmune,sourceVisible=true;bool NewFearImmune(int target,int source)=>heroImmune;bool FearConditionImmune(int target)=>heroImmune;bool HeroismImmune(int target)=>heroImmune;bool SteedFear(int target)=>false;bool ConjuredTargetVisible(bool player,int actor)=>sourceVisible;
  bool ArmorSpellAllowed(string name)=>voice;bool SpellVoiceAllowed(bool player,string name)=>voice;int SpellAbilityIndex(int caster)=>5;
  void Surface(Rect r,object style){}string TransitActorName(int actor)=>actor.ToString();void PlayerCastWhileSubmerged(string name){}
  IEnumerator TryInterruptSpell(bool player,string name,SpellInterruption result){result.Cancelled=countered;yield break;}
@@ -147,6 +149,7 @@ readonly Queue<int> spikeEntries=new Queue<int>(),webEntries=new Queue<int>(),da
   g=new TrainingGame();g.blindingSmite.Add(false,true,10,0);g.blindingSmite.Add(false,true,12,0);g.sensory.Add(false,true,13,0);g.sensory.Add(false,false,15,0);g.feignDeath.Cast(-1,0);g.turnConditions.Add(0,-1,0,0);int cleared=g.sensory.EndCondition(false,true,0)+g.EndAuxiliaryCondition(-1,0,0);C(cleared==5&&!g.ActorBlinded(-1)&&g.sensory.Deafened(false,0)&&g.feignDeath.Active(-1,0),"actual restoration hook clears all blinding sources and suppressed old casts while preserving deafness and remaining feign death");
   g=new TrainingGame();g.smiteKind=5;g.countered=true;initial=new SmiteHitResult();Run(g,g.OfferSearingSmite(-1,false,initial));g.ApplyBlindingSmiteHit(-1,initial);C(initial.Radiant==0&&!g.ActorBlinded(-1)&&!g.combat.BonusActionAvailable,"countered Blinding Smite creates neither radiant damage nor blindness");
   g=new TrainingGame();g.smiteKind=5;g.searingSlot=9;initial=new SmiteHitResult();Run(g,g.OfferSearingSmite(-1,false,initial));C(initial.Radiant==72&&BlindingSmiteDice(2,false)==0,"upcast uses nine d8 and rejects below third slot");
+  for(int kind=0;kind<6;kind++){g=new TrainingGame();g.smiteKind=kind;g.wardHostBlocks=true;initial=new SmiteHitResult();Run(g,g.OfferSearingSmite(-1,true,initial));C(!g.combat.BonusActionAvailable&&initial.Fire==0&&initial.Radiant==0&&initial.Thunder==0&&initial.Necrotic==0&&!initial.Blinding&&!initial.Wrathful&&initial.ShiningSlot==0&&g.searingSmite.Pending(-1,0).Count==0,"Sanctuary blocks only new paid smite, no added dice/status; original hit result untouched");}
   Console.WriteLine("PASS: production six on-hit smites, Shining light/reveal/concentration on-hit choice, bonus/turn/voice gates, critical dice, counterspell isolation, strongest ongoing damage, independent saves and selectable regeneration/terrain order");
  }
 }

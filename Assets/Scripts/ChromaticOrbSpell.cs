@@ -36,10 +36,11 @@ public sealed partial class TrainingGame
         outcomeDeferDepth++;
         try{while(true){
             if(!PlayerCanSustainCast||combat.PlayerBanished||!OrbTargetAllowed(target,origin,spaces,used.Count==0?90:30,used))yield break;
+            var sanctuary=new SanctuaryPlan(target,used.Count==0?"整次繁彩球":"剩余繁彩球弹射");yield return CheckSanctuary(0,sanctuary,(id,index)=>OrbTargetAllowed(id,origin,spaces,used.Count==0?90:30,used));if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];
             Vector2Int impact;int impactSpaces;string name;if(!SummonTarget(target,out impact,out impactSpaces,out name))yield break;
             used.Add(target);var hit=new SpellAttackResult();
-            if(used.Count==1)yield return RollMappedSpellAttack(0,target,caster,"繁彩球",hit);
-            else yield return RollMappedSpellAttack(0,target,caster,"繁彩球 · 弹射"+leaps,hit,false,origin,spaces,previous);
+            if(used.Count==1)yield return RollMappedSpellAttack(0,target,caster,"繁彩球",hit,sanctuaryChecked:true);
+            else yield return RollMappedSpellAttack(0,target,caster,"繁彩球 · 弹射"+leaps,hit,false,origin,spaces,previous,sanctuaryChecked:true);
             if(!hit.Hit){history.Insert(0,"繁彩球："+(hit.Intercepted?"镜像拦截":"未命中")+"，伤害0，弹射链结束。");yield break;}
             int count=ChromaticOrbRules.Dice(slot,hit.Critical),sum=0;var rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=UnityEngine.Random.Range(1,9);sum+=rolls[i];}
             bool duplicate=ChromaticOrbRules.Duplicates(rolls);

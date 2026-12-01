@@ -74,7 +74,7 @@ public sealed partial class TrainingGame
         if(!rolling&&!spellTargeting&&draggingToken<0)map.ViewActorScene(summonTurns.Active?summonTurns.Current.Id:combat.Aftermath&&RescueTurnAllowed?BattleMap.RescueId:0);
         searingSmite.Refresh(worldRounds);wrathfulSmite.Refresh(worldRounds);ClearUnavailableAcidArrows();RefreshAnimateDead();cordon.Refresh(worldRounds);RefreshRegenerate();RefreshPrayerTargets();if(prayerChannel!=null&&!rolling&&worldRounds>=prayerChannel.Finish)StartCoroutine(FinishPendingPrayer());SyncWeaponInventory();ObserveWaterBreathing();
         if(!drainingHellish&&!greaseResolving&&PendingTerrainCount>0&&(!rolling||summonTurns.Active&&!summonActing))StartCoroutine(DrainGreaseEntries());
-        RefreshEvilGoodProtection();RefreshHypnotic();RefreshBlackTentacles();RefreshAnimatedObjects();RefreshEnthrall();RefreshCharms();RefreshCalmEmotions();RefreshFearSpell();RefreshHadar();RefreshMoonbeam();RefreshShillelagh();if(sizeRestorePending)EndSizeChange();RefreshDancingLights();
+        sanctuaryEffects.Refresh(worldRounds,LaughterAlive);RefreshEvilGoodProtection();RefreshHypnotic();RefreshBlackTentacles();RefreshAnimatedObjects();RefreshEnthrall();RefreshCharms();RefreshCalmEmotions();RefreshFearSpell();RefreshHadar();RefreshMoonbeam();RefreshShillelagh();if(sizeRestorePending)EndSizeChange();RefreshDancingLights();
         agathys.Refresh(worldRounds,combat.PlayerTemporaryHp);RefreshAidEffects();ObserveDeaths();ObserveVitalChanges();RefreshConcentration();RefreshWitchBolt();RefreshWildShape();RefreshPolymorph();RefreshFireShield();RefreshFlameBlade();RefreshSteed();RefreshSpiritualWeapon();RefreshShiningSmite();RefreshFaerieFire();RefreshStarryWisp();RefreshCloudDaggers();RefreshFlamingSphere();turnConditions.Refresh(worldRounds);SyncTimedBuffs();RefreshLightSpell();
         if(combat.BattleStarted&&!combat.BattleFinished&&!combat.Aftermath){knownFormReplacement=false;highElfCantripReplacement=false;}
         drawerProgress=Mathf.MoveTowards(drawerProgress,panel==""?0:1,Time.unscaledDeltaTime*6);
@@ -86,6 +86,7 @@ public sealed partial class TrainingGame
         GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-CanvasWidth*scale)/2,(Screen.height-CanvasHeight*scale)/2,0),Quaternion.identity,Vector3.one*scale);
         GUI.DrawTextureWithTexCoords(new Rect(0,0,1600,900),woodTexture,new Rect(0,0,5,3));
         for(int y=0;y<900;y+=150)Fill(new Rect(0,y,1600,3),new Color(.06f,.025f,.01f,.65f));
+        if(sanctuaryChoosing){DrawSanctuaryRetarget();return;}
         if(hellishPending){DrawHellishRebukePrompt();return;}
         if(reincarnationPending){DrawReincarnationPrompt();return;}
         if(damageAllocation!=null){DrawDamageReductionAllocation();return;}

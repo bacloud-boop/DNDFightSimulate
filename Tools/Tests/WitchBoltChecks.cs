@@ -11,6 +11,7 @@ namespace UnityEngine {
 public static class BattleMap {public const int RescueId=int.MinValue;public static int BodyDistance(UnityEngine.Vector2Int a,int n,UnityEngine.Vector2Int b,int m)=>Math.Abs(a.x-b.x)*5;}
 public sealed partial class TrainingGame
 {
+ const string CharmTargetError="Charm blocked";bool CharmBlocksHarm(int source,int target)=>false;
  sealed class MapStub {
   public UnityEngine.Vector2Int Player;public int PlayerSpaces=1,Distance=1;public bool Same=true,Exists=true;
   public bool BodyPresent(int actor)=>Exists;public bool SameScene(int a,int b)=>Same;
@@ -26,7 +27,7 @@ public sealed partial class TrainingGame
  int damage,attacks,markCalls,diceCount,bonusPulses;object button=new object(),small=new object();readonly List<string> history=new List<string>();
  bool AcidArrowTargetAvailable(int id)=>available;bool AcidArrowIsolated(int a,int b)=>isolated;string TransitActorName(int id)=>id.ToString();List<int> BreathActors()=>new List<int>{0,-1};
  void EndConcentration(string reason){witchBolt.Clear();concentrationSpell="";}
- IEnumerator RollMappedSpellAttack(int source,int target,int caster,string title,SpellAttackResult result){attacks++;result.Hit=hit&&!intercepted;result.Critical=critical;result.Intercepted=intercepted;yield break;}
+ IEnumerator RollMappedSpellAttack(int source,int target,int caster,string title,SpellAttackResult result,bool sanctuaryChecked=false){attacks++;result.Hit=hit&&!intercepted;result.Critical=critical;result.Intercepted=intercepted;yield break;}
  IEnumerator PresentRoll(int sides,int[] rolls,string text){diceCount=rolls.Length;yield break;}
  IEnumerator RollMarkDamage(bool p,bool crit,ExtraMarkDamage result){markCalls++;yield break;}
  IEnumerator ReduceRayPacket(bool p,long[] raw,bool rolled,string label,RayDamage result){result.Raw=raw;yield break;}

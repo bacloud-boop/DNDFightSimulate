@@ -43,9 +43,10 @@ public sealed partial class TrainingGame
     }
     IEnumerator CastWitchBolt(int caster,int slot,int target)
     {
+        var sanctuary=new SanctuaryPlan(target,"整次巫术箭");yield return CheckSanctuary(0,sanctuary,(id,index)=>WitchLinkError(id)=="");if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];
         if(WitchLinkError(target)!=""||WitchBoltEffect.InitialDice(slot)==0||!witchBolt.Begin(target,combat.Round,worldRounds))yield break;
         concentrationSpell="巫术箭";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=witchBolt.Expires;
-        var attack=new SpellAttackResult();yield return RollMappedSpellAttack(0,target,caster,"巫术箭",attack);
+        var attack=new SpellAttackResult();yield return RollMappedSpellAttack(0,target,caster,"巫术箭",attack,sanctuaryChecked:true);
         if(!attack.Hit){history.Insert(0,attack.Intercepted?"巫术箭被镜像拦截：本体首次伤害0，仍绑定原目标，后续可使用附赠动作放电。":"巫术箭首次未命中，仍绑定目标，后续可使用附赠动作放电。");RefreshWitchBolt();yield break;}
         yield return WitchBoltDamage(target,WitchBoltEffect.InitialDice(slot,attack.Critical),attack.Critical,true);
     }

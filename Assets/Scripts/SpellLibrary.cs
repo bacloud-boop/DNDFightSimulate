@@ -14,7 +14,7 @@ public sealed partial class TrainingGame
     static readonly int[] EnergyTypes={3,4,5,7,12};
     readonly HashSet<string> learnedUtilitySpells=new HashSet<string>();
     static bool IsLearningOnly(string name) => name=="Comprehend Languages"||name=="Arcane Lock"||name=="Animal Messenger"||name=="Alarm"||name=="Goodberry"||name=="Find Familiar"||name=="Teleport"||name=="Plane Shift"||name=="Gate"||name=="Spider Climb"||name=="Control Water";
-    static bool AftermathLightSpell(string name)=>name==EvilGoodName||name==HypnoticName||name=="Animate Objects"||name=="Enthrall"||IsCharmSpell(name)||name=="Cordon of Arrows"||name=="Summon Beast"||name=="Prayer of Healing"||name=="Fire Shield"||name=="Flame Blade"||name=="Regenerate"||name=="Dragon’s Breath"||name=="Light"||name=="Dancing Lights"||name=="Feign Death"||name=="Water Walk"||name=="Freedom of Movement"||name=="Aura of Vitality"||name=="Beacon of Hope"||name=="Pass without Trace"||name=="Continual Flame"||name=="Produce Flame"||name=="Animate Dead";
+    static bool AftermathLightSpell(string name)=>name==SanctuaryName||name==EvilGoodName||name==HypnoticName||name=="Animate Objects"||name=="Enthrall"||IsCharmSpell(name)||name=="Cordon of Arrows"||name=="Summon Beast"||name=="Prayer of Healing"||name=="Fire Shield"||name=="Flame Blade"||name=="Regenerate"||name=="Dragon’s Breath"||name=="Light"||name=="Dancing Lights"||name=="Feign Death"||name=="Water Walk"||name=="Freedom of Movement"||name=="Aura of Vitality"||name=="Beacon of Hope"||name=="Pass without Trace"||name=="Continual Flame"||name=="Produce Flame"||name=="Animate Dead";
     int directCastingClass=1,directSlotLevel=1;
     bool directTargetPlayer,directBothTargets;
     static readonly string[] EnglishClassNames={"Fighter","Wizard","Ranger","Sorcerer","Warlock","Bard","Cleric","Rogue","Monk","Paladin","Barbarian","Druid"};
@@ -112,6 +112,7 @@ public sealed partial class TrainingGame
         else if(definition.Name==LaughterEffect.Name)DrawLaughterChoices();
         else if(definition.Name=="Moonbeam")DrawMoonbeamChoices();
         else if(definition.Name=="Resistance")DrawResistanceChoices();
+        else if(definition.Name==SanctuaryName)DrawSanctuaryChoices();
         else if(definition.Name==EvilGoodName)DrawEvilGoodChoices();
         else if(definition.Name==HypnoticName)DrawHypnoticChoices();
         else if(definition.Name==TentaclesName)DrawBlackTentaclesChoices();
@@ -261,6 +262,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Moonbeam")return MoonbeamError();
         if(spell.Name=="Resistance")return ResistanceError();
         if(spell.Name=="Gust of Wind")return GustWindError();
+        if(spell.Name==SanctuaryName)return SanctuaryError();
         if(spell.Name==EvilGoodName)return EvilGoodError();
         if(spell.Name==HypnoticName)return HypnoticError();
         if(spell.Name==TentaclesName)return BlackTentaclesError();
@@ -356,19 +358,20 @@ public sealed partial class TrainingGame
         return "";
     }
     int spellCastSequence;
-    IEnumerator ResolveDirectSpell(DirectSpell spell,bool targetPlayer,int caster,int slotLevel,bool embedded=false){
+    IEnumerator ResolveDirectSpell(DirectSpell spell,bool targetPlayer,int caster,int slotLevel,bool embedded=false,bool sanctuaryChecked=false){
         long token=senses.Token(true,worldRounds);int sequence=spellCastSequence;
-        yield return ResolveDirectSpellCore(spell,targetPlayer,caster,slotLevel,embedded);
+        yield return ResolveDirectSpellCore(spell,targetPlayer,caster,slotLevel,embedded,sanctuaryChecked);
         yield return DrainObjectOverflows();
         if(PendingTerrainCount>0){bool restoreBusy=embedded||rolling;rolling=true;yield return DrainGreaseEntries();rolling=restoreBusy;}
         if(!embedded&&sequence!=spellCastSequence)BreakOrdinaryInvisibility(true,"施法",token);
     }
-    IEnumerator ResolveDirectSpellCore(DirectSpell spell,bool targetPlayer,int caster,int slotLevel,bool embedded)
+    IEnumerator ResolveDirectSpellCore(DirectSpell spell,bool targetPlayer,int caster,int slotLevel,bool embedded,bool sanctuaryChecked)
     {
         if(spell.Name==LightningArrowName||spell.Name=="Ensnaring Strike"||spell.Name=="Hail of Thorns"||spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite")yield break;
         if(RevivalRules.Supported(spell.Name)){yield return CastRevival(spell.Name,targetPlayer,false);yield break;}
         if(SpeciesSpellCastError(spell.Name,caster,slotLevel)!="")yield break;
         bool charmEngagedBeforeCast=combat.BattleStarted&&!combat.Aftermath;var charmSelected=new List<int>(charmTargets);var enthrallSelected=new List<int>(enthrallTargets);var enthrallFighting=CaptureEnthrallFighting(enthrallSelected,charmEngagedBeforeCast);
+        int sanctuarySelected=sanctuaryTarget;if(spell.Name==SanctuaryName&&SanctuaryError()!="")yield break;
         int evilGoodSelected=evilGoodTarget;if(spell.Name==EvilGoodName&&EvilGoodError()!="")yield break;
         if(spell.Name==HypnoticName&&HypnoticError()!="")yield break;
         if(spell.Name==TentaclesName&&BlackTentaclesError()!="")yield break;
@@ -479,6 +482,7 @@ public sealed partial class TrainingGame
         var interruption=new SpellInterruption();yield return TryInterruptSpell(true,spell.Name,interruption);
         if(interruption.Cancelled){if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mind Spike")EndConcentration("开始新的专注法术");
+        if(!sanctuaryChecked&&SanctuaryPrimaryDamage(spell)){var sanctuary=new SanctuaryPlan(targetPlayer?0:-1,"整次法术");yield return PrepareSanctuary(0,sanctuary,spell.EffectiveRange(classes.TotalLevel),SanctuarySpellSight(spell.Name),true);if(!sanctuary.Accepted){if(!embedded)rolling=false;yield break;}targetPlayer=sanctuary.Targets[0]==0;}
         int modifier=AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]),bonus=classes.ProficiencyBonus+modifier;
         string damageType=spell.Name=="Sorcerous Burst"?BurstTypes[burstType]:spell.DamageType;
         string target=targetPlayer?"玩家":"木桩";bool critical=false,saveSucceeded=false;HitRetaliation selfHitRetaliation=null;
@@ -508,6 +512,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Moonbeam"){yield return CastMoonbeam(entangleAnchor,caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Resistance"){CastResistance(resistanceSelected,resistanceSelectedType);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Gust of Wind"){yield return CastGustWind(gustAim,gustEdge,gustOffset,caster);if(!embedded)rolling=false;yield break;}
+        if(spell.Name==SanctuaryName){CastSanctuary(sanctuarySelected,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name==EvilGoodName){CastEvilGoodProtection(evilGoodSelected);if(!embedded)rolling=false;yield break;}
         if(spell.Name==HypnoticName){yield return CastHypnotic(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name==TentaclesName){yield return CastBlackTentacles(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
@@ -577,7 +582,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Death Ward"){ApplyDeathWard(targetPlayer);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Misty Step"||spell.Name=="Expeditious Retreat"){ApplyMobilitySpell(spell);if(!embedded)rolling=false;yield break;}
         if(IsVisionSpell(spell.Name)){ApplyVisionSpell(spell,targetPlayer,slotLevel);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="True Strike"){yield return Roll(selectedWeapon,modifier,classes.ProficiencyBonus,"施法属性修正",fighter.ConsumeAdvantage(classes[0]),"克敌机先",trueStrike:true,radiantWeapon:trueStrikeRadiant);if(!embedded)rolling=false;yield break;}
+        if(spell.Name=="True Strike"){yield return Roll(selectedWeapon,modifier,classes.ProficiencyBonus,"施法属性修正",false,"克敌机先",trueStrike:true,radiantWeapon:trueStrikeRadiant);if(!embedded)rolling=false;yield break;}
         if(IsSimpleEmanation(spell.Name)){yield return ResolveSimpleEmanation(spell,caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Guidance"||spell.Name=="Enhance Ability"){ApplyCheckBuff(spell,targetPlayer);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Magic Missile"){yield return ResolveMagicMissile(spell.DiceCount(classes.TotalLevel,slotLevel));if(!embedded)rolling=false;yield break;}
@@ -597,7 +602,7 @@ public sealed partial class TrainingGame
         if(spell.Control){yield return ResolveHoldPerson(spell,targetPlayer,caster,directBothTargets);if(!embedded)rolling=false;yield break;}
         if(spell.Stable){combat.StabilizePlayer();history.Insert(0,"维生术："+target+"稳定。");if(!embedded)rolling=false;yield break;}
         if(spell.Attack){
-            bonus+=PlayerAquaticD20Penalty;
+            NoteSanctuaryAttack(0);bonus+=PlayerAquaticD20Penalty;
             // A hostile creature within 5 feet imposes ranged-attack disadvantage.
             bool disadvantage=EvilGoodAttackPenalty(0,targetPlayer?0:-1)||(!targetPlayer&&MonsterDodgeAgainst(0))||BlurDisadvantage(true,targetPlayer)||Visibility(true,targetPlayer)==2||!spell.Melee&&combat.MonsterCanAct&&MonsterSeesPlayer&&map.DistanceFeet<=5;
             bool advantage=fighter.ConsumeAdvantage(classes[0])||FaerieAdvantage(targetPlayer?0:-1,Visibility(true,targetPlayer)<2)||Visibility(targetPlayer,true)==2||(!targetPlayer&&(combat.MonsterHelpless||(combat.MonsterProne&&map.DistanceFeet<=5)));

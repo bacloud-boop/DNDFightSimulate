@@ -67,7 +67,7 @@ public sealed partial class TrainingGame
         RefreshFlameBlade();if(FlameBladeStrikeError()!=""||!combat.TryUseMagicAction())yield break;
         bool busy=rolling;rolling=true;panel="";int target=flameBladeTarget,slot=flameBlade.Slot,caster=flameBlade.Caster;
         try{
-            var hit=new SpellAttackResult();yield return RollMappedSpellAttack(0,target,caster,"焰刃",hit,true,map.Player,map.PlayerSpaces,0);
+            var hit=new SpellAttackResult();yield return RollMappedSpellAttack(0,target,caster,"焰刃",hit,true,map.Player,map.PlayerSpaces,0);if(hit.SanctuaryBlocked)yield break;target=hit.Target;
             if(!hit.Hit){history.Insert(0,"焰刃："+(hit.Intercepted?"镜像拦截":"未命中")+"，伤害0；焰刃与专注仍保留。");yield break;}
             int count=FlameBladeEffect.Dice(slot,hit.Critical),sum=0;var rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=UnityEngine.Random.Range(1,7);sum+=rolls[i];}
             int modifier=AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);

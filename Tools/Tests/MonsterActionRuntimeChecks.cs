@@ -15,6 +15,10 @@ namespace UnityEngine
 // sequence models; only animations, target planning and individual actions are stubbed.
 public sealed partial class TrainingGame
 {
+    sealed class SanctuaryPlan {public readonly List<int> Targets;public bool Accepted;public SanctuaryPlan(int id,string scope){Targets=new List<int>{id};}}
+    bool CalmMonsterIdle=>false;void CalmMonsterDodge(){}
+    bool wardReject;int wardRetarget=-2;bool MonsterHostileTo(int id)=>id>=0;bool SanctuaryLegal(int source,int id,int range)=>true;
+    IEnumerator CheckSanctuary(int source,SanctuaryPlan plan,Func<int,int,bool> legal,bool automatic=false,bool redirect=true){C(!combat.MonsterActionAvailable,"ward check occurs after native action payment");plan.Accepted=!wardReject;if(wardRetarget!=-2)plan.Targets[0]=wardRetarget;yield break;}
     sealed class SpeciesStub {public int BonusPriority=0;}
     sealed class MapStub {public bool Locked=true;public int Victim;public int NearestEnemyInReach(bool alive,int reach)=>Victim;}
     sealed class MonsterSpellTurn {public bool Attempted,Cast,Bonus;}
@@ -35,8 +39,8 @@ public sealed partial class TrainingGame
     IEnumerator TryMonsterTurnSpell(MonsterSpellTurn result){var entry=monsterSpells.Take();if(entry==null)yield break;result.Attempted=true;if(invalidSpell)yield break;var s=DirectSpell.Find(entry.Name);if(s.Bonus?combat.TryUseMonsterBonusAction():combat.TryUseMonsterAction()){spells++;result.Cast=true;result.Bonus=s.Bonus;log.Add("spell");}yield break;}
     IEnumerator UseDragonBreath(int actor,BreathTemplate plan,bool automatic){if(combat.TryUseMonsterAction()){breaths++;log.Add("granted breath");}yield break;}
     object FindSummon(int id)=>new object();
-    IEnumerator ResolveMonsterSpiritAttack(object unit){attacks++;log.Add("summon attacked");yield break;}
-    IEnumerator Counterattack(bool endTurn,bool priorityAction){if(endTurn||!priorityAction)throw new Exception("priority attack accidentally advances the round or uses reaction mode");attacks++;log.Add("custom attack");yield break;}
+    IEnumerator ResolveMonsterSpiritAttack(object unit,bool sanctuaryChecked=false){C(sanctuaryChecked,"priority routes already approved by ward preflight");attacks++;log.Add("summon attacked");yield break;}
+    IEnumerator Counterattack(bool endTurn,bool priorityAction,bool sanctuaryChecked=false){C(sanctuaryChecked,"priority player attack approved by ward preflight");if(endTurn||!priorityAction)throw new Exception("priority attack accidentally advances the round or uses reaction mode");attacks++;log.Add("custom attack");yield break;}
     static void Run(IEnumerator routine){var stack=new Stack<IEnumerator>();stack.Push(routine);while(stack.Count>0){var top=stack.Peek();if(!top.MoveNext()){stack.Pop();continue;}var nested=top.Current as IEnumerator;if(nested!=null)stack.Push(nested);}}
     static void C(bool value,string message){if(!value)throw new Exception(message);}
     static TrainingGame New(string first="Fire Bolt",string second="Sacred Flame")
@@ -56,6 +60,8 @@ public sealed partial class TrainingGame
         g=New();g.killOnMove=true;g.granted=true;Run(g.RunMonsterPriorityTurn());C(g.attacks==0&&g.breaths==0&&g.combat.Hp==0,"death while moving prevents all later action categories");
         g=New();g.map.Victim=4;g.monsterActions.SetEnabled(1,false);Run(g.RunMonsterPriorityTurn());C(g.attacks==1&&g.log.Contains("summon attacked"),"custom attack still targets nearest summon instead of always attacking player");
         g=New();g.nauseated=true;Run(g.RunMonsterPriorityTurn());C(g.log.Contains("move:True")&&g.attacks==0&&g.spells==0&&g.breaths==0,"nauseated monster still pursues without spending action or bonus");
+        g=New();g.monsterActions.SetEnabled(1,false);g.wardReject=true;Run(g.RunMonsterPriorityTurn());C(g.attacks==0&&!g.combat.MonsterActionAvailable,"failed Sanctuary loses paid attack without fallback resource refund");
+        g=New();g.monsterActions.SetEnabled(1,false);g.wardRetarget=4;Run(g.RunMonsterPriorityTurn());C(g.attacks==1&&g.log.Contains("summon attacked"),"ward preflight redirects paid attack to nearest newly approved enemy");
         Console.WriteLine("PASS: production monster priority coroutine, action/bonus isolation, ordered fallback, spell cursor retention, dropped weapon recovery, target selection, category disable and movement death");
     }
 }

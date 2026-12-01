@@ -85,6 +85,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ResolveDissonantWhispers(int source,int caster,int slot,int target)
     {
+        var sanctuary=new SanctuaryPlan(target,"整次不谐低语");yield return CheckSanctuary(source,sanctuary,(id,index)=>WhispersTargetAllowed(source,id),source==-1);if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];
         int count=DissonantWhispersRules.DiceCount(slot);if(count==0||!WhispersTargetAllowed(source,target))yield break;
         var failed=new HashSet<int>();long dc=source==0?8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]):MonsterSpellDc;
         outcomeDeferDepth++;try{

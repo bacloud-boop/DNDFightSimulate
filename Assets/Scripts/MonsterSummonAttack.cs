@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
-    IEnumerator ResolveMonsterSpiritAttack(SummonedUnit unit,CreatureCover.Body? targetAt=null)
+    IEnumerator ResolveMonsterSpiritAttack(SummonedUnit unit,CreatureCover.Body? targetAt=null,bool sanctuaryChecked=false)
     {
         if(unit!=null&&MonsterAvoidsTarget(unit.Id))yield break;
         if(unit==null||!unit.Alive||!combat.MonsterCanAct||!MonsterCanCastAttack)yield break;
-        double x=targetAt.HasValue?targetAt.Value.X:unit.X,y=targetAt.HasValue?targetAt.Value.Y:unit.Y;
+        if(!sanctuaryChecked){var sanctuary=new SanctuaryPlan(unit.Id,"本次攻击");yield return PrepareSanctuary(-1,sanctuary,int.MaxValue,redirect:false);if(!sanctuary.Accepted)yield break;}
+        NoteSanctuaryAttack(-1);double x=targetAt.HasValue?targetAt.Value.X:unit.X,y=targetAt.HasValue?targetAt.Value.Y:unit.Y;
         bool sees=VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,x,y,unit.Spaces)<2;
         bool targetSees=SpiritSeesAt(unit,-1,x,y,map.Monster.x,map.Monster.y,map.MonsterSpaces);
         bool advantage=FaerieAdvantage(unit.Id,sees)||unit.SleepStage==2||unit.Prone&&BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)<=5||unit.Restrained||!targetSees,disadvantage=EvilGoodAttackPenalty(-1,unit.Id)||FearDisadvantage(false)||Entangled(false)|RayAttackDisadvantage(false,MonsterCustomAttackAbility)||unit.Prone&&BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)>5||MonsterArmorAttackDisadvantage||!sees||MonsterUnderwaterDisadvantage()||combat.MonsterPoisoned||combat.MonsterProne||(unit.Dodging&&targetSees&&unit.Speed>unit.Breathing.SpeedPenalty);

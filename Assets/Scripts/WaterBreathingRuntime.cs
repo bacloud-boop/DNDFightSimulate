@@ -71,6 +71,7 @@ public sealed partial class TrainingGame
     }
     void PlayerCastWhileSubmerged(string name)
     {
+        EndSanctuary(0,"施放法术");
         if(spellMetadata==null)spellMetadata=JsonUtility.FromJson<SpellMetadataSet>(Resources.Load<TextAsset>("Rules2024/Spells").text);
         foreach(var spell in spellMetadata.spells)if(spell.name==name){
             if(Array.IndexOf(spell.components,"声音")<0)return;

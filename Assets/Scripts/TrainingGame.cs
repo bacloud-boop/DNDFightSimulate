@@ -45,7 +45,7 @@ public sealed partial class TrainingGame : MonoBehaviour
     void Awake()
     {
         combat.MonsterDamaged=()=>{if(combat.MonsterSleepStage>0)WakeSleepMonster();};InitializeLaughter();InitializeResistance();InitializeGustWind();InitializeStinkingCloud();InitializeGuardians();InitializeGrease();InitializeEntangle();InitializeDeathWard();InitializeInvisibilityEvents();InitializeSilence();InitializePoisonProtection();
-        map.VoluntaryMovement=(id,cell)=>(!Feigning(id)||MovementFreedom(id))&&(!combat.Aftermath||CommandMoving(id)||(id==0?PlayerTurnAllowed:id==BattleMap.RescueId&&RescueTurnAllowed))&&FearAllowsMovement(id,cell);map.EnemyEligible=MonsterHostileTo;InitializeCreatureTransit();InitializeWeb();InitializeWardingBond();combat.DamageReceived=(p,s,n)=>{QueueHellishDamage(p,s,n);NoteCharmDamage(p?0:-1,s,n);};InitializeWaterWalk();InitializeFreedomMovement();map.ContainmentEnded=ReleaseContainedWeapons;
+        map.VoluntaryMovement=(id,cell)=>(!Feigning(id)||MovementFreedom(id))&&(!combat.Aftermath||CommandMoving(id)||(id==0?PlayerTurnAllowed:id==BattleMap.RescueId&&RescueTurnAllowed))&&FearAllowsMovement(id,cell);map.EnemyEligible=MonsterHostileTo;InitializeCreatureTransit();InitializeWeb();InitializeWardingBond();combat.DamageReceived=(p,s,n)=>{QueueHellishDamage(p,s,n);NoteSanctuaryDamage(s,n);NoteCharmDamage(p?0:-1,s,n);};InitializeWaterWalk();InitializeFreedomMovement();map.ContainmentEnded=ReleaseContainedWeapons;
         combat.ExtraConditionRemoval=(player,condition,now)=>EndAuxiliaryCondition(player?0:-1,condition,now);
         Application.targetFrameRate = 60;
         font = Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei", "SimHei", "Arial"}, 24);
@@ -86,7 +86,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         fighter.ConsumeAttack();
         weaponGrip.BeginAttack(combat.Round,worldRounds);
         if(actionWeapon.HasLight)lightAttacksThisTurn.Add(actionWeapon);
-        bool advantage=fighter.ConsumeAdvantage(classes[0]);
+        bool advantage=false;
         StartCoroutine(Roll(actionWeapon,actionWeapon.AttackModifier(attributes),classes.ProficiencyBonus,actionWeapon.UsesDexterity(attributes)?"敏捷修正":"力量修正",advantage));
     }
     public void BonusAttack()
@@ -97,7 +97,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(weaponGrip.Stowed&&!weaponGrip.TrySetStowed(false,combat.Round,worldRounds,()=>combat.TryUseAction())){dice="请先取出武器：没有可用交互或动作。";return;}
         if(!combat.TryUseBonusAction())return;
         Weapon weapon=selectedWeapon;
-        bool advantage=fighter.ConsumeAdvantage(classes[0]);
+        bool advantage=false;
         StartCoroutine(Roll(weapon,weapon.AttackModifier(attributes),classes.ProficiencyBonus,weapon.UsesDexterity(attributes)?"敏捷修正":"力量修正",advantage,"轻型附赠攻击"));
     }
     bool CheckWeaponRange(Weapon weapon)
@@ -110,6 +110,7 @@ public sealed partial class TrainingGame : MonoBehaviour
     IEnumerator Roll(Weapon attackWeapon, int abilityModifier, int proficiencyBonus, string abilityLabel, bool advantage, string attackKind="动作攻击", bool opportunity=false,bool trueStrike=false,bool radiantWeapon=false)
     {
         rolling=true;logScroll=Vector2.zero;
+        var sanctuary=new SanctuaryPlan(-1,"本次攻击");yield return PrepareSanctuary(0,sanctuary,int.MaxValue,primary:true,redirect:false);if(!sanctuary.Accepted){rolling=false;yield break;}
         bool shillelaghAttack=shillelagh.Applies(attackWeapon.Name,worldRounds);
         if(!ammunition.Fire(attackWeapon.Name,PlayerReloadHandFree)){dice="无法攻击：缺少装填所需的空手。";rolling=false;yield break;}
         bool forceWeapon=shillelaghAttack&&shillelaghForce;
@@ -120,13 +121,13 @@ public sealed partial class TrainingGame : MonoBehaviour
         bool underwaterMiss=UnderwaterCombatRules.AutoMiss(map.PlayerAquatic.Submerged,true,attackWeapon.IsMelee,opportunity?(opportunitySenseDistance??map.DistanceFeet):map.DistanceFeet,attackWeapon.ReachFeet);
         int targetArmor=AttackArmor(true,false);
         LogAttackCover(true,false);
-        advantage=Entangled(false)|combat.ConsumeGuidingLight(false)||FaerieAdvantage(-1,PlayerSeesMonster)||advantage||!MonsterSeesPlayer||combat.MonsterParalyzed||combat.MonsterSleepStage==2||(combat.MonsterProne&&map.DistanceFeet<=5);
+        advantage=fighter.ConsumeAdvantage(classes[0])||advantage;advantage=Entangled(false)|combat.ConsumeGuidingLight(false)||FaerieAdvantage(-1,PlayerSeesMonster)||advantage||!MonsterSeesPlayer||combat.MonsterParalyzed||combat.MonsterSleepStage==2||(combat.MonsterProne&&map.DistanceFeet<=5);
         bool disadvantage=EvilGoodAttackPenalty(0,-1)||MonsterDodgeAgainst(0)||ArmorD20Disadvantage(true,trueStrike||shillelaghAttack&&shillelaghUseCasting?-1:attackWeapon.UsesDexterity(attributes)?1:0)||PlayerUnderwaterWeaponDisadvantage(attackWeapon)||!PlayerSeesMonster||(!attackWeapon.IsMelee&&combat.MonsterCanAct&&MonsterSeesPlayer&&map.DistanceFeet<=5)||(!opportunity && attackWeapon.HasRangeDisadvantage(map.DistanceFeet))||(combat.MonsterProne&&map.DistanceFeet>5);
         disadvantage=ResurrectionD20Disadvantage(true)|FearDisadvantage(true)|Entangled(true)|RayAttackDisadvantage(true,trueStrike?-1:shillelaghAttack&&shillelaghUseCasting?shillelagh.Ability:attackWeapon.UsesDexterity(attributes)?1:0)||combat.PlayerPoisoned||combat.PlayerProne||disadvantage;
         // Presence, not source count, determines advantage/disadvantage. Both cancel.
         bool rollHigh=advantage&&!disadvantage,rollLow=disadvantage&&!advantage;
         bool twoDice=rollHigh||rollLow;
-        int firstHit=Random.Range(1,21),secondHit=twoDice?Random.Range(1,21):0;
+        NoteSanctuaryAttack(0);int firstHit=Random.Range(1,21),secondHit=twoDice?Random.Range(1,21):0;
         int hitRoll=rollHigh?Mathf.Max(firstHit,secondHit):rollLow?Mathf.Min(firstHit,secondHit):firstHit;
         BreakOrdinaryInvisibility(true,"进行攻击检定");
         string rollMode=rollHigh?"优势 2d20 取高":rollLow?"劣势 2d20 取低":advantage&&disadvantage?"优势劣势抵消 · 单骰":"单骰";
@@ -205,7 +206,7 @@ public sealed partial class TrainingGame : MonoBehaviour
             StartCoroutine(EndPlayerTurnWithSensorySaves());
         }
     }
-    IEnumerator Counterattack(bool endTurn=true,bool priorityAction=false)
+    IEnumerator Counterattack(bool endTurn=true,bool priorityAction=false,bool sanctuaryChecked=false)
     {
         rolling=true;
         if(combat.PlayerDead){rolling=false;yield break;}
@@ -223,7 +224,8 @@ public sealed partial class TrainingGame : MonoBehaviour
             if(combat.MonsterBanished){yield return ChasePlayer(MonsterAttackReach,false);yield return FinishMonsterSpellTurn();yield break;}
             yield return RunMonsterPriorityTurn();yield return FinishMonsterSpellTurn();yield break;
         }
-        mirrorIntercepted=false;int firstHit=Random.Range(1,21);
+        if(!sanctuaryChecked){var wardCheck=new SanctuaryPlan(0,"本次攻击");yield return PrepareSanctuary(-1,wardCheck,int.MaxValue,primary:true,redirect:false);if(!wardCheck.Accepted){rolling=false;yield break;}}
+        NoteSanctuaryAttack(-1);mirrorIntercepted=false;int firstHit=Random.Range(1,21);
         bool monsterAdvantage=Entangled(true)|combat.ConsumeGuidingLight(true)||FaerieAdvantage(0,MonsterSeesPlayer)||!PlayerSeesMonster||combat.PlayerHp==0||combat.PlayerParalyzed||(combat.PlayerProne&&map.DistanceFeet<=5),monsterDisadvantage=EvilGoodAttackPenalty(-1,0)||FearDisadvantage(false)||Entangled(false)|RayAttackDisadvantage(false,MonsterCustomAttackAbility)||MonsterArmorAttackDisadvantage||MonsterUnderwaterDisadvantage()||combat.MonsterPoisoned||BlurDisadvantage(false,true)||!MonsterSeesPlayer||combat.MonsterProne||(combat.PlayerProne&&map.DistanceFeet>5)||(!MonsterMeleeAttack&&combat.PlayerCanAct&&PlayerSeesMonster&&map.DistanceFeet<=5);
         int secondHit=monsterAdvantage!=monsterDisadvantage?Random.Range(1,21):0;
         int hitRoll=secondHit>0?(monsterAdvantage?Mathf.Max(firstHit,secondHit):Mathf.Min(firstHit,secondHit)):firstHit;

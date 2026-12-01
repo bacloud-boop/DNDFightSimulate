@@ -51,6 +51,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ResolvePlayerStarryWisp(int caster,int target,string attackName="点点星芒",bool bindGlow=true,string damageType="光耀")
     {
+        var sanctuary=new SanctuaryPlan(target,"本次法术攻击");yield return PrepareSanctuary(0,sanctuary,60);if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];
         Vector2Int cell;int spaces;string name;if(!SummonTarget(target,out cell,out spaces,out name))yield break;
         var unit=target>0?FindSummon(target):null;bool primary=target==0||target==-1,player=target==0;
         bool sees=primary?Visibility(true,player)<2:VisibilityAt(true,cell,spaces)<2;
@@ -65,7 +66,7 @@ public sealed partial class TrainingGame
         disadvantage|=combat.MonsterCanAct&&MonsterSeesPlayer&&map.DistanceFeet<=5;
         if(player)disadvantage|=senses.Blurred(worldRounds);
         if(unit!=null)disadvantage|=unit.Dodging&&unit.EffectiveSpeed>0&&targetSees;
-        int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
+        NoteSanctuaryAttack(0);int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
         int bless=combat.PlayerBlessed?UnityEngine.Random.Range(1,5):0,bane=combat.PlayerBaned?UnityEngine.Random.Range(1,5):0,ward=player&&combat.PlayerBladeWard?UnityEngine.Random.Range(1,5):0;
         int bonus=classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)])+PlayerAquaticD20Penalty+bless-bane-ward;
         int cover=map.CreatureCoverBonus(0,target),armor=(primary?player?combat.PlayerArmorClass:combat.MonsterArmorClass:unit.Armor)+cover;

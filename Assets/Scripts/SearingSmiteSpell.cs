@@ -36,6 +36,7 @@ public sealed partial class TrainingGame
         int kind=smiteKind,slot=System.Math.Max(OnHitSmiteMinimum,searingSlot);string spell=OnHitSmiteName;spellCastSequence++;if(kind==4)EndConcentration("开始新的专注法术：闪耀斩");PlayerCastWhileSubmerged(spell);
         var stopped=new SpellInterruption();yield return TryInterruptSpell(true,spell,stopped);
         if(stopped.Cancelled){history.Insert(0,(kind==5?"致盲斩":kind==4?"闪耀斩":kind==3?"激愤斩":kind==2?"雷鸣斩":kind==1?"神圣斩":"炽焰斩")+"被反制，附赠动作已消耗；原武器命中继续结算。");yield break;}
+        var sanctuary=new SanctuaryPlan(target,"本次追加法术");yield return PrepareSanctuary(0,sanctuary,int.MaxValue,redirect:false);if(!sanctuary.Accepted)yield break;
         if(kind==5){
             int blindCount=BlindingSmiteDice(slot,critical),blindSum=0;var blindRolls=new int[blindCount];
             for(int i=0;i<blindCount;i++){blindRolls[i]=UnityEngine.Random.Range(1,9);blindSum+=blindRolls[i];}

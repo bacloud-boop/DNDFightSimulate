@@ -61,10 +61,11 @@ public sealed partial class TrainingGame
     }
     IEnumerator CastSpiritualWeapon(Vector2Int p,int caster,int slot,int target,bool attack,int host)
     {
+        if(attack){var sanctuary=new SanctuaryPlan(target,"整次灵体武器施法");yield return CheckSanctuary(0,sanctuary,(id,index)=>SpiritualTargetAllowed(p,map.SceneOf(0),host,id));if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];}
         if(!spiritualWeapon.Begin(p,slot,caster,map.SceneOf(0),combat.Round,worldRounds))yield break;
         spiritualHost=host;RefreshSpiritualWeapon();concentrationSpell="灵体武器";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=spiritualWeapon.Expires;
         history.Insert(0,"灵体武器出现在（"+(p.x+1)+","+(p.y+1)+"），专注至多1分钟，不占用生物格子。" );
-        if(attack)yield return SpiritualWeaponAttack(target);
+        if(attack)yield return SpiritualWeaponAttack(target,true);
     }
     void OpenSpiritualWeaponControl(){spiritualColumn=(spiritualWeapon.Cell.x+1).ToString();spiritualRow=(spiritualWeapon.Cell.y+1).ToString();panel="spiritualWeapon";}
     string SpiritualControlError(out Vector2Int p)
@@ -97,10 +98,11 @@ public sealed partial class TrainingGame
         bool busy=rolling;rolling=true;panel="";int target=spiritualTarget;bool attack=spiritualAttack;
         try{spiritualWeapon.Move(p);RefreshSpiritualWeapon();if(attack)yield return SpiritualWeaponAttack(target);}finally{rolling=busy;}
     }
-    IEnumerator SpiritualWeaponAttack(int target)
+    IEnumerator SpiritualWeaponAttack(int target,bool sanctuaryChecked=false)
     {
         RefreshSpiritualWeapon();if(!spiritualWeapon.Active(worldRounds)||map.SceneOf(0)!=spiritualWeapon.Scene||!SpiritualTargetAllowed(spiritualWeapon.Cell,spiritualWeapon.Scene,spiritualHost,target))yield break;
-        var hit=new SpellAttackResult();yield return RollMappedSpellAttack(0,target,spiritualWeapon.Caster,"灵体武器",hit,true,spiritualWeapon.Cell);
+        if(!sanctuaryChecked){var sanctuary=new SanctuaryPlan(target,"本次灵体武器攻击");yield return CheckSanctuary(0,sanctuary,(id,index)=>SpiritualTargetAllowed(spiritualWeapon.Cell,spiritualWeapon.Scene,spiritualHost,id));if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];}
+        var hit=new SpellAttackResult();yield return RollMappedSpellAttack(0,target,spiritualWeapon.Caster,"灵体武器",hit,true,spiritualWeapon.Cell,sanctuaryChecked:true);if(hit.SanctuaryBlocked)yield break;target=hit.Target;
         if(!hit.Hit){history.Insert(0,"灵体武器："+(hit.Intercepted?"镜像拦截":"未命中")+"，伤害0；武器保留。");yield break;}
         int count=SpiritualWeaponEffect.Dice(spiritualWeapon.Slot,hit.Critical),sum=0;var rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=UnityEngine.Random.Range(1,9);sum+=rolls[i];}
         int modifier=AcidSplash.Modifier(attributes[SpellAbilityIndex(spiritualWeapon.Caster)]);

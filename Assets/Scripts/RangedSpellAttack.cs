@@ -3,9 +3,10 @@ using System.Collections;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
-    sealed class SpellAttackResult {public bool Hit,Critical,Intercepted;}
-    IEnumerator RollMappedSpellAttack(int source,int target,int caster,string title,SpellAttackResult result,bool melee=false,Vector2Int? effectOrigin=null,int effectOriginSpaces=1,int? effectSource=null)
+    sealed class SpellAttackResult {public bool Hit,Critical,Intercepted,SanctuaryBlocked;public int Target;}
+    IEnumerator RollMappedSpellAttack(int source,int target,int caster,string title,SpellAttackResult result,bool melee=false,Vector2Int? effectOrigin=null,int effectOriginSpaces=1,int? effectSource=null,bool sanctuaryChecked=false,int sanctuaryRange=-1)
     {
+        result.Target=target;if(!sanctuaryChecked){var sanctuary=new SanctuaryPlan(target,"本次法术攻击");yield return PrepareSanctuary(source,sanctuary,sanctuaryRange>=0?sanctuaryRange:melee?5:120,origin:effectOrigin,originSpaces:effectOriginSpaces,automatic:source==-1);if(!sanctuary.Accepted){result.SanctuaryBlocked=true;yield break;}target=result.Target=sanctuary.Targets[0];}
         if(CharmBlocksHarm(source,target)){history.Insert(0,CharmTargetError);yield break;}
         Vector2Int origin,p;int n,m;string name;if(!CommandBody(source,out origin,out n))yield break;
         if(effectOrigin.HasValue?!HealingHandsTarget(target,out p,out m,out name):!SummonTarget(target,out p,out m,out name))yield break;
@@ -26,7 +27,7 @@ public sealed partial class TrainingGame
             disadvantage|=combat.PlayerCanAct&&PlayerSeesMonster&&map.DistanceFeet<=5;
             foreach(var ally in map.SceneSummons)if(ally.Alive&&ally.ControllerReady&&!ally.FeignDeath&&ally.SleepStage==0&&BattleMap.BodyDistance(origin,n,new Vector2Int(ally.X,ally.Y),ally.Spaces)<=5&&SpiritSees(ally,source,origin,n))disadvantage=true;
         }
-        int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
+        NoteSanctuaryAttack(source);int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
         int bless=(playerSource?combat.PlayerBlessed:combat.MonsterBlessed)?UnityEngine.Random.Range(1,5):0,bane=(playerSource?combat.PlayerBaned:combat.MonsterBaned)?UnityEngine.Random.Range(1,5):0,ward=player&&combat.PlayerBladeWard?UnityEngine.Random.Range(1,5):0;
         long bonus=(playerSource?(long)classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)])+PlayerAquaticD20Penalty:MonsterSpellSequence.AttackBonus(combat.MonsterProficiencyBonus,EffectiveMonsterAbility(monsterSpells.Ability))+combat.MonsterRevivalPenalty+monsterBreathing.D20Penalty)+bless-bane-ward;
         // Conditions keyed to the attacker (Prone and helpless criticals) still use

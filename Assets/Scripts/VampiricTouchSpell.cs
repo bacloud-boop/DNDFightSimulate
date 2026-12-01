@@ -26,10 +26,11 @@ public sealed partial class TrainingGame
     }
     IEnumerator CastVampiricTouch(int caster,int slot,int target)
     {
+        var sanctuary=new SanctuaryPlan(target,"整次吸血之触");yield return CheckSanctuary(0,sanctuary,(id,index)=>VampiricTargetError(id)=="");if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];
         if(!vampiricTouch.Begin(slot,caster,worldRounds))yield break;
         concentrationSpell="吸血之触";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=vampiricTouch.Expires;
         history.Insert(0,"吸血之触：开始专注至多1分钟；首次攻击失手仍保留后续魔法动作攻击。");
-        yield return ResolveVampiricTouchAttack(caster,slot,target);
+        yield return ResolveVampiricTouchAttack(caster,slot,target,true);
     }
     IEnumerator RepeatVampiricTouch(int target)
     {
@@ -38,10 +39,10 @@ public sealed partial class TrainingGame
         try{history.Insert(0,"消耗1个魔法动作使用现存吸血之触；本次不是再次施法，不消耗法术位，也不触发法术反制。");yield return ResolveVampiricTouchAttack(caster,slot,target);}
         finally{rolling=busy;}
     }
-    IEnumerator ResolveVampiricTouchAttack(int caster,int slot,int target)
+    IEnumerator ResolveVampiricTouchAttack(int caster,int slot,int target,bool sanctuaryChecked=false)
     {
         if(VampiricTargetError(target)!="")yield break;
-        var attack=new SpellAttackResult();yield return RollMappedSpellAttack(0,target,caster,"吸血之触",attack,true);
+        var attack=new SpellAttackResult();yield return RollMappedSpellAttack(0,target,caster,"吸血之触",attack,true,sanctuaryChecked:sanctuaryChecked);if(attack.SanctuaryBlocked)yield break;target=attack.Target;
         if(!attack.Hit){history.Insert(0,attack.Intercepted?"吸血之触被镜像拦截，不造成伤害或治疗。":"吸血之触未命中，不造成伤害或治疗。");yield break;}
         int count=VampiricTouchEffect.DiceCount(slot,attack.Critical),sum=0;var rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=Random.Range(1,7);sum+=rolls[i];}
         dice="吸血之触 · 死灵伤害";yield return PresentRoll(6,rolls,count+"d6 = "+sum);

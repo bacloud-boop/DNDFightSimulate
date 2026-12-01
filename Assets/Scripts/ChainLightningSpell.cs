@@ -36,6 +36,7 @@ public sealed partial class TrainingGame
     {
         if(ChainLightningError(slot)!="")yield break;
         int first=chainFirst;var targets=new List<int>{first};var rest=new List<int>(chainSecondary);rest.Sort();targets.AddRange(rest);
+        var plan=new SanctuaryPlan(targets,"整次连锁闪电");yield return CheckSanctuary(0,plan,(id,index)=>!plan.Targets.Exists(x=>x==id&&id!=plan.Targets[index])&&SanctuaryLegal(0,id,index==0?150:int.MaxValue,index==0)&& (index==0?plan.Targets.TrueForAll(x=>x==plan.Targets[0]||SpellTargetDistance(id,x)<=30):id!=plan.Targets[0]&&SpellTargetDistance(plan.Targets[0],id)<=30));if(!plan.Accepted)yield break;targets=plan.Targets;first=targets[0];
         var failed=new HashSet<int>();int dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);
         outcomeDeferDepth++;try{
             foreach(int id in targets){var result=new MappedSave();yield return RollMappedSpellSave(id,1,dc,id==first?0:first,"连锁闪电",result);if(result.Failed)failed.Add(id);}

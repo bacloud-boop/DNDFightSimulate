@@ -6,7 +6,7 @@ public sealed partial class TrainingGame {
   outcomeDeferDepth++;try{
   var origin=targetPlayer?map.Player:map.Monster;int spaces=targetPlayer?map.PlayerSpaces:map.MonsterSpaces;
   var impact=new DirectSpell("Ice Knife Impact","冰刃 · 穿刺攻击","",1,60,10,attack:true,damageType:"穿刺",baseDice:1);
-  yield return ResolveDirectSpell(impact,targetPlayer,caster,1,true);
+  yield return ResolveDirectSpell(impact,targetPlayer,caster,1,true,true);
   bool[] targets={combat.Hp>0&&BattleMap.BodyDistance(origin,spaces,map.Monster,map.MonsterSpaces)<=5,!combat.PlayerDead&&BattleMap.BodyDistance(origin,spaces,map.Player,map.PlayerSpaces)<=5};bool[] failed=new bool[2];int dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);
   for(int i=0;i<2;i++)if(targets[i]){
    bool player=i==1,automatic=player?combat.PlayerHp==0||combat.PlayerParalyzed:combat.MonsterHelpless;

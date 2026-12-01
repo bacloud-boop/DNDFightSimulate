@@ -11,7 +11,7 @@ namespace UnityEngine {
  public static class GUILayout {public static int SelectionGrid(int a,string[] b,int c,object d)=>a;public static bool Button(string text,object style)=>false;public static bool Toggle(bool value,string text,object style)=>value;public static void Label(string text,object style){}public static void BeginArea(Rect r){}public static void EndArea(){}public static Vector2 BeginScrollView(Vector2 p)=>p;public static void EndScrollView(){}}
  public static class Random {public static int D20=1;public static readonly Queue<int> Dice=new Queue<int>();public static int Range(int min,int max)=>max==21?(Dice.Count>0?Dice.Dequeue():D20):max-1;}
 }
-public static class AcidSplash {public static int Modifier(int score)=>(int)Math.Floor((score-10)/2.0);}
+public static class AcidSplash {public static int DiceCount(int level)=>level>=17?4:level>=11?3:level>=5?2:1;public static int Modifier(int score)=>(int)Math.Floor((score-10)/2.0);}
 public static class PlayerAttributes {public static readonly string[] Names={"力量","敏捷","体质","感知","智力","魅力"};}
 public sealed partial class TrainingGame
 {
@@ -30,7 +30,7 @@ public sealed partial class TrainingGame
   public RouteCostMeter RouteMeter(Vector2Int a,Vector2Int b,bool c){int total=0;var old=a;foreach(var p in BattleMap.MovementAnchors(a,b)){total+=BattleMap.FeetBetween(old,p);old=p;}return new RouteCostMeter(BattleMap.FeetBetween(a,b),total,c);}
   public int CreatureCoverFromPoint(Vector2Int p,int actor,int spaces){LastCover=p;LastCoverSpaces=spaces;return Cover;}public int CreatureCoverBonus(int a,int b)=>0;
  }
- sealed partial class Classes {public int ProficiencyBonus=2;public int this[int index]=>index==2?1:0;}
+ sealed partial class Classes {public int TotalLevel=1,ProficiencyBonus=2;public int this[int index]=>index==2?1:0;}
  sealed class RayDamage {public int Amount;public long[] Raw;}sealed class ArmorSaveRoll {public int Value;public int[] Dice;}sealed class SaveAdjustment {public int Value;}
  sealed class GreaseEntry {public int Actor,Field;}
  readonly MapStub map=new MapStub();readonly CombatState combat=new CombatState();readonly Classes classes=new Classes();readonly Rescue rescueCarrier=new Rescue();readonly int[] attributes={14,14,14,14,14,14};
@@ -54,6 +54,13 @@ public sealed partial class TrainingGame
  if(map.RescuePosition.HasValue&&!rescueCarrier.Dead)yield return BattleMap.RescueId;
 #endif
  yield return 0;if(combat.Hp>0)yield return -1;foreach(var u in map.Units)if(u.Alive)yield return u.Id;}
+#if !SANCTUARY_RUNTIME
+ bool neutralSanctuaryBlock;
+ sealed class SanctuaryPlan {public readonly List<int> Targets;public bool Accepted;public SanctuaryPlan(int actor,string scope=""){Targets=new List<int>{actor};}public SanctuaryPlan(IEnumerable<int> actors,string scope=""){Targets=new List<int>(actors);}}
+ void EndSanctuary(int actor,string reason){}void NoteSanctuaryDamage(int? source,int amount){}void NoteSanctuaryAttack(int source){}
+ IEnumerator PrepareSanctuary(int source,SanctuaryPlan plan,int range,bool sight=false,bool primary=false,bool automatic=false,bool redirect=true,Vector2Int? origin=null,int originSpaces=1,bool separateAttacks=false){plan.Accepted=!neutralSanctuaryBlock;yield break;}
+ IEnumerator CheckSanctuary(int source,SanctuaryPlan plan,Func<int,int,bool> legal,bool automatic=false,bool redirect=true,bool separateAttacks=false){plan.Accepted=!neutralSanctuaryBlock;yield break;}
+#endif
 #if !PROTECTION_RUNTIME
  bool EvilGoodOpposes(int target,int source)=>false;bool EvilGoodAttackPenalty(int source,int target)=>false;
 #if CHARM_RUNTIME
@@ -97,6 +104,9 @@ public sealed partial class TrainingGame
 #endif
  if(sides==10)damageCounts.Add(values.Length);yield break;}
  IEnumerator ReduceRayDamage(bool player,int amount,string type,string title,RayDamage result){result.Amount=amount;
+#if SANCTUARY_RUNTIME
+ result.Raw=new long[13];result.Raw[6]=amount;
+#endif
 #if LIGHTNING_ARROW_RUNTIME
  result.Amount=Math.Max(0,amount-arrowRayPenalty);arrowReductionCalls++;
 #endif

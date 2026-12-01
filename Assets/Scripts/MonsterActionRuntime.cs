@@ -31,7 +31,7 @@ public sealed partial class TrainingGame
             else if(kind==(int)MonsterActionKind.CustomAttack&&combat.MonsterActionAvailable){
                 yield return ChasePlayer(MonsterAttackReach);
                 if(combat.MonsterCanAct&&MonsterCanCastAttack&&combat.MonsterActionAvailable){int victim=map.NearestEnemyInReach(!combat.PlayerDead,MonsterAttackReach);
-                    if(victim>=0&&combat.TryUseMonsterAction()){if(victim>0)yield return ResolveMonsterSpiritAttack(FindSummon(victim));else yield return Counterattack(false,true);}
+                    if(victim>=0&&combat.TryUseMonsterAction()){var sanctuary=new SanctuaryPlan(victim,"本次攻击");yield return CheckSanctuary(-1,sanctuary,(id,index)=>id!=-1&&MonsterHostileTo(id)&&SanctuaryLegal(-1,id,MonsterAttackReach),true);if(sanctuary.Accepted){victim=sanctuary.Targets[0];if(victim>0)yield return ResolveMonsterSpiritAttack(FindSummon(victim),sanctuaryChecked:true);else yield return Counterattack(false,true,true);}}
                 }
             }
             rolling=true;

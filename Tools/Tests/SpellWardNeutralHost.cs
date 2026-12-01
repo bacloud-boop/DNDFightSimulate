@@ -1,0 +1,20 @@
+// Neutral ward host for older standalone spell checks. Actual ward checks have dedicated runners.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+public sealed partial class TrainingGame
+{
+bool wardHostBlocks;
+#if !SANCTUARY_ORB_RUNTIME
+ sealed class SanctuaryPlan {public readonly List<int> Targets;public bool Accepted;public SanctuaryPlan(int id,string scope=""){Targets=new List<int>{id};}}
+ IEnumerator CheckSanctuary(int source,SanctuaryPlan plan,Func<int,int,bool> legal,bool automatic=false,bool redirect=true,bool separateAttacks=false){plan.Accepted=!wardHostBlocks;yield break;}
+#endif
+ IEnumerator PrepareSanctuary(int source,SanctuaryPlan plan,int range,bool sight=false,bool primary=false,bool automatic=false,bool redirect=true,Vector2Int? origin=null,int originSpaces=1,bool separateAttacks=false)=>CheckSanctuary(source,plan,(id,index)=>true,automatic,redirect);
+ void NoteSanctuaryAttack(int source){
+#if SANCTUARY_ORB_RUNTIME
+ sanctuaryEffects.End(source);
+#endif
+ }
+ bool EvilGoodAttackPenalty(int source,int target)=>false;
+}
