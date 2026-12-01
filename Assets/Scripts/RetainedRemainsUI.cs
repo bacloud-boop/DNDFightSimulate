@@ -7,13 +7,14 @@ public sealed partial class TrainingGame
     string remainsMessage="";
     bool RemainsLootReach(RetainedRemains body)
     {
+        if(body.GearMelded)return false;
         if(BattleMap.BodyDistance(map.Player,map.PlayerSpaces,new Vector2Int(body.X,body.Y),body.Spaces)>5)return false;
         bool underwater=map.RescueCargoId==body.Id&&!map.RescueCargoDragging?map.RescueAquatic.Submerged:WeaponFallsInWater(new Vector2Int(body.X,body.Y),body.Spaces);
         return !underwater||map.PlayerAquatic.Submerged;
     }
     void RefreshRemainsWeight(RetainedRemains body)
     {
-        if(body.Owner==0)body.Weight.SetWeaponWeight(checked((int)carriedWeapons.RemainsOunces(body.Id)));
+        if(body.Owner==0&&!body.GearMelded)body.Weight.SetWeaponWeight(checked((int)carriedWeapons.RemainsOunces(body.Id)));
         if(rescueCarrier.Load.TargetId==body.Id)rescueCarrier.Load.RefreshWeight(body.Weight);
     }
     void DrawRetainedRemains(Rect board)

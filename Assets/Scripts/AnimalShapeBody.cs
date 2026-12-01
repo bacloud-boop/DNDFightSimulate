@@ -14,6 +14,7 @@ public sealed class AnimalShapeBody
   public View(int size,BodyWeight weight){if(size<0||size>5||weight==null)throw new ArgumentException("Invalid underlying body");Size=size;Weight=weight.Copy();FormName="";}
   internal View(string form,Form body,AnimalShapesSession source){FormName=form;Size=body.Size;Weight=new BodyWeight(body.BodyPounds,0);Source=source;}
  }
+ public static bool Archive(RetainedRemains remains,View deathBody,View underlying,long now){if(remains==null||deathBody==null||underlying==null||!deathBody.Shaped||!deathBody.Source.Active(now))return false;var source=deathBody.Source;long generation=source.Generation;return remains.ArchiveAnimalForm(deathBody.FormName,deathBody.Size,deathBody.Weight,underlying.Size,underlying.Weight,source.Expires,at=>source.Generation==generation&&source.Active(at));}
  readonly AnimalShapesLayers layers;readonly Func<string,Form> body;
  public AnimalShapeBody(AnimalShapesLayers layers,Func<string,Form> body){this.layers=layers??throw new ArgumentNullException(nameof(layers));this.body=body??throw new ArgumentNullException(nameof(body));}
  public View Resolve(int actor,object identity,long now,Func<View> underlying){if(underlying==null)throw new ArgumentNullException(nameof(underlying));var winner=layers.Resolve(actor,identity,now);if(winner==null)return underlying();var form=body(winner.Form);if(form==null)throw new InvalidOperationException("Missing active beast body");return new View(winner.Form,form,winner.Session);}
