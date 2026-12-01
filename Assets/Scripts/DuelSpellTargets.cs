@@ -42,7 +42,7 @@ public sealed partial class TrainingGame
   if(name=="Warding Bond")return bondTarget==actor;
   if(name=="Aid"||name=="Mass Healing Word"||name=="Jump"||name=="Blindness/Deafness"||name=="Longstrider")return actor==(player?0:-1)||directBothTargets&&actor==-1;
   // Self effects and object-targeting spells don't designate an enemy creature.
-  if(name=="Arcane Vigor"||name=="Armor of Agathys"||name=="Divine Favor"||name=="False Life"||name=="Fire Shield"||name=="Mirror Image"||name=="Misty Step"||name=="Produce Flame"||name=="See Invisibility"||name=="Shillelagh"||name=="True Strike"||name=="Daylight"||name=="Light"||name=="Continual Flame"||name=="Magic Weapon"||name=="Cordon of Arrows"||name=="Find Steed"||name=="Animate Dead"||name=="Flame Blade")return false;
+  if(name=="Alter Self"||name=="Arcane Vigor"||name=="Armor of Agathys"||name=="Divine Favor"||name=="False Life"||name=="Fire Shield"||name=="Mirror Image"||name=="Misty Step"||name=="Produce Flame"||name=="See Invisibility"||name=="Shillelagh"||name=="True Strike"||name=="Daylight"||name=="Light"||name=="Continual Flame"||name=="Magic Weapon"||name=="Cordon of Arrows"||name=="Find Steed"||name=="Animate Dead"||name=="Flame Blade")return false;
   return actor==(player?0:-1);
  }
 }

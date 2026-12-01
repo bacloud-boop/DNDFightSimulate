@@ -1,7 +1,9 @@
 using System;
 public sealed class BodyWeight
 {
-    public int? BodyPounds {get;private set;}
+    int? baseBodyPounds;
+    public Func<int?> TemporaryBodyPounds {get;set;}
+    public int? BodyPounds {get {int? temporary=TemporaryBodyPounds?.Invoke();return temporary.HasValue&&temporary.Value>=1?temporary:baseBodyPounds;}}
     public int EquipmentPounds {get;private set;}
     public int ArmorPounds {get;private set;}
     public int WeaponOunces {get;private set;}
@@ -19,11 +21,11 @@ public sealed class BodyWeight
     public BodyWeight(int? bodyPounds=150,int equipmentPounds=0)
     {
         if(bodyPounds.HasValue&&bodyPounds.Value<1||equipmentPounds<0)throw new ArgumentOutOfRangeException();
-        BodyPounds=bodyPounds;EquipmentPounds=equipmentPounds;
+        baseBodyPounds=bodyPounds;EquipmentPounds=equipmentPounds;
     }
     public bool TryApply(string body,string equipment)
     {
         int b,e;if(!int.TryParse(body,out b)||b<1||!int.TryParse(equipment,out e)||e<0||StoredGearOunces>long.MaxValue-((long)e+ArmorPounds)*16-WeaponOunces)return false;
-        BodyPounds=b;EquipmentPounds=e;return true;
+        baseBodyPounds=b;EquipmentPounds=e;return true;
     }
 }

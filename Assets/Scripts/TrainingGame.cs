@@ -44,7 +44,7 @@ public sealed partial class TrainingGame : MonoBehaviour
 
     void Awake()
     {
-        combat.MonsterDamaged=()=>{if(combat.MonsterSleepStage>0)WakeSleepMonster();};InitializeLaughter();InitializeResistance();InitializeGustWind();InitializeStinkingCloud();InitializeGuardians();InitializeGrease();InitializeEntangle();InitializeDeathWard();InitializeInvisibilityEvents();InitializeSilence();InitializePoisonProtection();
+        InitializeAlterSelf();combat.MonsterDamaged=()=>{if(combat.MonsterSleepStage>0)WakeSleepMonster();};InitializeLaughter();InitializeResistance();InitializeGustWind();InitializeStinkingCloud();InitializeGuardians();InitializeGrease();InitializeEntangle();InitializeDeathWard();InitializeInvisibilityEvents();InitializeSilence();InitializePoisonProtection();
         map.VoluntaryMovement=(id,cell)=>(!Feigning(id)||MovementFreedom(id))&&(!combat.Aftermath||CommandMoving(id)||(id==0?PlayerTurnAllowed:id==BattleMap.RescueId&&RescueTurnAllowed))&&FearAllowsMovement(id,cell)&&DuelMoveAllowed(id,cell);map.EnemyEligible=MonsterHostileTo;InitializeCreatureTransit();InitializeWeb();InitializeWardingBond();combat.DamageReceived=(p,s,n)=>{QueueHellishDamage(p,s,n);NoteSanctuaryDamage(s,n,p?0:-1);NoteCharmDamage(p?0:-1,s,n);};InitializeWaterWalk();InitializeFreedomMovement();map.ContainmentEnded=ReleaseContainedWeapons;
         combat.ExtraConditionRemoval=(player,condition,now)=>EndAuxiliaryCondition(player?0:-1,condition,now);
         Application.targetFrameRate = 60;
@@ -75,13 +75,14 @@ public sealed partial class TrainingGame : MonoBehaviour
     public void Attack()
     {
         if(!combat.PlayerCanAct || spellTargeting || rolling || panel!="" || page!="battle" || draggingToken>=0)return;
+        if(AlterAttackSelected){AlterNaturalAttack();return;}
         if(PlayerInBeastForm){NaturalAttack();return;}
         Weapon weapon=fighter.AttacksRemaining>0?actionWeapon:selectedWeapon;
         if(WeaponHandError(weapon)!=""){dice=WeaponHandError(weapon);return;}
         if(!CheckWeaponRange(weapon))return;
         if(fighter.AttacksRemaining==0) {
             if(!combat.TryUseAction())return;
-            actionWeapon=selectedWeapon;fighter.BeginAttackAction(classes[0]);
+            alterAttackAction=false;actionWeapon=selectedWeapon;fighter.BeginAttackAction(classes[0]);
         }
         fighter.ConsumeAttack();
         weaponGrip.BeginAttack(combat.Round,worldRounds);

@@ -11,7 +11,7 @@ public sealed partial class TrainingGame
     bool PlayerArmorMelded=>PlayerInBeastForm;
     bool PlayerArmorUntrained=>playerArmor.Untrained(PlayerArmorTraining,PlayerArmorMelded);
     bool PlayerHasShield=>playerArmor.Shield&&!PlayerArmorMelded;
-    bool PlayerWeaponReactionReady=>PlayerInBeastForm||!weaponGrip.Stowed&&WeaponHandError(selectedWeapon)=="";
+    bool PlayerWeaponReactionReady=>UseAlterNatural||PlayerInBeastForm||!weaponGrip.Stowed&&WeaponHandError(selectedWeapon)=="";
     bool MonsterArmorAttackDisadvantage=>!MonsterPolymorphed&&combat.MonsterAttackIsWeapon&&monsterArmor.Untrained(monsterArmorTraining);
     bool MonsterCanCastAttack=>MonsterPolymorphed||!UndeadClaimsCustomWeapon()&&(combat.MonsterAttackIsWeapon?(!combat.MonsterWeaponIsHeld||!monsterGroundWeapon.Dropped&&!ObjectWeaponDestroyed(-1,"custom")):!monsterArmor.Untrained(monsterArmorTraining));
     int PlayerArmorSpeedPenalty=>playerArmor.SpeedPenalty(EffectivePlayerAbility(0),PlayerArmorMelded);

@@ -41,7 +41,7 @@ public sealed partial class TrainingGame
                 SnapshotOpportunityCover(movingPlayer,from,target,reach);
                 try {
                 if(defenderPlayer) {
-                    if(PlayerInBeastForm)yield return RollNaturalAttack(true);
+                    if(UseAlterNatural||PlayerInBeastForm)yield return RollNaturalAttack(true,UseAlterNatural);
                     else {var weapon=selectedWeapon;bool advantage=false;
                     yield return Roll(weapon,weapon.AttackModifier(attributes),classes.ProficiencyBonus,weapon.UsesDexterity(attributes)?"敏捷修正":"力量修正",advantage,"玩家借机攻击",true);}
                 } else yield return Counterattack(false);

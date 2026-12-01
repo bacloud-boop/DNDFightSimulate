@@ -45,8 +45,8 @@ public sealed partial class TrainingGame
         bool amphibious=form!=null&&form.actionNames!=null&&Array.IndexOf(form.actionNames,"Amphibious")>=0;
         bool onlyWater=form!=null&&form.actionNames!=null&&Array.IndexOf(form.actionNames,"Water Breathing")>=0;
         var aquatic=player?map.PlayerAquatic:map.MonsterAquatic;var cell=player?map.Player:map.Monster;int spaces=player?map.PlayerSpaces:map.MonsterSpaces;
-        if(map.IsCarried(player)&&map.RescuePosition.HasValue)return map.RescueAquatic.CanBreathe(!onlyWater||amphibious,onlyWater||amphibious||WaterBreathingActive(player),map.ActorWaterCells(BattleMap.RescueId,map.RescuePosition.Value,map.RescueSpaces));
-        return aquatic.CanBreathe(!onlyWater||amphibious,onlyWater||amphibious||WaterBreathingActive(player),map.ActorWaterCells(player?0:-1,cell,spaces));
+        if(map.IsCarried(player)&&map.RescuePosition.HasValue)return map.RescueAquatic.CanBreathe(!onlyWater||amphibious,onlyWater||amphibious||WaterBreathingActive(player)||player&&AlterAquatic,map.ActorWaterCells(BattleMap.RescueId,map.RescuePosition.Value,map.RescueSpaces));
+        return aquatic.CanBreathe(!onlyWater||amphibious,onlyWater||amphibious||WaterBreathingActive(player)||player&&AlterAquatic,map.ActorWaterCells(player?0:-1,cell,spaces));
     }
     void ObserveWaterBreathing()
     {
