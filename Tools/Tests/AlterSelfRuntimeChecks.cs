@@ -48,7 +48,7 @@ public sealed partial class TrainingGame {
  static TrainingGame Ready(int mode,int growth=0,int mass=150){var g=new TrainingGame();g.InitializeAlterSelf();g.CastAlterSelf(mode,growth,mass,"appearance",4);return g;}
  static void Choice(TrainingGame g,int mode,int mass=150){g.alterMode=mode;g.alterPounds=mass.ToString();g.alterAppearanceValid=true;}
  static void CheckSharedBeastDamage(){
-  foreach(var sample in new[]{Tuple.Create("Camel",6,10),Tuple.Create("Giant Badger",9,17),Tuple.Create("Spider",5,9),Tuple.Create("Rat",1,1),Tuple.Create("Frog",1,1)}){
+  foreach(var sample in new[]{Tuple.Create("Camel",6,10),Tuple.Create("Giant Badger",9,17),Tuple.Create("Spider",5,9),Tuple.Create("Rat",1,1),Tuple.Create("Frog",1,1),Tuple.Create("Crab",1,1),Tuple.Create("Draft Horse",8,12),Tuple.Create("Giant Weasel",7,11),Tuple.Create("Jackal",3,7),Tuple.Create("Lizard",1,1),Tuple.Create("Scorpion",7,13),Tuple.Create("Venomous Snake",12,22)}){
    var attack=BeastAttack.Find(sample.Item1);string detail;var packet=CreateBeastDamagePacket(attack);
    C(packet.Roll(out detail)==sample.Item2,"shared natural normal packet "+sample.Item1);C(packet.Roll(out detail,true)==sample.Item3,"shared natural critical doubles dice only "+sample.Item1);
    if(sample.Item1=="Spider")C(packet.LastTypedDamage[DamageTypes.Index("穿刺")]==1&&packet.LastTypedDamage[DamageTypes.Index("毒素")]==8,"separate fixed piercing and doubled poison packet types");
