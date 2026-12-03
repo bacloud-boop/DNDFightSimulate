@@ -316,7 +316,15 @@ class ShapeChangeMapChecks
         C(queue.Count==2&&queue.Pending().Count==2,"new source arrival retains independently unfinished earlier body");queue.Complete(0,combat);queue.Complete(-1,combat);
         C(queue.Count==0&&queue.Pending().Count==0,"completed actor bodies retire every matching waiting source");
         queue.Enqueue(cast);long revision=queue.Revision;queue.Clear();C(queue.Count==0&&queue.Revision!=revision,"reset invalidates suspended restoration coroutine generation");
+        var turns=new AnimalShapeCasterTurns();var controlled=new AnimalShapesSession();var identity=new object();
+        C(controlled.Begin(new[]{new AnimalShapesSession.Target(0,combat,"Wolf",11)},0)&&turns.Register(controlled,0,identity,4,0)&&!turns.Register(controlled,0,identity,4,0),"original casting records caster identity, source generation and unique initial turn once");
+        C(!turns.CanChange(controlled,0,identity,0,4,0)&&!turns.CanChange(controlled,0,identity,-1,5,0)&&turns.CanChange(controlled,0,identity,0,6,0),"same-turn extra Magic actions and opponent turns cannot retransform; new caster turn works even without world-time advance");
+        C(!turns.CanChange(controlled,0,new object(),0,6,0)&&!turns.CanChange(controlled,-1,identity,-1,6,0),"source control belongs to original caster and exact identity");
+        C(controlled.Revert(0,combat,0)&&turns.CanChange(controlled,0,identity,0,6,0)&&controlled.TransformAgain(0,combat,"Wolf",true,0)&&turns.CanChange(controlled,0,identity,0,6,0),"voluntary exit and same-tick re-entry retain original caster turn record without renewing it");
+        turns.Refresh(14400);C(!turns.CanChange(controlled,0,identity,0,100,14400),"expired spell loses later-Magic control");
+        C(controlled.Begin(new[]{new AnimalShapesSession.Target(0,combat,"Wolf",11)},14400)&&!turns.CanChange(controlled,0,identity,0,100,14400)&&turns.Register(controlled,0,identity,100,14400),"new generation cannot inherit previous casting turn record");turns.Clear();C(!turns.CanChange(controlled,0,identity,0,101,14400),"reset forgets caster control");
         Console.WriteLine("PASS: native expiry queue, identity isolation, immutable pending snapshots, per-target completion, partial retry, independent new source and reset revision");
+        Console.WriteLine("PASS: original-caster later-turn control, action-surge and opponent-turn rejection, same-time new turns, re-entry, expiry, identity and generation isolation");
     }
     static void ConditionalHeldRecoveryChecks()
     {

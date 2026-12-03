@@ -4,6 +4,7 @@ using System.Collections.Generic;
 public sealed partial class TrainingGame
 {
     AnimalShapesLifetime animalShapesLifetime;
+    readonly AnimalShapeCasterTurns animalShapeCasterTurns=new AnimalShapeCasterTurns();
     bool animalGrantRunning;
     bool AnimalInitialGrantAllowed(int actor)=>actor==0?!combat.PlayerDead:actor==-1?combat.Hp>0:actor==BattleMap.RescueId?!rescueCarrier.Dead:FindSummon(actor)?.Alive==true;
     readonly AnimalShapeEndQueue endedAnimalShapeCasts=new AnimalShapeEndQueue();
@@ -17,6 +18,7 @@ public sealed partial class TrainingGame
     void RefreshAnimalShapesLifecycle()
     {
         if(animalShapesLifetime==null)return;
+        animalShapeCasterTurns.Refresh(worldRounds);
         foreach(var ended in animalShapesLifetime.Refresh(worldRounds))endedAnimalShapeCasts.Enqueue(ended);
         if(page=="battle"&&map.Locked&&!animalRestoreRunning&&!animalGrantRunning&&!rolling&&!spellTargeting&&!temporaryHpPending&&draggingToken<0&&panel=="")
         {
@@ -52,6 +54,6 @@ public sealed partial class TrainingGame
 
     void ResetAnimalShapesLifecycle()
     {
-        animalShapesLifetime?.Reset();endedAnimalShapeCasts.Clear();animalShapeLayers?.Clear();animalRestoreError="";
+        animalShapesLifetime?.Reset();endedAnimalShapeCasts.Clear();animalShapeLayers?.Clear();animalShapeCasterTurns.Clear();animalRestoreError="";
     }
 }
