@@ -19,7 +19,7 @@ $adapter+=Read-StatMethodRange 'Assets/Scripts/PerceptionRuntime.cs' '    long P
 $adapter+='}'
 $adapterPath=Join-Path (Get-Location) 'Temp/ShapeStatsProductionAdapter.cs'
 [IO.File]::WriteAllText($adapterPath,$adapter,[Text.UTF8Encoding]::new($false))
-$files=@('Assets/Scripts/ShapeChangeOrder.cs','Assets/Scripts/ShapeChangeRuntime.cs',
+$files=@('Assets/Scripts/ShapeChangeOrder.cs','Assets/Scripts/ShapeChangeRuntime.cs','Assets/Scripts/ShapeSizeBoundary.cs','Assets/Scripts/SizeChangeEffect.cs',
     'Assets/Scripts/AnimalShapeStats.cs','Assets/Scripts/SkillCheckRules.cs','Assets/Scripts/AcidSplash.cs',
     'Assets/Scripts/AnimalShapesSession.cs','Assets/Scripts/AnimalShapesLayers.cs',
     'Assets/Scripts/AnimalShapeBody.cs','Assets/Scripts/RetainedRemains.cs',

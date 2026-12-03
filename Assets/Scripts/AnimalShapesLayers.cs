@@ -14,6 +14,13 @@ public sealed class AnimalShapesLayers
  public bool Register(AnimalShapesSession session,long now){if(session==null||!session.Active(now)||nextOrder==long.MaxValue)return false;foreach(var c in casts)if(c.Session==session&&c.Generation==session.Generation)return false;foreach(var t in session.Targets){int cr=challenge(t.Form);if(cr<0||cr>32)return false;}casts.Add(new Cast{Session=session,Generation=session.Generation,Started=session.Started,Order=++nextOrder});return true;}
  public Winner Resolve(int actor,object identity,long now)=>Select(actor,identity,now,null,null);
  public ShapeChangeLayer Candidate(int actor,object identity,long now){var winner=Resolve(actor,identity,now);if(winner==null)return null;var target=winner.Session.Find(actor,identity,now);return new ShapeChangeLayer(actor,identity,winner.Session,ShapeChangeKind.AnimalShapes,winner.Form,target.AppliedOrder,target.AppliedAt,winner.Session.Expires);}
+ public IReadOnlyList<string> PossibleForms(int actor,object identity,long now,AnimalShapesSession projected=null,IReadOnlyList<AnimalShapesSession.Change> changes=null){
+  var forms=new List<string>();var seen=new HashSet<string>();
+  foreach(var cast in casts){if(cast.Generation!=cast.Session.Generation)continue;var target=cast.Session.Find(actor,identity,now);if(target==null)continue;string form=target.Transformed?target.Form:null;
+   if(cast.Session==projected&&changes!=null)foreach(var change in changes)if(change!=null&&change.Actor==actor&&ReferenceEquals(change.Identity,identity)&&change.Willing){form=change.Form;break;}
+   if(string.IsNullOrEmpty(form))continue;int cr=challenge(form);if(cr>=0&&cr<=32&&seen.Add(form))forms.Add(form);
+  }return forms.AsReadOnly();
+ }
  // Used by a whole-batch placement check; this never changes session state, cast age, or grant flags.
  public Winner PreviewChange(AnimalShapesSession session,IReadOnlyList<AnimalShapesSession.Change> proposed,int actor,object identity,long now)=>Select(actor,identity,now,session,proposed);
  Winner Select(int actor,object identity,long now,AnimalShapesSession projected,IReadOnlyList<AnimalShapesSession.Change> proposed){

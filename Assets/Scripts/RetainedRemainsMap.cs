@@ -3,6 +3,7 @@ using UnityEngine;
 
 public sealed partial class BattleMap
 {
+    long shapeNotificationEpoch;bool shapeNotificationPending;
     public readonly RemainsArchive Remains=new RemainsArchive();
     readonly Dictionary<int,int> auxiliaryRecoverySpaces=new Dictionary<int,int>();
     readonly Dictionary<int,object> shapeRecoveryProfiles=new Dictionary<int,object>();

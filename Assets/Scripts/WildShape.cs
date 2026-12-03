@@ -54,7 +54,7 @@ public sealed partial class TrainingGame
         if(classes[11]<2)return "德鲁伊2级解锁荒野形态。";
         if(form==null||!form.EligibleForBaseWildShape(classes[11]))return "形态超出当前基础荒野形态限制，或属于暂缓的飞行形态。";
         if(BeastAttack.Find(form.name)==null)return "该野兽完整战斗效果待接入，目前仅供查看资料。";
-        if(sizeChange.Applies(true)&&SizeChangeEffect.ChangedSize(BeastSizeIndex(form),sizeChange.Delta)<0)return "当前体型法术会使该形态越界，不消耗资源。";
+        string boundary=NewShapeBoundaryError(0,BeastSizeIndex(form),replacingWild:true);if(boundary!="")return boundary;
         if(!CanKeepCorpseInForm(true,form,true))return "新形态无法继续搬运当前遗体，请先放下。";
         if(!knownBeastForms.Contains(form.name))return "尚未学习此形态。";
         if(knownBeastForms.Count!=DruidFeatures.KnownFormLimit(classes[11]))return "请先选满当前等级的已知形态数量。";

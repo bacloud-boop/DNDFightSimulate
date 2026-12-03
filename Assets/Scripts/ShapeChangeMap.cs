@@ -50,6 +50,19 @@ public sealed partial class BattleMap
         public int? Override;
     }
 
+    public sealed class ShapeNotificationBatch
+    {
+        readonly BattleMap owner;readonly long epoch;readonly Action dispatch;bool used;
+        internal ShapeNotificationBatch(BattleMap owner,Action dispatch){this.owner=owner;epoch=owner.shapeNotificationEpoch;this.dispatch=dispatch;}
+        public bool Dispatch(){if(used)return false;used=true;if(owner.shapeNotificationEpoch!=epoch)return false;owner.shapeNotificationPending=false;dispatch();return true;}
+    }
+    // Keep world actions paused until initial HP choices finish, then dispatch once.
+    public bool TransformGroupDeferred(IReadOnlyList<ShapePlacement> placements,Func<bool> spendAction,Action installForms,out ShapeNotificationBatch notifications)
+    {
+        ShapeNotificationBatch result=null;
+        bool success=EvaluateShapeGroup(placements,spendAction,installForms,true,batch=>result=batch);
+        notifications=result;return success;
+    }
     public bool CanTransformGroup(IReadOnlyList<ShapePlacement> placements)=>EvaluateShapeGroup(placements,null,null,false);
 
     // The associated form state is installed after payment and before water/terrain observers run.
@@ -57,10 +70,10 @@ public sealed partial class BattleMap
     public bool TransformGroup(IReadOnlyList<ShapePlacement> placements,Func<bool> spendAction,Action installForms=null)
         =>EvaluateShapeGroup(placements,spendAction,installForms,true);
 
-    bool EvaluateShapeGroup(IReadOnlyList<ShapePlacement> placements,Func<bool> spendAction,Action installForms,bool commit)
+    bool EvaluateShapeGroup(IReadOnlyList<ShapePlacement> placements,Func<bool> spendAction,Action installForms,bool commit,Action<ShapeNotificationBatch> defer=null)
     {
         ShapeLoadError="";
-        if(!Locked || HasContainedCreature || placements==null || placements.Count==0 || commit&&spendAction==null)return false;
+        if(shapeNotificationPending || !Locked || HasContainedCreature || placements==null || placements.Count==0 || commit&&spendAction==null)return false;
         var snapshots=new List<ShapeMapSnapshot>();
         var ids=new HashSet<int>();
         ShapePlacement playerChange=null;
@@ -179,15 +192,18 @@ public sealed partial class BattleMap
         }
 
         if(oldCargo.HasValue&&RescueCargoId==oldCargo&&carriedProfile!=null)ShapeCargoWeightCommitted?.Invoke(oldCargo.Value,carriedProfile.TotalOunces.Value);
-        SyncWaterPositions();
+        var events=new List<Action>();
         foreach(var snapshot in snapshots)
         {
             Vector2Int cell;int spaces;
             if(MovementBody(snapshot.Actor,out cell,out spaces))
-                MovementObserved?.Invoke(snapshot.Actor,snapshot.Cell,cell,snapshot.Spaces,spaces,true);
+            {var to=cell;int extent=spaces;events.Add(()=>MovementObserved?.Invoke(snapshot.Actor,snapshot.Cell,to,snapshot.Spaces,extent,true));}
         }
-        if(!ids.Contains(0) && (Player!=oldPlayer || PlayerSpaces!=oldPlayerSpaces))
-            MovementObserved?.Invoke(0,oldPlayer,Player,oldPlayerSpaces,PlayerSpaces,true);
+        if(!ids.Contains(0)&&(Player!=oldPlayer||PlayerSpaces!=oldPlayerSpaces))
+        {var to=Player;int extent=PlayerSpaces;events.Add(()=>MovementObserved?.Invoke(0,oldPlayer,to,oldPlayerSpaces,extent,true));}
+        shapeNotificationEpoch++;shapeNotificationPending=true;
+        var notificationBatch=new ShapeNotificationBatch(this,()=>{SyncWaterPositions();foreach(var notify in events)notify();});
+        if(defer!=null)defer(notificationBatch);else notificationBatch.Dispatch();
         return true;
     }
     // Mandatory expiry/reversion uses the reserved root footprint, without paying a new action.
@@ -197,7 +213,7 @@ public sealed partial class BattleMap
     }
     bool RestoreCarriedRecoveryBodyInScene(int actor,Action installForm)
     {
-        if((actor!=0&&actor!=-1)||RescueCargoId!=actor||CarriedActorNeedsGroundOnRestore==null||!CarriedActorNeedsGroundOnRestore(actor))return false;
+        if(shapeNotificationPending||(actor!=0&&actor!=-1)||RescueCargoId!=actor||CarriedActorNeedsGroundOnRestore==null||!CarriedActorNeedsGroundOnRestore(actor))return false;
         int spaces=actor==0?playerRecoverySpaces:monsterRecoverySpaces;
         Dictionary<int,Vector2Int> plan;Vector2Int anchor;
         if(spaces<1||!PlanRemainsRecovery(Player,Monster,out plan)||!plan.TryGetValue(actor,out anchor))return false;

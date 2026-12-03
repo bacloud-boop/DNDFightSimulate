@@ -4,23 +4,23 @@ using System.Collections.Generic;
 // Run the production TrainingGame selector against native effect and combat models.
 public sealed partial class TrainingGame
 {
-    sealed class Beast { public string name; public float challenge; public int hp;public int[] abilities={13,11,17,10,2,5},saves={1,0,3,2,-2,-3},skillModifiers=Skills(); }
+    sealed class Beast { public string name; public float challenge; public int hp;public int Size=2;public int[] abilities={13,11,17,10,2,5},saves={1,0,3,2,-2,-3},skillModifiers=Skills(); }
     static int[] Skills(){var skills=new int[18];for(int i=0;i<18;i++)skills[i]=-999;skills[4]=-2;skills[12]=2;return skills;}
     readonly Dictionary<string,Beast> beasts=new Dictionary<string,Beast>
     {
-        {"Rat",new Beast{name="Rat",challenge=0,hp=1}},
+        {"Rat",new Beast{name="Rat",challenge=0,hp=1,Size=0}},
         {"Wolf",new Beast{name="Wolf",challenge=.25f,hp=11}},
         {"Camel",new Beast{name="Camel",challenge=.125f,hp=17}},
-        {"Bear",new Beast{name="Bear",challenge=1,hp=34}}
+        {"Bear",new Beast{name="Bear",challenge=1,hp=34,Size=3}}
     };
     readonly CombatState combat=new CombatState();
     readonly PolymorphEffect polymorph=new PolymorphEffect();
     readonly object druid=new object();
     sealed class Breath {public int D20Penalty=0;}
-    sealed class RescueScores {public int ProficiencyBonus=>0;public int RevivalPenalty=0;public readonly Breath Breathing=new Breath();public int SkillTier(int skill)=>0;public int[] Scores={10,10,10,14,16,18};public int Ability(int ability)=>Scores[ability];}
+    sealed class RescueScores {public int Size=2;public int ProficiencyBonus=>0;public int RevivalPenalty=0;public readonly Breath Breathing=new Breath();public int SkillTier(int skill)=>0;public int[] Scores={10,10,10,14,16,18};public int Ability(int ability)=>Scores[ability];}
     readonly RescueScores rescueCarrier=new RescueScores();
     readonly int[] attributes={12,14,16,18,20,10},monsterAttributes={10,10,10,8,12,6};
-    sealed class SummonedUnit {public int Id;public readonly Breath Breathing=new Breath();public int[] Scores={10,10,10,6,8,12};}
+    sealed class SummonedUnit {public int Id;public int BaseSize=2;public readonly Breath Breathing=new Breath();public int[] Scores={10,10,10,6,8,12};}
     readonly SummonedUnit follower=new SummonedUnit{Id=8};
     SummonedUnit FindSummon(int actor)=>actor==follower.Id?follower:null;
     int SummonBaseAbility(SummonedUnit unit,int ability)=>unit.Scores[ability];
@@ -35,6 +35,11 @@ public sealed partial class TrainingGame
     sealed class UndeadRules {public int Save(int ability)=>0;}
     sealed class UndeadRecord {public readonly UndeadRules Rules=new UndeadRules();}
     UndeadRecord Undead(SummonedUnit unit)=>null;
+    readonly SizeChangeEffect sizeChange=new SizeChangeEffect();
+    sealed class MonsterSize {public int SizeIndex=2;}
+    readonly MonsterSize monsterProfile=new MonsterSize();
+    int NaturalPlayerSize=2;
+    int BeastSizeIndex(Beast beast)=>beast.Size;
     Beast wildForm;
     long worldRounds,wildShapeAppliedOrder,wildShapeAppliedAt,wildShapeEndsAt;
     object FriendsIdentity(int actor)=>actor==0||actor==-1?(object)combat:actor==BattleMap.RescueId?(object)rescueCarrier:FindSummon(actor);
@@ -100,6 +105,35 @@ public sealed partial class TrainingGame
         bool invalid=false;try{g.TransformationAbility(0,6);}catch(ArgumentOutOfRangeException){invalid=true;}C(invalid,"ability index validated");
         Console.WriteLine("PASS: production dynamic mental inheritance across expiry/removal, beast saves/skills, unchanged duration/resources, immutable results and all actor origins");
     }
+    public static void CheckShapeSizeBoundaries()
+    {
+        C(!SizeChangeEffect.AllFormsLegal(new[]{2,0},-1)&&!SizeChangeEffect.AllFormsLegal(new[]{2,5},1)&&SizeChangeEffect.AllFormsLegal(new[]{1,2,3},-1),"all forms checked at both size boundaries");
+        C(!SizeChangeEffect.AllFormsLegal(new int[0],1)&&!SizeChangeEffect.AllFormsLegal(new[]{-1},0),"missing and invalid form sizes fail closed");
+        var g=new TrainingGame();var small=g.Animal(0,"Rat",0);var wolf=g.Animal(0,"Wolf",1);
+        C(g.CurrentShapeBaseSize(0)==2&&!g.SizeChangeRecoveryLegal(true,-1),"hidden Tiny form blocks Shrink despite visible Medium wolf");
+        C(!small.Find(0,g.combat,1).InitialGrantOffered&&small.Expires==14400,"preflight consumes no HP eligibility or casting duration");
+        small.Revert(0,g.combat,1);C(g.SizeChangeRecoveryLegal(true,-1),"voluntarily exited source is not a possible automatic recovery form");
+        small.TransformAgain(0,g.combat,"Rat",true,2);g.worldRounds=14400;
+        C(g.SizeChangeRecoveryLegal(true,-1),"expired hidden source no longer blocks later casts");
+        g=new TrainingGame();g.Poly(true,"Rat",0);
+        C(g.SizeChangeRecoveryLegal(true,-1)&&g.CurrentShapeBaseSize(0,false)==2,"new player concentration projects end of old Polymorph before size check");
+        g.Wild("Rat",0,20);C(!g.SizeChangeRecoveryLegal(true,-1),"ongoing Wild Shape survives new concentration and remains checked");
+        g=new TrainingGame();g.monsterProfile.SizeIndex=5;g.Animal(-1,"Wolf",0);
+        C(!g.SizeChangeRecoveryLegal(false,1),"Gargantuan original blocks enlarge even when current beast is Medium");
+        C(g.ShapeRecoverySpaces(false,2,-1)==4&&g.ShapeRecoveryWithoutSizeChange(false)==4,"size spell and its expiry preserve full original Gargantuan recovery footprint");
+        g=new TrainingGame();g.sizeChange.Begin(true,-1,0);g.Wild("Rat",0,20);
+        C(g.NewShapeBoundaryError(0,2,replacingWild:true)=="","replacing Wild Shape excludes the obsolete prior form");g.wildForm=null;
+        C(g.NewShapeBoundaryError(0,0)!=""&&g.NewShapeBoundaryError(0,2)=="","active Shrink guards new transformations");
+        var cast=g.Animal(0,"Wolf",0);var changes=new[]{new AnimalShapesSession.Change(0,g.combat,"Rat",true)};
+        var combat=g.combat;
+        C(!cast.TransformBatch(changes,0,all=>g.AnimalBatchBoundaryError(cast,all)=="",combat.TryUseMagicAction)&&combat.MagicActionAvailable&&cast.Find(0,combat,0).Form=="Wolf","invalid form batch rejected before native action and source mutation");
+        g.worldRounds=10;C(g.NewShapeBoundaryError(0,0)=="","expired size spell does not leave stale boundary restrictions");
+        g=new TrainingGame();g.sizeChange.Begin(true,-1,0);cast=g.Animal(0,"Rat",0);
+        changes=new[]{new AnimalShapesSession.Change(0,g.combat,"Wolf",true)};
+        C(g.AnimalBatchBoundaryError(cast,changes)==""&&cast.Find(0,g.combat,0).Form=="Rat","preview replaces obsolete form of same casting without mutating source");
+        g.Animal(0,"Rat",0);C(g.AnimalBatchBoundaryError(cast,changes)!="","another cast's hidden Tiny form remains checked during retransform");
+        Console.WriteLine("PASS: production size-boundary preflight for original/suppressed/expired/reverted/projected forms, concentration replacement and native batch action atomicity");
+    }
     public static void CheckShapeChanges()
     {
         var g=new TrainingGame();g.Wild("Wolf",0,6000);
@@ -157,8 +191,10 @@ public sealed partial class TrainingGame
         Console.WriteLine("PASS: production cross-form selector, same-round ordering, CR priority, native resource atomicity, expiry/reversion, body visibility, first HP grant and actor isolation");
     }
 }
-class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();} }
+class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
 
 static class BattleMap {public const int RescueId=7;}
 
 static class Mathf {public static int Max(int a,int b)=>Math.Max(a,b);}
+
+static class CreatureProfile {public static int SpacesForSize(int size)=>size<=2?1:size==3?2:size==4?3:4;}

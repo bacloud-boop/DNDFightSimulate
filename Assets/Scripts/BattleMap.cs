@@ -48,7 +48,7 @@ public sealed partial class BattleMap
     public static readonly string[] Names={"小地图","中地图","大地图"};
     public static readonly int[] Sizes={10,15,20};
     public System.Func<int,Vector2Int,bool> VoluntaryMovement;
-    bool VoluntaryMovementAllowed(int id,Vector2Int cell)=>VoluntaryMovement==null||VoluntaryMovement(id,cell);
+    bool VoluntaryMovementAllowed(int id,Vector2Int cell)=>!shapeNotificationPending&&(VoluntaryMovement==null||VoluntaryMovement(id,cell));
     public int Selected {get;private set;}
     public int Size => Sizes[Selected];
     // Positions identify the top-left occupied cell; footprint centers may lie on grid intersections.
@@ -148,7 +148,7 @@ public sealed partial class BattleMap
     public bool TransformPair(FormPlacement player,FormPlacement monster,System.Func<bool> spendAction)=>EvaluateTransformPair(player,monster,spendAction,true);
     bool EvaluateTransformPair(FormPlacement player,FormPlacement monster,System.Func<bool> spendAction,bool commit)
     {
-        if(!Locked||HasContainedCreature||player==null&&monster==null||player!=null&&!player.Valid||monster!=null&&!monster.Valid||commit&&spendAction==null)return false;
+        if(shapeNotificationPending||!Locked||HasContainedCreature||player==null&&monster==null||player!=null&&!player.Valid||monster!=null&&!monster.Valid||commit&&spendAction==null)return false;
         var oldPlayer=Player;var oldMonster=Monster;int oldBody=playerBodySpaces,oldPlayerSpaces=PlayerSpaces,oldMonsterSpaces=MonsterSpaces,oldPr=playerRecoverySpaces,oldMr=monsterRecoverySpaces,oldMount=riderMountId;var oldIndices=new System.Collections.Generic.Dictionary<int,int>(recoverySizeIndices);var oldProfiles=new System.Collections.Generic.Dictionary<int,object>(shapeRecoveryProfiles);bool keep=false;
         try{
             if(monster!=null){if(!OnScene(-1)||!Inside(monster.Anchor,monster.Spaces)||!Overlap(monster.Anchor,monster.Spaces,oldMonster,oldMonsterSpaces))return false;Monster=monster.Anchor;MonsterSpaces=monster.Spaces;monsterRecoverySpaces=monster.RecoverySpaces;recoverySizeIndices.Remove(-1);shapeRecoveryProfiles.Remove(-1);}
@@ -169,7 +169,7 @@ public sealed partial class BattleMap
     public bool RestoreForm(bool player)
     {
         var observedFrom=player?Player:Monster;int observedSpaces=player?PlayerSpaces:MonsterSpaces;
-        if(HasContainedCreature)return false;
+        if(shapeNotificationPending||HasContainedCreature)return false;
         int spaces=player?playerRecoverySpaces:monsterRecoverySpaces;if(spaces==0)return false;
         Vector2Int anchor;if(!FindRecoveryPlacement(player,out anchor))return false;
         var other=player?Monster:Player;int otherSpaces=OccupiedSpaces(!player);Vector2Int ignored;
@@ -253,6 +253,7 @@ public sealed partial class BattleMap
     public bool RestoreMonsterFootprint(int spaces){if(!CanRestoreMonsterFootprint(spaces))return false;MonsterSpaces=spaces;return true;}
     public bool CanResizePlayerAt(int spaces,Vector2Int anchor)
     {
+        if(shapeNotificationPending)return false;
         Vector2Int mountedCell;if(Riding&&spaces>=RiderMount.Spaces)return MountedSizeChange(spaces,out mountedCell);
         if(HasContainedCreature||spaces<1||spaces>4||!Inside(anchor,spaces)||!SummonFootprintClear(anchor,spaces,riderMountId)||Overlap(anchor,spaces,Monster,MonsterSpaces))return false;
         bool fits=spaces>=PlayerSpaces?anchor.x<=Player.x&&anchor.y<=Player.y&&anchor.x+spaces>=Player.x+PlayerSpaces&&anchor.y+spaces>=Player.y+PlayerSpaces:anchor.x>=Player.x&&anchor.y>=Player.y&&anchor.x+spaces<=Player.x+PlayerSpaces&&anchor.y+spaces<=Player.y+PlayerSpaces;
@@ -278,5 +279,5 @@ public sealed partial class BattleMap
         if(player)Player=cell;else Monster=cell;return true;
     }
     public bool Lock() {if(!CanPlace(true,Player)||!CanPlace(false,Monster))return false;Locked=true;RefreshMovement();StartMonsterMovementTurn();return true;}
-    public void Unlock(){ClearScenes();consumedBodies.Clear();riderMountId=0;RemoveRescue(true);PlayerAquatic.TrySetSubmerged(false,0,1);MonsterAquatic.TrySetSubmerged(false,0,1);ClearSummons();PlayerCrawling=false;ClearContainment();ClearRecoveryConstraints();Locked=false;TacticalMovementRemaining=0;MonsterMovementRemaining=30;}
+    public void Unlock(){shapeNotificationEpoch++;shapeNotificationPending=false;ClearScenes();consumedBodies.Clear();riderMountId=0;RemoveRescue(true);PlayerAquatic.TrySetSubmerged(false,0,1);MonsterAquatic.TrySetSubmerged(false,0,1);ClearSummons();PlayerCrawling=false;ClearContainment();ClearRecoveryConstraints();Locked=false;TacticalMovementRemaining=0;MonsterMovementRemaining=30;}
 }

@@ -113,6 +113,23 @@ class ShapeChangeMapChecks
         C(map.RestoreCarriedRecoveryBody(-1)&&!map.RescueCargoId.HasValue&&map.MonsterSpaces==2&&oldExtent==1,"overweight original dragged body restores and detaches with correct old ground footprint");
         Console.WriteLine("PASS: carried original-body landing reservation, full-map atomic rejection and mandatory no-action restoration/release");
     }
+    static void DeferredShapeChecks()
+    {
+        var map=Map(V(0,0),V(9,9));var combat=new CombatState();int hp=combat.PlayerHp,events=0;bool installed=false;
+        map.MovementObserved=(id,from,to,a,b,forced)=>{C(installed&&combat.PlayerTemporaryHp==11,"form and initial HP installed before terrain observer");events++;combat.ApplyPlayerDamage(7);};
+        BattleMap.ShapeNotificationBatch batch;
+        C(map.TransformGroupDeferred(new[]{S(0,0,0,3)},combat.TryUseMagicAction,()=>installed=true,out batch)&&batch!=null&&events==0&&map.PlayerSpaces==2&&!combat.MagicActionAvailable,"deferred transaction commits form/action without entry damage");
+        C(!map.CanTransformGroup(new[]{S(0,0,0,3)}),"second shape transaction waits for first HP/observer sequence");
+        C(!map.CanTransformAt(true,2,V(0,0),1)&&!map.CanResizePlayerAt(1,V(0,0))&&!map.CanTeleportPlayer(V(4,0),100),"legacy transforms and voluntary movement wait until HP choice finishes");
+        combat.ChooseTemporaryHp(true,11,true);
+        C(batch.Dispatch()&&events==1&&combat.PlayerHp==hp&&combat.PlayerTemporaryHp==4,"entry damage consumes newly granted HP before actual HP");
+        C(!batch.Dispatch()&&events==1,"observers dispatched exactly once");
+        map=Map(V(0,0),V(9,9));events=0;map.MovementObserved=(a,b,c,d,e,f)=>events++;
+        C(map.TransformGroupDeferred(new[]{S(0,0,0,3)},()=>true,null,out batch),"defer before reset");
+        map.Unlock();C(!batch.Dispatch()&&events==0,"reset invalidates stale deferred observers");
+        map=Map(V(0,0),V(9,9));C(!map.TransformGroupDeferred(new[]{S(0,0,0,3)},()=>false,null,out batch)&&batch==null&&map.PlayerSpaces==1,"failed payment creates no notification token or body mutation");
+        Console.WriteLine("PASS: native deferred shape observers, first-HP-before-terrain damage, one action, duplicate/reset protection and failed-payment rollback");
+    }
     static void Main()
     {
         var map=Map(V(0,0),V(2,0),2,2);var player=F(1,0,2);var monster=F(3,0,1);
@@ -140,7 +157,7 @@ class ShapeChangeMapChecks
         map=Map(V(0,0),V(9,9));C(map.TrySetRecoverySize(true,4),"large live recovery root");
         C(!map.CanDeployRescue(V(3,0),1,false)&&map.DeployRescue(V(5,0),1,false),"rescue placement respects live recovery even without archived corpses");
         C(!map.CanMoveRescue(V(3,0))&&map.RescuePosition.Value==V(5,0),"rescue path guards active live recovery roots");
-        GroupChecks();CarryShapeChecks();HeldRecoveryChecks();
+        GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();
         Console.WriteLine("PASS: native paired transformation geometry, resource and observer atomicity, joint live/archive recovery, wild resize and rescue guards");
     }
 }
