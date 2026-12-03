@@ -5,7 +5,16 @@ using System.Collections.Generic;
 public sealed partial class TrainingGame
 {
     sealed class BeastRecord { public string name;public string[] actionNames;public bool noSleep,exhaustionImmune; public float challenge; public int hp;public int Size=2;public int fly=0,armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int[] abilities={13,11,17,10,2,5},saves={1,0,3,2,-2,-3},skillModifiers=Skills(); }
-    sealed class MapHost {public int Restores,RecoveryChanges,SpeedChanges;public bool RestoreForm(bool player){Restores++;return false;}public bool TrySetRecoverySize(bool p,int spaces){RecoveryChanges++;return true;}public void SetPlayerSpeed(int speed){SpeedChanges++;}}
+    // Geometry is exercised by ShapeChangeMapChecks. Here capture requests at the production game-to-map boundary.
+    sealed class MapHost
+    {
+        public int Restores,RecoveryChanges,SpeedChanges;public bool Present=true,GeometryAllowed=true;public string ShapeLoadError="";
+        public IReadOnlyList<BattleMap.ShapePlacement> Proposed;public ISet<int> Pinned;
+        public bool RestoreForm(bool player){Restores++;return false;}public bool TrySetRecoverySize(bool p,int spaces){RecoveryChanges++;return true;}public void SetPlayerSpeed(int speed){SpeedChanges++;}
+        public bool TryGetShapeBody(int actor,out Vector2Int cell,out int spaces){cell=Vector2Int.zero;spaces=1;return Present;}
+        public bool TryFindShapeGroup(IReadOnlyList<BattleMap.ShapePlacement> desired,ISet<int> pinned,out BattleMap.ShapeGroupPlan plan)
+        {Proposed=new List<BattleMap.ShapePlacement>(desired).AsReadOnly();Pinned=new HashSet<int>(pinned);plan=GeometryAllowed?new BattleMap.ShapeGroupPlan(Proposed,new List<BattleMap.ShapeProjection>().AsReadOnly()):null;return GeometryAllowed;}
+    }
     readonly MapHost map=new MapHost();
     readonly List<string> history=new List<string>();
     sealed class FighterHost {public void CancelAttackAction(){}}
@@ -83,6 +92,29 @@ public sealed partial class TrainingGame
     {
         var top=CurrentTransformation(0);
         C(top!=null&&top.Kind==kind&&top.Form==form,message);
+    }
+    public static void CheckAnimalPreparation()
+    {
+        var g=new TrainingGame();g.BeastWeight("Wolf").Weight.TryApply("50","0");g.sizeChange.Begin(true,-1,0);
+        var targets=new List<AnimalShapesSession.Target>{new AnimalShapesSession.Target(0,g.combat,"Wolf",11)};
+        var anchors=new Dictionary<int,Vector2Int>{{0,Vector2Int.zero}};PreparedAnimalShape prepared;string error;
+        C(g.TryPrepareAnimalBegin(targets,anchors,out prepared,out error)&&error==""&&prepared.At==0&&prepared.Session==null&&prepared.Targets.Count==1,"production initial preparation snapshots selection and time");
+        var body=prepared.Geometry.Placements[0];targets.Clear();anchors.Clear();
+        C(body.SizeIndex==1&&body.RecoverySizeMask==((1<<1)|(1<<2))&&body.RecoverySizeIndex==2&&body.CarryProfile.TotalOunces==100&&body.RecoveryCarryProfile.IsRecoverySet&&g.map.Pinned.Contains(0),"preparation combines visible scaled size, hidden recovery mask, exact weight and explicit anchor constraints");
+        C(prepared.Targets.Count==1&&g.combat.MagicActionAvailable&&g.AnimalShapesLifetimeState.Casts.Count==0&&g.CurrentTransformation(0)==null,"preparation consumes no action, first HP or source registration and owns immutable inputs");
+        C(!g.TryPrepareAnimalBegin(prepared.Targets,new Dictionary<int,Vector2Int>{{99,Vector2Int.zero}},out var rejected,out error)&&rejected==null&&error!="","foreign placement target rejected");
+        g.map.GeometryAllowed=false;g.map.ShapeLoadError="carrying limit";
+        C(!g.TryPrepareAnimalBegin(prepared.Targets,null,out rejected,out error)&&error=="carrying limit"&&g.combat.MagicActionAvailable,"native map rejection preserves resources and presents carrying reason");
+        g.map.GeometryAllowed=true;g.map.Present=false;
+        C(!g.TryPrepareAnimalBegin(prepared.Targets,null,out rejected,out error)&&error.Contains("场景"),"departed target rejected before geometry search");
+
+        g=new TrainingGame();g.FindBeast("Camel").Size=3;var source=g.Animal(0,"Wolf",0);g.Poly(true,"Rat",0);
+        var changes=new List<AnimalShapesSession.Change>{new AnimalShapesSession.Change(0,g.combat,"Camel",true)};
+        C(g.TryPrepareAnimalLater(source,changes,null,out prepared,out error)&&prepared.Session==source&&prepared.Generation==source.Generation&&prepared.Geometry.Placements[0].SizeIndex==3,"later preparation projects successful operation above newer polymorph");
+        changes.Clear();C(prepared.Changes.Count==1&&source.Find(0,g.combat,0).Form=="Wolf"&&source.Expires==14400&&!source.Find(0,g.combat,0).InitialGrantOffered,"later preview snapshots selected forms without changing source, clocks or HP opportunity");
+        C(g.TryPrepareAnimalRevert(0,null,out prepared,out error)&&prepared.Geometry.Placements[0].SizeIndex==0&&prepared.Geometry.Placements[0].RecoverySizeMask==((1<<0)|(1<<2))&&g.combat.BonusActionAvailable&&source.Find(0,g.combat,0).Transformed,"all-source revert preparation exposes lower polymorph and omits exited Animal bodies from future recovery");
+        g.combat.KillPlayer();C(!g.TryPrepareAnimalLater(source,new[]{new AnimalShapesSession.Change(0,g.combat,"Wolf",true)},null,out rejected,out error),"dead later target cannot produce a plan");
+        Console.WriteLine("PASS: production initial/later/revert preparation, immutable inputs, correct visible and hidden profiles, exact weight, pinned anchors and free rejection");
     }
     public static void CheckAnimalCarryBuilders()
     {
@@ -373,12 +405,12 @@ public sealed partial class TrainingGame
         Console.WriteLine("PASS: production cross-form selector, same-round ordering, CR priority, native resource atomicity, expiry/reversion, body visibility, first HP grant and actor isolation");
     }
 }
-class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckAnimalCarryBuilders();TrainingGame.CheckRecoverySizeMasks();TrainingGame.CheckAnimalPhysicalPreviews();TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
+class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckAnimalPreparation();TrainingGame.CheckAnimalCarryBuilders();TrainingGame.CheckRecoverySizeMasks();TrainingGame.CheckAnimalPhysicalPreviews();TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
 
-static class BattleMap {public const int RescueId=7;}
+public sealed partial class BattleMap {public const int RescueId=7;}
 
 static class Mathf {public static int Max(int a,int b)=>Math.Max(a,b);}
 
 static class CreatureProfile {public static int SpacesForSize(int size)=>size<=2?1:size==3?2:size==4?3:4;}
 
-struct Vector2Int {public static Vector2Int zero=>default(Vector2Int);}
+public struct Vector2Int {public static Vector2Int zero=>default(Vector2Int);}

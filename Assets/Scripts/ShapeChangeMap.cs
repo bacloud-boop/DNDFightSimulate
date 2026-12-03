@@ -11,6 +11,7 @@ public sealed partial class BattleMap
     public ShapeCarryProfile ShapeRecoveryCarryProfile(int actor){object profile;return shapeRecoveryProfiles.TryGetValue(actor,out profile)?profile as ShapeCarryProfile:null;}
     public string ShapeLoadError{get;private set;}="";
     bool ShapeBody(int actor,out Vector2Int cell,out int spaces){if((actor==0||actor==-1)&&IsCarried(actor==0))return CargoBody(actor,out cell,out spaces);return MovementBody(actor,out cell,out spaces);}
+    public bool TryGetShapeBody(int actor,out Vector2Int cell,out int spaces)=>ShapeBody(actor,out cell,out spaces);
     public sealed class ShapePlacement
     {
         public int Actor {get;}
