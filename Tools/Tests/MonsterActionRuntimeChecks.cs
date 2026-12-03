@@ -8,6 +8,7 @@ namespace UnityEngine
     public static class GUILayout
     {
         public static void Label(string s,object style){}public static bool Toggle(bool b,string s,object style)=>b;
+        public static int SelectionGrid(int selected,string[] values,int columns,object style)=>selected;
         public static void BeginHorizontal(){}public static void EndHorizontal(){}public static bool Button(string s,object style)=>false;
     }
 }
@@ -17,6 +18,7 @@ public sealed partial class TrainingGame
 {
     sealed class SanctuaryPlan {public readonly List<int> Targets;public bool Accepted;public SanctuaryPlan(int id,string scope){Targets=new List<int>{id};}}
     bool CalmMonsterIdle=>false;void CalmMonsterDodge(){}
+    IEnumerator TryMonsterAnimalExit(){yield break;}
     bool wardReject;int wardRetarget=-2;bool MonsterHostileTo(int id)=>id>=0;bool SanctuaryLegal(int source,int id,int range)=>true;
     IEnumerator CheckSanctuary(int source,SanctuaryPlan plan,Func<int,int,bool> legal,bool automatic=false,bool redirect=true){C(!combat.MonsterActionAvailable,"ward check occurs after native action payment");plan.Accepted=!wardReject;if(wardRetarget!=-2)plan.Targets[0]=wardRetarget;yield break;}
     sealed class SpeciesStub {public int BonusPriority=0;}

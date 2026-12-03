@@ -6,6 +6,7 @@ public sealed partial class TrainingGame
     int SpellChaseReach(DirectSpell spell)=>MonsterSpellCatalog.IsCone(spell)?(spell.Name=="Conjure Barrage"||spell.Name=="Cone of Cold"?60:15):MonsterSpellCatalog.IsLine(spell)?100:Mathf.Max(spell.Range,spell.EmanationRadius);
     IEnumerator RunMonsterPriorityTurn()
     {
+        yield return TryMonsterAnimalExit();
         if(CalmMonsterIdle){CalmMonsterDodge();yield break;}
         if(Nauseated(-1)||combat.ConditionIncapacitated(false)){yield return ChasePlayer(MonsterAttackReach);yield break;}
         foreach(int kind in monsterActions.Order){
@@ -39,6 +40,8 @@ public sealed partial class TrainingGame
     }
     void DrawMonsterActionPriorities()
     {
+        GUILayout.Label("动物形态的自动复原",small);
+        monsterActionDraft.SetAnimalFormExit(GUILayout.SelectionGrid((int)monsterActionDraft.AnimalFormExit,new[]{"维持形态","可用时附赠动作复原"},1,button));
         GUILayout.Label("自动行动优先级（由上至下）",heading);
         GUILayout.Label("依次尝试，动作与附赠动作分别共享额度；不可用时跳过。法术循环每回合最多尝试一项。束缚时仍优先按已有规则脱困。",small);
         for(int i=0;i<4;i++){

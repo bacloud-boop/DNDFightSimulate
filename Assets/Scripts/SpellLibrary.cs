@@ -22,7 +22,7 @@ public sealed partial class TrainingGame
         case "Wind Walk":effect="施法1分钟，使自己及30尺内至多10名自愿生物变为云雾，获得300尺飞行速度与悬浮；变回原形需要1分钟，效果持续8小时。";break;
         default:return "仅开放学习，不能施放或带入预先生成的效果。";
     }return effect+"\n飞行、高度与坠落按既定范围暂缓，本阶段仅开放学习，不生成战斗或战前效果。";}
-    static bool AftermathLightSpell(string name)=>name==AlterSelfName||name==ForesightName||name==DuelName||name==FriendsName||name==SanctuaryName||name==EvilGoodName||name==HypnoticName||name=="Animate Objects"||name=="Enthrall"||IsCharmSpell(name)||name=="Cordon of Arrows"||name=="Summon Beast"||name=="Prayer of Healing"||name=="Fire Shield"||name=="Flame Blade"||name=="Regenerate"||name=="Dragon’s Breath"||name=="Light"||name=="Dancing Lights"||name=="Feign Death"||name=="Water Walk"||name=="Freedom of Movement"||name=="Aura of Vitality"||name=="Beacon of Hope"||name=="Pass without Trace"||name=="Continual Flame"||name=="Produce Flame"||name=="Animate Dead";
+    static bool AftermathLightSpell(string name)=>name==AnimalShapesName||name==AlterSelfName||name==ForesightName||name==DuelName||name==FriendsName||name==SanctuaryName||name==EvilGoodName||name==HypnoticName||name=="Animate Objects"||name=="Enthrall"||IsCharmSpell(name)||name=="Cordon of Arrows"||name=="Summon Beast"||name=="Prayer of Healing"||name=="Fire Shield"||name=="Flame Blade"||name=="Regenerate"||name=="Dragon’s Breath"||name=="Light"||name=="Dancing Lights"||name=="Feign Death"||name=="Water Walk"||name=="Freedom of Movement"||name=="Aura of Vitality"||name=="Beacon of Hope"||name=="Pass without Trace"||name=="Continual Flame"||name=="Produce Flame"||name=="Animate Dead";
     int directCastingClass=1,directSlotLevel=1;
     bool directTargetPlayer,directBothTargets;
     static readonly string[] EnglishClassNames={"Fighter","Wizard","Ranger","Sorcerer","Warlock","Bard","Cleric","Rogue","Monk","Paladin","Barbarian","Druid"};
@@ -163,6 +163,7 @@ public sealed partial class TrainingGame
         else if(definition.Name=="Beacon of Hope")DrawBeaconHopeChoices();
         else if(definition.Name=="Aura of Vitality")DrawAuraVitalityChoices();
         else if(definition.Name=="Freedom of Movement")DrawFreedomMovementChoices();
+        else if(definition.Name==AnimalShapesName)DrawAnimalShapesChoices();
         else if(definition.Name=="Water Walk")DrawWaterWalkChoices();
         else if(definition.Name=="Warding Bond")DrawWardingBondChoices();
         else if(definition.Name=="Flaming Sphere")DrawFlamingSphereChoices();
@@ -310,6 +311,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Beacon of Hope")return BeaconHopeError();
         if(spell.Name=="Aura of Vitality")return AuraVitalityError();
         if(spell.Name=="Freedom of Movement")return FreedomMovementError(directSlotLevel);
+        if(spell.Name==AnimalShapesName)return AnimalDraftCastError();
         if(spell.Name=="Water Walk")return WaterWalkError();
         if(spell.Name=="Warding Bond")return WardingBondError();
         if(spell.Name=="Flaming Sphere")return FlamingSphereError();
@@ -389,6 +391,7 @@ public sealed partial class TrainingGame
         bool charmEngagedBeforeCast=combat.BattleStarted&&!combat.Aftermath;var charmSelected=new List<int>(charmTargets);var enthrallSelected=new List<int>(enthrallTargets);var enthrallFighting=CaptureEnthrallFighting(enthrallSelected,charmEngagedBeforeCast);
         int alterSelected=alterMode,alterGrowthSelected=alterGrowth,alterMass;int.TryParse(alterPounds,out alterMass);string alterLook=alterAppearance;if(spell.Name==AlterSelfName&&AlterSelfError()!="")yield break;
         int foresightSelected=foresightTarget;if(spell.Name==ForesightName&&ForesightError()!="")yield break;
+        PreparedAnimalShape animalSelected=null;string animalError;if(spell.Name==AnimalShapesName&&(animalDraftLater||!TryPrepareAnimalDraft(out animalSelected,out animalError)))yield break;
         int duelSelected=duelTarget;if(spell.Name==DuelName&&DuelError()!="")yield break;
         int friendsSelected=friendsTarget;bool friendsFighting=charmEngagedBeforeCast&&CharmEngagementTarget(friendsSelected),friendsRepeated=false;if(spell.Name==FriendsName&&FriendsError()!="")yield break;
         int sanctuarySelected=sanctuaryTarget;if(spell.Name==SanctuaryName&&SanctuaryError()!="")yield break;
@@ -507,6 +510,7 @@ public sealed partial class TrainingGame
         string damageType=spell.Name=="Sorcerous Burst"?BurstTypes[burstType]:spell.DamageType;
         string target=targetPlayer?"玩家":"木桩";bool critical=false,saveSucceeded=false;HitRetaliation selfHitRetaliation=null;
         if(spell.Name=="Shillelagh"){ApplyShillelagh(caster);if(!embedded)rolling=false;yield break;}
+        if(spell.Name==AnimalShapesName){yield return CommitAnimalBegin(animalSelected,()=>true);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mage Armor"){ApplyMageArmor(targetPlayer);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Detect Evil and Good"){ApplyDetectEvilGood();if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Jump"){if(jumpBoth){ApplyJumpSpell(true);ApplyJumpSpell(false);}else ApplyJumpSpell(targetPlayer);if(!embedded)rolling=false;yield break;}
