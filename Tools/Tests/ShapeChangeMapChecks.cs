@@ -146,6 +146,41 @@ class ShapeChangeMapChecks
         C(notices.Dispatch()&&events==1&&map.PlayerSpaces==2&&cast.Targets.Count==1,"explicit HP then dispatch completes the prepared cast transaction");
         Console.WriteLine("PASS: native prepared cast transaction, target/profile/geometry/action rejection, immutable inputs, source/body atomicity and HP-before-observer sequencing");
     }
+    static void LaterTransactionChecks()
+    {
+        var map=Map(V(0,0),V(9,9));var combat=new CombatState();int releases=0,profiles=0,events=0;
+        var layers=new AnimalShapesLayers(form=>form=="Wolf"?2:form=="Camel"?1:-1);
+        var life=new AnimalShapesLifetime(layers,id=>combat,(id,now)=>layers.Candidate(id,combat,now),(a,b,c)=>releases++,id=>!combat.PlayerDead);
+        var source=new AnimalShapesSession();C(source.Begin(new[]{new AnimalShapesSession.Target(0,combat,"Wolf",11)},0)&&life.Register(source,0)!=null,"existing source ready");
+        var offer=life.TakeOffer(0,0,n=>11);combat.ChooseTemporaryHp(true,11,true);C(life.CompleteOffer(offer,new object(),0),"first HP lease registered");
+        long originalExpiry=source.Expires,oldOrder=source.Find(0,combat,0).AppliedOrder;
+        var changes=new System.Collections.Generic.List<AnimalShapesSession.Change>{new AnimalShapesSession.Change(0,combat,"Camel",true)};
+        var bodies=new System.Collections.Generic.List<BattleMap.ShapePlacement>{S(0,0,0,3)};
+        BattleMap.ShapeNotificationBatch notices;
+        C(!AnimalShapesTransaction.TryTransform(life,source,map,new[]{new AnimalShapesSession.Change(0,combat,"Camel",false)},bodies,1,(a,b)=>true,combat.TryUseMagicAction,()=>profiles++,out notices)&&combat.MagicActionAvailable,"unwilling later target rejects before native action");
+        C(!AnimalShapesTransaction.TryTransform(life,source,map,new[]{new AnimalShapesSession.Change(0,new object(),"Camel",true)},bodies,1,(a,b)=>true,combat.TryUseMagicAction,()=>profiles++,out notices)&&combat.MagicActionAvailable,"stale actor identity rejects later transformation");
+        C(!AnimalShapesTransaction.TryTransform(life,source,map,new[]{new AnimalShapesSession.Change(0,combat,"missing",true)},bodies,1,(a,b)=>true,combat.TryUseMagicAction,()=>profiles++,out notices)&&combat.MagicActionAvailable,"unsupported form rejected without changing source");
+        C(!AnimalShapesTransaction.TryTransform(life,source,map,changes,bodies,1,(a,b)=>false,combat.TryUseMagicAction,()=>profiles++,out notices)&&combat.MagicActionAvailable,"later profile validation free");
+        C(!AnimalShapesTransaction.TryTransform(life,source,map,changes,new[]{S(0,9,9,3)},1,(a,b)=>true,combat.TryUseMagicAction,()=>profiles++,out notices)&&combat.MagicActionAvailable,"later invalid geometry free");
+        C(!AnimalShapesTransaction.TryTransform(life,source,map,changes,bodies,1,(a,b)=>true,()=>false,()=>profiles++,out notices)&&profiles==0&&map.PlayerSpaces==1&&source.Find(0,combat,1).AppliedOrder==oldOrder,"failed payment preserves body/profile/source ordering");
+        map.MovementObserved=(a,b,c,d,e,f)=>events++;
+        C(AnimalShapesTransaction.TryTransform(life,source,map,changes,bodies,1,(a,b)=>true,()=>{changes.Clear();bodies.Clear();return combat.TryUseMagicAction();},()=>profiles++,out notices)&&profiles==1&&events==0&&!combat.MagicActionAvailable&&map.PlayerSpaces==2,"one later Magic action atomically updates immutable batch before observers");
+        var target=source.Find(0,combat,1);
+        C(target.Form=="Camel"&&target.AppliedOrder>oldOrder&&source.Expires==originalExpiry&&source.Started==0&&target.FirstForm=="Wolf"&&target.InitialGrantOffered&&combat.PlayerTemporaryHp==11&&life.PendingActors(1).Count==0,"retransformation preserves cast age/expiry and first HP history without refresh");
+        C(notices.Dispatch()&&events==1,"later notifications delivered once");
+        var other=new AnimalShapesSession();C(other.Begin(new[]{new AnimalShapesSession.Target(0,combat,"Wolf",11)},1)&&life.Register(other,1)!=null,"second same-name source linked");
+        C(!AnimalShapesTransaction.TryRevert(layers,map,0,combat,S(0,0,0,2),1,()=>false,combat.TryUseBonusAction,()=>profiles++,out notices)&&combat.BonusActionAvailable,"invalid restoration profile does not spend BA");
+        C(!AnimalShapesTransaction.TryRevert(layers,map,0,combat,S(0,9,9,2),1,()=>true,combat.TryUseBonusAction,()=>profiles++,out notices)&&combat.BonusActionAvailable,"blocked restoration geometry is free");
+        C(!AnimalShapesTransaction.TryRevert(layers,map,0,combat,S(0,0,0,2),1,()=>true,()=>false,()=>profiles++,out notices)&&layers.CanRevertAll(0,combat,1),"failed BA payment leaves all sources transformed");
+        C(AnimalShapesTransaction.TryRevert(layers,map,0,combat,S(0,0,0,2),1,()=>true,combat.TryUseBonusAction,()=>profiles++,out notices)&&!combat.BonusActionAvailable&&!layers.CanRevertAll(0,combat,1)&&profiles==2&&events==1,"one BA exits every same-name form before deferred observers");
+        C(life.Casts.Count==2&&source.Expires==originalExpiry&&other.Expires==1+AnimalShapesSession.Duration&&combat.PlayerTemporaryHp==11&&releases==0&&target.InitialGrantOffered&&!other.Find(0,combat,1).InitialGrantOffered,"reversion keeps links, independent clocks, HP leases and unused grant eligibility");
+        C(notices.Dispatch()&&events==2,"restoration notifications delivered once");
+        combat.EndRound(false);
+        C(AnimalShapesTransaction.TryTransform(life,source,map,new[]{new AnimalShapesSession.Change(0,combat,"Camel",true)},new[]{S(0,0,0,3)},2,(a,b)=>true,combat.TryUseMagicAction,()=>profiles++,out notices)&&notices.Dispatch()&&target.Form=="Camel"&&target.Transformed&&source.Expires==originalExpiry&&life.PendingActors(2).Count==0,"linked original source can re-enter without renewing time or HP");
+        source.Clear();combat.EndRound(false);
+        C(!AnimalShapesTransaction.TryTransform(life,source,map,new[]{new AnimalShapesSession.Change(0,combat,"Wolf",true)},new[]{S(0,0,0,2)},3,(a,b)=>true,combat.TryUseMagicAction,()=>profiles++,out notices)&&combat.MagicActionAvailable,"cleared generation cannot reuse old registered cast");
+        Console.WriteLine("PASS: native later-transform/revert transactions, exact action/BA budgets, source generations, immutable snapshots, all-source reversion and unchanged clocks/first-HP leases");
+    }
     static void Main()
     {
         var map=Map(V(0,0),V(2,0),2,2);var player=F(1,0,2);var monster=F(3,0,1);
@@ -173,7 +208,7 @@ class ShapeChangeMapChecks
         map=Map(V(0,0),V(9,9));C(map.TrySetRecoverySize(true,4),"large live recovery root");
         C(!map.CanDeployRescue(V(3,0),1,false)&&map.DeployRescue(V(5,0),1,false),"rescue placement respects live recovery even without archived corpses");
         C(!map.CanMoveRescue(V(3,0))&&map.RescuePosition.Value==V(5,0),"rescue path guards active live recovery roots");
-        GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();
+        GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
         Console.WriteLine("PASS: native paired transformation geometry, resource and observer atomicity, joint live/archive recovery, wild resize and rescue guards");
     }
 }

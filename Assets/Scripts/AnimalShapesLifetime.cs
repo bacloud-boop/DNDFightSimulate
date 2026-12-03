@@ -50,6 +50,19 @@ public sealed class AnimalShapesLifetime
         return true;
     }
 
+    public bool CanTransform(AnimalShapesSession session,IReadOnlyList<AnimalShapesSession.Change> changes,long now)
+    {
+        if(session==null||changes==null||changes.Count==0||!session.Active(now))return false;
+        bool registered=false;foreach(var cast in casts)if(cast.Session==session&&cast.Generation==session.Generation){registered=true;break;}
+        if(!registered)return false;
+        var ids=new HashSet<int>();foreach(var change in changes)
+        {
+            if(change==null||!change.Willing||!ids.Add(change.Actor)||!ReferenceEquals(identity(change.Actor),change.Identity)||!layers.ValidForm(change.Form))return false;
+            var target=session.Find(change.Actor,change.Identity,now);if(target==null||now<target.AppliedAt)return false;
+        }
+        return true;
+    }
+
     public Casting Register(AnimalShapesSession session,long now)
     {
         if(session==null)return null;
