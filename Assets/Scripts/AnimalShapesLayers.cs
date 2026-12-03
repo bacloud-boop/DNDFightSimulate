@@ -12,6 +12,7 @@ public sealed class AnimalShapesLayers
  readonly List<Cast> casts=new List<Cast>();readonly Func<string,int> challenge;long nextOrder;
  public AnimalShapesLayers(Func<string,int> challengeEighths){challenge=challengeEighths??throw new ArgumentNullException(nameof(challengeEighths));}
  public bool Register(AnimalShapesSession session,long now){if(session==null||!session.Active(now)||nextOrder==long.MaxValue)return false;foreach(var c in casts)if(c.Session==session&&c.Generation==session.Generation)return false;foreach(var t in session.Targets){int cr=challenge(t.Form);if(cr<0||cr>32)return false;}casts.Add(new Cast{Session=session,Generation=session.Generation,Started=session.Started,Order=++nextOrder});return true;}
+ public bool ValidForm(string form){if(string.IsNullOrEmpty(form))return false;int cr=challenge(form);return cr>=0&&cr<=32;}
  public Winner Resolve(int actor,object identity,long now)=>Select(actor,identity,now,null,null);
  public ShapeChangeLayer Candidate(int actor,object identity,long now){var winner=Resolve(actor,identity,now);if(winner==null)return null;var target=winner.Session.Find(actor,identity,now);return new ShapeChangeLayer(actor,identity,winner.Session,ShapeChangeKind.AnimalShapes,winner.Form,target.AppliedOrder,target.AppliedAt,winner.Session.Expires);}
  public IReadOnlyList<string> PossibleForms(int actor,object identity,long now,AnimalShapesSession projected=null,IReadOnlyList<AnimalShapesSession.Change> changes=null){

@@ -130,6 +130,22 @@ class ShapeChangeMapChecks
         map=Map(V(0,0),V(9,9));C(!map.TransformGroupDeferred(new[]{S(0,0,0,3)},()=>false,null,out batch)&&batch==null&&map.PlayerSpaces==1,"failed payment creates no notification token or body mutation");
         Console.WriteLine("PASS: native deferred shape observers, first-HP-before-terrain damage, one action, duplicate/reset protection and failed-payment rollback");
     }
+    static void CastTransactionChecks()
+    {
+        var map=Map(V(0,0),V(9,9));var combat=new CombatState();var layers=new AnimalShapesLayers(form=>form=="Camel"?1:-1);
+        var life=new AnimalShapesLifetime(layers,id=>combat,(id,now)=>layers.Candidate(id,combat,now),(a,b,c)=>{},id=>!combat.PlayerDead);
+        var targets=new System.Collections.Generic.List<AnimalShapesSession.Target>{new AnimalShapesSession.Target(0,combat,"Camel",17)};
+        var bodies=new System.Collections.Generic.List<BattleMap.ShapePlacement>{S(0,0,0,3)};
+        AnimalShapesLifetime.Casting cast;BattleMap.ShapeNotificationBatch notices;int applied=0;
+        C(!AnimalShapesTransaction.TryBegin(life,map,targets,bodies,0,(a,b)=>false,combat.TryUseMagicAction,s=>applied++,out cast,out notices)&&combat.MagicActionAvailable&&life.Casts.Count==0&&cast==null&&notices==null,"invalid prepared profiles spend no action and register no source");
+        C(!AnimalShapesTransaction.TryBegin(life,map,targets,new[]{S(0,9,9,3)},0,(a,b)=>true,combat.TryUseMagicAction,s=>applied++,out cast,out notices)&&combat.MagicActionAvailable&&life.Casts.Count==0,"geometry failure cannot leave an active casting");
+        C(!AnimalShapesTransaction.TryBegin(life,map,targets,bodies,0,(a,b)=>true,()=>false,s=>applied++,out cast,out notices)&&applied==0&&map.PlayerSpaces==1,"action failure cannot install source/profile/body");
+        int events=0;map.MovementObserved=(a,b,c,d,e,f)=>{events++;C(applied==1&&layers.Resolve(0,combat,0)!=null&&combat.PlayerTemporaryHp==17,"source/profile/HP precede observers");};
+        C(AnimalShapesTransaction.TryBegin(life,map,targets,bodies,0,(a,b)=>true,()=>{targets.Clear();bodies.Clear();return combat.TryUseMagicAction();},s=>applied++,out cast,out notices)&&cast!=null&&notices!=null&&!combat.MagicActionAvailable&&events==0&&life.Casts.Count==1,"immutable snapshot commits source/body once despite mutable caller collections");
+        var offer=life.TakeOffer(0,0,n=>17);C(offer!=null&&offer.Amount==17,"committed source is eligible for first HP");combat.ChooseTemporaryHp(true,17,true);life.CompleteOffer(offer,null,0);
+        C(notices.Dispatch()&&events==1&&map.PlayerSpaces==2&&cast.Targets.Count==1,"explicit HP then dispatch completes the prepared cast transaction");
+        Console.WriteLine("PASS: native prepared cast transaction, target/profile/geometry/action rejection, immutable inputs, source/body atomicity and HP-before-observer sequencing");
+    }
     static void Main()
     {
         var map=Map(V(0,0),V(2,0),2,2);var player=F(1,0,2);var monster=F(3,0,1);
@@ -157,7 +173,7 @@ class ShapeChangeMapChecks
         map=Map(V(0,0),V(9,9));C(map.TrySetRecoverySize(true,4),"large live recovery root");
         C(!map.CanDeployRescue(V(3,0),1,false)&&map.DeployRescue(V(5,0),1,false),"rescue placement respects live recovery even without archived corpses");
         C(!map.CanMoveRescue(V(3,0))&&map.RescuePosition.Value==V(5,0),"rescue path guards active live recovery roots");
-        GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();
+        GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();
         Console.WriteLine("PASS: native paired transformation geometry, resource and observer atomicity, joint live/archive recovery, wild resize and rescue guards");
     }
 }

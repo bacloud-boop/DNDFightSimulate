@@ -42,6 +42,14 @@ public sealed class AnimalShapesLifetime
         Func<int,long,ShapeChangeLayer> visible,Action<int,object,object> release,Func<int,bool> canReceive)
     {this.layers=layers??throw new ArgumentNullException(nameof(layers));this.identity=identity??throw new ArgumentNullException(nameof(identity));this.visible=visible??throw new ArgumentNullException(nameof(visible));this.release=release??throw new ArgumentNullException(nameof(release));this.canReceive=canReceive??throw new ArgumentNullException(nameof(canReceive));}
 
+    public bool CanBegin(IReadOnlyList<AnimalShapesSession.Target> targets,long now)
+    {
+        if(targets==null||targets.Count==0||!AnimalShapesSession.ValidTime(now))return false;
+        var ids=new HashSet<int>();foreach(var target in targets)
+            if(target==null||!ids.Add(target.Actor)||!canReceive(target.Actor)||!ReferenceEquals(identity(target.Actor),target.Identity)||target.InitialTemporaryHp<1||!layers.ValidForm(target.InitialForm))return false;
+        return true;
+    }
+
     public Casting Register(AnimalShapesSession session,long now)
     {
         if(session==null)return null;
