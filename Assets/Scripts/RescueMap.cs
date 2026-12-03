@@ -26,5 +26,5 @@ public sealed partial class BattleMap
         if(!spendMovement(RescueMovementCost(cell)))return false;
         var from=RescuePosition.Value;RescuePosition=cell;SyncWaterWalkRoute(RescueId,from,cell,RescueSpaces);SyncRescueCargo();SyncWaterPositions();MovementObserved?.Invoke(RescueId,from,cell,RescueSpaces,RescueSpaces,false);return true;
     }
-    public bool RemoveRescue(bool reset=false){if(RescueCargoId.HasValue&&!reset)return false;if(RescueCargoPlayer.HasValue){Player=Vector2Int.zero;Monster=new Vector2Int(Size-MonsterSpaces,Size-MonsterSpaces);}auxiliaryRecoverySpaces.Remove(RescueId);recoverySizeIndices.Remove(RescueId);shapeRecoveryProfiles.Remove(RescueId);RescuePosition=null;RescueSpaces=1;RescueCargoId=null;RescueCargoDragging=false;RescueAquatic.TrySetSubmerged(false,0,1);return true;}
+    public bool RemoveRescue(bool reset=false){if(RescueCargoId.HasValue&&!reset)return false;if(RescueCargoPlayer.HasValue){Player=Vector2Int.zero;Monster=new Vector2Int(Size-MonsterSpaces,Size-MonsterSpaces);}auxiliaryRecoverySpaces.Remove(RescueId);recoverySizeIndices.Remove(RescueId);recoverySizeMasks.Remove(RescueId);shapeRecoveryProfiles.Remove(RescueId);RescuePosition=null;RescueSpaces=1;RescueCargoId=null;RescueCargoDragging=false;RescueAquatic.TrySetSubmerged(false,0,1);return true;}
 }

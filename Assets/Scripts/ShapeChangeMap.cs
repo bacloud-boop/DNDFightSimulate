@@ -34,12 +34,13 @@ public sealed partial class BattleMap
         public Vector2Int Anchor {get;}
         public int SizeIndex {get;}
         public int RecoverySizeIndex {get;}
+        public int RecoverySizeMask {get;}
         public ShapeCarryProfile CarryProfile{get;}
         public ShapeCarryProfile RecoveryCarryProfile{get;}
         public int RecoverySpaces=>CreatureProfile.SpacesForSize(RecoverySizeIndex);
         public int Spaces=>CreatureProfile.SpacesForSize(SizeIndex);
-        public ShapePlacement(int actor,Vector2Int anchor,int sizeIndex,int recoverySizeIndex,ShapeCarryProfile carryProfile=null,ShapeCarryProfile recoveryCarryProfile=null)
-        {Actor=actor;Anchor=anchor;SizeIndex=sizeIndex;RecoverySizeIndex=recoverySizeIndex;CarryProfile=carryProfile;RecoveryCarryProfile=recoveryCarryProfile;}
+        public ShapePlacement(int actor,Vector2Int anchor,int sizeIndex,int recoverySizeIndex,ShapeCarryProfile carryProfile=null,ShapeCarryProfile recoveryCarryProfile=null,int recoverySizeMask=0)
+        {Actor=actor;Anchor=anchor;SizeIndex=sizeIndex;RecoverySizeIndex=recoverySizeIndex;RecoverySizeMask=recoverySizeMask==0?1<<recoverySizeIndex:recoverySizeMask;CarryProfile=carryProfile;RecoveryCarryProfile=recoveryCarryProfile;}
     }
 
     sealed class ShapeMapSnapshot
@@ -80,7 +81,7 @@ public sealed partial class BattleMap
         foreach(var placement in placements)
         {
             if(placement==null || placement.SizeIndex<0 || placement.SizeIndex>5 || placement.RecoverySizeIndex<0 ||
-                placement.RecoverySizeIndex>5 || !ids.Add(placement.Actor) || !OnScene(placement.Actor))return false;
+                placement.RecoverySizeIndex>5 || placement.RecoverySizeMask<=0 || (placement.RecoverySizeMask&~63)!=0 || (placement.RecoverySizeMask&(1<<placement.RecoverySizeIndex))==0 || (placement.RecoverySizeMask>>(placement.RecoverySizeIndex+1))!=0 || !ids.Add(placement.Actor) || !OnScene(placement.Actor))return false;
             Vector2Int cell;int spaces;
             if(!ShapeBody(placement.Actor,out cell,out spaces))return false;
             if(!(placement.Actor==0&&Riding) && !Overlap(placement.Anchor,placement.Spaces,cell,spaces))return false;
@@ -111,6 +112,7 @@ public sealed partial class BattleMap
             oldRescueSpaces=RescueSpaces,oldPr=playerRecoverySpaces,oldMr=monsterRecoverySpaces,oldMount=riderMountId;
         var oldRoots=new Dictionary<int,int>(auxiliaryRecoverySpaces);
         var oldIndices=new Dictionary<int,int>(recoverySizeIndices);
+        var oldMasks=new Dictionary<int,int>(recoverySizeMasks);
         var oldProfiles=new Dictionary<int,object>(shapeRecoveryProfiles);
         var oldCargo=RescueCargoId;bool oldDrag=RescueCargoDragging;var oldOffset=rescueCargoOffset;
         Vector2Int oldCargoCell=Vector2Int.zero;int cargoSpaces;
@@ -122,6 +124,7 @@ public sealed partial class BattleMap
             {
                 var placement=placements[i];var snapshot=snapshots[i];
                 recoverySizeIndices[placement.Actor]=placement.RecoverySizeIndex;
+                recoverySizeMasks[placement.Actor]=placement.RecoverySizeMask|(1<<placement.SizeIndex);
                 shapeRecoveryProfiles[placement.Actor]=placement.RecoveryCarryProfile;
                 if(placement.Actor==0){Player=placement.Anchor;playerBodySpaces=placement.Spaces;playerRecoverySpaces=placement.RecoverySpaces;}
                 else if(placement.Actor==-1){Monster=placement.Anchor;MonsterSpaces=placement.Spaces;monsterRecoverySpaces=placement.RecoverySpaces;}
@@ -183,6 +186,7 @@ public sealed partial class BattleMap
                 RescuePosition=oldRescue;RescueSpaces=oldRescueSpaces;playerRecoverySpaces=oldPr;monsterRecoverySpaces=oldMr;riderMountId=oldMount;
                 auxiliaryRecoverySpaces.Clear();foreach(var root in oldRoots)auxiliaryRecoverySpaces.Add(root.Key,root.Value);
                 recoverySizeIndices.Clear();foreach(var index in oldIndices)recoverySizeIndices.Add(index.Key,index.Value);
+                recoverySizeMasks.Clear();foreach(var mask in oldMasks)recoverySizeMasks.Add(mask.Key,mask.Value);
                 shapeRecoveryProfiles.Clear();foreach(var profile in oldProfiles)shapeRecoveryProfiles.Add(profile.Key,profile.Value);
                 foreach(var snapshot in snapshots)if(snapshot.Unit!=null)
                 {snapshot.Unit.X=snapshot.Cell.x;snapshot.Unit.Y=snapshot.Cell.y;snapshot.Unit.ShapeSizeOverride=snapshot.Override;}
@@ -220,7 +224,7 @@ public sealed partial class BattleMap
         var from=actor==0?Player:Monster;int oldSpaces=IsCarried(actor==0)?0:actor==0?PlayerSpaces:MonsterSpaces;
         if(actor==0){Player=anchor;playerBodySpaces=spaces;playerRecoverySpaces=0;}
         else{Monster=anchor;MonsterSpaces=spaces;monsterRecoverySpaces=0;}
-        recoverySizeIndices.Remove(actor);shapeRecoveryProfiles.Remove(actor);
+        recoverySizeIndices.Remove(actor);recoverySizeMasks.Remove(actor);shapeRecoveryProfiles.Remove(actor);
         RescueCargoId=null;RescueCargoDragging=false;
         installForm?.Invoke();ShapeCargoReleased?.Invoke(actor);SyncWaterPositions();
         MovementObserved?.Invoke(actor,from,anchor,oldSpaces,spaces,true);return true;

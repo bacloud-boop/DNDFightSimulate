@@ -11,16 +11,29 @@ public sealed partial class TrainingGame
         return current==null?OriginalShapeSize(actor):BeastSizeIndex(FindBeast(current.Form));
     }
     IReadOnlyList<int> PossibleShapeSizes(int actor,bool includePolymorph=true,AnimalShapesSession projected=null,
-        IReadOnlyList<AnimalShapesSession.Change> changes=null,bool includeWild=true)
+        IReadOnlyList<AnimalShapesSession.Change> changes=null,bool includeWild=true,bool includeAnimal=true)
     {
         var sizes=new HashSet<int>{OriginalShapeSize(actor)};
         if(includeWild&&actor==0&&wildForm!=null&&worldRounds<wildShapeEndsAt&&combat.PlayerHp>0&&!combat.PlayerDead)
             sizes.Add(BeastSizeIndex(wildForm));
         if(includePolymorph&&polymorph.Active&&(polymorph.TargetPlayer?0:-1)==actor&&worldRounds<polymorph.Expires)
             sizes.Add(BeastSizeIndex(FindBeast(polymorph.Form)));
-        if(animalShapeLayers!=null)foreach(var name in animalShapeLayers.PossibleForms(actor,FriendsIdentity(actor),worldRounds,projected,changes))
+        if(includeAnimal&&animalShapeLayers!=null)foreach(var name in animalShapeLayers.PossibleForms(actor,FriendsIdentity(actor),worldRounds,projected,changes))
         {var form=FindBeast(name);sizes.Add(form==null?-1:BeastSizeIndex(form));}
         return new List<int>(sizes).AsReadOnly();
+    }
+    // Future masks exclude an obsolete form replaced by this batch, but include hidden sources and size-spell expiry.
+    int AnimalRecoverySizeMask(int actor,AnimalShapesSession session=null,IReadOnlyList<AnimalShapesSession.Change> changes=null,BeastRecord initial=null,bool revertAll=false)
+    {
+        var sizes=new List<int>(PossibleShapeSizes(actor,projected:session,changes:changes,includeAnimal:!revertAll));
+        if(initial!=null)sizes.Add(BeastSizeIndex(initial));
+        int delta=(actor==0||actor==-1)&&sizeChange.Applies(actor==0)&&worldRounds<sizeChange.Expires?sizeChange.Delta:0,mask=0;
+        foreach(int size in sizes)
+        {
+            if(size<0||size>5)return 0;mask|=1<<size;
+            if(delta==0)continue;int changed=SizeChangeEffect.ChangedSize(size,delta);if(changed<0)return 0;mask|=1<<changed;
+        }
+        return mask;
     }
     bool SizeChangeRecoveryLegal(bool player,int delta)=>SizeChangeEffect.AllFormsLegal(
         PossibleShapeSizes(player?0:-1,includePolymorph:false),delta);

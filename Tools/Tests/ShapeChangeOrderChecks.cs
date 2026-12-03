@@ -77,6 +77,22 @@ public sealed partial class TrainingGame
         var top=CurrentTransformation(0);
         C(top!=null&&top.Kind==kind&&top.Form==form,message);
     }
+    public static void CheckRecoverySizeMasks()
+    {
+        var g=new TrainingGame();var source=g.Animal(0,"Rat",0);g.sizeChange.Begin(true,-1,0);
+        C(g.AnimalRecoverySizeMask(0)==0,"invalid hidden Tiny shrink cannot produce a misleading recovery mask");
+        var changes=new[]{new AnimalShapesSession.Change(0,g.combat,"Wolf",true)};
+        C(g.AnimalRecoverySizeMask(0,source,changes)==((1<<1)|(1<<2)),"replacement removes obsolete Tiny form and includes base/scaled Medium/Small bodies");
+        C(source.Find(0,g.combat,0).Form=="Rat"&&source.Expires==14400&&!source.Find(0,g.combat,0).InitialGrantOffered,"mask preview does not mutate source, clock or first HP");
+        g=new TrainingGame();g.monsterProfile.SizeIndex=5;g.Animal(-1,"Wolf",0);g.sizeChange.Begin(false,-1,0);
+        C(g.AnimalRecoverySizeMask(-1)==((1<<5)|(1<<4)|(1<<2)|(1<<1)),"original Gargantuan and hidden beast both retain unscaled and scaled restoration sizes");
+        g=new TrainingGame();g.FindBeast("Camel").Size=3;g.Animal(0,"Wolf",0);g.Poly(true,"Rat",0);
+        C(g.AnimalRecoverySizeMask(0,initial:g.FindBeast("Camel"))==((1<<0)|(1<<2)|(1<<3)),"initial suppressed Large form joins existing original/Animal/Polymorph recovery bodies");
+        C(g.AnimalRecoverySizeMask(0,revertAll:true)==((1<<0)|(1<<2)),"all-source voluntary reversion excludes Animal links but retains active Polymorph");
+        g.polymorph.Clear();C(g.AnimalRecoverySizeMask(0,revertAll:true)==1<<2,"reversion original body mask excludes ended lower effect");
+        g.worldRounds=14400;C(g.AnimalRecoverySizeMask(0)==1<<2,"exact expiry removes hidden Animal recovery sizes");
+        Console.WriteLine("PASS: production discrete recovery masks for originals/hidden sources, projected initial/later/reversion forms, exact expiry and size-spell variants");
+    }
     public static void CheckAnimalPhysicalPreviews()
     {
         var g=new TrainingGame();IReadOnlyDictionary<int,BeastRecord> bodies;string error;
@@ -326,7 +342,7 @@ public sealed partial class TrainingGame
         Console.WriteLine("PASS: production cross-form selector, same-round ordering, CR priority, native resource atomicity, expiry/reversion, body visibility, first HP grant and actor isolation");
     }
 }
-class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckAnimalPhysicalPreviews();TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
+class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckRecoverySizeMasks();TrainingGame.CheckAnimalPhysicalPreviews();TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
 
 static class BattleMap {public const int RescueId=7;}
 

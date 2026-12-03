@@ -235,6 +235,40 @@ class ShapeChangeMapChecks
         combat.KillPlayer();C(!life.CanTransform(source,new[]{changes[0]},2)&&source.Find(0,combat,2).Form=="Camel","dead player also retains body but cannot be retransformed");
         Console.WriteLine("PASS: confirmed dead-target whole-batch rejection, no payment/mutation, live subset, native revival eligibility, unchanged first HP/clocks and downed-versus-dead distinction");
     }
+    static void RecoverySizeAlternatives()
+    {
+        var map=Map(V(1,3),V(9,9),2,1);var mount=new SummonedUnit(5,"huge mount",30,12,30,4,1);
+        C(map.AddSummon(mount,V(3,3))&&map.MountSummon(5),"Large rider on Huge mount");
+        var original=new ShapeCarryProfile(10,3,new BodyWeight(150));
+        C(map.TransformGroup(new[]{new BattleMap.ShapePlacement(0,V(3,3),3,3,original,original)},()=>true),"rider original profile reserved");
+        SummonedUnit mover=null;int removeId=0,next=100;
+        for(int y=0;y<10;y++)for(int x=0;x<10;x++)
+        {
+            if(x>=3&&x<6&&y>=3&&y<6||x==9&&y==9)continue;
+            var unit=new SummonedUnit(next++,"fill",1,10,x==0&&y==0?30:0,2,1);
+            C(map.AddSummon(unit,V(x,y)),"fill outside shared Huge footprint");if(x==0&&y==0)mover=unit;if(x==0&&y==1)removeId=unit.Id;
+        }
+        for(int rider=0;rider<8;rider++)for(int futureMount=0;futureMount<16;futureMount++)
+        {
+            int rMask=(1<<3)|rider,mMask=(1<<4)|futureMount;
+            bool exhaustive=map.CheckEveryMountedRecoveryPair(rMask,mMask);
+            bool planned=map.CanTransformGroup(new[]{new BattleMap.ShapePlacement(0,V(3,3),3,3,original,original,rMask),new BattleMap.ShapePlacement(5,V(3,3),4,4,null,null,mMask)});
+            C(planned==exhaustive,"optimized size scenarios agree with every actual rider/mount size pair on dense map");
+        }
+        int mask=(1<<1)|(1<<4),payments=0,events=0;map.MovementObserved=(a,b,c,d,e,f)=>events++;
+        var valid=new[]{new BattleMap.ShapePlacement(5,V(3,3),4,4,null,null,mask)};
+        C(map.CanTransformGroup(valid)&&!map.HasShapeRecoveryProfile(5)&&map.Riding&&events==0,"separate huge-mounted and small-mount/Large-ground-rider scenarios preview on full map without reserving impossible huge-plus-ground-Large combination");
+        C(!map.TransformGroup(valid,()=>{payments++;return false;})&&payments==1&&!map.HasShapeRecoveryProfile(5)&&map.Riding&&events==0,"failed payment restores alternative-size metadata and original rider profile");
+        C(map.TransformGroup(valid,()=>true)&&map.Riding&&events==1,"valid alternative recovery bodies commit without dismounting current compatible pair");
+        var invalid=new[]{new BattleMap.ShapePlacement(5,V(3,3),4,4,null,null,mask|(1<<3))};
+        C(!map.TransformGroup(invalid,()=>{payments++;return true;})&&payments==1&&map.Riding&&events==1,"intermediate Large mount requires two separate 2x2 bodies, impossible inside 3x3; reject free rather than checking only minimum/maximum");
+        map.RemoveSummon(removeId);bool changed;mover.ReceiveVerbalOrders(SummonCommand.AssistCombat,out changed);
+        C(mover.BeginTurn(1)&&map.MoveSummon(mover.Id,V(0,1)),"failed alternative preview cannot poison valid recovery masks and block unrelated movement");
+        C(!map.TrySetRecoverySize(true,4)&&object.ReferenceEquals(map.ShapeRecoveryCarryProfile(0),original),"failed legacy root update preserves owned recovery carrying profile and size metadata");
+        C(!map.TransformGroup(new[]{new BattleMap.ShapePlacement(5,V(3,3),4,4,null,null,1<<1)},()=>{payments++;return true;})&&payments==1,"recovery mask must contain its declared maximum root");
+        C(!map.TransformGroup(new[]{new BattleMap.ShapePlacement(5,V(3,3),4,3,null,null,1<<4)},()=>{payments++;return true;})&&payments==1,"future size cannot exceed reserved recovery maximum");
+        Console.WriteLine("PASS: mounted recovery alternative sizes, exact intermediate dismount case, full-map non-overreservation, free rejection, mask rollback and owned carrying-profile preservation");
+    }
     static void Main()
     {
         var map=Map(V(0,0),V(2,0),2,2);var player=F(1,0,2);var monster=F(3,0,1);
@@ -262,7 +296,34 @@ class ShapeChangeMapChecks
         map=Map(V(0,0),V(9,9));C(map.TrySetRecoverySize(true,4),"large live recovery root");
         C(!map.CanDeployRescue(V(3,0),1,false)&&map.DeployRescue(V(5,0),1,false),"rescue placement respects live recovery even without archived corpses");
         C(!map.CanMoveRescue(V(3,0))&&map.RescuePosition.Value==V(5,0),"rescue path guards active live recovery roots");
-        DeadLaterTargetChecks();SummonReplacedDefenses();SummonPhysicalOverrides();GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
+        RecoverySizeAlternatives();DeadLaterTargetChecks();SummonReplacedDefenses();SummonPhysicalOverrides();GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
         Console.WriteLine("PASS: native paired transformation geometry, resource and observer atomicity, joint live/archive recovery, wild resize and rescue guards");
+    }
+}
+
+// Test-only exhaustive reference: invoke the native joint packer for every discrete pair, without dominance pruning.
+public sealed partial class BattleMap
+{
+    public bool CheckEveryMountedRecoveryPair(int riderMask,int mountMask)
+    {
+        int oldPlayer=playerRecoverySpaces,riderIndex=0,mountIndex=0,mountRoot=0,id=RiderMountId;
+        bool hadRider=recoverySizeIndices.TryGetValue(0,out riderIndex),hadMount=recoverySizeIndices.TryGetValue(id,out mountIndex),hadRoot=auxiliaryRecoverySpaces.TryGetValue(id,out mountRoot);
+        try
+        {
+            for(int rider=0;rider<6;rider++)for(int mount=0;mount<6;mount++)
+            {
+                if((riderMask&(1<<rider))==0||(mountMask&(1<<mount))==0)continue;
+                playerRecoverySpaces=CreatureProfile.SpacesForSize(rider);recoverySizeIndices[0]=rider;
+                auxiliaryRecoverySpaces[id]=CreatureProfile.SpacesForSize(mount);recoverySizeIndices[id]=mount;
+                System.Collections.Generic.Dictionary<int,Vector2Int> plan;if(!PlanRemainsRecoveryCore(Player,Monster,out plan))return false;
+            }
+            return true;
+        }
+        finally
+        {
+            playerRecoverySpaces=oldPlayer;if(hadRider)recoverySizeIndices[0]=riderIndex;else recoverySizeIndices.Remove(0);
+            if(hadMount)recoverySizeIndices[id]=mountIndex;else recoverySizeIndices.Remove(id);
+            if(hadRoot)auxiliaryRecoverySpaces[id]=mountRoot;else auxiliaryRecoverySpaces.Remove(id);
+        }
     }
 }

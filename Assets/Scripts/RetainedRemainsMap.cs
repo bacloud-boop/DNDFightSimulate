@@ -9,6 +9,15 @@ public sealed partial class BattleMap
     readonly Dictionary<int,object> shapeRecoveryProfiles=new Dictionary<int,object>();
     public System.Func<int,bool> CarriedActorNeedsGroundOnRestore;
     readonly Dictionary<int,int> recoverySizeIndices=new Dictionary<int,int>();
+    readonly Dictionary<int,int> recoverySizeMasks=new Dictionary<int,int>();
+    int RecoverySizeMask(int actor)
+    {
+        int mask;if(recoverySizeMasks.TryGetValue(actor,out mask))return mask;
+        int current=actor==riderMountId&&RiderMount!=null?RiderMount.Size:CreatureSizeIndex!=null?CreatureSizeIndex(actor):actor==0?(playerBodySpaces<=1?2:playerBodySpaces==2?3:playerBodySpaces==3?4:5):2;
+        return (1<<RecoverySizeIndex(actor))|(1<<current);
+    }
+    static int HighestRecoverySize(int mask,int ceiling=5){for(int size=ceiling;size>=0;size--)if((mask&(1<<size))!=0)return size;return -1;}
+
     int RecoverySizeIndex(int actor){int size;if(recoverySizeIndices.TryGetValue(actor,out size))return size;int n=actor==0?playerRecoverySpaces:actor==-1?monsterRecoverySpaces:auxiliaryRecoverySpaces.TryGetValue(actor,out size)?size:0;if(n>0)return n<=1?2:n==2?3:n==3?4:5;if(actor==riderMountId&&RiderMount!=null)return RiderMount.Size;if(CreatureSizeIndex!=null)return CreatureSizeIndex(actor);return actor==0?(playerBodySpaces<=1?2:playerBodySpaces==2?3:playerBodySpaces==3?4:5):2;}
     bool RiderStaysOnRecovery=>Riding&&RecoverySizeIndex(riderMountId)>RecoverySizeIndex(0);
     RetainedRemains pendingRemains;int pendingRemainsRecovery;
@@ -28,7 +37,43 @@ public sealed partial class BattleMap
     sealed class RemainsRecoveryGroup {public int Actor,Spaces;public readonly List<Vector2Int> Cells=new List<Vector2Int>();}
     bool HasRemainsRecovery {get{foreach(var b in AllRemains())if(OnScene(b.Id)&&(b.GearMelded||b==pendingRemains&&pendingRemainsRecovery>0))return true;return false;}}
     bool NeedsRemainsGround(RetainedRemains body)=>RemainsNeedsGroundOnRestore==null||RemainsNeedsGroundOnRestore(body);
-    bool PlanRemainsRecovery(Vector2Int player,Vector2Int monster,out Dictionary<int,Vector2Int> plan){
+    bool PlanRemainsRecovery(Vector2Int player,Vector2Int monster,out Dictionary<int,Vector2Int> plan)
+    {
+        if(!Riding||!OnScene(0)||!OnScene(riderMountId))return PlanRemainsRecoveryCore(player,monster,out plan);
+        int riderMask=RecoverySizeMask(0),mountMask=RecoverySizeMask(riderMountId);
+        int largestRider=HighestRecoverySize(riderMask),largestMount=HighestRecoverySize(mountMask);
+        int oldPlayerRoot=playerRecoverySpaces,oldRiderIndex=0,oldMountIndex=0,oldMountRoot=0;
+        bool hadRider=recoverySizeIndices.TryGetValue(0,out oldRiderIndex),hadMount=recoverySizeIndices.TryGetValue(riderMountId,out oldMountIndex),hadMountRoot=auxiliaryRecoverySpaces.TryGetValue(riderMountId,out oldMountRoot);
+        plan=null;
+        try
+        {
+            // Square footprints let each class be dominated by its largest case. Keep mounted and
+            // forced-dismount cases separate so a huge possible mount does not also require a rider on the ground.
+            int mountedRider=HighestRecoverySize(riderMask,largestMount-1);
+            if(mountedRider>=0)
+            {
+                playerRecoverySpaces=CreatureProfile.SpacesForSize(mountedRider);recoverySizeIndices[0]=mountedRider;
+                auxiliaryRecoverySpaces[riderMountId]=CreatureProfile.SpacesForSize(largestMount);recoverySizeIndices[riderMountId]=largestMount;
+                Dictionary<int,Vector2Int> check;if(!PlanRemainsRecoveryCore(player,monster,out check))return false;
+            }
+            int dismountMount=HighestRecoverySize(mountMask,largestRider);
+            if(dismountMount>=0)
+            {
+                playerRecoverySpaces=CreatureProfile.SpacesForSize(largestRider);recoverySizeIndices[0]=largestRider;
+                auxiliaryRecoverySpaces[riderMountId]=CreatureProfile.SpacesForSize(dismountMount);recoverySizeIndices[riderMountId]=dismountMount;
+                Dictionary<int,Vector2Int> check;if(!PlanRemainsRecoveryCore(player,monster,out check))return false;
+            }
+        }
+        finally
+        {
+            playerRecoverySpaces=oldPlayerRoot;
+            if(hadRider)recoverySizeIndices[0]=oldRiderIndex;else recoverySizeIndices.Remove(0);
+            if(hadMount)recoverySizeIndices[riderMountId]=oldMountIndex;else recoverySizeIndices.Remove(riderMountId);
+            if(hadMountRoot)auxiliaryRecoverySpaces[riderMountId]=oldMountRoot;else auxiliaryRecoverySpaces.Remove(riderMountId);
+        }
+        return PlanRemainsRecoveryCore(player,monster,out plan);
+    }
+    bool PlanRemainsRecoveryCore(Vector2Int player,Vector2Int monster,out Dictionary<int,Vector2Int> plan){
         plan=new Dictionary<int,Vector2Int>();var groups=new List<RemainsRecoveryGroup>();
         foreach(var body in AllRemains()){
             if(!OnScene(body.Id)||!(body.GearMelded||body==pendingRemains&&pendingRemainsRecovery>0))continue;
