@@ -197,6 +197,23 @@ class ShapeChangeMapChecks
         C(unit.AttacksPerAction==2&&unit.Armor==20&&unit.Speed==30&&unit.SwimSpeed==0&&unit.MovementRemaining==5,"ending form dynamically restores current native enchantment and base speeds with expenditure preserved");
         Console.WriteLine("PASS: native summon body overlays, original/enchantment restoration, separate ward and speed modifiers, swim and spent-resource preservation");
     }
+    static void SummonReplacedDefenses()
+    {
+        var unit=new SummonedUnit(8,"defenses",100,10,30,2,1);bool shaped=false;
+        unit.FormStatisticsReplaced=()=>shaped;unit.FormDamageResistance=t=>shaped&&t==9;
+        unit.IntrinsicImmunity=t=>t==9;unit.IntrinsicVulnerability=t=>t==0;
+        unit.CharmImmune=unit.FearImmune=unit.ParalysisImmune=unit.PoisonImmune=true;
+        C(unit.IsDamageImmune(9)&&unit.IsDamageVulnerable(0)&&unit.Damage(8,9)==0&&unit.Damage(3,0)==6,"original intrinsic immunity/vulnerability active");
+        shaped=true;
+        C(!unit.CharmImmune&&!unit.FearImmune&&!unit.ParalysisImmune&&!unit.PoisonImmune&&!unit.IsDamageImmune(9)&&!unit.IsDamageVulnerable(0),"replaced stat block suppresses original condition and damage defenses without deleting them");
+        C(unit.Damage(8,9)==4&&unit.Damage(3,0)==3,"new beast poison resistance applies while old immunity/vulnerability do not");
+        unit.WardBonus=()=>1;C(unit.Damage(8,2)==4,"ongoing magical ward remains alongside beast stat block");
+        shaped=false;C(unit.CharmImmune&&unit.FearImmune&&unit.ParalysisImmune&&unit.PoisonImmune&&unit.IsDamageImmune(9)&&unit.IsDamageVulnerable(0)&&unit.Damage(8,9)==0,"reversion restores original defenses and keeps active spell ward");
+        unit=new SummonedUnit(9,"fortitude",10,10,30,2,1);int guards=0;unit.LethalGuard=(d,t,c)=>{guards++;return true;};unit.FormStatisticsReplaced=()=>true;
+        unit.Damage(20,0);C(!unit.Alive&&guards==0,"replaced intrinsic lethal trait cannot preserve transformed summon");
+        unit=new SummonedUnit(10,"native fortitude",10,10,30,2,1);unit.LethalGuard=(d,t,c)=>{guards++;return true;};unit.Damage(20,0);C(unit.Hp==1&&guards==1,"ordinary intrinsic lethal guard remains unchanged");
+        Console.WriteLine("PASS: native replaced intrinsic defenses and lethal trait, beast resistance, separate spell wards and restoration");
+    }
     static void Main()
     {
         var map=Map(V(0,0),V(2,0),2,2);var player=F(1,0,2);var monster=F(3,0,1);
@@ -224,7 +241,7 @@ class ShapeChangeMapChecks
         map=Map(V(0,0),V(9,9));C(map.TrySetRecoverySize(true,4),"large live recovery root");
         C(!map.CanDeployRescue(V(3,0),1,false)&&map.DeployRescue(V(5,0),1,false),"rescue placement respects live recovery even without archived corpses");
         C(!map.CanMoveRescue(V(3,0))&&map.RescuePosition.Value==V(5,0),"rescue path guards active live recovery roots");
-        SummonPhysicalOverrides();GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
+        SummonReplacedDefenses();SummonPhysicalOverrides();GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
         Console.WriteLine("PASS: native paired transformation geometry, resource and observer atomicity, joint live/archive recovery, wild resize and rescue guards");
     }
 }

@@ -13,7 +13,7 @@ public sealed partial class TrainingGame
     bool BreathReady(int caster)
     {
         if(page!="battle"||!map.Locked||BreathSpecies(caster).Kind!=Species2024.Dragonborn||!BreathState(caster).CanUse(Species2024.Dragonborn,BreathProficiency(caster),worldRounds))return false;
-        if(caster==BattleMap.RescueId)return map.RescuePosition.HasValue&&rescueCarrier.Conscious&&rescueCarrier.TurnActive&&rescueCarrier.ActionsRemaining>0;
+        if(caster==BattleMap.RescueId)return rescueCarrier.SpeciesTraitsAvailable&&map.RescuePosition.HasValue&&rescueCarrier.Conscious&&rescueCarrier.TurnActive&&rescueCarrier.ActionsRemaining>0;
         if(!SpeciesPhysicalActive(caster==0))return false;
         if(caster==-1)return combat.MonsterCanAct&&combat.MonsterActionAvailable;
         bool canAct=combat.Aftermath?PlayerTurnAllowed&&combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerParalyzed&&!combat.PlayerFeignDeath:combat.PlayerCanAct;

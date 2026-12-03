@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
-    sealed partial class Unit{public Func<long[],long[]> IncomingDamage;public Func<int,bool> IntrinsicImmunity;public bool Resistant;public bool ResistsType(int type)=>Resistant;public long[] PrepareIncomingDamage(long[] raw)=>IncomingDamage==null?raw:IncomingDamage(raw);}
+    sealed partial class Unit{public Func<long[],long[]> IncomingDamage;public Func<int,bool> IntrinsicImmunity;public bool IsDamageImmune(int type)=>IntrinsicImmunity?.Invoke(type)==true;public bool Resistant;public bool ResistsType(int type)=>Resistant;public long[] PrepareIncomingDamage(long[] raw)=>IncomingDamage==null?raw:IncomingDamage(raw);}
     sealed partial class Rescue{public Func<long[],long[]> IncomingDamage;public bool Resistant;public bool ResistsType(int type)=>Resistant;}
     object label=new object();bool SilenceUnitImmune(Unit u,string type)=>false;
     bool BanishLiving(int actor)=>actor==0?!combat.PlayerDead:actor==-1?combat.Hp>0:FindSummon(actor)!=null;

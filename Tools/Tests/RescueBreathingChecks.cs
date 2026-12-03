@@ -31,9 +31,22 @@ class RescueBreathingChecks
         C(rescue.EffectiveSpeed==0&&rescue.Load.TargetId==0&&rescue.ActionsRemaining==0&&rescue.Hp==10,"overloaded restoration stops movement and leaves reserved forced-drop handling to map without refreshing resources");
         Console.WriteLine("PASS: native rescue form scores/saves, negative rounding, original identity, melded gear, racial capacity isolation, exact pickup limits and restored overload");
     }
+    static void CheckReplacedSpecies()
+    {
+        var rescue=new RescueCarrier();C(rescue.ConfigureProfile(new[]{10,10,10,10,10,10},new SpeciesProfile{Kind=Species2024.Aasimar},2,2,30,150,0,10)&&rescue.BeginTurn(1),"Aasimar rescue ready");
+        bool shaped=true;rescue.FormStatisticsReplaced=()=>shaped;rescue.FormDamageResistance=t=>shaped&&t==9;rescue.ExtraResistance=t=>t==5;
+        C(!rescue.ResistsType(8)&&!rescue.ResistsType(11)&&rescue.ResistsType(9)&&rescue.ResistsType(5),"beast replaces racial resistance and gains own resistance while spell resistance persists");
+        C(!rescue.UseHealingHands(0)&&rescue.ActionsRemaining==1,"suppressed racial action rejects before action/use expenditure");
+        shaped=false;C(rescue.ResistsType(8)&&rescue.ResistsType(11)&&!rescue.ResistsType(9)&&rescue.ResistsType(5)&&rescue.UseHealingHands(0),"reversion restores original racial defense and unspent limited action");
+        rescue=new RescueCarrier();C(rescue.ConfigureProfile(new[]{10,10,10,10,10,10},new SpeciesProfile{Kind=Species2024.Elf,ChosenSkill=12},0,2,30,150,0,10),"elf rescue ready");rescue.FormStatisticsReplaced=()=>shaped;
+        C(rescue.LongRestRounds==2400,"ordinary elven trance rest time");shaped=true;
+        C(rescue.LongRestRounds==4800&&!rescue.FinishLongRest(0,2400),"beast cannot use suppressed racial four-hour rest");shaped=false;
+        C(rescue.LongRestRounds==2400&&rescue.FinishLongRest(0,2400),"restoring original body restores racial rest duration");
+        Console.WriteLine("PASS: native rescue replaced species resistances/actions/rest, preserved spell resistance and unspent limited resources");
+    }
     static void Main()
     {
-        CheckShapeAttributesAndLoad();CheckBodyOverrides();
+        CheckReplacedSpecies();CheckShapeAttributesAndLoad();CheckBodyOverrides();
         var rescue=new RescueCarrier();rescue.Configure(10,2,30,150,0);rescue.BeginTurn(1);
         rescue.Breathing.Observe(false,0,rescue.Ability(2));C(rescue.Breathing.BreathEndsAt==10,"constitution ten holds breath for one minute");
         C(!rescue.Breathing.EndTurn(1,9)&&rescue.Breathing.EndTurn(2,10),"suffocation starts only after hold expires");

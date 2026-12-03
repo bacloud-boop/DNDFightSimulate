@@ -15,7 +15,7 @@ public sealed partial class TrainingGame
         if(raw<=0)return false;
         if(actor==0||actor==-1){if(actor==0?combat.PlayerDead:combat.Hp<=0)return false;var packet=new long[14];packet[type]=raw;return combat.ResolveTypedPacket(actor==0,packet)[type]>0;}
         if(actor==BattleMap.RescueId)return !rescueCarrier.Dead&&(rescueCarrier.ResistsType(type)?raw/2:raw)>0;
-        var unit=FindSummon(actor);if(unit==null||!unit.Alive||unit.IntrinsicImmunity!=null&&unit.IntrinsicImmunity(type)||SilenceUnitImmune(unit,DamageTypes.Names[type]))return false;
+        var unit=FindSummon(actor);if(unit==null||!unit.Alive||unit.IsDamageImmune(type)||SilenceUnitImmune(unit,DamageTypes.Names[type]))return false;
         return (unit.ResistsType(type)||type==5&&unit.Aquatic.Submerged?raw/2:raw)>0;
     }
     long[] ResistanceAdjusted(int actor,long[] raw)

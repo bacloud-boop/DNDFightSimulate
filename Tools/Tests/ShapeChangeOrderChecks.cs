@@ -26,10 +26,10 @@ public sealed partial class TrainingGame
     readonly PolymorphEffect polymorph=new PolymorphEffect();
     readonly object druid=new object();
     sealed class Breath {public int D20Penalty=0;}
-    sealed class RescueScores {public Func<int,int,int?> FormSkillOverride;public int BaseSize=>Size;public Func<int,int?> FormAbilityOverride,FormSaveOverride;public Func<int?> FormSizeOverride;public Func<long?> FormEquipmentOuncesOverride;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;public int Size=2;public int armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int ProficiencyBonus=>0;public int RevivalPenalty=0;public readonly Breath Breathing=new Breath();public int SkillTier(int skill)=>0;public int[] Scores={10,10,10,14,16,18};public int Ability(int ability)=>Scores[ability];}
+    sealed class RescueScores {public Func<bool> FormStatisticsReplaced;public Func<int,bool> FormDamageResistance;public Func<int,int,int?> FormSkillOverride;public int BaseSize=>Size;public Func<int,int?> FormAbilityOverride,FormSaveOverride;public Func<int?> FormSizeOverride;public Func<long?> FormEquipmentOuncesOverride;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;public int Size=2;public int armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int ProficiencyBonus=>0;public int RevivalPenalty=0;public readonly Breath Breathing=new Breath();public int SkillTier(int skill)=>0;public int[] Scores={10,10,10,14,16,18};public int Ability(int ability)=>Scores[ability];}
     readonly RescueScores rescueCarrier=new RescueScores();
     readonly int[] attributes={12,14,16,18,20,10},monsterAttributes={10,10,10,8,12,6};
-    sealed class SummonedUnit {public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride,FormAttacksPerActionOverride;public int Id;public int BaseSize=2;public readonly Breath Breathing=new Breath();public int[] Scores={10,10,10,6,8,12};}
+    sealed class SummonedUnit {public Func<bool> FormStatisticsReplaced;public Func<int,bool> FormDamageResistance;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride,FormAttacksPerActionOverride;public int Id;public int BaseSize=2;public readonly Breath Breathing=new Breath();public int[] Scores={10,10,10,6,8,12};}
     readonly SummonedUnit follower=new SummonedUnit{Id=8};
     SummonedUnit FindSummon(int actor)=>actor==follower.Id?follower:null;
     int SummonBaseAbility(SummonedUnit unit,int ability)=>unit.Scores[ability];
@@ -97,6 +97,8 @@ public sealed partial class TrainingGame
         C(g.rescueCarrier.FormAbilityOverride(0)==camel.abilities[0]&&g.rescueCarrier.FormAbilityOverride(4)==16&&g.rescueCarrier.FormSaveOverride(1)==g.CurrentAnimalShapeStats(BattleMap.RescueId).Save(1),"production rescue effective ability/save hooks retain its own mental data and use beast proficiency");
         C(g.rescueCarrier.FormSkillOverride(0,0)==g.CurrentAnimalShapeStats(BattleMap.RescueId).Skill(0)&&g.rescueCarrier.FormSizeOverride()==3&&g.OriginalShapeSize(BattleMap.RescueId)==2&&g.rescueCarrier.FormEquipmentOuncesOverride()==0,"production body size never overwrites original restoration size and equipment is melded");
         followerCast.Revert(8,g.follower,0);C(g.follower.FormArmorOverride()==null&&g.follower.FormSpeedOverride()==null&&g.rescueCarrier.FormSpeedOverride()==50,"summon reversion releases only its own physical overlay");
+        g.beasts.Add("Badger",new BeastRecord{name="Badger",challenge=0,hp=3});g.Animal(8,"Badger",0);
+        C(g.follower.FormStatisticsReplaced()&&g.follower.FormDamageResistance(9)&&!g.follower.FormDamageResistance(0)&&g.rescueCarrier.FormStatisticsReplaced(),"production auxiliary hooks supply current beast-only defenses and replacement flags");
         g.worldRounds=rescueCast.Expires;C(g.rescueCarrier.FormArmorOverride()==null&&g.rescueCarrier.FormSpeedOverride()==null&&g.rescueCarrier.FormSwimSpeedOverride()==null,"expired rescue source automatically yields back to native data");
         Console.WriteLine("PASS: production auxiliary physical hook lifecycle, null fallback, independent actor sources, reversion and exact expiry");
     }

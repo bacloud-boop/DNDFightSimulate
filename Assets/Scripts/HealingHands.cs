@@ -11,7 +11,7 @@ public sealed partial class TrainingGame
     bool HealingHandsSourceReady(int caster)
     {
         if(page!="battle"||!map.Locked||!HealingHandsState(caster).CanUse(Species2024.Aasimar,HealingHandsProficiency(caster),worldRounds))return false;
-        if(caster==BattleMap.RescueId)return map.RescuePosition.HasValue&&rescueCarrier.Conscious&&rescueCarrier.TurnActive&&rescueCarrier.ActionsRemaining>0&&rescueCarrier.Species.Kind==Species2024.Aasimar;
+        if(caster==BattleMap.RescueId)return rescueCarrier.SpeciesTraitsAvailable&&map.RescuePosition.HasValue&&rescueCarrier.Conscious&&rescueCarrier.TurnActive&&rescueCarrier.ActionsRemaining>0&&rescueCarrier.Species.Kind==Species2024.Aasimar;
         if(!SpeciesPhysicalActive(caster==0)||Species(caster==0).Kind!=Species2024.Aasimar)return false;
         return caster==0?(combat.Aftermath?combat.AftermathMagicActionAvailable:combat.MagicActionAvailable):combat.MonsterCanAct&&combat.MonsterActionAvailable;
     }

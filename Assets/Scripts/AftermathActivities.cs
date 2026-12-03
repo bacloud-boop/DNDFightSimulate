@@ -15,7 +15,7 @@ public sealed partial class TrainingGame
     IEnumerator RestRescuerAftermath(bool longRest)
     {
         if(!RescueTurnAllowed||rolling||!rescueCarrier.Conscious||rescueCarrier.Load.Loaded)yield break;
-        long damageVersion=RestDamageVersion(BattleMap.RescueId),start=worldRounds,duration=longRest?rescueCarrier.Species.LongRestRounds:600;
+        long damageVersion=RestDamageVersion(BattleMap.RescueId),start=worldRounds,duration=longRest?rescueCarrier.LongRestRounds:600;
         if(longRest&&!rescueCarrier.CanLongRest(start))yield break;
         yield return AdvanceAftermathRounds(duration,()=>rescueCarrier.Conscious&&RestDamageVersion(BattleMap.RescueId)==damageVersion);
         if(!aftermathAdvanceCompleted||!rescueCarrier.Conscious||RestDamageVersion(BattleMap.RescueId)!=damageVersion){rescueMessage="救援者休息被中断。";yield break;}

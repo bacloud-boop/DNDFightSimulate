@@ -22,8 +22,12 @@ public sealed partial class RescueCarrier
     public bool MovementReady=>Hp>0&&!Dead&&(!FeignDeath||HasMovementFreedom);
     public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;
     public Func<int> WardBonus;public int ArmorClass=>(FormArmorOverride?.Invoke()??(10+(int)Math.Floor((Dexterity-10)/2.0)))+(WardBonus==null?0:WardBonus());
+    public Func<bool> FormStatisticsReplaced;
+    public bool SpeciesTraitsAvailable=>FormStatisticsReplaced?.Invoke()!=true;
+    public int LongRestRounds=>SpeciesTraitsAvailable?Species.LongRestRounds:4800;
+    public Func<int,bool> FormDamageResistance;
     public Func<int,bool> ExtraResistance;public Action<int,int> DamageApplied;
-    public bool ResistsType(int type)=>(ExtraResistance!=null&&ExtraResistance(type))||Species.Resist(type)||FeignDeath&&type>=0&&type!=10;
+    public bool ResistsType(int type)=>(ExtraResistance!=null&&ExtraResistance(type))||SpeciesTraitsAvailable&&Species.Resist(type)||FormDamageResistance?.Invoke(type)==true||FeignDeath&&type>=0&&type!=10;
     public bool Conscious=>Hp>0&&!Dead&&!FeignDeath;
     public bool CanDepart=>Conscious&&!Load.Loaded;
     public bool NeedsDeathSave=>Hp==0&&!Dead&&!Stable;

@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
     {
         advantage|=Foresight(unit.Id);
         advantage|=ability==1&&unit.Dodging&&unit.EffectiveSpeed>0||ability==3&&BeaconHope(unit.Id);
-        disadvantage|=ability==1&&unit.Restrained||Undead(unit)!=null&&Undead(unit).ArmorIndex>0&&(ability==0||ability==1);
+        disadvantage|=ability==1&&unit.Restrained||CurrentBeastBody(unit.Id)==null&&Undead(unit)!=null&&Undead(unit).ArmorIndex>0&&(ability==0||ability==1);
         return RollSavingThrowDice(advantage,disadvantage);
     }
     IEnumerator RollSummonSave(SummonedUnit unit,int ability,int dc,Vector2Int center,SummonSave result,int? sourceId=null)

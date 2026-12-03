@@ -97,7 +97,7 @@ public sealed partial class TrainingGame
             SaveUndeadEquipmentReset(actor);follower.Items.AddRange(CollectUndeadItems(actor));
             if(!map.AnimateBody(unit,actor)){history.Insert(0,"操纵死尸落位失败，遗体未消耗。");return false;}
             if(permanent)undeadControl.RegisterPermanent(unit.Id,worldRounds);else undeadControl.Register(new[]{unit.Id},slot,worldRounds);undeadFollowers.Add(unit.Id,follower);ActorHitDice(unit.Id).Configure(hitCount,hitSides);nextSummonId++;
-            unit.ControllerAllows=()=>undeadControl.Controlled(unit.Id,worldRounds)||CommandMoving(unit.Id);unit.LethalGuard=(damage,types,critical)=>UndeadFortitude(follower,damage,types,critical);
+            unit.ControllerAllows=()=>undeadControl.Controlled(unit.Id,worldRounds)||CommandMoving(unit.Id);unit.LethalGuard=(damage,types,critical)=>CurrentBeastBody(unit.Id)==null&&UndeadFortitude(follower,damage,types,critical);
             unit.BaseArmorOverride=()=>Math.Max(rules.Armor,follower.ArmorIndex>0?ArmorDefinition.All[follower.ArmorIndex].ArmorClass(rules.Ability(1)):rules.Armor);
             AdoptUndeadEquipment(follower);ObserveGreaseMovement(unit.Id,new Vector2Int(-100,-100),new Vector2Int(unit.X,unit.Y),0,unit.Spaces,true);history.Insert(0,(permanent?"死亡一指：":"操纵死尸：")+unit.Name+"从原遗体位置起身。原角色保持死亡、原遗体已消耗，装备沿用原物件；尚未收到指令。");
         return true;
