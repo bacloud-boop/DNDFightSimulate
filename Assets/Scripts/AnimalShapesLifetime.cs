@@ -57,7 +57,8 @@ public sealed class AnimalShapesLifetime
         if(!registered)return false;
         var ids=new HashSet<int>();foreach(var change in changes)
         {
-            if(change==null||!change.Willing||!ids.Add(change.Actor)||!ReferenceEquals(identity(change.Actor),change.Identity)||!layers.ValidForm(change.Form))return false;
+            // A retained corpse keeps its form/link, but cannot join a later transformation until revived.
+            if(change==null||!change.Willing||!ids.Add(change.Actor)||!canReceive(change.Actor)||!ReferenceEquals(identity(change.Actor),change.Identity)||!layers.ValidForm(change.Form))return false;
             var target=session.Find(change.Actor,change.Identity,now);if(target==null||now<target.AppliedAt)return false;
         }
         return true;

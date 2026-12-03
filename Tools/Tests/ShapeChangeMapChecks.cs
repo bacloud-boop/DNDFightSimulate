@@ -214,6 +214,27 @@ class ShapeChangeMapChecks
         unit=new SummonedUnit(10,"native fortitude",10,10,30,2,1);unit.LethalGuard=(d,t,c)=>{guards++;return true;};unit.Damage(20,0);C(unit.Hp==1&&guards==1,"ordinary intrinsic lethal guard remains unchanged");
         Console.WriteLine("PASS: native replaced intrinsic defenses and lethal trait, beast resistance, separate spell wards and restoration");
     }
+    static void DeadLaterTargetChecks()
+    {
+        var map=Map(V(0,0),V(9,9));var combat=new CombatState();int profiles=0,events=0,validations=0,released=0;
+        var layers=new AnimalShapesLayers(form=>form=="Wolf"?2:form=="Camel"?1:-1);
+        var life=new AnimalShapesLifetime(layers,id=>combat,(id,now)=>layers.Candidate(id,combat,now),(a,b,c)=>released++,id=>id==0?!combat.PlayerDead:id==-1&&combat.Hp>0);
+        var source=new AnimalShapesSession();C(source.Begin(new[]{new AnimalShapesSession.Target(0,combat,"Wolf",11),new AnimalShapesSession.Target(-1,combat,"Wolf",11)},0)&&life.Register(source,0)!=null,"multi-target life fixture");
+        var offer=life.TakeOffer(-1,0,n=>11);combat.ChooseTemporaryHp(false,11,true);C(life.CompleteOffer(offer,new object(),0),"monster first HP completed before death");
+        long order=source.Find(0,combat,0).AppliedOrder,expires=source.Expires;combat.KillMonster();combat.Aftermath=true;
+        var changes=new[]{new AnimalShapesSession.Change(0,combat,"Camel",true),new AnimalShapesSession.Change(-1,combat,"Camel",true)};
+        map.MovementObserved=(a,b,c,d,e,f)=>events++;BattleMap.ShapeNotificationBatch notices;
+        C(!AnimalShapesTransaction.TryTransform(life,source,map,changes,new[]{S(0,0,0,3),S(-1,8,8,3)},1,(a,b)=>{validations++;return true;},combat.TryUseAftermathMagicAction,()=>profiles++,out notices),"dead member rejects whole later transformation");
+        C(combat.AftermathMagicActionAvailable&&validations==0&&profiles==0&&events==0&&notices==null&&map.PlayerSpaces==1&&map.MonsterSpaces==1,"dead-target rejection happens before profile/map/action commit and observers");
+        C(source.Find(0,combat,1).AppliedOrder==order&&source.Find(-1,combat,1).AppliedOrder==order&&source.Find(0,combat,1).Form=="Wolf"&&source.Find(-1,combat,1).Form=="Wolf"&&source.Expires==expires&&released==0,"death neither changes corpse form/link/clock nor consumes live member's pending transformation");
+        C(AnimalShapesTransaction.TryTransform(life,source,map,new[]{changes[0]},new[]{S(0,0,0,3)},1,(a,b)=>true,combat.TryUseAftermathMagicAction,()=>profiles++,out notices)&&notices.Dispatch()&&source.Find(-1,combat,1).Form=="Wolf"&&combat.Hp==0,"omitting dead target allows other linked living target to transform");
+        combat.EndRound(false);C(combat.Revive(false,1,false),"native monster revival");
+        C(AnimalShapesTransaction.TryTransform(life,source,map,new[]{changes[1]},new[]{S(-1,8,8,3)},2,(a,b)=>true,combat.TryUseAftermathMagicAction,()=>profiles++,out notices)&&notices.Dispatch(),"revived target can rejoin original source's later transformation");
+        C(source.Find(-1,combat,2).Form=="Camel"&&source.Expires==expires&&source.Find(-1,combat,2).InitialGrantOffered&&life.TakeOffer(-1,2,n=>17)==null&&combat.Hp==1&&combat.MonsterTemporaryHp==0,"revival/retransform does not renew duration, completed first HP or real HP");
+        combat.ApplyPlayerDamage(combat.PlayerHp);C(combat.PlayerHp==0&&!combat.PlayerDead&&life.CanTransform(source,new[]{changes[0]},2),"living downed target is distinguished from a dead target");
+        combat.KillPlayer();C(!life.CanTransform(source,new[]{changes[0]},2)&&source.Find(0,combat,2).Form=="Camel","dead player also retains body but cannot be retransformed");
+        Console.WriteLine("PASS: confirmed dead-target whole-batch rejection, no payment/mutation, live subset, native revival eligibility, unchanged first HP/clocks and downed-versus-dead distinction");
+    }
     static void Main()
     {
         var map=Map(V(0,0),V(2,0),2,2);var player=F(1,0,2);var monster=F(3,0,1);
@@ -241,7 +262,7 @@ class ShapeChangeMapChecks
         map=Map(V(0,0),V(9,9));C(map.TrySetRecoverySize(true,4),"large live recovery root");
         C(!map.CanDeployRescue(V(3,0),1,false)&&map.DeployRescue(V(5,0),1,false),"rescue placement respects live recovery even without archived corpses");
         C(!map.CanMoveRescue(V(3,0))&&map.RescuePosition.Value==V(5,0),"rescue path guards active live recovery roots");
-        SummonReplacedDefenses();SummonPhysicalOverrides();GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
+        DeadLaterTargetChecks();SummonReplacedDefenses();SummonPhysicalOverrides();GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
         Console.WriteLine("PASS: native paired transformation geometry, resource and observer atomicity, joint live/archive recovery, wild resize and rescue guards");
     }
 }
