@@ -21,7 +21,7 @@ public sealed partial class TrainingGame
     bool TryPrepareAnimalGeometry(IReadOnlyDictionary<int,BeastRecord> visible,
         AnimalShapesSession session,IReadOnlyList<AnimalShapesSession.Change> changes,
         IReadOnlyList<AnimalShapesSession.Target> initial,bool revertAll,
-        IReadOnlyDictionary<int,Vector2Int> anchors,out BattleMap.ShapeGroupPlan plan,out string error)
+        IReadOnlyDictionary<int,Vector2Int> anchors,out BattleMap.ShapeGroupPlan plan,out string error,bool restoring=false,int? releaseCargo=null)
     {
         plan=null;error="";var desired=new List<BattleMap.ShapePlacement>();var fixedAnchors=new HashSet<int>();
         if(anchors!=null)foreach(var anchor in anchors)
@@ -40,7 +40,7 @@ public sealed partial class TrainingGame
             int maximum=5;while(maximum>0&&(mask&(1<<maximum))==0)maximum--;
             desired.Add(new BattleMap.ShapePlacement(pair.Key,cell,current.BodySize,maximum,current,recovery,mask));
         }
-        if(!map.TryFindShapeGroup(desired,fixedAnchors,out plan))
+        if(!(restoring?map.TryFindShapeRestoration(desired,releaseCargo,out plan):map.TryFindShapeGroup(desired,fixedAnchors,out plan)))
         {error=map.ShapeLoadError!=""?map.ShapeLoadError:"所选形态没有整批合法落位，或无法为后续复原保留空间；未消耗动作。";return false;}
         return true;
     }

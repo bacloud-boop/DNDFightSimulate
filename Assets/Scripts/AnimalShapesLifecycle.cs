@@ -6,7 +6,7 @@ public sealed partial class TrainingGame
     AnimalShapesLifetime animalShapesLifetime;
     bool animalGrantRunning;
     bool AnimalInitialGrantAllowed(int actor)=>actor==0?!combat.PlayerDead:actor==-1?combat.Hp>0:actor==BattleMap.RescueId?!rescueCarrier.Dead:FindSummon(actor)?.Alive==true;
-    readonly Queue<AnimalShapesLifetime.Casting> endedAnimalShapeCasts=new Queue<AnimalShapesLifetime.Casting>();
+    readonly AnimalShapeEndQueue endedAnimalShapeCasts=new AnimalShapeEndQueue();
     AnimalShapesLifetime AnimalShapesLifetimeState=>animalShapesLifetime??(animalShapesLifetime=new AnimalShapesLifetime(
         AnimalShapeLayers,FriendsIdentity,(actor,now)=>CurrentTransformation(actor),
         (actor,identity,token)=>ClearOwnedTemporaryHp(token as TemporaryHpLease),AnimalInitialGrantAllowed));
@@ -18,8 +18,12 @@ public sealed partial class TrainingGame
     {
         if(animalShapesLifetime==null)return;
         foreach(var ended in animalShapesLifetime.Refresh(worldRounds))endedAnimalShapeCasts.Enqueue(ended);
-        if(page=="battle"&&map.Locked&&!animalGrantRunning&&!rolling&&!spellTargeting&&!temporaryHpPending&&draggingToken<0&&panel==""&&endedAnimalShapeCasts.Count==0&&animalShapesLifetime.PendingActors(worldRounds).Count>0)
+        if(page=="battle"&&map.Locked&&!animalRestoreRunning&&!animalGrantRunning&&!rolling&&!spellTargeting&&!temporaryHpPending&&draggingToken<0&&panel=="")
+        {
+            if(endedAnimalShapeCasts.Count>0){StartCoroutine(RestoreEndedAnimalShapes());return;}
+            if(animalShapesLifetime.PendingActors(worldRounds).Count>0)
             StartCoroutine(GrantPendingAnimalShapesTemporaryHp());
+        }
     }
 
     IEnumerator GrantPendingAnimalShapesTemporaryHp()
@@ -48,6 +52,6 @@ public sealed partial class TrainingGame
 
     void ResetAnimalShapesLifecycle()
     {
-        animalShapesLifetime?.Reset();endedAnimalShapeCasts.Clear();animalShapeLayers?.Clear();
+        animalShapesLifetime?.Reset();endedAnimalShapeCasts.Clear();animalShapeLayers?.Clear();animalRestoreError="";
     }
 }

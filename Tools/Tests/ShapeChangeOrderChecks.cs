@@ -10,10 +10,13 @@ public sealed partial class TrainingGame
     {
         public int Restores,RecoveryChanges,SpeedChanges;public bool Present=true,GeometryAllowed=true;public string ShapeLoadError="";
         public IReadOnlyList<BattleMap.ShapePlacement> Proposed;public ISet<int> Pinned;
+        public int? RescueCargoId,Released;public bool RescueCargoDragging;
         public bool RestoreForm(bool player){Restores++;return false;}public bool TrySetRecoverySize(bool p,int spaces){RecoveryChanges++;return true;}public void SetPlayerSpeed(int speed){SpeedChanges++;}
         public bool TryGetShapeBody(int actor,out Vector2Int cell,out int spaces){cell=Vector2Int.zero;spaces=1;return Present;}
         public bool TryFindShapeGroup(IReadOnlyList<BattleMap.ShapePlacement> desired,ISet<int> pinned,out BattleMap.ShapeGroupPlan plan)
         {Proposed=new List<BattleMap.ShapePlacement>(desired).AsReadOnly();Pinned=new HashSet<int>(pinned);plan=GeometryAllowed?new BattleMap.ShapeGroupPlan(Proposed,new List<BattleMap.ShapeProjection>().AsReadOnly()):null;return GeometryAllowed;}
+        public bool TryFindShapeRestoration(IReadOnlyList<BattleMap.ShapePlacement> desired,int? released,out BattleMap.ShapeGroupPlan plan)
+        {Released=released;return TryFindShapeGroup(desired,new HashSet<int>(),out plan);}
     }
     readonly MapHost map=new MapHost();
     readonly List<string> history=new List<string>();
@@ -92,6 +95,22 @@ public sealed partial class TrainingGame
     {
         var top=CurrentTransformation(0);
         C(top!=null&&top.Kind==kind&&top.Form==form,message);
+    }
+    public static void CheckAnimalRestoration()
+    {
+        var g=new TrainingGame();var source=g.Animal(0,"Wolf",0);g.worldRounds=AnimalShapesSession.Duration;g.combat.KillPlayer();
+        BattleMap.ShapeGroupPlan plan;int? release;string error;
+        C(g.TryPrepareEndedAnimalBodies(new[]{0},out plan,out release,out error)&&!release.HasValue&&plan.Placements[0].SizeIndex==2&&plan.Placements[0].RecoverySizeMask==1<<2&&g.combat.PlayerDead,"ended source restores actual original corpse body without living-target gate");
+        g=new TrainingGame();source=g.Animal(0,"Rat",0);g.Animal(0,"Wolf",100);g.worldRounds=14400;
+        C(g.TryPrepareEndedAnimalBodies(new[]{0},out plan,out release,out error)&&plan.Placements[0].SizeIndex==2&&plan.Placements[0].RecoverySizeMask==1<<2&&g.CurrentBeastBody(0).name=="Wolf","ending old source preserves still-active visible body and removes expired Tiny future");
+        g=new TrainingGame();source=g.Animal(BattleMap.RescueId,"Bear",0);g.worldRounds=14400;g.rescueCarrier.Scores[0]=3;g.map.RescueCargoId=0;
+        C(g.TryPrepareEndedAnimalBodies(new[]{BattleMap.RescueId},out plan,out release,out error)&&release==0&&g.map.Released==0&&plan.Placements.Count==2,"restored weak carrier includes unchanged heavy target in one mandatory release batch");
+        foreach(var body in plan.Placements)C(body.SizeIndex==2&&body.CarryProfile.TotalOunces==2400,"actual original bodies and weights are used instead of maximum former beast");
+        C(g.combat.MagicActionAvailable&&g.combat.BonusActionAvailable&&source.Expires==14400&&g.map.RescueCargoId==0,"restoration preparation consumes no resources and does not detach before map commit");
+        g.rescueCarrier.Scores[0]=20;
+        C(g.TryPrepareEndedAnimalBodies(new[]{BattleMap.RescueId},out plan,out release,out error)&&!release.HasValue&&plan.Placements.Count==1,"restored capable carrier keeps cargo without redundant target transformation");
+        C(!g.TryPrepareEndedAnimalBodies(new[]{0,0},out plan,out release,out error)&&!g.TryPrepareEndedAnimalBodies(new[]{999},out plan,out release,out error),"duplicate and identity-less recovery bodies rejected");
+        Console.WriteLine("PASS: production exact ended-body preparation, retained corpse shape, remaining source, weak-carrier joint release and unchanged capable carrying");
     }
     public static void CheckAnimalConfirmation()
     {
@@ -428,7 +447,7 @@ public sealed partial class TrainingGame
         Console.WriteLine("PASS: production cross-form selector, same-round ordering, CR priority, native resource atomicity, expiry/reversion, body visibility, first HP grant and actor isolation");
     }
 }
-class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckAnimalConfirmation();TrainingGame.CheckAnimalPreparation();TrainingGame.CheckAnimalCarryBuilders();TrainingGame.CheckRecoverySizeMasks();TrainingGame.CheckAnimalPhysicalPreviews();TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
+class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckAnimalRestoration();TrainingGame.CheckAnimalConfirmation();TrainingGame.CheckAnimalPreparation();TrainingGame.CheckAnimalCarryBuilders();TrainingGame.CheckRecoverySizeMasks();TrainingGame.CheckAnimalPhysicalPreviews();TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
 
 public sealed partial class BattleMap {public const int RescueId=7;}
 

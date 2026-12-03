@@ -301,6 +301,23 @@ class ShapeChangeMapChecks
         C(!map.TransformGroup(new[]{new BattleMap.ShapePlacement(0,V(0,0),2,2,recovery,recovery)},()=>{paid++;return true;})&&paid==0,"recovery aggregate cannot masquerade as an actual current body");
         Console.WriteLine("PASS: recovery carrying alternatives, weak/unknown future cases, exact scaled body versus gear, immutable mass snapshots and carrier-only forced-drop reservation");
     }
+    static void EndedBodyQueueChecks()
+    {
+        var combat=new CombatState();var layers=new AnimalShapesLayers(form=>1);
+        var life=new AnimalShapesLifetime(layers,id=>combat,(id,now)=>layers.Candidate(id,combat,now),(a,b,c)=>{},id=>true);
+        var first=new AnimalShapesSession();C(first.Begin(new[]{new AnimalShapesSession.Target(0,combat,"Wolf",11),new AnimalShapesSession.Target(-1,combat,"Wolf",11)},0),"multi-target source ready");
+        var cast=life.Register(first,0);C(cast!=null,"source registration");var queue=new AnimalShapeEndQueue();
+        foreach(var ended in life.Refresh(14400))queue.Enqueue(ended);queue.Enqueue(cast);
+        var snapshot=queue.Pending();C(queue.Count==1&&snapshot.Count==2,"one expired source schedules two bodies once despite duplicate enqueue");
+        queue.Complete(0,new object());C(queue.Pending().Count==2,"replacement actor identity cannot acknowledge old body's restoration");
+        queue.Complete(0,combat);C(queue.Count==1&&queue.Pending().Count==1&&queue.Pending()[0].Actor==-1&&snapshot.Count==2,"blocked second target retains source while completed first target is not replayed and prior snapshots stay immutable");
+        var later=new AnimalShapesSession();C(later.Begin(new[]{new AnimalShapesSession.Target(0,combat,"Wolf",11)},2)&&life.Register(later,2)!=null,"another independently expiring source");
+        foreach(var ended in life.Refresh(14402))queue.Enqueue(ended);
+        C(queue.Count==2&&queue.Pending().Count==2,"new source arrival retains independently unfinished earlier body");queue.Complete(0,combat);queue.Complete(-1,combat);
+        C(queue.Count==0&&queue.Pending().Count==0,"completed actor bodies retire every matching waiting source");
+        queue.Enqueue(cast);long revision=queue.Revision;queue.Clear();C(queue.Count==0&&queue.Revision!=revision,"reset invalidates suspended restoration coroutine generation");
+        Console.WriteLine("PASS: native expiry queue, identity isolation, immutable pending snapshots, per-target completion, partial retry, independent new source and reset revision");
+    }
     static void ConditionalHeldRecoveryChecks()
     {
         var map=Map(V(3,2),V(9,9));C(map.DeployRescue(V(3,3),3,false)&&map.AttachRescueCorpse(true,false),"huge carrier shoulder setup");
@@ -390,7 +407,7 @@ class ShapeChangeMapChecks
         map=Map(V(0,0),V(9,9));C(map.TrySetRecoverySize(true,4),"large live recovery root");
         C(!map.CanDeployRescue(V(3,0),1,false)&&map.DeployRescue(V(5,0),1,false),"rescue placement respects live recovery even without archived corpses");
         C(!map.CanMoveRescue(V(3,0))&&map.RescuePosition.Value==V(5,0),"rescue path guards active live recovery roots");
-        ConditionalHeldRecoveryChecks();PlacementSearchChecks();RecoveryCarryingAlternatives();RecoverySizeAlternatives();DeadLaterTargetChecks();SummonReplacedDefenses();SummonPhysicalOverrides();GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
+        EndedBodyQueueChecks();ConditionalHeldRecoveryChecks();PlacementSearchChecks();RecoveryCarryingAlternatives();RecoverySizeAlternatives();DeadLaterTargetChecks();SummonReplacedDefenses();SummonPhysicalOverrides();GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
         Console.WriteLine("PASS: native paired transformation geometry, resource and observer atomicity, joint live/archive recovery, wild resize and rescue guards");
     }
 }
