@@ -22,6 +22,7 @@ public sealed partial class BattleMap
         public ShapeCarryProfile RecoveryCarryProfile{get;}
         public int RecoverySpaces=>CreatureProfile.SpacesForSize(RecoverySizeIndex);
         public int Spaces=>CreatureProfile.SpacesForSize(SizeIndex);
+        public bool Valid=>SizeIndex>=0&&SizeIndex<=5&&RecoverySizeIndex>=0&&RecoverySizeIndex<=5&&CarryProfile?.IsRecoverySet!=true&&RecoverySizeMask>0&&(RecoverySizeMask&~63)==0&&(RecoverySizeMask&(1<<RecoverySizeIndex))!=0&&(RecoverySizeMask>>(RecoverySizeIndex+1))==0;
         public ShapePlacement(int actor,Vector2Int anchor,int sizeIndex,int recoverySizeIndex,ShapeCarryProfile carryProfile=null,ShapeCarryProfile recoveryCarryProfile=null,int recoverySizeMask=0)
         {Actor=actor;Anchor=anchor;SizeIndex=sizeIndex;RecoverySizeIndex=recoverySizeIndex;RecoverySizeMask=recoverySizeMask==0?1<<recoverySizeIndex:recoverySizeMask;CarryProfile=carryProfile;RecoveryCarryProfile=recoveryCarryProfile;}
     }
@@ -54,7 +55,7 @@ public sealed partial class BattleMap
     public bool TransformGroup(IReadOnlyList<ShapePlacement> placements,Func<bool> spendAction,Action installForms=null)
         =>EvaluateShapeGroup(placements,spendAction,installForms,true);
 
-    bool EvaluateShapeGroup(IReadOnlyList<ShapePlacement> placements,Func<bool> spendAction,Action installForms,bool commit,Action<ShapeNotificationBatch> defer=null)
+    bool EvaluateShapeGroup(IReadOnlyList<ShapePlacement> placements,Func<bool> spendAction,Action installForms,bool commit,Action<ShapeNotificationBatch> defer=null,Action<IReadOnlyList<ShapeProjection>> capture=null)
     {
         ShapeLoadError="";
         if(shapeNotificationPending || !Locked || HasContainedCreature || placements==null || placements.Count==0 || commit&&spendAction==null)return false;
@@ -63,8 +64,7 @@ public sealed partial class BattleMap
         ShapePlacement playerChange=null;
         foreach(var placement in placements)
         {
-            if(placement==null || placement.CarryProfile?.IsRecoverySet==true || placement.SizeIndex<0 || placement.SizeIndex>5 || placement.RecoverySizeIndex<0 ||
-                placement.RecoverySizeIndex>5 || placement.RecoverySizeMask<=0 || (placement.RecoverySizeMask&~63)!=0 || (placement.RecoverySizeMask&(1<<placement.RecoverySizeIndex))==0 || (placement.RecoverySizeMask>>(placement.RecoverySizeIndex+1))!=0 || !ids.Add(placement.Actor) || !OnScene(placement.Actor))return false;
+            if(placement==null || !placement.Valid || !ids.Add(placement.Actor) || !OnScene(placement.Actor))return false;
             Vector2Int cell;int spaces;
             if(!ShapeBody(placement.Actor,out cell,out spaces))return false;
             if(!(placement.Actor==0&&Riding) && !Overlap(placement.Anchor,placement.Spaces,cell,spaces))return false;
@@ -98,7 +98,7 @@ public sealed partial class BattleMap
         var oldMasks=new Dictionary<int,int>(recoverySizeMasks);
         var oldProfiles=new Dictionary<int,object>(shapeRecoveryProfiles);
         var oldCargo=RescueCargoId;bool oldDrag=RescueCargoDragging;var oldOffset=rescueCargoOffset;
-        Vector2Int oldCargoCell=Vector2Int.zero;int cargoSpaces;
+        Vector2Int oldCargoCell=Vector2Int.zero;int cargoSpaces=0;
         if(oldCargo.HasValue&&!CargoBody(oldCargo.Value,out oldCargoCell,out cargoSpaces))return false;
         bool keep=false;
         try
@@ -136,7 +136,12 @@ public sealed partial class BattleMap
             if(RescueCargoId.HasValue && RescuePosition.HasValue)
             {
                 var anchor=RescuePosition.Value;
-                if(RescueCargoDragging)anchor=new Vector2Int(anchor.x+rescueCargoOffset.x,anchor.y+rescueCargoOffset.y);
+                if(RescueCargoDragging)
+                {
+                    ShapePlacement cargoPlacement=null;foreach(var placement in placements)if(placement.Actor==RescueCargoId.Value){cargoPlacement=placement;break;}
+                    if(cargoPlacement==null)anchor=new Vector2Int(anchor.x+rescueCargoOffset.x,anchor.y+rescueCargoOffset.y);
+                    else {anchor=cargoPlacement.Anchor;rescueCargoOffset=new Vector2Int(anchor.x-RescuePosition.Value.x,anchor.y-RescuePosition.Value.y);}
+                }
                 SetCargoBody(RescueCargoId.Value,anchor);
                 if(RescueCargoDragging)
                 {
@@ -156,6 +161,7 @@ public sealed partial class BattleMap
             }
             if(OccupiedSpaces(true)>0&&!Inside(Player,PlayerSpaces) || !SummonFootprintClear(Player,OccupiedSpaces(true),riderMountId) ||
                 !RecoverySafe(Player,Monster))return false;
+            if(capture!=null)capture(CaptureShapeProjections(placements,oldPlayer,oldPlayerSpaces,oldMount,oldCargo,oldCargoCell,cargoSpaces));
             if(!commit)return true;
             if(!spendAction())return false;
             installForms?.Invoke();

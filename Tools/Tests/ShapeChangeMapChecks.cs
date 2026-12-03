@@ -301,6 +301,40 @@ class ShapeChangeMapChecks
         C(!map.TransformGroup(new[]{new BattleMap.ShapePlacement(0,V(0,0),2,2,recovery,recovery)},()=>{paid++;return true;})&&paid==0,"recovery aggregate cannot masquerade as an actual current body");
         Console.WriteLine("PASS: recovery carrying alternatives, weak/unknown future cases, exact scaled body versus gear, immutable mass snapshots and carrier-only forced-drop reservation");
     }
+    static void PlacementSearchChecks()
+    {
+        var map=Map(V(0,0),V(2,0),2,2);int events=0;
+        map.MovementObserved=(a,b,c,d,e,f)=>events++;
+        var desired=new System.Collections.Generic.List<BattleMap.ShapePlacement>{S(0,1,0,3),S(-1,3,0,2)};
+        var fixedAnchors=new System.Collections.Generic.HashSet<int>{0,-1};BattleMap.ShapeGroupPlan plan;
+        C(!map.CanTransformGroup(new[]{desired[0]}),"individual growth blocked by current other body");
+        C(map.TryFindShapeGroup(desired,fixedAnchors,out plan)&&plan.Placements[0].Anchor==V(1,0)&&plan.Placements[1].Anchor==V(3,0),"joint search preserves fixed overlapping-old-footprint anchors and evaluates final bodies together");
+        C(map.TryFindShapeGroup(desired,new System.Collections.Generic.HashSet<int>{0},out plan)&&plan.Placements[1].Anchor==V(3,0),"search backtracks around selected final bodies and finds an unpinned shrink landing in its old footprint");
+        desired.Clear();fixedAnchors.Clear();
+        C(plan.Placements.Count==2&&plan.Projections.Count==2&&map.Player==V(0,0)&&map.Monster==V(2,0)&&map.MonsterSpaces==2&&events==0&&!map.HasShapeRecoveryProfile(0),"search snapshots mutable inputs and leaves positions, roots and observers untouched");
+        C(!map.TryFindShapeGroup(plan.Placements,new System.Collections.Generic.HashSet<int>{99},out var invalid)&&invalid==null&&!map.TryFindShapeGroup(new[]{plan.Placements[0],plan.Placements[0]},out invalid),"unknown fixed IDs and duplicate selected actors fail without mutation");
+        C(!map.TryFindShapeGroup(new[]{S(0,9,9,3)},new System.Collections.Generic.HashSet<int>{0},out invalid)&&events==0,"fixed illegal anchor is not silently moved");
+        C(map.TransformGroup(plan.Placements,()=>true)&&events==2&&map.Player==V(1,0)&&map.Monster==V(3,0),"planned inputs commit exactly the previewed final layout");
+
+        map=Map(V(0,0),V(9,9));var mount=new SummonedUnit(5,"mount",10,10,30,3,1);
+        C(map.AddSummon(mount,V(1,0))&&map.MountSummon(5),"projection mount setup");map.CreatureSizeIndex=id=>id==0?1:3;
+        C(map.TryFindShapeGroup(new[]{S(5,1,0,1,3)},out plan)&&plan.Placements.Count==1&&plan.Projections.Count==2&&map.Riding&&mount.Size==3,"preview includes automatically dismounted rider without turning it into a selected placement");
+        BattleMap.ShapeProjection rider=null;foreach(var projection in plan.Projections)if(projection.Actor==0)rider=projection;
+        C(rider!=null&&rider.OccupiedSpaces==1&&rider.Anchor!=V(1,0),"forced dismount displays actual separate rider footprint");
+        C(map.TransformGroup(plan.Placements,()=>true)&&!map.Riding&&map.Player==rider.Anchor,"committable plan reproduces automatic projection");
+
+        map=Map(V(8,8),V(3,3));C(map.DeployRescue(V(3,4),1,false)&&map.AttachRescueCorpse(false,true),"selected dragged target setup");
+        var carry=new ShapeCarryProfile(20,2,new BodyWeight(20));map.ShapeCurrentCarryProfile=id=>carry;
+        var dragged=new BattleMap.ShapePlacement(-1,V(2,2),3,2,carry,carry);
+        C(map.TryFindShapeGroup(new[]{dragged},new System.Collections.Generic.HashSet<int>{-1},out plan)&&plan.Projections[0].Anchor==V(2,2)&&map.Monster==V(3,3),"selected dragged target uses its chosen overlapping anchor and previews without changing drag offset");
+        C(map.TransformGroup(plan.Placements,()=>true)&&map.Monster==V(2,2)&&map.MoveRescue(V(4,4),cost=>true)&&map.Monster==V(3,2),"drag commit retains chosen offset during subsequent carrier movement");
+
+        map=Map(V(8,8),V(3,3));C(map.DeployRescue(V(3,4),1,false)&&map.AttachRescueCorpse(false,false),"shoulder projection setup");map.ShapeCurrentCarryProfile=id=>carry;
+        var held=new BattleMap.ShapePlacement(-1,V(3,4),3,2,carry,carry);
+        C(!map.TryFindShapeGroup(new[]{held},new System.Collections.Generic.HashSet<int>{-1},out invalid),"cannot pin an automatically carried body to ground");
+        C(map.TryFindShapeGroup(new[]{held},out plan)&&plan.Projections[0].BodySpaces==2&&plan.Projections[0].OccupiedSpaces==0&&plan.Projections[0].Anchor==map.RescuePosition.Value,"shoulder body projects its physical size with zero independent ground occupancy");
+        Console.WriteLine("PASS: joint placement search, fixed anchors, immutable read-only previews, free rejection, automatic dismount projections and selected dragging offsets");
+    }
     static void Main()
     {
         var map=Map(V(0,0),V(2,0),2,2);var player=F(1,0,2);var monster=F(3,0,1);
@@ -328,7 +362,7 @@ class ShapeChangeMapChecks
         map=Map(V(0,0),V(9,9));C(map.TrySetRecoverySize(true,4),"large live recovery root");
         C(!map.CanDeployRescue(V(3,0),1,false)&&map.DeployRescue(V(5,0),1,false),"rescue placement respects live recovery even without archived corpses");
         C(!map.CanMoveRescue(V(3,0))&&map.RescuePosition.Value==V(5,0),"rescue path guards active live recovery roots");
-        RecoveryCarryingAlternatives();RecoverySizeAlternatives();DeadLaterTargetChecks();SummonReplacedDefenses();SummonPhysicalOverrides();GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
+        PlacementSearchChecks();RecoveryCarryingAlternatives();RecoverySizeAlternatives();DeadLaterTargetChecks();SummonReplacedDefenses();SummonPhysicalOverrides();GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
         Console.WriteLine("PASS: native paired transformation geometry, resource and observer atomicity, joint live/archive recovery, wild resize and rescue guards");
     }
 }
