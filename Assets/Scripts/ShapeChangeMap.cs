@@ -56,10 +56,19 @@ public sealed partial class BattleMap
     public bool TransformGroup(IReadOnlyList<ShapePlacement> placements,Func<bool> spendAction,Action installForms=null)
         =>EvaluateShapeGroup(placements,spendAction,installForms,true);
 
-    bool EvaluateShapeGroup(IReadOnlyList<ShapePlacement> placements,Func<bool> spendAction,Action installForms,bool commit,Action<ShapeNotificationBatch> defer=null,Action<IReadOnlyList<ShapeProjection>> capture=null)
+    // Mandatory expiry/reversion has no action payment. Any forced release is committed atomically with all bodies.
+    public bool RestoreShapeGroupDeferred(IReadOnlyList<ShapePlacement> placements,int? releaseCargo,Action installForms,out ShapeNotificationBatch notifications)
+    {
+        ShapeNotificationBatch result=null;
+        bool success=EvaluateShapeGroup(placements,()=>true,installForms,true,batch=>result=batch,restoring:true,releaseCargo:releaseCargo);
+        notifications=result;return success;
+    }
+
+    bool EvaluateShapeGroup(IReadOnlyList<ShapePlacement> placements,Func<bool> spendAction,Action installForms,bool commit,Action<ShapeNotificationBatch> defer=null,Action<IReadOnlyList<ShapeProjection>> capture=null,bool restoring=false,int? releaseCargo=null)
     {
         ShapeLoadError="";
         if(shapeNotificationPending || !Locked || HasContainedCreature || placements==null || placements.Count==0 || commit&&spendAction==null)return false;
+        if(releaseCargo.HasValue&&(!restoring||RescueCargoId!=releaseCargo||!RescuePosition.HasValue))return false;
         var snapshots=new List<ShapeMapSnapshot>();
         var ids=new HashSet<int>();
         ShapePlacement playerChange=null;
@@ -68,7 +77,7 @@ public sealed partial class BattleMap
             if(placement==null || !placement.Valid || !ids.Add(placement.Actor) || !OnScene(placement.Actor))return false;
             Vector2Int cell;int spaces;
             if(!ShapeBody(placement.Actor,out cell,out spaces))return false;
-            if(!(placement.Actor==0&&Riding) && !Overlap(placement.Anchor,placement.Spaces,cell,spaces))return false;
+            if(!(placement.Actor==0&&Riding) && placement.Actor!=releaseCargo && !Overlap(placement.Anchor,placement.Spaces,cell,spaces))return false;
             var snapshot=new ShapeMapSnapshot{Actor=placement.Actor,Cell=cell,Spaces=spaces};
             if(placement.Actor==0)playerChange=placement;
             else if(placement.Actor!=-1 && placement.Actor!=RescueId)
@@ -79,9 +88,10 @@ public sealed partial class BattleMap
             }
             snapshots.Add(snapshot);
         }
+        if(releaseCargo.HasValue&&!ids.Contains(releaseCargo.Value))return false;
 
         ShapeCarryProfile carriedProfile=null;
-        if(RescueCargoId.HasValue&&(ids.Contains(RescueId)||ids.Contains(RescueCargoId.Value)))
+        if(!releaseCargo.HasValue&&RescueCargoId.HasValue&&(ids.Contains(RescueId)||ids.Contains(RescueCargoId.Value)))
         {
             ShapeCarryProfile carrier=null;
             foreach(var placement in placements){if(placement.Actor==RescueId)carrier=placement.CarryProfile;if(placement.Actor==RescueCargoId.Value)carriedProfile=placement.CarryProfile;}
@@ -104,6 +114,7 @@ public sealed partial class BattleMap
         bool keep=false;
         try
         {
+            if(releaseCargo.HasValue){RescueCargoId=null;RescueCargoDragging=false;}
             for(int i=0;i<placements.Count;i++)
             {
                 var placement=placements[i];var snapshot=snapshots[i];
@@ -185,6 +196,7 @@ public sealed partial class BattleMap
             }
         }
 
+        if(releaseCargo.HasValue)ShapeCargoReleased?.Invoke(releaseCargo.Value);
         if(oldCargo.HasValue&&RescueCargoId==oldCargo&&carriedProfile!=null)ShapeCargoWeightCommitted?.Invoke(oldCargo.Value,carriedProfile.TotalOunces.Value);
         var events=new List<Action>();
         foreach(var snapshot in snapshots)

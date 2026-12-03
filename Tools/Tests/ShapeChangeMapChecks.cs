@@ -317,6 +317,16 @@ class ShapeChangeMapChecks
         var tooWeak=new ShapeCarryProfile(1,4,new BodyWeight(500));var impossible=ShapeCarryProfile.ForRecovery(new[]{strong,tooWeak,weak});int paid=0;
         C(!map.TransformGroup(new[]{new BattleMap.ShapePlacement(BattleMap.RescueId,V(3,3),4,4,strong,impossible,(1<<2)|(1<<4))},()=>{paid++;return true;})&&paid==0&&ReferenceEquals(map.ShapeRecoveryCarryProfile(BattleMap.RescueId),future),"a genuinely weak Huge future still needs a ground target beside its full footprint and rejects whole batch free");
         C(map.CanTransformGroup(new[]{shape})&&ReferenceEquals(map.CarriedActorNeedsGroundOnRestore,oldGround),"failed exhaustive check does not leak temporary carrying predicate or hypothetical root");
+        var actual=new[]{new BattleMap.ShapePlacement(BattleMap.RescueId,V(3,3),2,2,weak,weak),new BattleMap.ShapePlacement(0,V(3,3),2,2,target,target)};
+        BattleMap.ShapeGroupPlan restored;
+        C(!map.TryFindShapeGroup(actual,out restored)&&map.IsCarried(true),"voluntary weak form still requires player to put cargo down first");
+        C(map.TryFindShapeRestoration(actual,0,out restored)&&restored.Projections.Count==2&&map.RescueSpaces==3&&map.IsCarried(true)&&events==0,"mandatory exact-body search reserves separate landing in vacated carrier footprint without mutating current bodies");
+        C(!map.RestoreShapeGroupDeferred(new[]{actual[0]},0,()=>{},out var notices)&&notices==null&&map.IsCarried(true),"forced release must include the released body in the atomic batch");
+        C(!map.RestoreShapeGroupDeferred(new[]{actual[0],new BattleMap.ShapePlacement(0,V(9,9),2,2,target,target)},0,()=>{throw new Exception("invalid restoration cannot install source");},out notices)&&notices==null&&map.IsCarried(true)&&map.RescueSpaces==3&&map.Player==V(3,3)&&ReferenceEquals(map.ShapeRecoveryCarryProfile(BattleMap.RescueId),future)&&events==0,"invalid forced landing rolls back detached relationship, exact bodies and original recovery profiles before source installation");
+        var combat=new CombatState();bool installed=false;int released=0;map.ShapeCargoReleased=id=>{C(installed&&id==0&&!map.RescueCargoId.HasValue,"source/body committed before forced-release callback");released++;};
+        map.MovementObserved=(a,b,c,d,e,f)=>{C(installed&&released==1&&f,"source and load committed before deferred restoration observers");events++;};
+        C(map.RestoreShapeGroupDeferred(restored.Placements,0,()=>{installed=true;map.ShapeCurrentCarryProfile=id=>id==BattleMap.RescueId?weak:target;},out notices)&&notices!=null&&map.RescueSpaces==1&&!map.IsCarried(true)&&released==1&&events==0&&combat.MagicActionAvailable&&combat.BonusActionAvailable,"mandatory expiry applies exact weak body and releases cargo with no action payment, without borrowing maximum hypothetical footprint");
+        C(!BattleMap.Overlap(map.Player,1,map.RescuePosition.Value,1)&&notices.Dispatch()&&events==2&&!notices.Dispatch(),"exact mandatory body restoration has legal separate bodies and once-only deferred observations");
         Console.WriteLine("PASS: correlated held-cargo recovery, mutually exclusive strong/weak footprints, vacated shrink space, genuine full-map failure and complete preview rollback");
     }
     static void PlacementSearchChecks()
