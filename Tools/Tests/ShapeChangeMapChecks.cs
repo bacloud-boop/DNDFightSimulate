@@ -269,6 +269,38 @@ class ShapeChangeMapChecks
         C(!map.TransformGroup(new[]{new BattleMap.ShapePlacement(5,V(3,3),4,3,null,null,1<<4)},()=>{payments++;return true;})&&payments==1,"future size cannot exceed reserved recovery maximum");
         Console.WriteLine("PASS: mounted recovery alternative sizes, exact intermediate dismount case, full-map non-overreservation, free rejection, mask rollback and owned carrying-profile preservation");
     }
+    static void RecoveryCarryingAlternatives()
+    {
+        var strong=new ShapeCarryProfile(20,2,new BodyWeight(150));var weak=new ShapeCarryProfile(3,2,new BodyWeight(150));var cargo=new ShapeCarryProfile(10,2,new BodyWeight(100));
+        var inputs=new System.Collections.Generic.List<ShapeCarryProfile>{strong,weak};var recovery=ShapeCarryProfile.ForRecovery(inputs);inputs.Clear();
+        C(recovery.IsRecoverySet&&!recovery.CanHold(cargo,false)&&strong.CanHold(cargo,false),"future weaker carrier is not lost behind a strong representative or mutated caller list");
+        var uncertain=ShapeCarryProfile.ForRecovery(new[]{cargo,new ShapeCarryProfile(10,2,new BodyWeight(null))});
+        C(!strong.CanHold(uncertain,false)&&!uncertain.TotalOunces.HasValue,"unknown future payload remains unknown and requires ground recovery");
+        var withGear=new ShapeCarryProfile(10,2,new BodyWeight(150,60));var both=ShapeCarryProfile.ForRecovery(new[]{withGear,strong});
+        C(!both.CanHold(cargo,false)&&both.CanHold(cargo,true),"each future carrier accounts for own gear and distinct shoulder/drag limits");
+        C(!ShapeCarryProfile.ForRecovery(new[]{recovery,strong}).CanHold(cargo,false),"nested sets flatten without dropping weaker possibilities");
+        var weight=new BodyWeight(1,2);weight.SetArmorWeight(3);weight.SetWeaponWeight(4);weight.SetStoredGear(8);weight.TemporaryBodyPounds=()=>9;
+        var current=weight.Copy();var stored=weight.CopyStored();var appearance=weight.CopyWithBody(17);
+        C(current.BodyPounds==9&&stored.BodyPounds==1&&appearance.BodyPounds==17&&current.GearOunces==92&&stored.GearOunces==92&&appearance.GearOunces==92&&weight.BodyPounds==9,"original/current/projected body snapshots preserve exact gear and do not mutate temporary appearance");
+        var profiles=new System.Collections.Generic.List<ShapeCarryProfile>();
+        C(ShapeCarryProfile.AppendSizeVariants(profiles,10,1,stored,-1)&&profiles.Count==2&&profiles[0].TotalOunces==108&&profiles[1].TotalOunces==94&&profiles[1].CapacitySize==0,"shrink keeps equipment weight and computes two-ounce body without rounding up to a pound");
+        C(!ShapeCarryProfile.AppendSizeVariants(profiles,10,0,stored,-1)&&profiles.Count==2,"invalid size variants append nothing");
+        var map=Map(V(3,3),V(9,9));C(map.DeployRescue(V(3,4),1,false)&&map.AttachRescueCorpse(true,false),"untransformed target carried by transformed rescuer");
+        var carrierNow=strong;map.ShapeCurrentCarryProfile=id=>id==BattleMap.RescueId?carrierNow:cargo;
+        map.CarriedActorNeedsGroundOnRestore=id=>
+        {
+            bool targetChanges=map.HasShapeRecoveryProfile(id),carrierChanges=map.HasShapeRecoveryProfile(BattleMap.RescueId);
+            return (targetChanges||carrierChanges)&&!(carrierChanges?map.ShapeRecoveryCarryProfile(BattleMap.RescueId):map.ShapeCurrentCarryProfile(BattleMap.RescueId)).CanHold(targetChanges?map.ShapeRecoveryCarryProfile(id):map.ShapeCurrentCarryProfile(id),map.RescueCargoDragging);
+        };
+        C(map.TransformGroup(new[]{new BattleMap.ShapePlacement(BattleMap.RescueId,V(3,4),2,2,strong,recovery)},()=>true),"carrier-only recovery alternatives installed");
+        int idNext=100;for(int y=0;y<10;y++)for(int x=0;x<10;x++){if(x==3&&(y==3||y==4)||x==9&&y==9)continue;C(map.AddSummon(new SummonedUnit(idNext++,"fill",1,10,0,2,1),V(x,y)),"fill except carrier and forced drop cell");}
+        C(!map.HasShapeRecoveryProfile(0)&&!map.CanAddSummon(new SummonedUnit(idNext,"block landing",1,10,0,2,1),V(3,3)),"untransformed carried target also reserves a landing for future weaker carrier");
+        int released=0;map.ShapeCargoReleased=id=>released++;
+        C(map.RestoreCarriedRecoveryBody(0,()=>carrierNow=weak)&&map.RescueCargoId==null&&map.Player==V(3,3)&&released==1,"carrier-only mandatory expiry uses current target footprint and drops without requiring target's own shape root");
+        map=Map(V(0,0),V(9,9));int paid=0;
+        C(!map.TransformGroup(new[]{new BattleMap.ShapePlacement(0,V(0,0),2,2,recovery,recovery)},()=>{paid++;return true;})&&paid==0,"recovery aggregate cannot masquerade as an actual current body");
+        Console.WriteLine("PASS: recovery carrying alternatives, weak/unknown future cases, exact scaled body versus gear, immutable mass snapshots and carrier-only forced-drop reservation");
+    }
     static void Main()
     {
         var map=Map(V(0,0),V(2,0),2,2);var player=F(1,0,2);var monster=F(3,0,1);
@@ -296,7 +328,7 @@ class ShapeChangeMapChecks
         map=Map(V(0,0),V(9,9));C(map.TrySetRecoverySize(true,4),"large live recovery root");
         C(!map.CanDeployRescue(V(3,0),1,false)&&map.DeployRescue(V(5,0),1,false),"rescue placement respects live recovery even without archived corpses");
         C(!map.CanMoveRescue(V(3,0))&&map.RescuePosition.Value==V(5,0),"rescue path guards active live recovery roots");
-        RecoverySizeAlternatives();DeadLaterTargetChecks();SummonReplacedDefenses();SummonPhysicalOverrides();GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
+        RecoveryCarryingAlternatives();RecoverySizeAlternatives();DeadLaterTargetChecks();SummonReplacedDefenses();SummonPhysicalOverrides();GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
         Console.WriteLine("PASS: native paired transformation geometry, resource and observer atomicity, joint live/archive recovery, wild resize and rescue guards");
     }
 }

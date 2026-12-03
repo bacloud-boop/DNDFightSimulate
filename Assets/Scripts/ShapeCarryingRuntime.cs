@@ -8,8 +8,9 @@ public sealed partial class TrainingGame
         map.ShapeCurrentCarryProfile=CurrentShapeCarryProfile;
         map.CarriedActorNeedsGroundOnRestore=actor=>
         {
-            if(!map.HasShapeRecoveryProfile(actor))return false;
-            var target=map.ShapeRecoveryCarryProfile(actor);
+            bool targetChanges=map.HasShapeRecoveryProfile(actor),carrierChanges=map.HasShapeRecoveryProfile(BattleMap.RescueId);
+            if(!targetChanges&&!carrierChanges)return false;
+            var target=targetChanges?map.ShapeRecoveryCarryProfile(actor):CurrentShapeCarryProfile(actor);
             var carrier=map.HasShapeRecoveryProfile(BattleMap.RescueId)?map.ShapeRecoveryCarryProfile(BattleMap.RescueId):CurrentShapeCarryProfile(BattleMap.RescueId);
             return carrier==null||!carrier.CanHold(target,map.RescueCargoDragging);
         };
@@ -33,7 +34,7 @@ public sealed partial class TrainingGame
             strength=TransformationAbility(actor,0);size=BeastSizeIndex(beast);
         }
         else if(actor==BattleMap.RescueId)
-            return new ShapeCarryProfile(rescueCarrier.Strength,rescueCarrier.CarryingSize,rescueCarrier.Weight);
+            return new ShapeCarryProfile(rescueCarrier.Strength,rescueCarrier.CarryingSize,rescueCarrier.Weight,bodySize:rescueCarrier.Size);
         else if(actor==0||actor==-1)
         {
             weight=actor==0?playerWeight.Weight:monsterWeight.Weight;
@@ -46,6 +47,6 @@ public sealed partial class TrainingGame
             if(layer!=null)size=SizeChangeEffect.ChangedSize(size,sizeChange.Delta);
             if(mass.HasValue)mass=sizeChange.Delta>0?mass.Value*8:Math.Max(1,mass.Value/8);
         }
-        return new ShapeCarryProfile(strength,size,weight,mass);
+        return new ShapeCarryProfile(strength,size,weight,mass,bodySize:(actor==0||actor==-1)?EffectiveCreatureSize(actor==0):BeastSizeIndex(FindBeast(layer.Form)));
     }
 }

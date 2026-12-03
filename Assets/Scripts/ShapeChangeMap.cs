@@ -2,23 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class ShapeCarryProfile
-{
-    readonly BodyWeight weight;
-    public int Strength{get;}public int CapacitySize{get;}
-    public BodyWeight Weight=>weight.Copy();
-    public long? TotalOunces{get;}
-    public ShapeCarryProfile(int strength,int capacitySize,BodyWeight body,long? bodyOunces=null)
-    {
-        if(strength<1||strength>30||capacitySize<0||capacitySize>5||body==null)throw new ArgumentException("Invalid shape carrying profile");
-        Strength=strength;CapacitySize=capacitySize;weight=body.Copy();if(bodyOunces.HasValue&&bodyOunces.Value<1)throw new ArgumentOutOfRangeException(nameof(bodyOunces));TotalOunces=body.Known?(long?)checked((bodyOunces??(long)body.BodyPounds.Value*16)+body.GearOunces):null;
-    }
-    public bool CanHold(ShapeCarryProfile target,bool dragging)=>target!=null&&target.TotalOunces.HasValue&&
-        CarryingRules.CanCarryOunces(Strength,CapacitySize,weight.GearOunces,0)&&
-        (dragging?CarryingRules.CanDragOunces(Strength,CapacitySize,target.TotalOunces.Value):
-        CarryingRules.CanCarryOunces(Strength,CapacitySize,weight.GearOunces,target.TotalOunces.Value));
-}
-
 public sealed partial class BattleMap
 {
     public Func<int,ShapeCarryProfile> ShapeCurrentCarryProfile;
@@ -80,7 +63,7 @@ public sealed partial class BattleMap
         ShapePlacement playerChange=null;
         foreach(var placement in placements)
         {
-            if(placement==null || placement.SizeIndex<0 || placement.SizeIndex>5 || placement.RecoverySizeIndex<0 ||
+            if(placement==null || placement.CarryProfile?.IsRecoverySet==true || placement.SizeIndex<0 || placement.SizeIndex>5 || placement.RecoverySizeIndex<0 ||
                 placement.RecoverySizeIndex>5 || placement.RecoverySizeMask<=0 || (placement.RecoverySizeMask&~63)!=0 || (placement.RecoverySizeMask&(1<<placement.RecoverySizeIndex))==0 || (placement.RecoverySizeMask>>(placement.RecoverySizeIndex+1))!=0 || !ids.Add(placement.Actor) || !OnScene(placement.Actor))return false;
             Vector2Int cell;int spaces;
             if(!ShapeBody(placement.Actor,out cell,out spaces))return false;
@@ -219,6 +202,7 @@ public sealed partial class BattleMap
     {
         if(shapeNotificationPending||(actor!=0&&actor!=-1)||RescueCargoId!=actor||CarriedActorNeedsGroundOnRestore==null||!CarriedActorNeedsGroundOnRestore(actor))return false;
         int spaces=actor==0?playerRecoverySpaces:monsterRecoverySpaces;
+        if(spaces==0)spaces=actor==0?playerBodySpaces:MonsterSpaces;
         Dictionary<int,Vector2Int> plan;Vector2Int anchor;
         if(spaces<1||!PlanRemainsRecovery(Player,Monster,out plan)||!plan.TryGetValue(actor,out anchor))return false;
         var from=actor==0?Player:Monster;int oldSpaces=IsCarried(actor==0)?0:actor==0?PlayerSpaces:MonsterSpaces;

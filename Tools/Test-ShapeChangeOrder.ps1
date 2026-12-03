@@ -28,7 +28,7 @@ $files=@('Assets/Scripts/ShapeChangeOrder.cs','Assets/Scripts/ShapeChangeRuntime
     'Assets/Scripts/AnimalShapeStats.cs','Assets/Scripts/SkillCheckRules.cs','Assets/Scripts/AcidSplash.cs',
     'Assets/Scripts/AnimalShapesSession.cs','Assets/Scripts/AnimalShapesLayers.cs','Assets/Scripts/AnimalShapesLifetime.cs','Assets/Scripts/AnimalShapePreview.cs',
     'Assets/Scripts/AnimalShapeBody.cs','Assets/Scripts/RetainedRemains.cs',
-    'Assets/Scripts/BodyWeight.cs','Assets/Scripts/WeightUnits.cs',
+    'Assets/Scripts/BodyWeight.cs','Assets/Scripts/WeightUnits.cs','Assets/Scripts/ShapeCarryProfile.cs','Assets/Scripts/CarryingRules.cs','Assets/Scripts/AnimalShapeCarrying.cs','Assets/Scripts/AlterSelfEffect.cs',
     'Assets/Scripts/PolymorphEffect.cs','Assets/Scripts/CombatState.cs',
     'Assets/Scripts/PlayerClasses.cs','Assets/Scripts/Subclasses2024.cs',
     'Tools/Tests/ShapeChangeOrderChecks.cs',$adapterPath)

@@ -25,10 +25,17 @@ public sealed partial class TrainingGame
     readonly CombatState combat=new CombatState();
     readonly PolymorphEffect polymorph=new PolymorphEffect();
     readonly object druid=new object();
+    sealed class CarrySpecies {public bool Powerful;public int CapacitySize(int size)=>Powerful?Math.Min(5,size+1):size;}
+    readonly CarrySpecies playerSpecies=new CarrySpecies(),monsterSpecies=new CarrySpecies();
+    sealed class WeightDraft {public readonly BodyWeight Weight;public WeightDraft(int? pounds=150){Weight=new BodyWeight(pounds,0);}}
+    readonly WeightDraft playerWeight=new WeightDraft(),monsterWeight=new WeightDraft();
+    readonly Dictionary<string,WeightDraft> weights=new Dictionary<string,WeightDraft>();
+    WeightDraft BeastWeight(string name){WeightDraft value;if(!weights.TryGetValue(name,out value)){value=new WeightDraft(null);weights.Add(name,value);}return value;}
+    readonly AlterSelfEffect alterSelf=new AlterSelfEffect();
     AnimalShapesLifetime lifetime;
     AnimalShapesLifetime AnimalShapesLifetimeState=>lifetime??(lifetime=new AnimalShapesLifetime(AnimalShapeLayers,FriendsIdentity,(actor,at)=>CurrentTransformation(actor),(a,b,c)=>{},actor=>actor==0?!combat.PlayerDead:actor==-1?combat.Hp>0:true));
     sealed class Breath {public int D20Penalty=0;}
-    sealed class RescueScores {public Func<bool> FormStatisticsReplaced;public Func<int,bool> FormDamageResistance;public Func<int,int,int?> FormSkillOverride;public int BaseSize=>Size;public Func<int,int?> FormAbilityOverride,FormSaveOverride;public Func<int?> FormSizeOverride;public Func<long?> FormEquipmentOuncesOverride;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;public int Size=2;public int fly=0,armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int ProficiencyBonus=>0;public int RevivalPenalty=0;public readonly Breath Breathing=new Breath();public int SkillTier(int skill)=>0;public int[] Scores={10,10,10,14,16,18};public int Ability(int ability)=>Scores[ability];}
+    sealed class RescueScores {public readonly BodyWeight Weight=new BodyWeight();public readonly CarrySpecies Species=new CarrySpecies();public Func<bool> FormStatisticsReplaced;public Func<int,bool> FormDamageResistance;public Func<int,int,int?> FormSkillOverride;public int BaseSize=>Size;public Func<int,int?> FormAbilityOverride,FormSaveOverride;public Func<int?> FormSizeOverride;public Func<long?> FormEquipmentOuncesOverride;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;public int Size=2;public int fly=0,armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int ProficiencyBonus=>0;public int RevivalPenalty=0;public readonly Breath Breathing=new Breath();public int SkillTier(int skill)=>0;public int[] Scores={10,10,10,14,16,18};public int Ability(int ability)=>Scores[ability];}
     readonly RescueScores rescueCarrier=new RescueScores();
     readonly int[] attributes={12,14,16,18,20,10},monsterAttributes={10,10,10,8,12,6};
     sealed class SummonedUnit {public Func<bool> FormStatisticsReplaced;public Func<int,bool> FormDamageResistance;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride,FormAttacksPerActionOverride;public int Id;public int BaseSize=2;public readonly Breath Breathing=new Breath();public int[] Scores={10,10,10,6,8,12};}
@@ -44,7 +51,7 @@ public sealed partial class TrainingGame
     int EffectivePlayerSkillTier(int skill)=>0;
     int EffectiveMonsterSkillTier(int skill)=>0;
     sealed class UndeadRules {public int Save(int ability)=>0;}
-    sealed class UndeadRecord {public readonly UndeadRules Rules=new UndeadRules();}
+    sealed class UndeadRecord {public readonly BodyWeight Weight=new BodyWeight();public readonly UndeadRules Rules=new UndeadRules();}
     UndeadRecord Undead(SummonedUnit unit)=>null;
     readonly SizeChangeEffect sizeChange=new SizeChangeEffect();
     sealed class MonsterSize {public int SizeIndex=2;}
@@ -76,6 +83,30 @@ public sealed partial class TrainingGame
     {
         var top=CurrentTransformation(0);
         C(top!=null&&top.Kind==kind&&top.Form==form,message);
+    }
+    public static void CheckAnimalCarryBuilders()
+    {
+        var g=new TrainingGame();g.playerSpecies.Powerful=true;g.playerWeight.Weight.TryApply("150","10");g.playerWeight.Weight.SetWeaponWeight(4);g.playerWeight.Weight.SetStoredGear(8);
+        C(g.alterSelf.Begin(1,0,300,"appearance",4,0),"appearance underneath animal body");
+        g.playerWeight.Weight.TemporaryBodyPounds=()=>g.alterSelf.AppearanceWeight(g.PlayerInBeastForm,g.worldRounds);
+        var profile=g.PreviewAnimalCarryProfile(0,null);
+        C(profile.Strength==12&&profile.BodySize==2&&profile.CapacitySize==3&&profile.TotalOunces==4972,"original preview projects active appearance and racial capacity without confusing body size with carrying size");
+        g.BeastWeight("Wolf").Weight.TryApply("50","0");var source=g.Animal(0,"Wolf",0);g.sizeChange.Begin(true,-1,0);
+        profile=g.PreviewAnimalCarryProfile(0,g.FindBeast("Wolf"));
+        C(profile.BodySize==1&&profile.CapacitySize==1&&profile.Weight.GearOunces==0&&profile.TotalOunces==100,"current prospective beast merges gear, suppresses race and scales exact body ounces");
+        var future=g.AnimalRecoveryCarryProfile(0);var totals=new HashSet<long>();int count=0;bool racialSmall=false,beastSmall=false;
+        foreach(var candidate in future.Possibilities){count++;if(candidate.TotalOunces.HasValue)totals.Add(candidate.TotalOunces.Value);racialSmall|=candidate.BodySize==1&&candidate.CapacitySize==2&&candidate.Weight.GearOunces==172;beastSmall|=candidate.BodySize==1&&candidate.CapacitySize==1&&candidate.TotalOunces==100;}
+        C(count==6&&totals.SetEquals(new long[]{2572,472,4972,772,800,100})&&racialSmall&&beastSmall,"recovery includes stored/appearance masses and size-spell expiry variants for original and beast, with exact gear");
+        C(!source.Find(0,g.combat,0).InitialGrantOffered&&source.Expires==14400&&g.playerWeight.Weight.CopyStored().BodyPounds==150,"profile building does not consume first HP, renew source or overwrite original mass");
+        g.FindBeast("Camel").Size=3;g.BeastWeight("Camel").Weight.TryApply("100","0");
+        future=g.AnimalRecoveryCarryProfile(0,source,new[]{new AnimalShapesSession.Change(0,g.combat,"Camel",true)});totals.Clear();foreach(var item in future.Possibilities)if(item.TotalOunces.HasValue)totals.Add(item.TotalOunces.Value);
+        C(totals.Contains(1600)&&totals.Contains(200)&&!totals.Contains(800)&&!totals.Contains(100),"later operation replaces obsolete source form in recovery profiles");
+        g.sizeChange.Clear();future=g.AnimalRecoveryCarryProfile(0,initial:g.FindBeast("Rat"));
+        C(future!=null&&!future.TotalOunces.HasValue&&g.PreviewAnimalCarryProfile(0,g.FindBeast("Wolf")).TotalOunces==800,"unknown future body does not masquerade as current known mass");
+        future=g.AnimalRecoveryCarryProfile(0,revertAll:true);count=0;foreach(var candidate in future.Possibilities){count++;C(candidate.Weight.GearOunces==172,"reversion restores original gear sources only");}C(count==2,"all Animal sources excluded from voluntary reversion profiles");
+        g.worldRounds=600;future=g.AnimalRecoveryCarryProfile(0,revertAll:true);C(!future.IsRecoverySet&&future.TotalOunces==2572,"expired hidden appearance stops influencing future original body");
+        var summoned=g.PreviewAnimalCarryProfile(8,null);C(summoned!=null&&!summoned.TotalOunces.HasValue&&summoned.CanHold(new ShapeCarryProfile(10,2,new BodyWeight(50)),false),"missing original spirit mass remains unknown but does not affect its known strength/own-equipment carrying capacity");
+        Console.WriteLine("PASS: production current/recovery carrying builders, body versus racial capacity, merged/restored gear, hidden appearance and size clocks, projected replacement and unknown masses");
     }
     public static void CheckRecoverySizeMasks()
     {
@@ -342,7 +373,7 @@ public sealed partial class TrainingGame
         Console.WriteLine("PASS: production cross-form selector, same-round ordering, CR priority, native resource atomicity, expiry/reversion, body visibility, first HP grant and actor isolation");
     }
 }
-class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckRecoverySizeMasks();TrainingGame.CheckAnimalPhysicalPreviews();TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
+class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckAnimalCarryBuilders();TrainingGame.CheckRecoverySizeMasks();TrainingGame.CheckAnimalPhysicalPreviews();TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
 
 static class BattleMap {public const int RescueId=7;}
 

@@ -95,9 +95,10 @@ public sealed partial class BattleMap
         groups.Sort((a,b)=>a.Cells.Count!=b.Cells.Count?a.Cells.Count.CompareTo(b.Cells.Count):b.Spaces.CompareTo(a.Spaces));return PackRemainsRecovery(groups,0,plan);
     }
     bool AddActorRecovery(List<RemainsRecoveryGroup> groups,int actor,Vector2Int origin,int occupied,int recovery,Vector2Int player,Vector2Int monster){
-        if(recovery==0||!OnScene(actor)||(actor==0||actor==-1)&&IsContained(actor==0))return true;
+        if(!OnScene(actor)||(actor==0||actor==-1)&&IsContained(actor==0))return true;
         bool carried=(actor==0||actor==-1)&&IsCarried(actor==0);
         if(carried&&(CarriedActorNeedsGroundOnRestore==null||!CarriedActorNeedsGroundOnRestore(actor)))return true;
+        if(recovery==0){if(!carried)return true;recovery=occupied;}
         if(actor==0&&Riding&&RiderStaysOnRecovery)return true;
         bool dismount=actor==0&&Riding;
         bool freeLanding=dismount||carried;

@@ -10,15 +10,20 @@ public sealed partial class TrainingGame
         var current=CurrentTransformation(actor,includePolymorph:includePolymorph);
         return current==null?OriginalShapeSize(actor):BeastSizeIndex(FindBeast(current.Form));
     }
+    IReadOnlyList<string> PossibleBeastForms(int actor,bool includePolymorph=true,AnimalShapesSession projected=null,
+        IReadOnlyList<AnimalShapesSession.Change> changes=null,bool includeWild=true,bool includeAnimal=true)
+    {
+        var names=new HashSet<string>();
+        if(includeWild&&actor==0&&wildForm!=null&&worldRounds<wildShapeEndsAt&&combat.PlayerHp>0&&!combat.PlayerDead)names.Add(wildForm.name);
+        if(includePolymorph&&polymorph.Active&&(polymorph.TargetPlayer?0:-1)==actor&&worldRounds<polymorph.Expires)names.Add(polymorph.Form);
+        if(includeAnimal&&animalShapeLayers!=null)foreach(var name in animalShapeLayers.PossibleForms(actor,FriendsIdentity(actor),worldRounds,projected,changes))names.Add(name);
+        return new List<string>(names).AsReadOnly();
+    }
     IReadOnlyList<int> PossibleShapeSizes(int actor,bool includePolymorph=true,AnimalShapesSession projected=null,
         IReadOnlyList<AnimalShapesSession.Change> changes=null,bool includeWild=true,bool includeAnimal=true)
     {
         var sizes=new HashSet<int>{OriginalShapeSize(actor)};
-        if(includeWild&&actor==0&&wildForm!=null&&worldRounds<wildShapeEndsAt&&combat.PlayerHp>0&&!combat.PlayerDead)
-            sizes.Add(BeastSizeIndex(wildForm));
-        if(includePolymorph&&polymorph.Active&&(polymorph.TargetPlayer?0:-1)==actor&&worldRounds<polymorph.Expires)
-            sizes.Add(BeastSizeIndex(FindBeast(polymorph.Form)));
-        if(includeAnimal&&animalShapeLayers!=null)foreach(var name in animalShapeLayers.PossibleForms(actor,FriendsIdentity(actor),worldRounds,projected,changes))
+        foreach(var name in PossibleBeastForms(actor,includePolymorph,projected,changes,includeWild,includeAnimal))
         {var form=FindBeast(name);sizes.Add(form==null?-1:BeastSizeIndex(form));}
         return new List<int>(sizes).AsReadOnly();
     }

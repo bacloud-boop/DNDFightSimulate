@@ -10,7 +10,9 @@ public sealed class BodyWeight
     public long StoredGearOunces {get;private set;}
     public long GearOunces=>((long)EquipmentPounds+ArmorPounds)*16+WeaponOunces+StoredGearOunces;
     public void SetStoredGear(long ounces){if(ounces<0||ounces>long.MaxValue-((long)EquipmentPounds+ArmorPounds)*16-WeaponOunces)throw new ArgumentOutOfRangeException(nameof(ounces));StoredGearOunces=ounces;}
-    public BodyWeight Copy(){var result=new BodyWeight(BodyPounds,EquipmentPounds);result.SetArmorWeight(ArmorPounds);result.SetWeaponWeight(WeaponOunces);result.SetStoredGear(StoredGearOunces);return result;}
+    public BodyWeight Copy()=>CopyWithBody(BodyPounds);
+    public BodyWeight CopyStored()=>CopyWithBody(baseBodyPounds);
+    public BodyWeight CopyWithBody(int? pounds){var result=new BodyWeight(pounds,EquipmentPounds);result.SetArmorWeight(ArmorPounds);result.SetWeaponWeight(WeaponOunces);result.SetStoredGear(StoredGearOunces);return result;}
     public long TotalOunces=>Known?(long)BodyPounds.Value*16+GearOunces:-1;
     // Legacy whole-pound consumers round up; exact encumbrance uses the ounce properties.
     public long GearPounds=>WeightUnits.WholePoundsCeiling(GearOunces);
