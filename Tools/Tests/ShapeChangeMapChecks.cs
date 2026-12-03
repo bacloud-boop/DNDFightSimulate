@@ -84,6 +84,35 @@ class ShapeChangeMapChecks
         C(new ShapeCarryProfile(3,2,new BodyWeight(150)).CanHold(snap,false),"weight snapshots cannot change under preflight");
         Console.WriteLine("PASS: whole-batch carrying preflight, held target geometry, known/unknown mass, exact ounce limits, equipment/dragging and atomic load updates");
     }
+    static void HeldRecoveryChecks()
+    {
+        var map=Map(V(8,8),V(0,2));C(map.DeployRescue(V(0,1),1,false)&&map.AttachRescueCorpse(false,false),"held recovery setup");
+        var carrier=new ShapeCarryProfile(3,2,new BodyWeight(150));
+        map.ShapeCurrentCarryProfile=id=>carrier;
+        map.CarriedActorNeedsGroundOnRestore=id=>map.HasShapeRecoveryProfile(id)&&!carrier.CanHold(map.ShapeRecoveryCarryProfile(id),false);
+        var root=new ShapeCarryProfile(10,5,new BodyWeight(300));
+        var change=new BattleMap.ShapePlacement(-1,V(0,1),0,5,new ShapeCarryProfile(10,0,new BodyWeight(20)),root);
+        int paid=0,released=0;bool installed=false;
+        C(map.CanTransformGroup(new[]{change})&&!map.HasShapeRecoveryProfile(-1),"preview of mandatory drop reservation rolls back future profile");
+        C(map.TransformGroup(new[]{change},()=>{paid++;return true;})&&paid==1&&map.IsCarried(false),"light current form remains carried with heavy restoration reserved");
+        map.ShapeCargoReleased=id=>{C(id==-1,"correct released actor");released++;};
+        map.MovementObserved=(id,from,to,a,b,forced)=>{C(installed&&released==1&&forced&&b==4,"source/load state restored before body observers");};
+        C(map.RestoreCarriedRecoveryBody(-1,()=>installed=true)&&paid==1&&!map.RescueCargoId.HasValue&&map.MonsterSpaces==4&&released==1&&!map.HasShapeRecoveryProfile(-1),"mandatory restoration drops original body without another action");
+        C(!BattleMap.Overlap(map.Monster,4,map.RescuePosition.Value,map.RescueSpaces)&&!BattleMap.Overlap(map.Monster,4,map.Player,map.PlayerSpaces),"reserved original footprint is fully legal");
+        C(!map.RestoreCarriedRecoveryBody(-1)&&released==1,"restoration cannot duplicate release");
+
+        map=Map(V(8,8),V(0,2));C(map.DeployRescue(V(0,1),1,false)&&map.AttachRescueCorpse(false,false),"blocked map setup");
+        int next=100;for(int y=0;y<10;y++)for(int x=0;x<10;x++){if(x==8&&y==8||x==9&&y==9||x==0&&y==1)continue;C(map.AddSummon(new SummonedUnit(next++,"block",1,10,0,2,1),V(x,y)),"fill free cells");}
+        map.ShapeCurrentCarryProfile=id=>carrier;map.CarriedActorNeedsGroundOnRestore=id=>map.HasShapeRecoveryProfile(id);
+        paid=0;C(!map.TransformGroup(new[]{change},()=>{paid++;return true;})&&paid==0&&map.IsCarried(false)&&map.MonsterSpaces==1&&!map.HasShapeRecoveryProfile(-1),"no future full-body landing rejects initial batch before payment and restores metadata");
+        map=Map(V(8,8),V(1,0));C(map.DeployRescue(V(0,0),1,false)&&map.AttachRescueCorpse(false,true),"dragging recovery setup");
+        map.ShapeCurrentCarryProfile=id=>carrier;map.CarriedActorNeedsGroundOnRestore=id=>map.HasShapeRecoveryProfile(id)&&!carrier.CanHold(map.ShapeRecoveryCarryProfile(id),true);
+        change=new BattleMap.ShapePlacement(-1,V(1,0),0,3,new ShapeCarryProfile(10,0,new BodyWeight(20)),root);
+        C(map.TransformGroup(new[]{change},()=>true),"dragged form reserves original ground body");
+        int oldExtent=-1;map.MovementObserved=(id,from,to,a,b,forced)=>oldExtent=a;
+        C(map.RestoreCarriedRecoveryBody(-1)&&!map.RescueCargoId.HasValue&&map.MonsterSpaces==2&&oldExtent==1,"overweight original dragged body restores and detaches with correct old ground footprint");
+        Console.WriteLine("PASS: carried original-body landing reservation, full-map atomic rejection and mandatory no-action restoration/release");
+    }
     static void Main()
     {
         var map=Map(V(0,0),V(2,0),2,2);var player=F(1,0,2);var monster=F(3,0,1);
@@ -111,7 +140,7 @@ class ShapeChangeMapChecks
         map=Map(V(0,0),V(9,9));C(map.TrySetRecoverySize(true,4),"large live recovery root");
         C(!map.CanDeployRescue(V(3,0),1,false)&&map.DeployRescue(V(5,0),1,false),"rescue placement respects live recovery even without archived corpses");
         C(!map.CanMoveRescue(V(3,0))&&map.RescuePosition.Value==V(5,0),"rescue path guards active live recovery roots");
-        GroupChecks();CarryShapeChecks();
+        GroupChecks();CarryShapeChecks();HeldRecoveryChecks();
         Console.WriteLine("PASS: native paired transformation geometry, resource and observer atomicity, joint live/archive recovery, wild resize and rescue guards");
     }
 }

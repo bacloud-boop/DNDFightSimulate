@@ -5,6 +5,14 @@ public sealed partial class TrainingGame
     void InitializeShapeCarrying()
     {
         map.ShapeCurrentCarryProfile=CurrentShapeCarryProfile;
+        map.CarriedActorNeedsGroundOnRestore=actor=>
+        {
+            if(!map.HasShapeRecoveryProfile(actor))return false;
+            var target=map.ShapeRecoveryCarryProfile(actor);
+            var carrier=map.HasShapeRecoveryProfile(BattleMap.RescueId)?map.ShapeRecoveryCarryProfile(BattleMap.RescueId):CurrentShapeCarryProfile(BattleMap.RescueId);
+            return carrier==null||!carrier.CanHold(target,map.RescueCargoDragging);
+        };
+        map.ShapeCargoReleased=actor=>{if(rescueCarrier.Load.TargetId==actor){rescueCarrier.Load.Clear();rescueDropMode=false;}};
         map.ShapeCargoWeightCommitted=(actor,ounces)=>
         {
             if(rescueCarrier.Load.TargetId==actor)rescueCarrier.Load.RefreshWeightOunces(ounces);

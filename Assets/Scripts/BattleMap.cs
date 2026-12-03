@@ -127,15 +127,15 @@ public sealed partial class BattleMap
             double dx=x+recovery*.5-body.x-bodySpaces*.5,dy=y+recovery*.5-body.y-bodySpaces*.5,d=dx*dx+dy*dy;if(d<best){best=d;result=cell;}
         }return best<double.MaxValue;
     }
-    bool RecoverySafe(Vector2Int player,Vector2Int monster){Vector2Int ignored;return (!OnScene(0)||IsContained(true)||FindRecovery(player,PlayerSpaces,playerRecoverySpaces,monster,OccupiedSpaces(false),out ignored,riderMountId))&&(!OnScene(-1)||IsContained(false)||FindRecovery(monster,MonsterSpaces,monsterRecoverySpaces,player,OccupiedSpaces(true),out ignored))&&RemainsRecoverySafe(player,monster);}
+    bool RecoverySafe(Vector2Int player,Vector2Int monster){Vector2Int ignored;return (!OnScene(0)||IsContained(true)||IsCarried(true)||FindRecovery(player,PlayerSpaces,playerRecoverySpaces,monster,OccupiedSpaces(false),out ignored,riderMountId))&&(!OnScene(-1)||IsContained(false)||IsCarried(false)||FindRecovery(monster,MonsterSpaces,monsterRecoverySpaces,player,OccupiedSpaces(true),out ignored))&&RemainsRecoverySafe(player,monster);}
     bool RecoveryPathSafe(bool player,Vector2Int from,Vector2Int to){
         if(playerRecoverySpaces==0&&monsterRecoverySpaces==0&&!HasRemainsRecovery&&auxiliaryRecoverySpaces.Count==0)return true;
         int steps=System.Math.Max(System.Math.Abs(to.x-from.x),System.Math.Abs(to.y-from.y))*2;
         for(int i=0;i<=steps;i++){double t=steps==0?0:(double)i/steps;var point=new Vector2Int(Mathf.RoundToInt((float)(from.x+(to.x-from.x)*t)),Mathf.RoundToInt((float)(from.y+(to.y-from.y)*t)));if(!RecoverySafe(player?point:Player,player?Monster:point))return false;}return true;
     }
-    public bool TrySetRecoverySize(bool player,int spaces){if(spaces<0||spaces>4)return false;int id=player?0:-1,index;bool hadIndex=recoverySizeIndices.TryGetValue(id,out index);int old=player?playerRecoverySpaces:monsterRecoverySpaces;recoverySizeIndices.Remove(id);if(player)playerRecoverySpaces=spaces;else monsterRecoverySpaces=spaces;if(RecoverySafe(Player,Monster))return true;if(player)playerRecoverySpaces=old;else monsterRecoverySpaces=old;if(hadIndex)recoverySizeIndices[id]=index;return false;}
+    public bool TrySetRecoverySize(bool player,int spaces){if(spaces<0||spaces>4)return false;int id=player?0:-1,index;bool hadIndex=recoverySizeIndices.TryGetValue(id,out index);int old=player?playerRecoverySpaces:monsterRecoverySpaces;recoverySizeIndices.Remove(id);shapeRecoveryProfiles.Remove(id);if(player)playerRecoverySpaces=spaces;else monsterRecoverySpaces=spaces;if(RecoverySafe(Player,Monster))return true;if(player)playerRecoverySpaces=old;else monsterRecoverySpaces=old;if(hadIndex)recoverySizeIndices[id]=index;return false;}
     public bool FindRecoveryPlacement(bool player,out Vector2Int result){result=player?Player:Monster;if((player?playerRecoverySpaces:monsterRecoverySpaces)==0||player&&Riding&&RiderStaysOnRecovery)return true;System.Collections.Generic.Dictionary<int,Vector2Int> plan;return PlanRemainsRecovery(Player,Monster,out plan)&&plan.TryGetValue(player?0:-1,out result);}
-    public void ClearRecoveryConstraints(){playerRecoverySpaces=monsterRecoverySpaces=0;auxiliaryRecoverySpaces.Clear();recoverySizeIndices.Clear();}
+    public void ClearRecoveryConstraints(){playerRecoverySpaces=monsterRecoverySpaces=0;auxiliaryRecoverySpaces.Clear();recoverySizeIndices.Clear();shapeRecoveryProfiles.Clear();}
     public sealed class FormPlacement
     {
         public int Spaces{get;}public int RecoverySpaces{get;}public Vector2Int Anchor{get;}
@@ -149,18 +149,18 @@ public sealed partial class BattleMap
     bool EvaluateTransformPair(FormPlacement player,FormPlacement monster,System.Func<bool> spendAction,bool commit)
     {
         if(!Locked||HasContainedCreature||player==null&&monster==null||player!=null&&!player.Valid||monster!=null&&!monster.Valid||commit&&spendAction==null)return false;
-        var oldPlayer=Player;var oldMonster=Monster;int oldBody=playerBodySpaces,oldPlayerSpaces=PlayerSpaces,oldMonsterSpaces=MonsterSpaces,oldPr=playerRecoverySpaces,oldMr=monsterRecoverySpaces,oldMount=riderMountId;var oldIndices=new System.Collections.Generic.Dictionary<int,int>(recoverySizeIndices);bool keep=false;
+        var oldPlayer=Player;var oldMonster=Monster;int oldBody=playerBodySpaces,oldPlayerSpaces=PlayerSpaces,oldMonsterSpaces=MonsterSpaces,oldPr=playerRecoverySpaces,oldMr=monsterRecoverySpaces,oldMount=riderMountId;var oldIndices=new System.Collections.Generic.Dictionary<int,int>(recoverySizeIndices);var oldProfiles=new System.Collections.Generic.Dictionary<int,object>(shapeRecoveryProfiles);bool keep=false;
         try{
-            if(monster!=null){if(!OnScene(-1)||!Inside(monster.Anchor,monster.Spaces)||!Overlap(monster.Anchor,monster.Spaces,oldMonster,oldMonsterSpaces))return false;Monster=monster.Anchor;MonsterSpaces=monster.Spaces;monsterRecoverySpaces=monster.RecoverySpaces;recoverySizeIndices.Remove(-1);}
+            if(monster!=null){if(!OnScene(-1)||!Inside(monster.Anchor,monster.Spaces)||!Overlap(monster.Anchor,monster.Spaces,oldMonster,oldMonsterSpaces))return false;Monster=monster.Anchor;MonsterSpaces=monster.Spaces;monsterRecoverySpaces=monster.RecoverySpaces;recoverySizeIndices.Remove(-1);shapeRecoveryProfiles.Remove(-1);}
             if(player!=null){
-                if(!OnScene(0))return false;recoverySizeIndices.Remove(0);var anchor=player.Anchor;playerRecoverySpaces=player.RecoverySpaces;bool dismount=Riding&&player.Spaces>=RiderMount.Spaces;Vector2Int ignored;
+                if(!OnScene(0))return false;recoverySizeIndices.Remove(0);shapeRecoveryProfiles.Remove(0);var anchor=player.Anchor;playerRecoverySpaces=player.RecoverySpaces;bool dismount=Riding&&player.Spaces>=RiderMount.Spaces;Vector2Int ignored;
                 if(!MountedSizeChange(player.Spaces,out ignored))return false;CommitMountedBody(player.Spaces,ref anchor);Player=anchor;playerBodySpaces=player.Spaces;
                 if(!Inside(Player,PlayerSpaces)||!dismount&&!Overlap(Player,PlayerSpaces,oldPlayer,oldPlayerSpaces))return false;
             }
             if(player!=null&&!SummonFootprintClear(Player,PlayerSpaces,riderMountId)||monster!=null&&!SummonFootprintClear(Monster,MonsterSpaces)||Overlap(Player,OccupiedSpaces(true),Monster,OccupiedSpaces(false))||!RecoverySafe(Player,Monster))return false;
             if(!commit)return true;if(!spendAction())return false;keep=true;
         }
-        finally{if(!keep){Player=oldPlayer;Monster=oldMonster;playerBodySpaces=oldBody;MonsterSpaces=oldMonsterSpaces;playerRecoverySpaces=oldPr;monsterRecoverySpaces=oldMr;riderMountId=oldMount;recoverySizeIndices.Clear();foreach(var index in oldIndices)recoverySizeIndices.Add(index.Key,index.Value);}}
+        finally{if(!keep){Player=oldPlayer;Monster=oldMonster;playerBodySpaces=oldBody;MonsterSpaces=oldMonsterSpaces;playerRecoverySpaces=oldPr;monsterRecoverySpaces=oldMr;riderMountId=oldMount;recoverySizeIndices.Clear();foreach(var index in oldIndices)recoverySizeIndices.Add(index.Key,index.Value);shapeRecoveryProfiles.Clear();foreach(var profile in oldProfiles)shapeRecoveryProfiles.Add(profile.Key,profile.Value);}}
         SyncWaterPositions();
         if(player!=null)MovementObserved?.Invoke(0,oldPlayer,Player,oldPlayerSpaces,PlayerSpaces,true);
         if(monster!=null)MovementObserved?.Invoke(-1,oldMonster,Monster,oldMonsterSpaces,MonsterSpaces,true);
@@ -176,7 +176,7 @@ public sealed partial class BattleMap
         if(!FindRecovery(other,otherSpaces,player?monsterRecoverySpaces:playerRecoverySpaces,anchor,spaces,out ignored))return false;
         if(player){CommitMountedBody(spaces,ref anchor);Player=anchor;PlayerSpaces=spaces;playerRecoverySpaces=0;}
         else {Monster=anchor;MonsterSpaces=spaces;monsterRecoverySpaces=0;}
-        recoverySizeIndices.Remove(player?0:-1);SyncWaterPositions();
+        recoverySizeIndices.Remove(player?0:-1);shapeRecoveryProfiles.Remove(player?0:-1);SyncWaterPositions();
         MovementObserved?.Invoke(player?0:-1,observedFrom,anchor,observedSpaces,player?PlayerSpaces:MonsterSpaces,true);return true;
     }
     public bool CanMoveTo(Vector2Int cell,bool tactical=false) => OnScene(0)&&Locked&&VoluntaryMovementAllowed(0,cell)&&!Riding&&!ActorRestrained(true)&&!IsContained(true)&&cell!=Player&&MovementBudget(tactical)>0&&CanOccupyForMove(0,Player,cell,PlayerSpaces)&&RecoveryPathSafe(true,Player,cell)&&PlayerMovementCost(cell)<=MovementBudget(tactical)&&CreaturePathClear(0,Player,cell,PlayerSpaces);

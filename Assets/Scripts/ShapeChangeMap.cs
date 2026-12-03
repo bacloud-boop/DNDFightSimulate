@@ -23,6 +23,9 @@ public sealed partial class BattleMap
 {
     public Func<int,ShapeCarryProfile> ShapeCurrentCarryProfile;
     public Action<int,long> ShapeCargoWeightCommitted;
+    public Action<int> ShapeCargoReleased;
+    public bool HasShapeRecoveryProfile(int actor)=>shapeRecoveryProfiles.ContainsKey(actor);
+    public ShapeCarryProfile ShapeRecoveryCarryProfile(int actor){object profile;return shapeRecoveryProfiles.TryGetValue(actor,out profile)?profile as ShapeCarryProfile:null;}
     public string ShapeLoadError{get;private set;}="";
     bool ShapeBody(int actor,out Vector2Int cell,out int spaces){if((actor==0||actor==-1)&&IsCarried(actor==0))return CargoBody(actor,out cell,out spaces);return MovementBody(actor,out cell,out spaces);}
     public sealed class ShapePlacement
@@ -32,10 +35,11 @@ public sealed partial class BattleMap
         public int SizeIndex {get;}
         public int RecoverySizeIndex {get;}
         public ShapeCarryProfile CarryProfile{get;}
+        public ShapeCarryProfile RecoveryCarryProfile{get;}
         public int RecoverySpaces=>CreatureProfile.SpacesForSize(RecoverySizeIndex);
         public int Spaces=>CreatureProfile.SpacesForSize(SizeIndex);
-        public ShapePlacement(int actor,Vector2Int anchor,int sizeIndex,int recoverySizeIndex,ShapeCarryProfile carryProfile=null)
-        {Actor=actor;Anchor=anchor;SizeIndex=sizeIndex;RecoverySizeIndex=recoverySizeIndex;CarryProfile=carryProfile;}
+        public ShapePlacement(int actor,Vector2Int anchor,int sizeIndex,int recoverySizeIndex,ShapeCarryProfile carryProfile=null,ShapeCarryProfile recoveryCarryProfile=null)
+        {Actor=actor;Anchor=anchor;SizeIndex=sizeIndex;RecoverySizeIndex=recoverySizeIndex;CarryProfile=carryProfile;RecoveryCarryProfile=recoveryCarryProfile;}
     }
 
     sealed class ShapeMapSnapshot
@@ -94,6 +98,7 @@ public sealed partial class BattleMap
             oldRescueSpaces=RescueSpaces,oldPr=playerRecoverySpaces,oldMr=monsterRecoverySpaces,oldMount=riderMountId;
         var oldRoots=new Dictionary<int,int>(auxiliaryRecoverySpaces);
         var oldIndices=new Dictionary<int,int>(recoverySizeIndices);
+        var oldProfiles=new Dictionary<int,object>(shapeRecoveryProfiles);
         var oldCargo=RescueCargoId;bool oldDrag=RescueCargoDragging;var oldOffset=rescueCargoOffset;
         Vector2Int oldCargoCell=Vector2Int.zero;int cargoSpaces;
         if(oldCargo.HasValue&&!CargoBody(oldCargo.Value,out oldCargoCell,out cargoSpaces))return false;
@@ -104,6 +109,7 @@ public sealed partial class BattleMap
             {
                 var placement=placements[i];var snapshot=snapshots[i];
                 recoverySizeIndices[placement.Actor]=placement.RecoverySizeIndex;
+                shapeRecoveryProfiles[placement.Actor]=placement.RecoveryCarryProfile;
                 if(placement.Actor==0){Player=placement.Anchor;playerBodySpaces=placement.Spaces;playerRecoverySpaces=placement.RecoverySpaces;}
                 else if(placement.Actor==-1){Monster=placement.Anchor;MonsterSpaces=placement.Spaces;monsterRecoverySpaces=placement.RecoverySpaces;}
                 else
@@ -164,6 +170,7 @@ public sealed partial class BattleMap
                 RescuePosition=oldRescue;RescueSpaces=oldRescueSpaces;playerRecoverySpaces=oldPr;monsterRecoverySpaces=oldMr;riderMountId=oldMount;
                 auxiliaryRecoverySpaces.Clear();foreach(var root in oldRoots)auxiliaryRecoverySpaces.Add(root.Key,root.Value);
                 recoverySizeIndices.Clear();foreach(var index in oldIndices)recoverySizeIndices.Add(index.Key,index.Value);
+                shapeRecoveryProfiles.Clear();foreach(var profile in oldProfiles)shapeRecoveryProfiles.Add(profile.Key,profile.Value);
                 foreach(var snapshot in snapshots)if(snapshot.Unit!=null)
                 {snapshot.Unit.X=snapshot.Cell.x;snapshot.Unit.Y=snapshot.Cell.y;snapshot.Unit.ShapeSizeOverride=snapshot.Override;}
                 RescueCargoId=oldCargo;RescueCargoDragging=oldDrag;rescueCargoOffset=oldOffset;
@@ -183,4 +190,24 @@ public sealed partial class BattleMap
             MovementObserved?.Invoke(0,oldPlayer,Player,oldPlayerSpaces,PlayerSpaces,true);
         return true;
     }
+    // Mandatory expiry/reversion uses the reserved root footprint, without paying a new action.
+    public bool RestoreCarriedRecoveryBody(int actor,Action installForm=null)
+    {
+        int viewed=Scene;try{Scene=SceneOf(actor);return RestoreCarriedRecoveryBodyInScene(actor,installForm);}finally{Scene=viewed;}
+    }
+    bool RestoreCarriedRecoveryBodyInScene(int actor,Action installForm)
+    {
+        if((actor!=0&&actor!=-1)||RescueCargoId!=actor||CarriedActorNeedsGroundOnRestore==null||!CarriedActorNeedsGroundOnRestore(actor))return false;
+        int spaces=actor==0?playerRecoverySpaces:monsterRecoverySpaces;
+        Dictionary<int,Vector2Int> plan;Vector2Int anchor;
+        if(spaces<1||!PlanRemainsRecovery(Player,Monster,out plan)||!plan.TryGetValue(actor,out anchor))return false;
+        var from=actor==0?Player:Monster;int oldSpaces=IsCarried(actor==0)?0:actor==0?PlayerSpaces:MonsterSpaces;
+        if(actor==0){Player=anchor;playerBodySpaces=spaces;playerRecoverySpaces=0;}
+        else{Monster=anchor;MonsterSpaces=spaces;monsterRecoverySpaces=0;}
+        recoverySizeIndices.Remove(actor);shapeRecoveryProfiles.Remove(actor);
+        RescueCargoId=null;RescueCargoDragging=false;
+        installForm?.Invoke();ShapeCargoReleased?.Invoke(actor);SyncWaterPositions();
+        MovementObserved?.Invoke(actor,from,anchor,oldSpaces,spaces,true);return true;
+    }
+
 }
