@@ -12,10 +12,16 @@ public sealed partial class TrainingGame
         rescueCarrier.FormSizeOverride=()=>{var form=CurrentBeastBody(BattleMap.RescueId);return form==null?(int?)null:BeastSizeIndex(form);};
         rescueCarrier.FormEquipmentOuncesOverride=()=>CurrentBeastBody(BattleMap.RescueId)==null?(long?)null:0L;
     }
+    BeastAttack SummonNaturalAttack(SummonedUnit unit)
+    {
+        var form=unit==null?null:CurrentBeastBody(unit.Id);
+        return form==null?null:BeastAttack.Find(form.name);
+    }
     void HookAuxiliaryShapeBody(SummonedUnit unit)
     {
         unit.FormArmorOverride=()=>CurrentBeastBody(unit.Id)?.armor;
         unit.FormSpeedOverride=()=>CurrentBeastBody(unit.Id)?.walk;
         unit.FormSwimSpeedOverride=()=>CurrentBeastBody(unit.Id)?.swim;
+        unit.FormAttacksPerActionOverride=()=>CurrentBeastBody(unit.Id)==null?(int?)null:1;
     }
 }

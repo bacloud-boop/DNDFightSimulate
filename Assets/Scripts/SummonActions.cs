@@ -43,7 +43,9 @@ public sealed partial class TrainingGame
         if(unit!=null&&CharmBlocksHarm(unit.Id,targetId)){history.Insert(0,CharmTargetError);yield break;}
         Vector2Int cell;int spaces;string target;
         if(page!="battle"||combat.Aftermath||combat.BattleFinished||unit==null||!unit.Alive||(unit!=bestialSpirit.Unit&&unit!=steed&&Undead(unit)==null&&Animated(unit)==null)||(IsSteed(unit)&&ControlledSteed)||targetId==unit.Id||!SummonTarget(targetId,out cell,out spaces,out target))yield break;
-        if(Undead(unit)!=null){yield return ResolveUndeadAttack(Undead(unit),targetId,opportunity,targetAt);yield break;}
+        var beastBody=CurrentBeastBody(unit.Id);var natural=SummonNaturalAttack(unit);
+        if(beastBody!=null&&natural==null)yield break;
+        if(Undead(unit)!=null&&natural==null){yield return ResolveUndeadAttack(Undead(unit),targetId,opportunity,targetAt);yield break;}
         if(!opportunity&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces)>5)yield break;
         if(!opportunity&&(!unit.TurnActive||unit.Orders.Kind!=SummonCommandKind.AssistCombat||!unit.Attack()))yield break;
         bool previousBusy=summonActing;summonActing=true;
@@ -51,7 +53,7 @@ public sealed partial class TrainingGame
             var sanctuary=new SanctuaryPlan(targetId,"本次召唤物攻击");yield return CheckSanctuary(unit.Id,sanctuary,(id,index)=>id!=unit.Id&&(opportunity?id==targetId:SanctuaryLegal(unit.Id,id,5)),redirect:!opportunity);if(!sanctuary.Accepted)yield break;targetId=sanctuary.Targets[0];if(!SummonTarget(targetId,out cell,out spaces,out target))yield break;NoteSanctuaryAttack(unit.Id,targetId);
             bool sees=targetAt.HasValue?SpiritSeesAt(unit,targetId,unit.X,unit.Y,targetAt.Value.X,targetAt.Value.Y,spaces):SpiritSees(unit,targetId,cell,spaces),targetSees=TargetSeesSpirit(targetId,unit);
             if(targetAt.HasValue&&targetId==-1)targetSees=VisibilityBetween(false,targetAt.Value.X,targetAt.Value.Y,spaces,unit.X,unit.Y,unit.Spaces)<2;
-            bool advantage=FaerieAdvantage(targetId,sees)||(FindSummon(targetId)!=null&&FindSummon(targetId).Prone)||targetId==0&&combat.PlayerProne||targetId==-1&&combat.MonsterProne||(targetId==0||targetId==-1?Entangled(targetId==0):FindSummon(targetId)!=null&&FindSummon(targetId).Restrained)||(!IsSteed(unit)&&Animated(unit)==null&&SpiritPackTactics(unit,targetId,cell,spaces,targetAt))||!targetSees||(targetId==0&&(combat.PlayerHp==0||combat.PlayerParalyzed))||(targetId==-1&&combat.MonsterHelpless);
+            bool advantage=FaerieAdvantage(targetId,sees)||(FindSummon(targetId)!=null&&FindSummon(targetId).Prone)||targetId==0&&combat.PlayerProne||targetId==-1&&combat.MonsterProne||(targetId==0||targetId==-1?Entangled(targetId==0):FindSummon(targetId)!=null&&FindSummon(targetId).Restrained)||((natural!=null?beastBody.actionNames!=null&&System.Array.IndexOf(beastBody.actionNames,"Pack Tactics")>=0:!IsSteed(unit)&&Animated(unit)==null)&&SpiritPackTactics(unit,targetId,cell,spaces,targetAt))||!targetSees||(targetId==0&&(combat.PlayerHp==0||combat.PlayerParalyzed))||(targetId==-1&&combat.MonsterHelpless);
             bool disadvantage=EvilGoodAttackPenalty(unit.Id,targetId)||(targetId==-1&&MonsterDodgeAgainst(unit.Id))||unit.Poisoned!=null&&unit.Poisoned()||FearDisadvantage(unit.Id)||unit.Prone||unit.Restrained||!sees||UnderwaterCombatRules.Disadvantage(unit.Aquatic.Submerged,true,true,SummonSwimSpeed(unit),SummonDamageType(unit)==1);
             if(targetId==0)disadvantage|=senses.Blurred(worldRounds);
             var other=FindSummon(targetId);if(other!=null&&other.Dodging&&other.Speed>other.Breathing.SpeedPenalty&&targetSees)disadvantage=true;
@@ -65,13 +67,27 @@ public sealed partial class TrainingGame
             bool hit=value!=1&&(value==20||(long)value+bonus>=armor);
             if(!hit||mirrorIntercepted){history.Insert(0,unit.Name+"攻击"+target+"："+(mirrorIntercepted?"镜像拦截":"未命中")+"，伤害0。");yield break;}
             bool critical=value==20||(other!=null&&other.SleepStage==2)||(targetId==0&&(combat.PlayerHp==0||combat.PlayerParalyzed))||(targetId==-1&&combat.MonsterHelpless);
-            int sides=Animated(unit)==null?8:Animated(unit).Rules.Sides;int count=Animated(unit)==null?1:Animated(unit).Rules.Dice;int[] rolls=new int[count*(critical?2:1)];int damage=SummonDamageBonus(unit),type=SummonDamageType(unit);string damageName=DamageTypes.Names[type];
-            for(int i=0;i<rolls.Length;i++){rolls[i]=Random.Range(1,sides+1);damage+=rolls[i];}
-            yield return PresentRoll(sides,rolls,(Animated(unit)!=null?"活化猛击":IsSteed(unit)?"异界猛击":"撕裂")+(critical?"暴击":"")+"：骰值 + "+SummonDamageBonus(unit)+" = "+damage+" "+damageName);
-            var packet=new long[13];packet[type]=System.Math.Max(0,damage);yield return AddCrusaderMantleDamage(unit.Id,critical,packet);
+            int damage;string damageName;long[] packet;
+            if(natural!=null)
+            {
+                var beastDamage=CreateBeastDamagePacket(natural);string details;
+                var sides=new System.Collections.Generic.List<int>();var rolls=new System.Collections.Generic.List<int[]>();
+                damage=beastDamage.Roll(out details,critical,(side,values,total)=>{sides.Add(side);rolls.Add(values);});
+                for(int i=0;i<sides.Count;i++)yield return PresentRoll(sides[i],rolls[i],natural.Chinese+natural.AttackName+"："+details);
+                packet=beastDamage.LastRawTypedDamage;damageName=natural.DamageType+(natural.ExtraCount>0?"及毒素":"");
+            }
+            else
+            {
+                int sides=Animated(unit)==null?8:Animated(unit).Rules.Sides;int count=Animated(unit)==null?1:Animated(unit).Rules.Dice;int[] rolls=new int[count*(critical?2:1)];damage=SummonDamageBonus(unit);int type=SummonDamageType(unit);damageName=DamageTypes.Names[type];
+                for(int i=0;i<rolls.Length;i++){rolls[i]=Random.Range(1,sides+1);damage+=rolls[i];}
+                yield return PresentRoll(sides,rolls,(Animated(unit)!=null?"活化猛击":IsSteed(unit)?"异界猛击":"撕裂")+(critical?"暴击":"")+"：骰值 + "+SummonDamageBonus(unit)+" = "+damage+" "+damageName);
+                packet=new long[13];packet[type]=System.Math.Max(0,damage);
+            }
+            yield return AddCrusaderMantleDamage(unit.Id,critical,packet);
             if(targetId==0){var retaliation=CaptureHitRetaliation(unit.Id,true,targetAt.HasValue?(int?)SummonGeometry.Distance(new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):null);var resolved=combat.ResolveIncomingPacket(true,packet);damage=PacketAmount(resolved);combat.ApplyPlayerDamage(damage,critical,sourcePlayer:null,resolvedTypes:resolved,sourceActor:unit.Id);yield return ResolveHitRetaliation(unit.Id,retaliation);yield return MaintainConcentration(damage);}
             else if(targetId==-1){var resolved=combat.ResolveIncomingPacket(false,packet);damage=PacketAmount(resolved);combat.ApplyDamage(damage,sourcePlayer:null,resolvedTypes:resolved,sourceActor:unit.Id);}
             else {var resolved=(long[])other.PrepareIncomingDamage(packet).Clone();for(int i=0;i<resolved.Length;i++)if(other.ResistsType(i)||i==5&&other.Aquatic.Submerged)resolved[i]/=2;damage=PacketAmount(resolved);other.Damage(damage,resolvedTypes:resolved,critical:critical,prepared:true,sourceActor:unit.Id);}
+            if(natural!=null&&natural.KnockProne&&EnsnareSize(targetId)<=2){if(targetId==0&&combat.PlayerHp>0)combat.PlayerProne=true;else if(targetId==-1&&combat.Hp>0)combat.MonsterProne=true;else if(other!=null&&other.Alive)other.Prone=true;}
             history.Insert(0,unit.Name+"对"+target+"造成 "+damage+" "+damageName+"伤害。");yield return DrainObjectOverflows();RefreshBestialSpirit();CheckBattleOutcome();
         }finally{summonActing=previousBusy;}
     }

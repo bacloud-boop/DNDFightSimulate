@@ -29,7 +29,7 @@ public sealed partial class TrainingGame
     sealed class RescueScores {public Func<int,int,int?> FormSkillOverride;public int BaseSize=>Size;public Func<int,int?> FormAbilityOverride,FormSaveOverride;public Func<int?> FormSizeOverride;public Func<long?> FormEquipmentOuncesOverride;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;public int Size=2;public int armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int ProficiencyBonus=>0;public int RevivalPenalty=0;public readonly Breath Breathing=new Breath();public int SkillTier(int skill)=>0;public int[] Scores={10,10,10,14,16,18};public int Ability(int ability)=>Scores[ability];}
     readonly RescueScores rescueCarrier=new RescueScores();
     readonly int[] attributes={12,14,16,18,20,10},monsterAttributes={10,10,10,8,12,6};
-    sealed class SummonedUnit {public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;public int Id;public int BaseSize=2;public readonly Breath Breathing=new Breath();public int[] Scores={10,10,10,6,8,12};}
+    sealed class SummonedUnit {public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride,FormAttacksPerActionOverride;public int Id;public int BaseSize=2;public readonly Breath Breathing=new Breath();public int[] Scores={10,10,10,6,8,12};}
     readonly SummonedUnit follower=new SummonedUnit{Id=8};
     SummonedUnit FindSummon(int actor)=>actor==follower.Id?follower:null;
     int SummonBaseAbility(SummonedUnit unit,int ability)=>unit.Scores[ability];
@@ -82,7 +82,7 @@ public sealed partial class TrainingGame
         var camel=g.FindBeast("Camel");camel.armor=14;camel.walk=50;camel.swim=20;camel.Size=3;
         var rescueCast=g.Animal(BattleMap.RescueId,"Camel",0);var followerCast=g.Animal(8,"Rat",0);
         C(g.rescueCarrier.FormArmorOverride()==14&&g.rescueCarrier.FormSpeedOverride()==50&&g.rescueCarrier.FormSwimSpeedOverride()==20,"production rescue body hooks resolve its current form data");
-        C(g.follower.FormArmorOverride()==g.FindBeast("Rat").armor&&g.follower.FormSpeedOverride()==g.FindBeast("Rat").walk&&g.follower.FormSwimSpeedOverride()==0,"summon overlay is isolated from rescue form");
+        C(g.follower.FormAttacksPerActionOverride()==1&&g.SummonNaturalAttack(g.follower)==BeastAttack.Find("Rat")&&g.follower.FormArmorOverride()==g.FindBeast("Rat").armor&&g.follower.FormSpeedOverride()==g.FindBeast("Rat").walk&&g.follower.FormSwimSpeedOverride()==0,"summon overlay is isolated from rescue form");
         C(g.rescueCarrier.FormAbilityOverride(0)==camel.abilities[0]&&g.rescueCarrier.FormAbilityOverride(4)==16&&g.rescueCarrier.FormSaveOverride(1)==g.CurrentAnimalShapeStats(BattleMap.RescueId).Save(1),"production rescue effective ability/save hooks retain its own mental data and use beast proficiency");
         C(g.rescueCarrier.FormSkillOverride(0,0)==g.CurrentAnimalShapeStats(BattleMap.RescueId).Skill(0)&&g.rescueCarrier.FormSizeOverride()==3&&g.OriginalShapeSize(BattleMap.RescueId)==2&&g.rescueCarrier.FormEquipmentOuncesOverride()==0,"production body size never overwrites original restoration size and equipment is melded");
         followerCast.Revert(8,g.follower,0);C(g.follower.FormArmorOverride()==null&&g.follower.FormSpeedOverride()==null&&g.rescueCarrier.FormSpeedOverride()==50,"summon reversion releases only its own physical overlay");

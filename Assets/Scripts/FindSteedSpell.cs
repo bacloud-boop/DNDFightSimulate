@@ -26,9 +26,9 @@ public sealed partial class TrainingGame
     }
     int SummonAbility(SummonedUnit u,int ability)=>TransformationAbility(u.Id,ability);
     int SummonBaseAbility(SummonedUnit u,int ability)=>Animated(u)!=null?Animated(u).Rules.Ability(ability):Undead(u)!=null?Undead(u).Rules.Ability(ability):IsSteed(u)?steedRules.Ability(ability):bestialSpirit.Rules.Ability(ability);
-    int SummonAttackBonus(SummonedUnit u)=>Animated(u)!=null?Animated(u).Rules.AttackBonus:Undead(u)!=null?2+UndeadWeaponModifier(Undead(u)):IsSteed(u)?classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(steedCaster)]):bestialSpirit.Rules.AttackBonus;
-    int SummonDamageBonus(SummonedUnit u)=>Animated(u)!=null?Animated(u).Rules.Bonus:Undead(u)!=null?UndeadWeaponModifier(Undead(u)):IsSteed(u)?steedRules.DamageBonus:bestialSpirit.Rules.FixedDamage;
-    int SummonDamageType(SummonedUnit u)=>Animated(u)!=null?6:Undead(u)!=null?(Undead(u).Equipped==null?0:Undead(u).Equipped.Type):IsSteed(u)?steedRules.DamageType:1;
+    int SummonAttackBonus(SummonedUnit u)=>SummonNaturalAttack(u)?.HitBonus??(Animated(u)!=null?Animated(u).Rules.AttackBonus:Undead(u)!=null?2+UndeadWeaponModifier(Undead(u)):IsSteed(u)?classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(steedCaster)]):bestialSpirit.Rules.AttackBonus);
+    int SummonDamageBonus(SummonedUnit u)=>SummonNaturalAttack(u)?.Fixed??(Animated(u)!=null?Animated(u).Rules.Bonus:Undead(u)!=null?UndeadWeaponModifier(Undead(u)):IsSteed(u)?steedRules.DamageBonus:bestialSpirit.Rules.FixedDamage);
+    int SummonDamageType(SummonedUnit u)=>SummonNaturalAttack(u)!=null?DamageTypes.Index(SummonNaturalAttack(u).DamageType):Animated(u)!=null?6:Undead(u)!=null?(Undead(u).Equipped==null?0:Undead(u).Equipped.Type):IsSteed(u)?steedRules.DamageType:1;
     bool SteedCell(out Vector2Int cell){int x,y;cell=Vector2Int.zero;if(!int.TryParse(steedColumn,out x)||!int.TryParse(steedRow,out y))return false;cell=new Vector2Int(x-1,y-1);return map.Inside(cell,2);}
     void DrawFindSteedChoices()
     {

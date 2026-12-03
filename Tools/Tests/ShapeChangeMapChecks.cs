@@ -183,17 +183,18 @@ class ShapeChangeMapChecks
     }
     static void SummonPhysicalOverrides()
     {
-        var unit=new SummonedUnit(8,"profile",30,12,30,2,1);int enchanted=15;int? armor=null,speed=null,swim=null;
+        var unit=new SummonedUnit(8,"profile",30,12,30,2,2);int enchanted=15;int? armor=null,speed=null,swim=null,attacks=null;
         unit.BaseArmorOverride=()=>enchanted;unit.WardBonus=()=>2;
-        unit.FormArmorOverride=()=>armor;unit.FormSpeedOverride=()=>speed;unit.FormSwimSpeedOverride=()=>swim;
+        unit.FormArmorOverride=()=>armor;unit.FormSpeedOverride=()=>speed;unit.FormSwimSpeedOverride=()=>swim;unit.FormAttacksPerActionOverride=()=>attacks;
         C(unit.Armor==17&&unit.Speed==30&&unit.SwimSpeed==0,"null body overlay preserves native summon/enchantment/ward profile");
         C(unit.BeginTurn(1)&&unit.SpendMovement(10),"spend movement before shape");
-        armor=10;speed=50;swim=20;enchanted=18;
+        armor=10;speed=50;swim=20;enchanted=18;attacks=1;
         C(unit.Armor==12&&unit.Speed==50&&unit.SwimSpeed==20&&unit.BaseSpeed==30&&unit.BaseSwimSpeed==0,"shape replaces native armor/walk/swim while independent ward applies once and original profile stays immutable");
         C(unit.MovementRemaining==40&&unit.Hp==30&&unit.ActionAvailable,"changing form preserves spent movement, HP and action resources");
         unit.SpeedTransform=n=>n/2;C(unit.EffectiveSpeed==25&&unit.MovementRemaining==15,"ongoing speed transform applies after new form base without refreshing movement");
-        armor=speed=swim=null;
-        C(unit.Armor==20&&unit.Speed==30&&unit.SwimSpeed==0&&unit.MovementRemaining==5,"ending form dynamically restores current native enchantment and base speeds with expenditure preserved");
+        C(unit.BaseAttacksPerAction==2&&unit.AttacksPerAction==1&&unit.Attack()&&!unit.Attack(),"natural basic attack consumes one action without borrowing other attack resources");
+        armor=speed=swim=attacks=null;
+        C(unit.AttacksPerAction==2&&unit.Armor==20&&unit.Speed==30&&unit.SwimSpeed==0&&unit.MovementRemaining==5,"ending form dynamically restores current native enchantment and base speeds with expenditure preserved");
         Console.WriteLine("PASS: native summon body overlays, original/enchantment restoration, separate ward and speed modifiers, swim and spent-resource preservation");
     }
     static void Main()

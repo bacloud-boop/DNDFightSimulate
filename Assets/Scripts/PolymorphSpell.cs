@@ -23,7 +23,11 @@ public sealed partial class TrainingGame
     MonsterDamage CurrentMonsterDamage()
     {
         if(!MonsterInBeastForm)return monster;
-        var attack=CurrentMonsterNaturalAttack;var packet=new MonsterDamage();
+        return CreateBeastDamagePacket(CurrentMonsterNaturalAttack);
+    }
+    static MonsterDamage CreateBeastDamagePacket(BeastAttack attack)
+    {
+        var packet=new MonsterDamage();
         packet.Bonus=attack.Fixed;packet.Types[5]=DamageTypes.Index(attack.DamageType);
         for(int i=0;i<MonsterDamage.Sides.Length;i++){
             if(MonsterDamage.Sides[i]==attack.Sides){packet.Counts[i]+=attack.Count;packet.Types[i]=DamageTypes.Index(attack.DamageType);}

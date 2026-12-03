@@ -28,7 +28,7 @@ public sealed partial class TrainingGame
                 GUI.enabled=old;
             }else if(summonTurns.Current==unit||!phase&&ControlledSteed&&unit==steed){
                 if(!IsSteed(unit)||!ControlledSteed)DrawSummonWakeOptions(unit);
-                if(Undead(unit)!=null)DrawUndeadEquipment(Undead(unit));
+                if(Undead(unit)!=null&&CurrentBeastBody(unit.Id)==null)DrawUndeadEquipment(Undead(unit));
                 if(Laughing(unit.Id))GUILayout.Label("狂笑：倒地／失能，仍可爬行；回合末及受伤重复感知豁免。",small);
                 var hitPool=ActorHitDice(unit.Id);GUILayout.Label("生命骰："+hitPool.Remaining+" / "+hitPool.Count+" d"+hitPool.Sides,small);
                 if(ResistanceStatus(unit.Id)!="")GUILayout.Label(ResistanceStatus(unit.Id),small);
@@ -39,15 +39,15 @@ public sealed partial class TrainingGame
                 if(GUILayout.Button((summonTarget==0?"✓ ":"")+"攻击目标：玩家",button))summonTarget=0;
                 if(IsSteed(unit)&&GUILayout.Button((summonTarget==unit.Id?"✓ ":"")+"能力目标：坐骑自身",button))summonTarget=unit.Id;
                 foreach(var other in map.SceneSummons)if(other.Alive&&other.Id!=unit.Id&&GUILayout.Button((summonTarget==other.Id?"✓ ":"")+"目标："+other.Name,button))summonTarget=other.Id;
-                Vector2Int target;int spaces;string name;bool legal=SummonTarget(summonTarget,out target,out spaces,out name)&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,target,spaces)<=(Undead(unit)==null?5:UndeadReach(Undead(unit)));
-                GUI.enabled=!summonActing&&summonTarget!=unit.Id&&legal&&(!IsSteed(unit)||OtherworldlySteedRules.CanAttack(map.Riding,combat.PlayerHp==0||combat.PlayerParalyzed))&&(unit.ActionAvailable||unit.AttacksRemaining>0);
-                if(GUILayout.Button(legal?(IsSteed(unit)?"异界猛击 · 逐次结算":Undead(unit)!=null?"亡灵攻击 · 逐次结算":Animated(unit)!=null?"活化猛击 · 逐次结算":"撕裂攻击 · 逐次结算"):"无法攻击 · 目标不合法或超过5尺",button))StartCoroutine(ResolveSpiritAttack(unit,summonTarget));
+                var natural=SummonNaturalAttack(unit);Vector2Int target;int spaces;string name;bool legal=SummonTarget(summonTarget,out target,out spaces,out name)&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,target,spaces)<=(natural!=null||Undead(unit)==null?5:UndeadReach(Undead(unit)));
+                GUI.enabled=!summonActing&&(CurrentBeastBody(unit.Id)==null||natural!=null)&&summonTarget!=unit.Id&&legal&&(!IsSteed(unit)||OtherworldlySteedRules.CanAttack(map.Riding,combat.PlayerHp==0||combat.PlayerParalyzed))&&(unit.ActionAvailable||unit.AttacksRemaining>0);
+                if(GUILayout.Button(legal?(natural!=null?natural.Chinese+natural.AttackName+" · 逐次结算":IsSteed(unit)?"异界猛击 · 逐次结算":Undead(unit)!=null?"亡灵攻击 · 逐次结算":Animated(unit)!=null?"活化猛击 · 逐次结算":"撕裂攻击 · 逐次结算"):"无法攻击 · 目标不合法或超过5尺",button))StartCoroutine(ResolveSpiritAttack(unit,summonTarget));
                 GUI.enabled=!summonActing&&unit.Prone;if(GUILayout.Button("起身（半速移动）",button))unit.Stand();
                 GUI.enabled=!summonActing&&unit.ActionAvailable;if(unit.Restrained&&(!IsSteed(unit)||!ControlledSteed)&&GUILayout.Button("挣脱束缚（动作）",button))StartCoroutine(EscapeSpiritEntangle(unit));
                 if(GUILayout.Button("疾走（动作）",button))unit.Dash();
                 if(GUILayout.Button("闪避（动作）",button))unit.Dodge();
                 if(GUILayout.Button("撤离（动作）",button))unit.Disengage();
-                DrawEnsnaringHelpButton(unit.Id);DrawSteedSpecial(unit);DrawDragonBreathActionButton(unit.Id,"summons");
+                DrawEnsnaringHelpButton(unit.Id);if(CurrentBeastBody(unit.Id)==null)DrawSteedSpecial(unit);DrawDragonBreathActionButton(unit.Id,"summons");
                 GUI.enabled=!summonActing;
                 int water=map.WaterCells(new Vector2Int(unit.X,unit.Y),unit.Spaces);
                 if(water>0&&GUILayout.Button((unit.Aquatic.Submerged?"浮出水面 · ":"潜入水下 · ")+WaterLayerCost(unit.Id),button)){map.SwitchSummonWaterState(unit.Id,!unit.Aquatic.Submerged);ObserveWaterBreathing();}
