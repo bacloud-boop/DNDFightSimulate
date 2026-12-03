@@ -2,18 +2,40 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+public sealed class ShapeCarryProfile
+{
+    readonly BodyWeight weight;
+    public int Strength{get;}public int CapacitySize{get;}
+    public BodyWeight Weight=>weight.Copy();
+    public long? TotalOunces{get;}
+    public ShapeCarryProfile(int strength,int capacitySize,BodyWeight body,long? bodyOunces=null)
+    {
+        if(strength<1||strength>30||capacitySize<0||capacitySize>5||body==null)throw new ArgumentException("Invalid shape carrying profile");
+        Strength=strength;CapacitySize=capacitySize;weight=body.Copy();if(bodyOunces.HasValue&&bodyOunces.Value<1)throw new ArgumentOutOfRangeException(nameof(bodyOunces));TotalOunces=body.Known?(long?)checked((bodyOunces??(long)body.BodyPounds.Value*16)+body.GearOunces):null;
+    }
+    public bool CanHold(ShapeCarryProfile target,bool dragging)=>target!=null&&target.TotalOunces.HasValue&&
+        CarryingRules.CanCarryOunces(Strength,CapacitySize,weight.GearOunces,0)&&
+        (dragging?CarryingRules.CanDragOunces(Strength,CapacitySize,target.TotalOunces.Value):
+        CarryingRules.CanCarryOunces(Strength,CapacitySize,weight.GearOunces,target.TotalOunces.Value));
+}
+
 public sealed partial class BattleMap
 {
+    public Func<int,ShapeCarryProfile> ShapeCurrentCarryProfile;
+    public Action<int,long> ShapeCargoWeightCommitted;
+    public string ShapeLoadError{get;private set;}="";
+    bool ShapeBody(int actor,out Vector2Int cell,out int spaces){if((actor==0||actor==-1)&&IsCarried(actor==0))return CargoBody(actor,out cell,out spaces);return MovementBody(actor,out cell,out spaces);}
     public sealed class ShapePlacement
     {
         public int Actor {get;}
         public Vector2Int Anchor {get;}
         public int SizeIndex {get;}
         public int RecoverySizeIndex {get;}
+        public ShapeCarryProfile CarryProfile{get;}
         public int RecoverySpaces=>CreatureProfile.SpacesForSize(RecoverySizeIndex);
         public int Spaces=>CreatureProfile.SpacesForSize(SizeIndex);
-        public ShapePlacement(int actor,Vector2Int anchor,int sizeIndex,int recoverySizeIndex)
-        {Actor=actor;Anchor=anchor;SizeIndex=sizeIndex;RecoverySizeIndex=recoverySizeIndex;}
+        public ShapePlacement(int actor,Vector2Int anchor,int sizeIndex,int recoverySizeIndex,ShapeCarryProfile carryProfile=null)
+        {Actor=actor;Anchor=anchor;SizeIndex=sizeIndex;RecoverySizeIndex=recoverySizeIndex;CarryProfile=carryProfile;}
     }
 
     sealed class ShapeMapSnapshot
@@ -33,6 +55,7 @@ public sealed partial class BattleMap
 
     bool EvaluateShapeGroup(IReadOnlyList<ShapePlacement> placements,Func<bool> spendAction,Action installForms,bool commit)
     {
+        ShapeLoadError="";
         if(!Locked || HasContainedCreature || placements==null || placements.Count==0 || commit&&spendAction==null)return false;
         var snapshots=new List<ShapeMapSnapshot>();
         var ids=new HashSet<int>();
@@ -42,7 +65,7 @@ public sealed partial class BattleMap
             if(placement==null || placement.SizeIndex<0 || placement.SizeIndex>5 || placement.RecoverySizeIndex<0 ||
                 placement.RecoverySizeIndex>5 || !ids.Add(placement.Actor) || !OnScene(placement.Actor))return false;
             Vector2Int cell;int spaces;
-            if(!MovementBody(placement.Actor,out cell,out spaces))return false;
+            if(!ShapeBody(placement.Actor,out cell,out spaces))return false;
             if(!(placement.Actor==0&&Riding) && !Overlap(placement.Anchor,placement.Spaces,cell,spaces))return false;
             var snapshot=new ShapeMapSnapshot{Actor=placement.Actor,Cell=cell,Spaces=spaces};
             if(placement.Actor==0)playerChange=placement;
@@ -53,6 +76,17 @@ public sealed partial class BattleMap
                 snapshot.Override=snapshot.Unit.ShapeSizeOverride;
             }
             snapshots.Add(snapshot);
+        }
+
+        ShapeCarryProfile carriedProfile=null;
+        if(RescueCargoId.HasValue&&(ids.Contains(RescueId)||ids.Contains(RescueCargoId.Value)))
+        {
+            ShapeCarryProfile carrier=null;
+            foreach(var placement in placements){if(placement.Actor==RescueId)carrier=placement.CarryProfile;if(placement.Actor==RescueCargoId.Value)carriedProfile=placement.CarryProfile;}
+            if(!ids.Contains(RescueId))carrier=ShapeCurrentCarryProfile?.Invoke(RescueId);
+            if(!ids.Contains(RescueCargoId.Value))carriedProfile=ShapeCurrentCarryProfile?.Invoke(RescueCargoId.Value);
+            if(carrier==null||carriedProfile==null||!carriedProfile.TotalOunces.HasValue){ShapeLoadError="请先填写新形态的重量资料，或先放下被搬运目标；整批变形未消耗动作。";return false;}
+            if(!carrier.CanHold(carriedProfile,RescueCargoDragging)){ShapeLoadError="新形态超过搬运能力，请先放下被搬运目标再变形；整批变形未消耗动作。";return false;}
         }
 
         var oldPlayer=Player;var oldMonster=Monster;var oldRescue=RescuePosition;
@@ -109,6 +143,7 @@ public sealed partial class BattleMap
             foreach(var placement in placements)
             {
                 Vector2Int cell;int spaces;
+                if((placement.Actor==0||placement.Actor==-1)&&IsCarried(placement.Actor==0))continue;
                 if(!MovementBody(placement.Actor,out cell,out spaces) || !Inside(cell,spaces) ||
                     !SummonFootprintClear(cell,spaces,placement.Actor==0?riderMountId:placement.Actor))return false;
                 if(placement.Actor!=0 && placement.Actor!=riderMountId && Overlap(cell,spaces,Player,OccupiedSpaces(true)) ||
@@ -136,6 +171,7 @@ public sealed partial class BattleMap
             }
         }
 
+        if(oldCargo.HasValue&&RescueCargoId==oldCargo&&carriedProfile!=null)ShapeCargoWeightCommitted?.Invoke(oldCargo.Value,carriedProfile.TotalOunces.Value);
         SyncWaterPositions();
         foreach(var snapshot in snapshots)
         {

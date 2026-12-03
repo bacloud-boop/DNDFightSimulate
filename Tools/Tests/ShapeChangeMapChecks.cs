@@ -41,7 +41,7 @@ class ShapeChangeMapChecks
         map=Map(V(8,8),V(9,9));var cargo=map.Remains.Add(0,4,4,1,"dragged body",new BodyWeight(50),0,false);
         C(map.DeployRescue(V(3,4),1,false)&&map.AttachRescueRemains(cargo.Id,true),"dragging before shape change");payments=0;
         C(!map.TransformGroup(new[]{S(BattleMap.RescueId,3,3,3)},()=>{payments++;return true;})&&payments==0&&map.RescuePosition.Value==V(3,4)&&cargo.X==4&&cargo.Y==4&&map.RescueCargoId==cargo.Id,"carrier growth cannot overlap dragged body; complete cargo layout rolls back before payment");
-        C(map.CanTransformGroup(new[]{S(BattleMap.RescueId,3,4,0)}),"legal carried relationship remains available");
+        map.ShapeCurrentCarryProfile=id=>new ShapeCarryProfile(10,2,new BodyWeight(50));C(map.CanTransformGroup(new[]{new BattleMap.ShapePlacement(BattleMap.RescueId,V(3,4),0,2,new ShapeCarryProfile(10,0,new BodyWeight(5)))}),"legal carried relationship remains available");
 
         map=Map(V(0,0),V(9,9));a=new SummonedUnit(5,"mount",10,10,30,3,1);C(map.AddSummon(a,V(1,0))&&map.MountSummon(5),"mount before transformation");
         map.CreatureSizeIndex=id=>id==0?1:3;
@@ -55,6 +55,34 @@ class ShapeChangeMapChecks
         C(map.TransformGroup(new[]{S(5,5,5,3,2)},()=>true)&&map.Riding,"joint future recovery reserves rider and smaller mount within old shared footprint even on full map");
         C(map.TransformGroup(new[]{S(5,5,5,2,2)},()=>true)&&!map.Riding&&!BattleMap.Overlap(map.Player,1,V(a.X,a.Y),a.Spaces),"actual smaller mount restores and dismounts rider into vacated legal space");
         Console.WriteLine("PASS: all-actor atomic shape geometry, original recovery constraints, source-before-observer commit, precision mounted sizes and full-map future dismount");
+    }
+    static void CarryShapeChecks()
+    {
+        var map=Map(V(8,8),V(3,3));C(map.DeployRescue(V(3,4),1,false)&&map.AttachRescueCorpse(false,false),"shoulder living target geometry");
+        map.ShapeCurrentCarryProfile=id=>id==BattleMap.RescueId?new ShapeCarryProfile(3,2,new BodyWeight(150)):new ShapeCarryProfile(10,2,new BodyWeight(20));
+        var overweight=new BattleMap.ShapePlacement(-1,V(3,4),3,2,new ShapeCarryProfile(10,3,new BodyWeight(46)));
+        int paid=0,installed=0,observed=0;map.MovementObserved=(a,b,c,d,e,f)=>observed++;
+        C(!map.TransformGroup(new[]{S(0,8,8,0),overweight},()=>{paid++;return true;},()=>installed++)&&paid==0&&installed==0&&observed==0&&map.PlayerSpaces==1&&map.MonsterSpaces==1&&map.RescueCargoId==-1&&map.ShapeLoadError.Contains("先放下"),"overweight carried target blocks complete batch before action/source/geometry mutation");
+        C(!map.CanTransformGroup(new[]{S(-1,3,4,3)})&&map.ShapeLoadError!="","missing prospective weight fails closed");
+        var unknown=new BattleMap.ShapePlacement(-1,V(3,4),3,2,new ShapeCarryProfile(10,3,new BodyWeight(null)));
+        C(!map.CanTransformGroup(new[]{unknown}),"unknown new body mass cannot bypass carrying validation");
+        var stronger=new BattleMap.ShapePlacement(BattleMap.RescueId,V(3,4),2,2,new ShapeCarryProfile(4,2,new BodyWeight(150)));
+        C(map.CanTransformGroup(new[]{overweight,stronger})&&map.MonsterSpaces==1,"simultaneous carrier/target transformations use both prospective profiles instead of old strength");
+        long committed=0;map.ShapeCargoWeightCommitted=(id,ounces)=>{C(id==-1,"correct cargo");committed=ounces;};
+        var fits=new BattleMap.ShapePlacement(-1,V(3,4),3,2,new ShapeCarryProfile(10,3,new BodyWeight(45)));
+        C(map.CanTransformGroup(new[]{fits})&&map.MonsterSpaces==1&&committed==0,"exact capacity preview preserves original body/load");
+        C(!map.TransformGroup(new[]{fits},()=>false)&&committed==0&&map.MonsterSpaces==1,"failed payment does not refresh cargo weight");
+        var combat=new CombatState();C(map.TransformGroup(new[]{fits},combat.TryUseMagicAction,()=>installed++)&&!combat.MagicActionAvailable&&map.MonsterSpaces==2&&map.OccupiedSpaces(false)==0&&map.RescueCargoId==-1&&committed==45*16,"fitting target transforms while remaining carried with zero ground occupancy and updated load");
+        var carrier=new ShapeCarryProfile(3,2,new BodyWeight(150,1));
+        C(!carrier.CanHold(new ShapeCarryProfile(10,2,new BodyWeight(45)),false),"carrier equipment reduces shoulder capacity");
+        C(carrier.CanHold(new ShapeCarryProfile(10,2,new BodyWeight(90)),true)&&!carrier.CanHold(new ShapeCarryProfile(10,2,new BodyWeight(91)),true),"dragging uses its own doubled capacity");
+        C(new ShapeCarryProfile(3,0,new BodyWeight(1)).CanHold(new ShapeCarryProfile(10,2,new BodyWeight(23),360),false)&&!new ShapeCarryProfile(3,0,new BodyWeight(1)).CanHold(new ShapeCarryProfile(10,2,new BodyWeight(23),361),false),"ounce precision preserves Tiny half-pound boundary");
+        map=Map(V(8,8),V(3,3));C(map.DeployRescue(V(3,4),1,false)&&map.AttachRescueCorpse(false,true),"dragging target");map.ShapeCurrentCarryProfile=id=>new ShapeCarryProfile(3,2,new BodyWeight(20));
+        var dragTooHeavy=new BattleMap.ShapePlacement(-1,V(3,3),2,2,new ShapeCarryProfile(10,2,new BodyWeight(91)));
+        C(!map.TransformGroup(new[]{dragTooHeavy},()=>{paid++;return true;})&&paid==0&&map.RescueCargoDragging&&map.Monster==V(3,3),"overweight dragging preserves target/carrier relationship and action");
+        var original=new BodyWeight(45);var snap=new ShapeCarryProfile(10,2,original);original.TryApply("999","0");
+        C(new ShapeCarryProfile(3,2,new BodyWeight(150)).CanHold(snap,false),"weight snapshots cannot change under preflight");
+        Console.WriteLine("PASS: whole-batch carrying preflight, held target geometry, known/unknown mass, exact ounce limits, equipment/dragging and atomic load updates");
     }
     static void Main()
     {
@@ -83,7 +111,7 @@ class ShapeChangeMapChecks
         map=Map(V(0,0),V(9,9));C(map.TrySetRecoverySize(true,4),"large live recovery root");
         C(!map.CanDeployRescue(V(3,0),1,false)&&map.DeployRescue(V(5,0),1,false),"rescue placement respects live recovery even without archived corpses");
         C(!map.CanMoveRescue(V(3,0))&&map.RescuePosition.Value==V(5,0),"rescue path guards active live recovery roots");
-        GroupChecks();
+        GroupChecks();CarryShapeChecks();
         Console.WriteLine("PASS: native paired transformation geometry, resource and observer atomicity, joint live/archive recovery, wild resize and rescue guards");
     }
 }
