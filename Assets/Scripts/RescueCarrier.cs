@@ -20,7 +20,8 @@ public sealed partial class RescueCarrier
     public Func<bool> MovementFreedom;
     bool HasMovementFreedom=>MovementFreedom!=null&&MovementFreedom();
     public bool MovementReady=>Hp>0&&!Dead&&(!FeignDeath||HasMovementFreedom);
-    public Func<int> WardBonus;public int ArmorClass=>10+(int)Math.Floor((Dexterity-10)/2.0)+(WardBonus==null?0:WardBonus());
+    public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;
+    public Func<int> WardBonus;public int ArmorClass=>(FormArmorOverride?.Invoke()??(10+(int)Math.Floor((Dexterity-10)/2.0)))+(WardBonus==null?0:WardBonus());
     public Func<int,bool> ExtraResistance;public Action<int,int> DamageApplied;
     public bool ResistsType(int type)=>(ExtraResistance!=null&&ExtraResistance(type))||Species.Resist(type)||FeignDeath&&type>=0&&type!=10;
     public bool Conscious=>Hp>0&&!Dead&&!FeignDeath;
@@ -82,7 +83,8 @@ public sealed partial class RescueCarrier
     public bool Stand(){int cost=EffectiveSpeed/2;if(ConditionProne||!Prone||!TurnActive||EffectiveSpeed<=0||MovementRemaining<cost)return false;MovementSpent+=cost;Prone=false;return true;}
     public int DexteritySaveModifier=>(int)Math.Floor((Dexterity-10)/2.0)+RevivalPenalty+Breathing.D20Penalty;
     public int Size {get;private set;}=2;
-    public int Speed {get;private set;}=30;
+    int baseSpeed=30;public int BaseSpeed=>baseSpeed;public int Speed {get=>FormSpeedOverride?.Invoke()??baseSpeed;private set=>baseSpeed=value;}
+    public int SwimSpeed=>FormSwimSpeedOverride?.Invoke()??0;
     public readonly BodyWeight Weight=new BodyWeight();
     public readonly CorpseCarryingState Load=new CorpseCarryingState();
     public bool TurnActive {get;private set;}

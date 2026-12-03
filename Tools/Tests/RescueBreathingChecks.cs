@@ -2,8 +2,20 @@ using System;
 class RescueBreathingChecks
 {
     static void C(bool ok,string message){if(!ok)throw new Exception(message);}
+    static void CheckBodyOverrides()
+    {
+        var rescue=new RescueCarrier();C(rescue.Configure(10,2,30,150,0),"rescue original profile");
+        int? armor=null,speed=null,swim=null;rescue.FormArmorOverride=()=>armor;rescue.FormSpeedOverride=()=>speed;rescue.FormSwimSpeedOverride=()=>swim;rescue.WardBonus=()=>2;
+        C(rescue.ArmorClass==12&&rescue.Speed==30&&rescue.SwimSpeed==0,"unshaped rescue preserves original profile and ward");
+        C(rescue.BeginTurn(1)&&rescue.Move(5),"rescue movement spent before form");armor=13;speed=60;swim=40;
+        C(rescue.ArmorClass==15&&rescue.EffectiveSpeed==60&&rescue.SwimSpeed==40&&rescue.BaseSpeed==30&&rescue.MovementRemaining==55,"rescue shape overlays physical profile without mutating original speed or movement expenditure");
+        rescue.SpeedTransform=n=>n/2;C(rescue.EffectiveSpeed==30&&rescue.MovementRemaining==25,"rescue ongoing spell speed effect applies to form base");
+        armor=speed=swim=null;C(rescue.ArmorClass==12&&rescue.EffectiveSpeed==15&&rescue.SwimSpeed==0&&rescue.MovementRemaining==10&&rescue.Hp==10&&rescue.ActionsRemaining==1,"reversion restores original physical profile and retains HP/actions/spent movement");
+        Console.WriteLine("PASS: native rescue body armor/walk/swim overlays, independent wards/speed effects, original profile and spent-resource preservation");
+    }
     static void Main()
     {
+        CheckBodyOverrides();
         var rescue=new RescueCarrier();rescue.Configure(10,2,30,150,0);rescue.BeginTurn(1);
         rescue.Breathing.Observe(false,0,rescue.Ability(2));C(rescue.Breathing.BreathEndsAt==10,"constitution ten holds breath for one minute");
         C(!rescue.Breathing.EndTurn(1,9)&&rescue.Breathing.EndTurn(2,10),"suffocation starts only after hold expires");

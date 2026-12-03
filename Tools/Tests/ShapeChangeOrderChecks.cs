@@ -26,10 +26,10 @@ public sealed partial class TrainingGame
     readonly PolymorphEffect polymorph=new PolymorphEffect();
     readonly object druid=new object();
     sealed class Breath {public int D20Penalty=0;}
-    sealed class RescueScores {public int Size=2;public int armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int ProficiencyBonus=>0;public int RevivalPenalty=0;public readonly Breath Breathing=new Breath();public int SkillTier(int skill)=>0;public int[] Scores={10,10,10,14,16,18};public int Ability(int ability)=>Scores[ability];}
+    sealed class RescueScores {public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;public int Size=2;public int armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int ProficiencyBonus=>0;public int RevivalPenalty=0;public readonly Breath Breathing=new Breath();public int SkillTier(int skill)=>0;public int[] Scores={10,10,10,14,16,18};public int Ability(int ability)=>Scores[ability];}
     readonly RescueScores rescueCarrier=new RescueScores();
     readonly int[] attributes={12,14,16,18,20,10},monsterAttributes={10,10,10,8,12,6};
-    sealed class SummonedUnit {public int Id;public int BaseSize=2;public readonly Breath Breathing=new Breath();public int[] Scores={10,10,10,6,8,12};}
+    sealed class SummonedUnit {public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;public int Id;public int BaseSize=2;public readonly Breath Breathing=new Breath();public int[] Scores={10,10,10,6,8,12};}
     readonly SummonedUnit follower=new SummonedUnit{Id=8};
     SummonedUnit FindSummon(int actor)=>actor==follower.Id?follower:null;
     int SummonBaseAbility(SummonedUnit unit,int ability)=>unit.Scores[ability];
@@ -74,6 +74,18 @@ public sealed partial class TrainingGame
     {
         var top=CurrentTransformation(0);
         C(top!=null&&top.Kind==kind&&top.Form==form,message);
+    }
+    public static void CheckAuxiliaryPhysicalHooks()
+    {
+        var g=new TrainingGame();g.InitializeAuxiliaryShapeBodies();g.HookAuxiliaryShapeBody(g.follower);
+        C(g.rescueCarrier.FormArmorOverride()==null&&g.follower.FormSpeedOverride()==null,"production auxiliary hooks leave original models in charge while unshaped");
+        var camel=g.FindBeast("Camel");camel.armor=14;camel.walk=50;camel.swim=20;
+        var rescueCast=g.Animal(BattleMap.RescueId,"Camel",0);var followerCast=g.Animal(8,"Rat",0);
+        C(g.rescueCarrier.FormArmorOverride()==14&&g.rescueCarrier.FormSpeedOverride()==50&&g.rescueCarrier.FormSwimSpeedOverride()==20,"production rescue body hooks resolve its current form data");
+        C(g.follower.FormArmorOverride()==g.FindBeast("Rat").armor&&g.follower.FormSpeedOverride()==g.FindBeast("Rat").walk&&g.follower.FormSwimSpeedOverride()==0,"summon overlay is isolated from rescue form");
+        followerCast.Revert(8,g.follower,0);C(g.follower.FormArmorOverride()==null&&g.follower.FormSpeedOverride()==null&&g.rescueCarrier.FormSpeedOverride()==50,"summon reversion releases only its own physical overlay");
+        g.worldRounds=rescueCast.Expires;C(g.rescueCarrier.FormArmorOverride()==null&&g.rescueCarrier.FormSpeedOverride()==null&&g.rescueCarrier.FormSwimSpeedOverride()==null,"expired rescue source automatically yields back to native data");
+        Console.WriteLine("PASS: production auxiliary physical hook lifecycle, null fallback, independent actor sources, reversion and exact expiry");
     }
     public static void CheckCommunicationInheritance()
     {
@@ -264,7 +276,7 @@ public sealed partial class TrainingGame
         Console.WriteLine("PASS: production cross-form selector, same-round ordering, CR priority, native resource atomicity, expiry/reversion, body visibility, first HP grant and actor isolation");
     }
 }
-class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
+class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
 
 static class BattleMap {public const int RescueId=7;}
 

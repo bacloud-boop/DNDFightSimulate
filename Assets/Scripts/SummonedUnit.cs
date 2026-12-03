@@ -25,9 +25,10 @@ public sealed class SummonedUnit
     public Func<int> BaseArmorOverride;public Func<bool> ControllerAllows;
     public bool ControllerReady=>ControllerAllows==null||ControllerAllows();
     public Func<int,bool> IntrinsicImmunity,IntrinsicVulnerability;public Func<int,long[],bool,bool> LethalGuard;
-    readonly int baseArmor;public int Armor=>(BaseArmorOverride==null?baseArmor:BaseArmorOverride())+(WardBonus==null?0:WardBonus());
+    readonly int baseArmor;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;
+    public int Armor=>(FormArmorOverride?.Invoke()??(BaseArmorOverride==null?baseArmor:BaseArmorOverride()))+(WardBonus==null?0:WardBonus());
     public Func<int> WardBonus;public Action<long[]> DamageApplied;
-    public int Speed {get;}
+    readonly int baseSpeed;public int BaseSpeed=>baseSpeed;public int Speed=>FormSpeedOverride?.Invoke()??baseSpeed;
     public int BaseSize {get;}
     internal int? ShapeSizeOverride {get;set;}
     public int Size=>ShapeSizeOverride??BaseSize;
@@ -87,7 +88,7 @@ public sealed class SummonedUnit
     public int CreatureType {get;set;}=1;public int? ChallengeEighths {get;set;}
     // Spirits have no CR; independent animated undead retain their printed CR.
     public bool CanBePolymorphTarget=>Alive&&PolymorphEffect.TargetChallengeLimit(ChallengeEighths,0)>=0;
-    public int SwimSpeed {get;}
+    readonly int baseSwimSpeed;public int BaseSwimSpeed=>baseSwimSpeed;public int SwimSpeed=>FormSwimSpeedOverride?.Invoke()??baseSwimSpeed;
     public bool BreathesAir {get;}
     public bool BreathesWater {get;}
     public long WaterBreathingExpires {get;set;}
@@ -96,8 +97,8 @@ public sealed class SummonedUnit
     public SummonedUnit(int id,string name,int hp,int armor,int speed,int size,int attacks,int swimSpeed=0,bool breathesAir=true,bool breathesWater=false)
     {
         if(id<1||string.IsNullOrEmpty(name)||hp<1||armor<0||speed<0||swimSpeed<0||size<0||size>5||attacks<1)throw new ArgumentException("Invalid summon");
-        SwimSpeed=swimSpeed;BreathesAir=breathesAir;BreathesWater=breathesWater;
-        ReactionAvailable=true;Id=id;Name=name;MaxHp=Hp=hp;baseArmor=armor;Speed=speed;BaseSize=size;AttacksPerAction=attacks;
+        baseSwimSpeed=swimSpeed;BreathesAir=breathesAir;BreathesWater=breathesWater;
+        ReactionAvailable=true;Id=id;Name=name;MaxHp=Hp=hp;baseArmor=armor;baseSpeed=speed;BaseSize=size;AttacksPerAction=attacks;
     }
     long lastTurn=-1;
     public bool BeginTurn(long sequence,bool notify=true){if(!Alive||TurnActive||sequence<=lastTurn)return false;lastTurn=sequence;TurnActive=true;ReactionAvailable=true;movementSpent=0;dashes=0;actionAvailable=true;AttacksRemaining=0;Dodging=Disengaged=false;BonusAvailable=true;if(notify)TurnStarted?.Invoke();return true;}

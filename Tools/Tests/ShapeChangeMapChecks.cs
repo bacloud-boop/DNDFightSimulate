@@ -181,6 +181,21 @@ class ShapeChangeMapChecks
         C(!AnimalShapesTransaction.TryTransform(life,source,map,new[]{new AnimalShapesSession.Change(0,combat,"Wolf",true)},new[]{S(0,0,0,2)},3,(a,b)=>true,combat.TryUseMagicAction,()=>profiles++,out notices)&&combat.MagicActionAvailable,"cleared generation cannot reuse old registered cast");
         Console.WriteLine("PASS: native later-transform/revert transactions, exact action/BA budgets, source generations, immutable snapshots, all-source reversion and unchanged clocks/first-HP leases");
     }
+    static void SummonPhysicalOverrides()
+    {
+        var unit=new SummonedUnit(8,"profile",30,12,30,2,1);int enchanted=15;int? armor=null,speed=null,swim=null;
+        unit.BaseArmorOverride=()=>enchanted;unit.WardBonus=()=>2;
+        unit.FormArmorOverride=()=>armor;unit.FormSpeedOverride=()=>speed;unit.FormSwimSpeedOverride=()=>swim;
+        C(unit.Armor==17&&unit.Speed==30&&unit.SwimSpeed==0,"null body overlay preserves native summon/enchantment/ward profile");
+        C(unit.BeginTurn(1)&&unit.SpendMovement(10),"spend movement before shape");
+        armor=10;speed=50;swim=20;enchanted=18;
+        C(unit.Armor==12&&unit.Speed==50&&unit.SwimSpeed==20&&unit.BaseSpeed==30&&unit.BaseSwimSpeed==0,"shape replaces native armor/walk/swim while independent ward applies once and original profile stays immutable");
+        C(unit.MovementRemaining==40&&unit.Hp==30&&unit.ActionAvailable,"changing form preserves spent movement, HP and action resources");
+        unit.SpeedTransform=n=>n/2;C(unit.EffectiveSpeed==25&&unit.MovementRemaining==15,"ongoing speed transform applies after new form base without refreshing movement");
+        armor=speed=swim=null;
+        C(unit.Armor==20&&unit.Speed==30&&unit.SwimSpeed==0&&unit.MovementRemaining==5,"ending form dynamically restores current native enchantment and base speeds with expenditure preserved");
+        Console.WriteLine("PASS: native summon body overlays, original/enchantment restoration, separate ward and speed modifiers, swim and spent-resource preservation");
+    }
     static void Main()
     {
         var map=Map(V(0,0),V(2,0),2,2);var player=F(1,0,2);var monster=F(3,0,1);
@@ -208,7 +223,7 @@ class ShapeChangeMapChecks
         map=Map(V(0,0),V(9,9));C(map.TrySetRecoverySize(true,4),"large live recovery root");
         C(!map.CanDeployRescue(V(3,0),1,false)&&map.DeployRescue(V(5,0),1,false),"rescue placement respects live recovery even without archived corpses");
         C(!map.CanMoveRescue(V(3,0))&&map.RescuePosition.Value==V(5,0),"rescue path guards active live recovery roots");
-        GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
+        SummonPhysicalOverrides();GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
         Console.WriteLine("PASS: native paired transformation geometry, resource and observer atomicity, joint live/archive recovery, wild resize and rescue guards");
     }
 }
