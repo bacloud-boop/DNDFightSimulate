@@ -16,6 +16,11 @@ $adapter+=[regex]::Match($source,'int EffectivePlayerAbility[^\r\n]+').Value
 $adapter+=Read-StatMethodRange 'Assets/Scripts/PolymorphSpell.cs' '    int EffectiveMonsterAbility(' '    int MonsterAttackReach'
 $adapter+=Read-StatMethodRange 'Assets/Scripts/FindSteedSpell.cs' '    int SummonSaveModifier(' '    int SummonBaseAbility('
 $adapter+=Read-StatMethodRange 'Assets/Scripts/PerceptionRuntime.cs' '    long PerceptionBaseBonus(' '    long PassivePerception('
+$adapter+=Read-StatMethodRange 'Assets/Scripts/WildShape.cs' '    void RefreshWildShape()' '    string WildShapeInvalidReason('
+$poly=Get-Content Assets/Scripts/PolymorphSpell.cs -Raw -Encoding utf8
+$polyStart=$poly.IndexOf('    void EndPolymorph()');$polyEnd=$poly.LastIndexOf('}')
+if($polyStart -lt 0 -or $polyEnd -le $polyStart){throw 'Native Polymorph retirement not found'}
+$adapter+=$poly.Substring($polyStart,$polyEnd-$polyStart)
 $adapter+='}'
 $adapterPath=Join-Path (Get-Location) 'Temp/ShapeStatsProductionAdapter.cs'
 [IO.File]::WriteAllText($adapterPath,$adapter,[Text.UTF8Encoding]::new($false))

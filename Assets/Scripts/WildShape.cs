@@ -33,7 +33,7 @@ public sealed partial class TrainingGame
     void RefreshWildShape()
     {
         if(!IsWildShaped||laughterCasting)return;
-        if(PlayerPolymorphed){if(worldRounds>=wildShapeEndsAt||combat.PlayerHp==0||combat.PlayerDead||combat.PlayerParalyzed||combat.PlayerFeignDeath||combat.ConditionIncapacitated(true)){wildForm=null;map.TrySetRecoverySize(true,1);}return;}
+        if(PlayerPolymorphed||AnimalShapeVisible(0)){if(worldRounds>=wildShapeEndsAt||combat.PlayerHp==0||combat.PlayerDead||combat.PlayerParalyzed||combat.PlayerFeignDeath||combat.ConditionIncapacitated(true))EndWildShape("底层持续时间结束、失能或死亡");return;}
         if(combat.PlayerHp==0||combat.PlayerDead||combat.PlayerParalyzed||combat.PlayerFeignDeath||combat.ConditionIncapacitated(true))EndWildShape("失能或死亡");
         else if(worldRounds>=wildShapeEndsAt)EndWildShape("持续时间结束");
     }
@@ -41,6 +41,8 @@ public sealed partial class TrainingGame
     {
         if(!IsWildShaped)return;
         string name=wildForm.name;var reference=FormReferenceCell;wildForm=null;
+        // Ending a covered source must not restore geometry or erase another source's recovery/carrying reservations.
+        if(AnimalShapeVisible(0)){SyncTimedBuffs();history.Insert(0,"底层荒野形态结束（"+reason+"），动物形态及其原有持续时间仍保留。");return;}
         if(PlayerPolymorphed){map.TrySetRecoverySize(true,1);history.Insert(0,"底层荒野形态结束（"+reason+"），变形术仍保留。");return;}
         RestoreSizedPlayerForm(reference);
         map.SetPlayerSpeed(NaturalPlayerSpeed);combat.SetPlayerArmorOverride(null);fighter.CancelAttackAction();actionWeapon=null;

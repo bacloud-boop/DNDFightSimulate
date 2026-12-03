@@ -92,11 +92,11 @@ public sealed partial class TrainingGame
     void EndPolymorph()
     {
         if(!polymorph.Active)return;
-        bool player=polymorph.TargetPlayer;
-        if(!map.RestoreForm(player)){history.Insert(0,"变形术复原占地暂不可用，等待放出流程。");return;}
+        bool player=polymorph.TargetPlayer,covered=AnimalShapeVisible(player?0:-1);
+        if(!covered&&!map.RestoreForm(player)){history.Insert(0,"变形术复原占地暂不可用，等待放出流程。");return;}
         ClearOwnedTemporaryHp(polymorphTemporaryHp);polymorphTemporaryHp=null;polymorph.Clear();
-        if(player){combat.SetPlayerArmorOverride(IsWildShaped?(int?)wildForm.armor:null);wildNormalOffset=Vector2Int.zero;}
-        else combat.MonsterFormArmor=null;
+        if(player){combat.SetPlayerArmorOverride(PlayerBeast==null?(int?)null:PlayerBeast.armor);if(!covered)wildNormalOffset=Vector2Int.zero;}
+        else combat.MonsterFormArmor=MonsterBeast==null?(int?)null:MonsterBeast.armor;
         fighter.CancelAttackAction();actionWeapon=null;SyncTimedBuffs();
         history.Insert(0,"变形术结束，恢复仍有效的底层形态；移除本法术给予的剩余临时生命，其他来源保留。");
     }

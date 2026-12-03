@@ -5,6 +5,15 @@ using System.Collections.Generic;
 public sealed partial class TrainingGame
 {
     sealed class BeastRecord { public string name; public float challenge; public int hp;public int Size=2;public int armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int[] abilities={13,11,17,10,2,5},saves={1,0,3,2,-2,-3},skillModifiers=Skills(); }
+    sealed class MapHost {public int Restores,RecoveryChanges,SpeedChanges;public bool RestoreForm(bool player){Restores++;return false;}public bool TrySetRecoverySize(bool p,int spaces){RecoveryChanges++;return true;}public void SetPlayerSpeed(int speed){SpeedChanges++;}}
+    readonly MapHost map=new MapHost();
+    readonly List<string> history=new List<string>();
+    sealed class FighterHost {public void CancelAttackAction(){}}
+    readonly FighterHost fighter=new FighterHost();object actionWeapon,polymorphTemporaryHp;
+    Vector2Int wildNormalOffset;Vector2Int FormReferenceCell=>Vector2Int.zero;
+    bool laughterCasting;int buffSyncs,hpClears,bodyRestores;int NaturalPlayerSpeed=>30;
+    void SyncTimedBuffs(){buffSyncs++;}void RestoreSizedPlayerForm(Vector2Int cell){bodyRestores++;}
+    void ClearOwnedTemporaryHp(object lease){hpClears++;}
     static int[] Skills(){var skills=new int[18];for(int i=0;i<18;i++)skills[i]=-999;skills[4]=-2;skills[12]=2;return skills;}
     readonly Dictionary<string,BeastRecord> beasts=new Dictionary<string,BeastRecord>
     {
@@ -65,6 +74,24 @@ public sealed partial class TrainingGame
     {
         var top=CurrentTransformation(0);
         C(top!=null&&top.Kind==kind&&top.Form==form,message);
+    }
+    public static void CheckCoveredRetirement()
+    {
+        var g=new TrainingGame();g.Wild("Rat",0,20);g.Poly(true,"Wolf",0);var animal=g.Animal(0,"Camel",0);
+        g.combat.ChooseTemporaryHp(true,17,true);long expiry=animal.Expires;
+        g.EndPolymorph();
+        C(!g.polymorph.Active&&g.map.Restores==0&&g.map.RecoveryChanges==0&&g.PlayerBeast.name=="Camel"&&g.combat.PlayerTemporaryHp==17,"covered Polymorph clears only own source/HP lease without touching animal geometry or other HP");
+        C(g.wildForm!=null&&animal.Expires==expiry&&g.buffSyncs==1,"covered retirement preserves lower wild source and Animal original clock");
+        g.worldRounds=20;g.RefreshWildShape();
+        C(g.wildForm==null&&g.PlayerBeast.name=="Camel"&&g.map.Restores==0&&g.map.RecoveryChanges==0&&g.bodyRestores==0&&g.combat.PlayerTemporaryHp==17,"expired hidden Wild Shape retires without restoring or releasing animal recovery reservations");
+        C(g.CurrentAnimalShapeStats(0).Ability(4)==20,"mental inheritance updates after hidden source retirement");
+        g=new TrainingGame();g.Poly(false,"Rat",0);g.Animal(-1,"Camel",0);g.EndPolymorph();
+        C(!g.polymorph.Active&&g.map.Restores==0&&g.MonsterBeast.name=="Camel"&&g.combat.MonsterFormArmor==g.MonsterBeast.armor,"monster covered Polymorph clears without restoring current animal footprint");
+        g=new TrainingGame();g.Wild("Wolf",0,100);g.Animal(0,"Rat",0);g.combat.KillPlayer();g.RefreshWildShape();
+        C(g.wildForm==null&&g.PlayerBeast.name=="Rat"&&g.map.RecoveryChanges==0&&g.bodyRestores==0,"native death ends hidden Wild Shape while confirmed Animal corpse body stays");
+        g=new TrainingGame();g.Poly(true,"Rat",0);g.EndPolymorph();
+        C(g.polymorph.Active&&g.map.Restores==1,"visible Polymorph still waits for legal original-body landing");
+        Console.WriteLine("PASS: actual covered Polymorph/Wild Shape retirement, unchanged geometry/recovery/other HP, source clocks, death retention and visible landing gate");
     }
     public static void CheckVisiblePhysicalBody()
     {
@@ -219,10 +246,12 @@ public sealed partial class TrainingGame
         Console.WriteLine("PASS: production cross-form selector, same-round ordering, CR priority, native resource atomicity, expiry/reversion, body visibility, first HP grant and actor isolation");
     }
 }
-class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
+class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
 
 static class BattleMap {public const int RescueId=7;}
 
 static class Mathf {public static int Max(int a,int b)=>Math.Max(a,b);}
 
 static class CreatureProfile {public static int SpacesForSize(int size)=>size<=2?1:size==3?2:size==4?3:4;}
+
+struct Vector2Int {public static Vector2Int zero=>default(Vector2Int);}
