@@ -4,7 +4,7 @@ using System.Collections.Generic;
 // Run the production TrainingGame selector against native effect and combat models.
 public sealed partial class TrainingGame
 {
-    sealed class BeastRecord { public string name;public string[] actionNames;public bool noSleep,exhaustionImmune; public float challenge; public int hp;public int Size=2;public int armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int[] abilities={13,11,17,10,2,5},saves={1,0,3,2,-2,-3},skillModifiers=Skills(); }
+    sealed class BeastRecord { public string name;public string[] actionNames;public bool noSleep,exhaustionImmune; public float challenge; public int hp;public int Size=2;public int fly=0,armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int[] abilities={13,11,17,10,2,5},saves={1,0,3,2,-2,-3},skillModifiers=Skills(); }
     sealed class MapHost {public int Restores,RecoveryChanges,SpeedChanges;public bool RestoreForm(bool player){Restores++;return false;}public bool TrySetRecoverySize(bool p,int spaces){RecoveryChanges++;return true;}public void SetPlayerSpeed(int speed){SpeedChanges++;}}
     readonly MapHost map=new MapHost();
     readonly List<string> history=new List<string>();
@@ -25,8 +25,10 @@ public sealed partial class TrainingGame
     readonly CombatState combat=new CombatState();
     readonly PolymorphEffect polymorph=new PolymorphEffect();
     readonly object druid=new object();
+    AnimalShapesLifetime lifetime;
+    AnimalShapesLifetime AnimalShapesLifetimeState=>lifetime??(lifetime=new AnimalShapesLifetime(AnimalShapeLayers,FriendsIdentity,(actor,at)=>CurrentTransformation(actor),(a,b,c)=>{},actor=>actor==0?!combat.PlayerDead:actor==-1?combat.Hp>0:true));
     sealed class Breath {public int D20Penalty=0;}
-    sealed class RescueScores {public Func<bool> FormStatisticsReplaced;public Func<int,bool> FormDamageResistance;public Func<int,int,int?> FormSkillOverride;public int BaseSize=>Size;public Func<int,int?> FormAbilityOverride,FormSaveOverride;public Func<int?> FormSizeOverride;public Func<long?> FormEquipmentOuncesOverride;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;public int Size=2;public int armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int ProficiencyBonus=>0;public int RevivalPenalty=0;public readonly Breath Breathing=new Breath();public int SkillTier(int skill)=>0;public int[] Scores={10,10,10,14,16,18};public int Ability(int ability)=>Scores[ability];}
+    sealed class RescueScores {public Func<bool> FormStatisticsReplaced;public Func<int,bool> FormDamageResistance;public Func<int,int,int?> FormSkillOverride;public int BaseSize=>Size;public Func<int,int?> FormAbilityOverride,FormSaveOverride;public Func<int?> FormSizeOverride;public Func<long?> FormEquipmentOuncesOverride;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;public int Size=2;public int fly=0,armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int ProficiencyBonus=>0;public int RevivalPenalty=0;public readonly Breath Breathing=new Breath();public int SkillTier(int skill)=>0;public int[] Scores={10,10,10,14,16,18};public int Ability(int ability)=>Scores[ability];}
     readonly RescueScores rescueCarrier=new RescueScores();
     readonly int[] attributes={12,14,16,18,20,10},monsterAttributes={10,10,10,8,12,6};
     sealed class SummonedUnit {public Func<bool> FormStatisticsReplaced;public Func<int,bool> FormDamageResistance;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride,FormAttacksPerActionOverride;public int Id;public int BaseSize=2;public readonly Breath Breathing=new Breath();public int[] Scores={10,10,10,6,8,12};}
@@ -68,12 +70,45 @@ public sealed partial class TrainingGame
     {
         worldRounds=now;var cast=new AnimalShapesSession();
         C(cast.Begin(new[]{new AnimalShapesSession.Target(actor,FriendsIdentity(actor),form,FindBeast(form).hp)},now),"animal cast");
-        C(AnimalShapeLayers.Register(cast,now),"register animal cast");return cast;
+        C(AnimalShapesLifetimeState.Register(cast,now)!=null,"register animal cast");return cast;
     }
     void Top(ShapeChangeKind kind,string form,string message)
     {
         var top=CurrentTransformation(0);
         C(top!=null&&top.Kind==kind&&top.Form==form,message);
+    }
+    public static void CheckAnimalPhysicalPreviews()
+    {
+        var g=new TrainingGame();IReadOnlyDictionary<int,BeastRecord> bodies;string error;
+        var targets=new[]{new AnimalShapesSession.Target(0,g.combat,"Wolf",11)};
+        C(g.TryPreviewAnimalBeginForms(targets,out bodies,out error)&&bodies[0].name=="Wolf"&&g.AnimalShapesLifetimeState.Casts.Count==0&&g.PlayerBeast==null&&g.combat.MagicActionAvailable,"new physical preview creates no source, body or action mutation");
+        g.Animal(0,"Wolf",0);g.Poly(true,"Rat",0);
+        C(g.TryPreviewAnimalBeginForms(new[]{new AnimalShapesSession.Target(0,g.combat,"Camel",17)},out bodies,out error)&&bodies[0].name=="Rat","new weaker same-name cast cannot promote old winner past newer Polymorph");
+        C(g.TryPreviewAnimalBeginForms(targets,out bodies,out error)&&bodies[0].name=="Wolf"&&g.PlayerBeast.name=="Rat"&&g.AnimalShapesLifetimeState.Casts.Count==1,"equal CR fresh cast wins while preview leaves active body/source untouched");
+        g=new TrainingGame();g.beasts.Add("Huge",new BeastRecord{name="Huge",Size=4,challenge=0,hp=10});
+        C(!g.TryPreviewAnimalBeginForms(new[]{new AnimalShapesSession.Target(0,g.combat,"Huge",10)},out bodies,out error)&&bodies==null&&g.combat.MagicActionAvailable,"oversized selection fails with no partial preview or payment");
+        g.FindBeast("Wolf").fly=30;
+        C(!g.TryPreviewAnimalBeginForms(new[]{new AnimalShapesSession.Target(0,g.combat,"Wolf",11)},out bodies,out error)&&bodies==null,"deferred flight profile remains unavailable");
+        g.FindBeast("Wolf").fly=0;g.sizeChange.Begin(true,-1,0);
+        C(!g.TryPreviewAnimalBeginForms(new[]{new AnimalShapesSession.Target(0,g.combat,"Rat",1)},out bodies,out error)&&bodies==null&&g.AnimalShapesLifetimeState.Casts.Count==0,"initial preview includes existing size-change boundary without registering source");
+        g=new TrainingGame();var old=g.Animal(0,"Camel",0);g.Poly(true,"Rat",0);var current=g.Animal(0,"Wolf",0);
+        var change=new[]{new AnimalShapesSession.Change(0,g.combat,"Rat",true)};
+        long order=current.Find(0,g.combat,0).AppliedOrder,expires=current.Expires;
+        C(g.TryPreviewAnimalLaterForms(current,change,out bodies,out error)&&bodies[0].name=="Rat"&&g.PlayerBeast.name=="Wolf","weaker retransform reveals older winning Animal only if its operation still beats other transformation types");
+        C(current.Find(0,g.combat,0).AppliedOrder==order&&current.Expires==expires&&!current.Find(0,g.combat,0).InitialGrantOffered&&g.combat.MagicActionAvailable,"later preview preserves application order/clock/grant/resource");
+        C(current.TransformBatch(change,0,all=>true,()=>true)&&g.PlayerBeast.name==bodies[0].name,"actual source commit agrees with cross-type projected winner");
+        g=new TrainingGame();old=g.Animal(0,"Wolf",0);var newer=g.Animal(0,"Wolf",0);g.Poly(true,"Rat",0);
+        C(g.TryPreviewAnimalLaterForms(old,new[]{new AnimalShapesSession.Change(0,g.combat,"Wolf",true)},out bodies,out error)&&bodies[0].name=="Rat","reapplying older equal-CR source does not change original cast ranking");
+        C(g.TryPreviewAnimalLaterForms(newer,new[]{new AnimalShapesSession.Change(0,g.combat,"Camel",true)},out bodies,out error)&&bodies[0].name=="Rat","lowering newer source lets older Wolf win with its old stamp, still below Polymorph");
+        g=new TrainingGame();current=g.Animal(-1,"Wolf",0);g.Poly(false,"Rat",0);
+        C(g.TryPreviewAnimalLaterForms(current,new[]{new AnimalShapesSession.Change(-1,g.combat,"Camel",true)},out bodies,out error)&&bodies[-1].name=="Camel","selected same-name winner gets fresh operation precedence on later Magic action");
+        g.combat.KillMonster();C(!g.TryPreviewAnimalLaterForms(current,new[]{new AnimalShapesSession.Change(-1,g.combat,"Camel",true)},out bodies,out error)&&bodies==null&&current.Find(-1,g.combat,0).Form=="Wolf","confirmed dead target policy applies to actual physical preview");
+        C(g.combat.Revive(false,1,false)&&g.TryPreviewAnimalLaterForms(current,new[]{new AnimalShapesSession.Change(-1,g.combat,"Camel",true)},out bodies,out error),"revived target becomes previewable through original registered source");
+        g=new TrainingGame();g.Wild("Rat",0,20);g.Poly(true,"Wolf",0);g.Animal(0,"Camel",0);
+        C(g.PreviewAnimalReversionBody(0).name=="Wolf"&&g.PlayerBeast.name=="Camel"&&g.combat.BonusActionAvailable,"all-animal reversion previews lower Polymorph without spending BA or changing live source");
+        g.polymorph.Clear();C(g.PreviewAnimalReversionBody(0).name=="Rat","reversion preview follows still-active Wild Shape");g.worldRounds=20;
+        C(g.PreviewAnimalReversionBody(0)==null&&g.PlayerBeast.name=="Camel","expired hidden wild source is excluded from original-body reversion preview");
+        Console.WriteLine("PASS: production Animal initial/later/reversion physical previews, fresh versus original cast priority, cross-type projections, no mutation, supported/boundary/life gates and revival");
     }
     public static void CheckBodyBreathing()
     {
@@ -291,7 +326,7 @@ public sealed partial class TrainingGame
         Console.WriteLine("PASS: production cross-form selector, same-round ordering, CR priority, native resource atomicity, expiry/reversion, body visibility, first HP grant and actor isolation");
     }
 }
-class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
+class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckAnimalPhysicalPreviews();TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
 
 static class BattleMap {public const int RescueId=7;}
 

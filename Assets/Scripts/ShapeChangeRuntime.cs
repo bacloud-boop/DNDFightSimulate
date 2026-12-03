@@ -12,10 +12,13 @@ public sealed partial class TrainingGame
     }));
 
     ShapeChangeLayer CurrentTransformation(int actor,long beforeOrder=long.MaxValue,bool includePolymorph=true)
+        =>ResolveTransformationWithAnimal(actor,animalShapeLayers?.Candidate(actor,FriendsIdentity(actor),worldRounds),beforeOrder,includePolymorph);
+
+    ShapeChangeLayer ResolveTransformationWithAnimal(int actor,ShapeChangeLayer animal,long beforeOrder=long.MaxValue,bool includePolymorph=true)
     {
         object identity=FriendsIdentity(actor);
         var candidates=new List<ShapeChangeLayer>();
-        if(animalShapeLayers!=null)candidates.Add(animalShapeLayers.Candidate(actor,identity,worldRounds));
+        candidates.Add(animal);
         if(actor==0 && wildForm!=null && wildShapeAppliedOrder>0)
             candidates.Add(new ShapeChangeLayer(actor,identity,druid,ShapeChangeKind.WildShape,
                 wildForm.name,wildShapeAppliedOrder,wildShapeAppliedAt,wildShapeEndsAt));
