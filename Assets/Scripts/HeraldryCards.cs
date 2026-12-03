@@ -73,7 +73,8 @@ public sealed partial class TrainingGame
             EngravedRow(x,554,"伤害 / 射程",PlayerWeaponDamageDice+" / "+selectedWeapon.RangeText,player);
             EngravedRow(x,578,"剩余动作",combat.ActionsRemaining+" / "+combat.ActionsThisRound,player);
             EngravedRow(x,602,"附赠动作",(combat.BonusActionAvailable?1:0)+" / 1",player);
-            EngravedRow(x,626,"移动力",map.MovementRemaining+" / "+map.PlayerSpeed+"尺",player);
+            if(jumpEffect.Active(true,worldRounds)&&!combat.Aftermath||NativeLeapDistance(0)>0){if(Btn(new Rect(x+20,626,230,24),"跳跃 · 移动 "+map.MovementRemaining+"尺",!rolling&&!spellTargeting&&panel==""&&draggingToken<0))panel="jump";}
+            else EngravedRow(x,626,"移动力",map.MovementRemaining+" / "+map.PlayerSpeed+"尺",player);
             EngravedRow(x,650,"战术转进移动",map.TacticalMovementRemaining+" 尺",player);
             EngravedRow(x,674,"反应",combat.PlayerReactionsBlocked?"禁用至回合开始":combat.PlayerReactionAvailable?"1 / 1":"0 / 1",player);
             EngravedRow(x,698,"本动作剩余攻击",fighter.AttacksRemaining.ToString(),player);

@@ -51,7 +51,7 @@ public sealed partial class TrainingGame
     void DrawPolymorphChoices()
     {
         if(polymorphTargetDraft!=directTargetPlayer){polymorphTargetDraft=directTargetPlayer;polymorphAnchorChosen=false;}
-        GUILayout.Label("当前开放已有完整攻击数据的13种地面形态；其他野兽仍在接入。",small);
+        GUILayout.Label("当前开放已有完整攻击数据的"+BeastAttack.Supported.Length+"种地面形态；其他野兽仍在接入。",small);
         GUILayout.Label("无CR且无职业等级的召唤物暂不能成为变形术目标；不将其视为CR 0。",small);
         polymorphFailSave=GUILayout.Toggle(polymorphFailSave,"目标自愿放弃本次豁免",label);
         foreach(var attack in BeastAttack.Supported){var form=FindBeast(attack.Form);if(form==null||form.fly>0)continue;

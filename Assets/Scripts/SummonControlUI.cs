@@ -28,6 +28,7 @@ public sealed partial class TrainingGame
                 GUI.enabled=old;
             }else if(summonTurns.Current==unit||!phase&&ControlledSteed&&unit==steed){
                 DrawAnimalExitControl(unit.Id,unit.BonusAvailable&&unit.TurnActive,unit.TryUseBonus);
+                DrawNativeLeapControl(unit.Id);
                 if(!IsSteed(unit)||!ControlledSteed)DrawSummonWakeOptions(unit);
                 if(Undead(unit)!=null&&CurrentBeastBody(unit.Id)==null)DrawUndeadEquipment(Undead(unit));
                 if(Laughing(unit.Id))GUILayout.Label("狂笑：倒地／失能，仍可爬行；回合末及受伤重复感知豁免。",small);

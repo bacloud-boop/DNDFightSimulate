@@ -30,7 +30,7 @@ public sealed partial class TrainingGame
         if(Btn(new Rect(720,125,90,46),"关闭")){panel="features";return;}
         GUILayout.BeginArea(new Rect(375,185,430,635));
         GUILayout.Label("官方免费野兽资料",heading);
-        GUILayout.Label("63种，CR≤1。13种已接入当前地面战斗的荒野形态；其他动作与召唤控制待接入。",label);
+        GUILayout.Label(beastRecords.entries.Length+"种，CR≤4。"+BeastAttack.Supported.Length+"种形态已接入当前地面战斗；其他野兽效果仍待接入。",label);
         eligibleBeastsOnly=GUILayout.Toggle(eligibleBeastsOnly,"仅显示符合当前等级基础荒野形态限制的资料",label);
         GUILayout.Label("飞行及掘穴暂缓，獾与巨獾可使用地面移动／攻击且保留毒素抗性。此筛选不包括月亮结社的额外许可。",small);
         beastScroll=GUILayout.BeginScrollView(beastScroll);

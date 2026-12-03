@@ -15,26 +15,27 @@ public sealed partial class TrainingGame
         if(!map.HasSharedPosition(-1)&&map.NearestEnemyInReach(!combat.PlayerDead,reach)>=0)yield break;
         Vector2Int from=map.Monster,best=from;int initialSpaces=map.MonsterSpaces;
         int bestDistance,bestCost=0;map.NearestEnemyFrom(from,map.MonsterSpaces,!combat.PlayerDead,int.MaxValue,out bestDistance);
-        bool foundInRange=false,bestJump=false;
+        bool foundInRange=false,bestJump=false,bestNativeLeap=false;
         for(int y=0;y<map.Size;y++)for(int x=0;x<map.Size;x++) {
             var cell=new Vector2Int(x,y);
-            bool walking=map.CanMoveMonsterTo(cell),leaping=CanUseJump(false,cell);
-            if(!walking&&!leaping)continue;
-            int jumpCost=leaping?map.JumpMovementCost(false,cell):int.MaxValue;
-            bool useJump=leaping&&(!walking||map.MonsterMovementCost(cell)>jumpCost);
+            bool walking=map.CanMoveMonsterTo(cell),leaping=CanUseJump(false,cell),native=CanUseNativeLeap(-1,cell);
+            if(!walking&&!leaping&&!native)continue;
+            int magicCost=leaping?map.JumpMovementCost(false,cell):int.MaxValue,nativeCost=native?map.NativeLeapCost(-1,cell):int.MaxValue;
+            bool useNative=native&&nativeCost<=magicCost;int jumpCost=System.Math.Min(magicCost,nativeCost);
+            bool useJump=(leaping||native)&&(!walking||map.MonsterMovementCost(cell)>jumpCost);
             int cost=useJump?jumpCost:map.MonsterMovementCost(cell);
             if(cost>map.MonsterMovementRemaining)continue;
             int distance;map.NearestEnemyFrom(cell,map.MonsterSpaces,!combat.PlayerDead,int.MaxValue,out distance);
             bool inRange=distance<=reach;
             if(inRange && (!foundInRange || cost<bestCost || (cost==bestCost && distance<bestDistance)) ||
                 !inRange && !foundInRange && (distance<bestDistance || (distance==bestDistance && cost<bestCost))) {
-                best=cell;bestDistance=distance;bestCost=cost;foundInRange=inRange;bestJump=useJump;
+                best=cell;bestDistance=distance;bestCost=cost;foundInRange=inRange;bestJump=useJump&&!useNative;bestNativeLeap=useJump&&useNative;
             }
         }
         if(best!=from) {
             dice="木桩向最近敌人移动 "+bestCost+" 尺";
-            yield return ResolveMovement(false,best,false,true,bestJump);
-            if((bestJump||map.Monster!=best||map.MonsterSpaces!=initialSpaces)&&(map.Monster!=from||map.MonsterSpaces!=initialSpaces)&&(!combat.MonsterProne||combat.MonsterSpeed>0&&map.MonsterMovementRemaining>=combat.MonsterSpeed/2)&&!combat.BattleFinished&&combat.MonsterCanMove)yield return ChasePlayer(reach,needsWeapon);
+            yield return ResolveMovement(false,best,false,true,bestJump,nativeLeap:bestNativeLeap);
+            if((bestJump||bestNativeLeap||map.Monster!=best||map.MonsterSpaces!=initialSpaces)&&(map.Monster!=from||map.MonsterSpaces!=initialSpaces)&&(!combat.MonsterProne||combat.MonsterSpeed>0&&map.MonsterMovementRemaining>=combat.MonsterSpeed/2)&&!combat.BattleFinished&&combat.MonsterCanMove)yield return ChasePlayer(reach,needsWeapon);
         }
     }
     IEnumerator AnimateMonsterMovement(Vector2Int from,Vector2Int to)

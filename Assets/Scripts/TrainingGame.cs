@@ -281,6 +281,7 @@ public sealed partial class TrainingGame : MonoBehaviour
     }
     void DrawPanel()
     {
+        if(panel=="jump"){DrawJumpPanel();return;}
         if(panel=="dragonBreath"){DrawDragonBreathPanel();return;}
         if(panel=="remains"){DrawRemainsPanel();return;}
         if(panel=="speciesActions"){DrawSpeciesActions();return;}

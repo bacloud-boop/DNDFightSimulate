@@ -26,14 +26,4 @@ public sealed partial class TrainingGame
     {
         if(!directTargetPlayer||directBothTargets)jumpWilling=GUILayout.Toggle(jumpWilling,"确认木桩自愿接受跳跃术",label);
     }
-    void DrawJumpAction()
-    {
-        if(!jumpEffect.Active(true,worldRounds)||combat.Aftermath)return;
-        GUI.Label(new Rect(380,455,205,28),"跳跃落点 · 列／行",small);
-        jumpColumn=GUI.TextField(new Rect(380,485,98,34),jumpColumn,fieldStyle);jumpRow=GUI.TextField(new Rect(487,485,98,34),jumpRow,fieldStyle);
-        int x=0,y=0;var valid=int.TryParse(jumpColumn,out x)&&int.TryParse(jumpRow,out y);var cell=new Vector2Int(x-1,y-1);
-        bool ready=valid&&page=="battle"&&panel==""&&!rolling&&!spellTargeting&&draggingToken<0&&combat.PlayerCanMove&&CanUseJump(true,cell,tacticalMovement);
-        int jumpCost=valid?map.JumpMovementCost(true,cell):int.MaxValue;
-        if(Btn(new Rect(380,530,205,48),combat.PlayerProne?"请先起身":jumpCost==int.MaxValue?"跳跃（落点无效）":tacticalMovement?"战术跳跃（"+jumpCost+"尺）":"跳跃（"+jumpCost+"尺移动）",ready))StartCoroutine(ResolveMovement(true,cell,tacticalMovement,false,true));
-    }
 }

@@ -42,6 +42,7 @@ public sealed partial class TrainingGame
         GUI.enabled=old;
         if(map.RescuePosition.HasValue){
             DrawAnimalExitControl(BattleMap.RescueId,rescueCarrier.Conscious&&rescueCarrier.TurnActive&&rescueCarrier.BonusActionAvailable,rescueCarrier.TryUseBonusAction);
+            DrawNativeLeapControl(BattleMap.RescueId);
             DrawEnsnaringHelpButton(BattleMap.RescueId);DrawDragonBreathActionButton(BattleMap.RescueId,"rescue");DrawRescueLifeControls();DrawRescueCargoControls();DrawRescueSpeciesActions();DrawRescueWaterLayer();
             DrawActorRestDice(BattleMap.RescueId);GUILayout.Label("HP "+rescueCarrier.Hp+" / "+rescueCarrier.MaxHp, label);
             GUILayout.Label("动作 "+rescueCarrier.ActionsRemaining+" · 剩余移动 "+rescueCarrier.MovementRemaining+"尺 · 当前速度 "+rescueCarrier.EffectiveSpeed+"尺",label);

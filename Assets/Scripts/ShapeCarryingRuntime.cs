@@ -5,6 +5,7 @@ public sealed partial class TrainingGame
     void InitializeShapeCarrying()
     {
         InitializeAuxiliaryShapeBodies();
+        InitializeNativeLeap();
         map.ShapeCurrentCarryProfile=CurrentShapeCarryProfile;
         map.CarriedActorNeedsGroundOnRestore=actor=>
         {

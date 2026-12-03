@@ -4,7 +4,7 @@ public sealed class BeastAttack
     public readonly int HitBonus,Count,Sides,Fixed,ExtraCount,ExtraSides;
     public readonly bool Agile,KnockProne;
     public bool PoisonResistant=>Form=="Badger"||Form=="Giant Badger";
-    public int Ability=>Form=="Rat"||Form=="Spider"||Form=="Cat"||Form=="Weasel"?1:0;
+    public int Ability=>Form=="Rat"||Form=="Spider"||Form=="Cat"||Form=="Weasel"||Form=="Frog"?1:0;
     public BeastAttack(string form,string chinese,string attack,int hit,int count,int sides,int fixedValue,string damage,bool agile=false,bool prone=false,int extraCount=0,int extraSides=0)
     {Form=form;Chinese=chinese;AttackName=attack;HitBonus=hit;Count=count;Sides=sides;Fixed=fixedValue;DamageType=damage;Agile=agile;KnockProne=prone;ExtraCount=extraCount;ExtraSides=extraSides;}
     public static readonly BeastAttack[] Supported={
@@ -20,7 +20,8 @@ public sealed class BeastAttack
         new BeastAttack("Baboon","狒狒","啮咬",1,1,4,-1,"穿刺"),
         new BeastAttack("Deer","鹿","冲撞",2,1,4,0,"钝击",agile:true),
         new BeastAttack("Mule","骡","蹄击",4,1,4,2,"钝击"),
-        new BeastAttack("Pony","矮种马","蹄击",4,1,4,2,"钝击")
+        new BeastAttack("Pony","矮种马","蹄击",4,1,4,2,"钝击"),
+        new BeastAttack("Frog","蛙","啮咬",3,0,0,1,"穿刺")
     };
     public static BeastAttack Find(string form){foreach(var attack in Supported)if(attack.Form==form)return attack;return null;}
 }
