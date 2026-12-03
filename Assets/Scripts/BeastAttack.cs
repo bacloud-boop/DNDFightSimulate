@@ -3,9 +3,11 @@ public sealed class BeastAttack
     public readonly string Form,Chinese,AttackName,DamageType;
     public readonly int HitBonus,Count,Sides,Fixed,ExtraCount,ExtraSides,Ability;
     public readonly bool Agile,KnockProne;
+    public readonly bool WoundedPrey;
+    public bool HasWoundedPreyAdvantage(int hp,int maximum)=>WoundedPrey&&maximum>0&&hp>=0&&hp<maximum;
     public bool PoisonResistant=>Form=="Badger"||Form=="Giant Badger";
-    public BeastAttack(string form,string chinese,string attack,int hit,int count,int sides,int fixedValue,string damage,bool agile=false,bool prone=false,int extraCount=0,int extraSides=0,int ability=0)
-    {if(ability<0||ability>5)throw new System.ArgumentOutOfRangeException(nameof(ability));Form=form;Chinese=chinese;AttackName=attack;HitBonus=hit;Count=count;Sides=sides;Fixed=fixedValue;DamageType=damage;Agile=agile;KnockProne=prone;ExtraCount=extraCount;ExtraSides=extraSides;Ability=ability;}
+    public BeastAttack(string form,string chinese,string attack,int hit,int count,int sides,int fixedValue,string damage,bool agile=false,bool prone=false,int extraCount=0,int extraSides=0,int ability=0,bool woundedPrey=false)
+    {if(ability<0||ability>5)throw new System.ArgumentOutOfRangeException(nameof(ability));Form=form;Chinese=chinese;AttackName=attack;HitBonus=hit;Count=count;Sides=sides;Fixed=fixedValue;DamageType=damage;Agile=agile;KnockProne=prone;ExtraCount=extraCount;ExtraSides=extraSides;Ability=ability;WoundedPrey=woundedPrey;}
     public static readonly BeastAttack[] Supported={
         new BeastAttack("Badger","獾","啮咬",2,0,0,1,"穿刺"),
         new BeastAttack("Giant Badger","巨獾","啮咬",3,2,4,1,"穿刺"),
@@ -27,7 +29,8 @@ public sealed class BeastAttack
         new BeastAttack("Jackal","胡狼","啮咬",1,1,4,-1,"穿刺"),
         new BeastAttack("Lizard","蜥蜴","啮咬",2,0,0,1,"穿刺",ability:1),
         new BeastAttack("Scorpion","蝎","螫刺",2,0,0,1,"穿刺",extraCount:1,extraSides:6,ability:1),
-        new BeastAttack("Venomous Snake","毒蛇","啮咬",4,1,4,2,"穿刺",extraCount:1,extraSides:6,ability:1)
+        new BeastAttack("Venomous Snake","毒蛇","啮咬",4,1,4,2,"穿刺",extraCount:1,extraSides:6,ability:1),
+        new BeastAttack("Piranha","食人鱼","啮咬",5,0,0,1,"穿刺",ability:1,woundedPrey:true)
     };
     public static BeastAttack Find(string form){foreach(var attack in Supported)if(attack.Form==form)return attack;return null;}
 }

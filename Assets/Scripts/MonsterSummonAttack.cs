@@ -16,6 +16,7 @@ public sealed partial class TrainingGame
             if(combat.PlayerHp>0&&!combat.PlayerParalyzed&&map.DistanceFeet<=5&&PlayerSeesMonster)disadvantage=true;
             foreach(var ally in map.SceneSummons)if(ally.Alive&&BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(ally.X,ally.Y),ally.Spaces)<=5&&SpiritSees(ally,-1,map.Monster,map.MonsterSpaces))disadvantage=true;
         }
+        advantage|=MonsterInBeastForm&&CurrentMonsterNaturalAttack.HasWoundedPreyAdvantage(unit.Hp,unit.MaxHp);
         advantage|=Foresight(-1);int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0,value=second==0?first:advantage?Mathf.Max(first,second):Mathf.Min(first,second);
         long bonus=(MonsterInBeastForm?CurrentMonsterNaturalAttack.HitBonus+combat.MonsterRevivalPenalty:MonsterCustomHitBonus)+monsterBreathing.D20Penalty;
         int bless=combat.MonsterBlessed?Random.Range(1,5):0,bane=combat.MonsterBaned?Random.Range(1,5):0;

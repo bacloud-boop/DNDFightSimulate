@@ -42,6 +42,7 @@ public sealed partial class TrainingGame
             GUILayout.Label(values,small);
             GUILayout.Label("攀爬 "+beast.climb+" · 游泳 "+beast.swim+" · 掘穴 "+beast.burrow+" 尺",small);
             GUILayout.Label("特性/动作索引："+string.Join("、",beast.actionNames)+(BeastAttack.Find(beast.name)!=null?"（当前地面战斗可用）":"（效果待接入）"),small);
+            if(BeastAttack.Find(beast.name)?.WoundedPrey==true)GUILayout.Label("攻击当前HP低于上限的目标时具有优势；临时生命不参与此判定。",small);
             GUILayout.Space(15);
         }
         GUILayout.EndScrollView();GUILayout.EndArea();
