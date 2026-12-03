@@ -93,6 +93,29 @@ public sealed partial class TrainingGame
         var top=CurrentTransformation(0);
         C(top!=null&&top.Kind==kind&&top.Form==form,message);
     }
+    public static void CheckAnimalConfirmation()
+    {
+        var g=new TrainingGame();g.BeastWeight("Wolf").Weight.TryApply("50","0");
+        var anchors=new Dictionary<int,Vector2Int>{{0,Vector2Int.zero}};PreparedAnimalShape prepared;string error;
+        C(g.TryPrepareAnimalBegin(new[]{new AnimalShapesSession.Target(0,g.combat,"Wolf",11)},anchors,out prepared,out error),"prepare confirmation baseline");anchors.Clear();
+        C(g.ValidatePreparedAnimalShape(prepared,out error)&&prepared.Anchors.Count==1&&g.combat.MagicActionAvailable&&g.AnimalShapesLifetimeState.Casts.Count==0,"unchanged live rules validate with owned explicit anchors and no payment/source");
+        g.worldRounds=1;C(!g.ValidatePreparedAnimalShape(prepared,out error)&&error.Contains("失效"),"world-time advance invalidates old proposal");g.worldRounds=0;
+        g.BeastWeight("Wolf").Weight.TryApply("51","0");C(!g.ValidatePreparedAnimalShape(prepared,out error)&&error.Contains("变化")&&g.combat.MagicActionAvailable,"changed concrete body weight requires a new preview before any action");g.BeastWeight("Wolf").Weight.TryApply("50","0");
+        g.playerWeight.Weight.TryApply("151","0");C(!g.ValidatePreparedAnimalShape(prepared,out error),"changed hidden original-body mass also invalidates selected beast preview");g.playerWeight.Weight.TryApply("150","0");
+        C(g.ValidatePreparedAnimalShape(prepared,out error),"restored data matches value snapshot even when freshly allocated profile objects differ");
+        g.map.Present=false;C(!g.ValidatePreparedAnimalShape(prepared,out error)&&error.Contains("场景"),"departed body cannot confirm");g.map.Present=true;
+        g.combat.KillPlayer();C(!g.ValidatePreparedAnimalShape(prepared,out error),"dead initial target cannot confirm previously valid proposal");
+
+        g=new TrainingGame();var source=g.Animal(0,"Wolf",0);
+        C(g.TryPrepareAnimalLater(source,new[]{new AnimalShapesSession.Change(0,g.combat,"Camel",true)},null,out prepared,out error)&&g.ValidatePreparedAnimalShape(prepared,out error),"later-form confirmation resolves same immutable selected operation");
+        source.Clear();C(!g.ValidatePreparedAnimalShape(prepared,out error)&&g.combat.MagicActionAvailable,"source generation change invalidates later-form proposal");
+        g=new TrainingGame();source=g.Animal(0,"Wolf",0);C(g.TryPrepareAnimalRevert(0,null,out prepared,out error)&&g.ValidatePreparedAnimalShape(prepared,out error),"revert confirmation retains actor identity and regenerates lower body");
+        g.Poly(true,"Rat",0);C(!g.ValidatePreparedAnimalShape(prepared,out error)&&g.combat.BonusActionAvailable,"new lower source changes projected reversion and requires fresh confirmation without spending BA");
+        var one=new ShapeCarryProfile(10,2,new BodyWeight(50));var two=new ShapeCarryProfile(3,0,new BodyWeight(1));
+        C(SameAnimalCarrySet(ShapeCarryProfile.ForRecovery(new[]{one,two}),ShapeCarryProfile.ForRecovery(new[]{two,one,one})),"recovery alternatives compare semantic sets regardless of enumeration order or equivalent duplicates");
+        C(!SameAnimalCarrySet(one,new ShapeCarryProfile(11,2,new BodyWeight(50)))&&!SameAnimalCarrySet(one,new ShapeCarryProfile(10,3,new BodyWeight(50))),"changed strength or carrying size cannot hide behind identical body mass");
+        Console.WriteLine("PASS: live prepared confirmation, stale time/source/death/scene/weight/recovery rejection, immutable pins and semantic profile comparison without resource use");
+    }
     public static void CheckAnimalPreparation()
     {
         var g=new TrainingGame();g.BeastWeight("Wolf").Weight.TryApply("50","0");g.sizeChange.Begin(true,-1,0);
@@ -405,7 +428,7 @@ public sealed partial class TrainingGame
         Console.WriteLine("PASS: production cross-form selector, same-round ordering, CR priority, native resource atomicity, expiry/reversion, body visibility, first HP grant and actor isolation");
     }
 }
-class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckAnimalPreparation();TrainingGame.CheckAnimalCarryBuilders();TrainingGame.CheckRecoverySizeMasks();TrainingGame.CheckAnimalPhysicalPreviews();TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
+class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckAnimalConfirmation();TrainingGame.CheckAnimalPreparation();TrainingGame.CheckAnimalCarryBuilders();TrainingGame.CheckRecoverySizeMasks();TrainingGame.CheckAnimalPhysicalPreviews();TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
 
 public sealed partial class BattleMap {public const int RescueId=7;}
 

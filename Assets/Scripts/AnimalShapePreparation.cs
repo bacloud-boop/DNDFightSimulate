@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using UnityEngine;
 
 public sealed partial class TrainingGame
@@ -9,10 +10,13 @@ public sealed partial class TrainingGame
         public long At{get;}public long Generation{get;}public AnimalShapesSession Session{get;}
         public IReadOnlyList<AnimalShapesSession.Target> Targets{get;}
         public IReadOnlyList<AnimalShapesSession.Change> Changes{get;}
+        public int? RevertActor{get;}
+        public IReadOnlyDictionary<int,Vector2Int> Anchors{get;}
         public BattleMap.ShapeGroupPlan Geometry{get;}
         public PreparedAnimalShape(long at,AnimalShapesSession session,IReadOnlyList<AnimalShapesSession.Target> targets,
-            IReadOnlyList<AnimalShapesSession.Change> changes,BattleMap.ShapeGroupPlan geometry)
-        {At=at;Session=session;Generation=session?.Generation??0;Targets=targets;Changes=changes;Geometry=geometry;}
+            IReadOnlyList<AnimalShapesSession.Change> changes,BattleMap.ShapeGroupPlan geometry,IReadOnlyDictionary<int,Vector2Int> anchors,int? revertActor=null)
+        {At=at;Session=session;Generation=session?.Generation??0;Targets=targets;Changes=changes;Geometry=geometry;RevertActor=revertActor;
+            var copy=new Dictionary<int,Vector2Int>();if(anchors!=null)foreach(var anchor in anchors)copy.Add(anchor.Key,anchor.Value);Anchors=new ReadOnlyDictionary<int,Vector2Int>(copy);}
     }
     bool TryPrepareAnimalGeometry(IReadOnlyDictionary<int,BeastRecord> visible,
         AnimalShapesSession session,IReadOnlyList<AnimalShapesSession.Change> changes,
@@ -48,7 +52,7 @@ public sealed partial class TrainingGame
         {if(target==null){error="目标资料已失效。";return false;}copy.Add(new AnimalShapesSession.Target(target.Actor,target.Identity,target.InitialForm,target.InitialTemporaryHp));}
         var snapshot=copy.AsReadOnly();IReadOnlyDictionary<int,BeastRecord> visible;BattleMap.ShapeGroupPlan geometry;
         if(!TryPreviewAnimalBeginForms(snapshot,out visible,out error)||!TryPrepareAnimalGeometry(visible,null,null,snapshot,false,anchors,out geometry,out error))return false;
-        prepared=new PreparedAnimalShape(worldRounds,null,snapshot,null,geometry);return true;
+        prepared=new PreparedAnimalShape(worldRounds,null,snapshot,null,geometry,anchors);return true;
     }
     bool TryPrepareAnimalLater(AnimalShapesSession session,IReadOnlyList<AnimalShapesSession.Change> changes,
         IReadOnlyDictionary<int,Vector2Int> anchors,out PreparedAnimalShape prepared,out string error)
@@ -58,7 +62,7 @@ public sealed partial class TrainingGame
         {if(change==null){error="目标资料已失效。";return false;}copy.Add(new AnimalShapesSession.Change(change.Actor,change.Identity,change.Form,change.Willing));}
         var snapshot=copy.AsReadOnly();IReadOnlyDictionary<int,BeastRecord> visible;BattleMap.ShapeGroupPlan geometry;
         if(!TryPreviewAnimalLaterForms(session,snapshot,out visible,out error)||!TryPrepareAnimalGeometry(visible,session,snapshot,null,false,anchors,out geometry,out error))return false;
-        prepared=new PreparedAnimalShape(worldRounds,session,null,snapshot,geometry);return true;
+        prepared=new PreparedAnimalShape(worldRounds,session,null,snapshot,geometry,anchors);return true;
     }
     bool TryPrepareAnimalRevert(int actor,IReadOnlyDictionary<int,Vector2Int> anchors,
         out PreparedAnimalShape prepared,out string error)
@@ -67,6 +71,6 @@ public sealed partial class TrainingGame
         if(!AnimalShapeLayers.CanRevertAll(actor,FriendsIdentity(actor),worldRounds)){error="目标当前没有可主动退出的动物形态。";return false;}
         var visible=new Dictionary<int,BeastRecord>{{actor,PreviewAnimalReversionBody(actor)}};BattleMap.ShapeGroupPlan geometry;
         if(!TryPrepareAnimalGeometry(visible,null,null,null,true,anchors,out geometry,out error))return false;
-        prepared=new PreparedAnimalShape(worldRounds,null,null,null,geometry);return true;
+        prepared=new PreparedAnimalShape(worldRounds,null,null,null,geometry,anchors,actor);return true;
     }
 }
