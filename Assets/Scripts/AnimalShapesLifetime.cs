@@ -1,0 +1,105 @@
+using System;
+using System.Collections.Generic;
+
+// Owns each casting separately. HP tokens are opaque, revision-checked leases supplied by the game.
+public sealed class AnimalShapesLifetime
+{
+    public sealed class TargetIdentity
+    {
+        public int Actor{get;}public object Identity{get;}
+        internal TargetIdentity(int actor,object identity){Actor=actor;Identity=identity;}
+    }
+    public sealed class Casting
+    {
+        public AnimalShapesSession Session{get;}
+        public long Generation{get;}
+        public long Expires{get;}
+        public IReadOnlyList<TargetIdentity> Targets{get;}
+        internal readonly Dictionary<int,Lease> Leases=new Dictionary<int,Lease>();
+        internal Casting(AnimalShapesSession session){Session=session;Generation=session.Generation;Expires=session.Expires;var targets=new List<TargetIdentity>();foreach(var target in session.Targets)targets.Add(new TargetIdentity(target.Actor,target.Identity));Targets=targets.AsReadOnly();}
+    }
+    internal sealed class Lease {public object Identity,Token;}
+    public sealed class Offer
+    {
+        public Casting Cast{get;}
+        public int Actor{get;}
+        public object Identity{get;}
+        public string Form{get;}
+        public int Amount{get;}
+        internal bool Completed;
+        internal Offer(Casting cast,int actor,object identity,string form,int amount)
+        {Cast=cast;Actor=actor;Identity=identity;Form=form;Amount=amount;}
+    }
+    readonly AnimalShapesLayers layers;
+    readonly Func<int,object> identity;
+    readonly Func<int,long,ShapeChangeLayer> visible;
+    readonly Action<int,object,object> release;
+    readonly List<Casting> casts=new List<Casting>();
+    public IReadOnlyList<Casting> Casts=>casts.AsReadOnly();
+
+    public AnimalShapesLifetime(AnimalShapesLayers layers,Func<int,object> identity,
+        Func<int,long,ShapeChangeLayer> visible,Action<int,object,object> release)
+    {this.layers=layers??throw new ArgumentNullException(nameof(layers));this.identity=identity??throw new ArgumentNullException(nameof(identity));this.visible=visible??throw new ArgumentNullException(nameof(visible));this.release=release??throw new ArgumentNullException(nameof(release));}
+
+    public Casting Register(AnimalShapesSession session,long now)
+    {
+        if(session==null)return null;
+        foreach(var cast in casts)if(cast.Session==session&&cast.Generation==session.Generation)return null;
+        if(!layers.Register(session,now))return null;
+        var result=new Casting(session);casts.Add(result);return result;
+    }
+
+    // Eligibility to receive HP (for example life state) is decided by the runtime before this call.
+    public Offer TakeOffer(int actor,long now,Func<string,int> hitPoints)
+    {
+        var current=visible(actor,now);object who=identity(actor);
+        if(current==null||current.Kind!=ShapeChangeKind.AnimalShapes||current.Actor!=actor||!ReferenceEquals(current.Identity,who)||!current.Active(now))return null;
+        foreach(var cast in casts)
+        {
+            if(cast.Session!=current.Source||cast.Generation!=cast.Session.Generation)continue;
+            var target=cast.Session.Find(actor,who,now);
+            if(target==null||target.Form!=current.Form||target.AppliedOrder!=current.AppliedOrder)return null;
+            int amount;if(!layers.TakeVisibleGrant(cast.Session,actor,who,now,hitPoints,out amount))return null;
+            return new Offer(cast,actor,who,current.Form,amount);
+        }
+        return null;
+    }
+
+    public bool CompleteOffer(Offer offer,object newPoolToken,long now)
+    {
+        if(offer==null||offer.Completed)return false;offer.Completed=true;
+        bool valid=casts.Contains(offer.Cast)&&offer.Cast.Generation==offer.Cast.Session.Generation&&
+            offer.Cast.Session.Find(offer.Actor,offer.Identity,now)!=null&&ReferenceEquals(identity(offer.Actor),offer.Identity);
+        if(!valid){if(newPoolToken!=null)release(offer.Actor,offer.Identity,newPoolToken);return false;}
+        if(newPoolToken!=null)
+        {
+            // One offer can be completed only once, even if a UI callback is delivered twice.
+            if(offer.Cast.Leases.ContainsKey(offer.Actor))return false;
+            offer.Cast.Leases.Add(offer.Actor,new Lease{Identity=offer.Identity,Token=newPoolToken});
+        }
+        return true;
+    }
+
+    public IReadOnlyList<Casting> Refresh(long now)
+    {
+        var ended=new List<Casting>();if(now<0)return ended.AsReadOnly();
+        for(int i=casts.Count-1;i>=0;i--)
+        {
+            var cast=casts[i];
+            if(cast.Generation==cast.Session.Generation&&now<cast.Expires)continue;
+            Release(cast);casts.RemoveAt(i);ended.Add(cast);
+        }
+        return ended.AsReadOnly();
+    }
+
+    void Release(Casting cast)
+    {
+        foreach(var lease in cast.Leases)release(lease.Key,lease.Value.Identity,lease.Value.Token);
+        cast.Leases.Clear();layers.Forget(cast.Session,cast.Generation);
+    }
+    public void Reset()
+    {
+        foreach(var cast in casts){Release(cast);if(cast.Generation==cast.Session.Generation)cast.Session.Clear();}
+        casts.Clear();
+    }
+}

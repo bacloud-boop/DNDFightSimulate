@@ -2,6 +2,7 @@ using System;
 class AnimalShapesSessionChecks {
  static void C(bool v,string s){if(!v)throw new Exception(s);}
  static void Main(){
+  AnimalLifetimeChecks.Run();
   var session=new AnimalShapesSession();var player=new object();var monster=new object();var selected=new[]{new AnimalShapesSession.Target(0,player,"Wolf",11),new AnimalShapesSession.Target(-1,monster,"Cat",2)};
   C(!session.Begin(selected,-1)&&!session.Begin(selected,long.MaxValue-14399)&&session.Begin(selected,0),"time guard and initial cast");int hp;
   C(session.TakeInitialGrant(0,player,0,out hp)&&hp==11&&!session.TakeInitialGrant(0,player,0,out hp),"first form grant only once");C(session.Revert(0,player,1)&&!session.Find(0,player,1).Transformed,"voluntary reversion retains target link");

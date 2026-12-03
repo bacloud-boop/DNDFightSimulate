@@ -33,5 +33,6 @@ public sealed class AnimalShapesLayers
  }
  // Ended sessions remain available to their runtime owner for source-specific cleanup.
  public void Forget(AnimalShapesSession session){casts.RemoveAll(c=>c.Session==session);}
+ public void Forget(AnimalShapesSession session,long generation){casts.RemoveAll(c=>c.Session==session&&c.Generation==generation);}
  public void Clear(){casts.Clear();nextOrder=0;}
 }
