@@ -15,11 +15,12 @@ public sealed partial class TrainingGame
         GUILayout.BeginArea(new Rect(375,180,380,650));summonScroll=GUILayout.BeginScrollView(summonScroll);
         GUILayout.Label(phase?"召唤物回合":"召唤物指令",heading);
         GUILayout.Label("协助战斗指令跨回合保留；骑乘时在玩家回合操控坐骑移动、疾走、撤离或闪避。坐骑以心灵感应接受指挥，不需开口。",small);
+        if(!FormAllowsVerbalCommands(0))GUILayout.Label("当前形态不能发出口头指令；既有指令继续有效，心灵指令不受影响。",small);
         DrawRidingControls();
         foreach(var unit in map.SceneSummons)if(unit.Alive){
             GUILayout.Label(unit.Name+(NeutralUndead(unit.Id)?" · 中立失控":"")+(PassTraceBenefit(unit.Id)?" · 无踪步":"")+(BeaconHope(unit.Id)?" · 希望信标":"")+(MovementFreedom(unit.Id)?" · 行动自如":"")+ForesightStatus(unit.Id)+DuelStatus(unit.Id)+SanctuaryStatus(unit.Id)+EvilGoodStatus(unit.Id)+HypnoticStatus(unit.Id)+EnthrallStatus(unit.Id)+CharmStatus(unit.Id)+CalmStatus(unit.Id)+(ActorBlinded(unit.Id)?" · 目盲":"")+(unit.SleepStage==2?" · 昏迷":unit.SleepStage==1?" · 失能":"")+(unit.Prone?" · 倒地":"")+(unit.Restrained?" · 束缚":"")+(ActorFrightened(unit.Id)?" · 恐慌":"")+" · HP "+unit.Hp+" / "+unit.MaxHp+" · 临时生命 "+unit.TemporaryHp+" · AC "+unit.Armor,heading);
             if(!phase&&unit.SleepStage>0){bool enabled=GUI.enabled;GUI.enabled=!rolling&&combat.PlayerCanAct&&BattleMap.BodyDistance(map.Player,map.PlayerSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)<=5;if(GUILayout.Button("摇醒 "+unit.Name+"（动作）",button)&&combat.TryUseAction()){unit.SleepStage=0;RefreshSleepConcentration();}GUI.enabled=enabled;}
-            if(!phase&&unit!=steed){bool old=GUI.enabled;GUI.enabled=!rolling&&combat.PlayerCanAct&&!NeutralUndead(unit.Id)&&(!PlayerInBeastForm||Animated(unit)!=null||Undead(unit)!=null&&!Undead(unit).Verbal);
+            if(!phase&&unit!=steed){bool old=GUI.enabled;GUI.enabled=!rolling&&combat.PlayerCanAct&&!NeutralUndead(unit.Id)&&(FormAllowsVerbalCommands(0)||Animated(unit)!=null||Undead(unit)!=null&&!Undead(unit).Verbal);
                 if(Animated(unit)!=null)GUILayout.Label("更改指令消耗附赠动作，精神传达至500尺内全部活化物件。",small);
                 if(Undead(unit)!=null)GUILayout.Label(Undead(unit).Verbal?"更改指令需要口头传达，不消耗动作；旧指令持续有效。":"亡灵更改指令消耗附赠动作，通过精神传达。",small);
                 if(GUILayout.Button(unit.Orders.Kind==SummonCommandKind.AssistCombat?"✓ 协助战斗（持续）":"下令：协助战斗",button))IssueSummonVerbalCommand(unit,SummonCommand.AssistCombat);

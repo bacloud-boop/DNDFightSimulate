@@ -22,6 +22,13 @@ public sealed partial class TrainingGame
     {
         get {var layer=CurrentTransformation(0);return layer==null||layer.Kind==ShapeChangeKind.WildShape&&classes[11]>=18;}
     }
+    bool FormAllowsVerbalCommands(int actor,long beforeOrder=long.MaxValue)
+    {
+        var layer=CurrentTransformation(actor,beforeOrder);
+        if(layer==null)return true;
+        // Animal Shapes retains the lower layer's current communication, rather than restoring speech itself.
+        return layer.Kind==ShapeChangeKind.AnimalShapes&&FormAllowsVerbalCommands(actor,layer.AppliedOrder);
+    }
     int BodyWalkSpeed(int actor,int fallback)=>CurrentBeastBody(actor)?.walk??fallback;
     int BodyDarkvision(int actor,int original,int spellRange)
     {

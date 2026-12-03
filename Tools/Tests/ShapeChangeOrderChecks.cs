@@ -75,6 +75,24 @@ public sealed partial class TrainingGame
         var top=CurrentTransformation(0);
         C(top!=null&&top.Kind==kind&&top.Form==form,message);
     }
+    public static void CheckCommunicationInheritance()
+    {
+        var g=new TrainingGame();C(g.FormAllowsVerbalCommands(0),"original character can issue verbal orders");
+        var animal=g.Animal(0,"Rat",0);long expires=animal.Expires;
+        C(g.FormAllowsVerbalCommands(0)&&!g.CanCastInCurrentForm,"Animal Shapes retains original communication without granting spellcasting");
+        g=new TrainingGame();g.Wild("Wolf",0,2);animal=g.Animal(0,"Rat",0);expires=animal.Expires;
+        C(!g.FormAllowsVerbalCommands(0)&&g.PlayerBeast.name=="Rat","animal over a nonspeaking Wild Shape retains its communication restriction");
+        g.worldRounds=2;C(g.FormAllowsVerbalCommands(0)&&g.PlayerBeast.name=="Rat"&&animal.Expires==expires,"underlying wild expiry dynamically restores speech without changing animal body or duration");
+        g=new TrainingGame();g.Wild("Wolf",0,1000);g.Poly(true,"Rat",0);animal=g.Animal(0,"Camel",0);
+        C(!g.FormAllowsVerbalCommands(0),"multiple nonspeaking lower layers retain restriction");
+        g.polymorph.Clear();C(!g.FormAllowsVerbalCommands(0),"clearing lower Polymorph does not bypass still-active Wild Shape restriction");
+        g.wildForm=null;C(g.FormAllowsVerbalCommands(0)&&g.PlayerBeast.name=="Camel"&&!animal.Find(0,g.combat,0).InitialGrantOffered,"clearing final lower restriction restores speech without consuming HP opportunity");
+        g=new TrainingGame();g.Poly(true,"Wolf",0);animal=g.Animal(0,"Rat",0);g.worldRounds=600;
+        C(g.FormAllowsVerbalCommands(0)&&g.polymorph.Active&&g.PlayerBeast.name=="Rat","expired raw polymorph object cannot continue blocking retained communication");
+        g.Animal(-1,"Camel",600);g.Animal(BattleMap.RescueId,"Wolf",600);g.Animal(8,"Rat",600);
+        C(g.FormAllowsVerbalCommands(-1)&&g.FormAllowsVerbalCommands(BattleMap.RescueId)&&g.FormAllowsVerbalCommands(8),"independent animal targets use their own lower-layer communication");
+        Console.WriteLine("PASS: confirmed dynamic retained communication, lower Wild/Polymorph expiry/removal, actor isolation and separation from casting/HP resources");
+    }
     public static void CheckCoveredRetirement()
     {
         var g=new TrainingGame();g.Wild("Rat",0,20);g.Poly(true,"Wolf",0);var animal=g.Animal(0,"Camel",0);
@@ -246,7 +264,7 @@ public sealed partial class TrainingGame
         Console.WriteLine("PASS: production cross-form selector, same-round ordering, CR priority, native resource atomicity, expiry/reversion, body visibility, first HP grant and actor isolation");
     }
 }
-class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
+class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
 
 static class BattleMap {public const int RescueId=7;}
 
