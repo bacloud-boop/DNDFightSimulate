@@ -301,6 +301,24 @@ class ShapeChangeMapChecks
         C(!map.TransformGroup(new[]{new BattleMap.ShapePlacement(0,V(0,0),2,2,recovery,recovery)},()=>{paid++;return true;})&&paid==0,"recovery aggregate cannot masquerade as an actual current body");
         Console.WriteLine("PASS: recovery carrying alternatives, weak/unknown future cases, exact scaled body versus gear, immutable mass snapshots and carrier-only forced-drop reservation");
     }
+    static void ConditionalHeldRecoveryChecks()
+    {
+        var map=Map(V(3,2),V(9,9));C(map.DeployRescue(V(3,3),3,false)&&map.AttachRescueCorpse(true,false),"huge carrier shoulder setup");
+        var strong=new ShapeCarryProfile(20,4,new BodyWeight(500));var weak=new ShapeCarryProfile(3,2,new BodyWeight(150));var target=new ShapeCarryProfile(10,2,new BodyWeight(100));
+        var future=ShapeCarryProfile.ForRecovery(new[]{strong,weak});map.CreatureSizeIndex=id=>id==BattleMap.RescueId?4:2;
+        map.ShapeCurrentCarryProfile=id=>id==BattleMap.RescueId?strong:target;
+        var oldGround=new Func<int,bool>(id=>id==0);map.CarriedActorNeedsGroundOnRestore=oldGround;
+        var shape=new BattleMap.ShapePlacement(BattleMap.RescueId,V(3,3),4,4,strong,future,(1<<2)|(1<<4));
+        C(map.TransformGroup(new[]{shape},()=>true),"install correlated strong-Huge and weak-Medium carrier futures");
+        int next=100;for(int y=0;y<10;y++)for(int x=0;x<10;x++)
+        {if(x>=3&&x<6&&y>=3&&y<6||x==9&&y==9)continue;C(map.AddSummon(new SummonedUnit(next++,"fill",1,10,0,2,1),V(x,y)),"future shoulder drop uses vacated space inside shrinking carrier's current footprint");}
+        int events=0;map.MovementObserved=(a,b,c,d,e,f)=>events++;
+        C(map.CanTransformGroup(new[]{shape})&&map.RescueSpaces==3&&map.IsCarried(true)&&map.Player==V(3,3)&&events==0&&ReferenceEquals(map.CarriedActorNeedsGroundOnRestore,oldGround)&&!map.HasShapeRecoveryProfile(0),"conditional futures preserve current shoulder relationship, callbacks, roots and observers on a full map");
+        var tooWeak=new ShapeCarryProfile(1,4,new BodyWeight(500));var impossible=ShapeCarryProfile.ForRecovery(new[]{strong,tooWeak,weak});int paid=0;
+        C(!map.TransformGroup(new[]{new BattleMap.ShapePlacement(BattleMap.RescueId,V(3,3),4,4,strong,impossible,(1<<2)|(1<<4))},()=>{paid++;return true;})&&paid==0&&ReferenceEquals(map.ShapeRecoveryCarryProfile(BattleMap.RescueId),future),"a genuinely weak Huge future still needs a ground target beside its full footprint and rejects whole batch free");
+        C(map.CanTransformGroup(new[]{shape})&&ReferenceEquals(map.CarriedActorNeedsGroundOnRestore,oldGround),"failed exhaustive check does not leak temporary carrying predicate or hypothetical root");
+        Console.WriteLine("PASS: correlated held-cargo recovery, mutually exclusive strong/weak footprints, vacated shrink space, genuine full-map failure and complete preview rollback");
+    }
     static void PlacementSearchChecks()
     {
         var map=Map(V(0,0),V(2,0),2,2);int events=0;
@@ -362,7 +380,7 @@ class ShapeChangeMapChecks
         map=Map(V(0,0),V(9,9));C(map.TrySetRecoverySize(true,4),"large live recovery root");
         C(!map.CanDeployRescue(V(3,0),1,false)&&map.DeployRescue(V(5,0),1,false),"rescue placement respects live recovery even without archived corpses");
         C(!map.CanMoveRescue(V(3,0))&&map.RescuePosition.Value==V(5,0),"rescue path guards active live recovery roots");
-        PlacementSearchChecks();RecoveryCarryingAlternatives();RecoverySizeAlternatives();DeadLaterTargetChecks();SummonReplacedDefenses();SummonPhysicalOverrides();GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
+        ConditionalHeldRecoveryChecks();PlacementSearchChecks();RecoveryCarryingAlternatives();RecoverySizeAlternatives();DeadLaterTargetChecks();SummonReplacedDefenses();SummonPhysicalOverrides();GroupChecks();CarryShapeChecks();HeldRecoveryChecks();DeferredShapeChecks();CastTransactionChecks();LaterTransactionChecks();
         Console.WriteLine("PASS: native paired transformation geometry, resource and observer atomicity, joint live/archive recovery, wild resize and rescue guards");
     }
 }

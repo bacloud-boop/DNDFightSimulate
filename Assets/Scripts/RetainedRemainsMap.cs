@@ -8,6 +8,8 @@ public sealed partial class BattleMap
     readonly Dictionary<int,int> auxiliaryRecoverySpaces=new Dictionary<int,int>();
     readonly Dictionary<int,object> shapeRecoveryProfiles=new Dictionary<int,object>();
     public System.Func<int,bool> CarriedActorNeedsGroundOnRestore;
+    bool recoveryIgnoreCarrierFootprint;
+    partial void CheckConditionalHeldRecovery(Vector2Int player,Vector2Int monster,ref bool handled,ref bool valid);
     readonly Dictionary<int,int> recoverySizeIndices=new Dictionary<int,int>();
     readonly Dictionary<int,int> recoverySizeMasks=new Dictionary<int,int>();
     int RecoverySizeMask(int actor)
@@ -106,13 +108,13 @@ public sealed partial class BattleMap
         int minX=freeLanding?0:System.Math.Max(0,origin.x-recovery+1),maxX=freeLanding?Size-recovery:System.Math.Min(Size-recovery,origin.x+occupied-1),minY=freeLanding?0:System.Math.Max(0,origin.y-recovery+1),maxY=freeLanding?Size-recovery:System.Math.Min(Size-recovery,origin.y+occupied-1);
         for(int y=minY;y<=maxY;y++)for(int x=minX;x<=maxX;x++){
             var cell=new Vector2Int(x,y);bool fits=freeLanding?true:recovery>=occupied?x<=origin.x&&y<=origin.y&&x+recovery>=origin.x+occupied&&y+recovery>=origin.y+occupied:x>=origin.x&&y>=origin.y&&x+recovery<=origin.x+occupied&&y+recovery<=origin.y+occupied;
-            if(!fits||!SummonFootprintClear(cell,recovery,actor==0?riderMountId:actor)||actor!=0&&actor!=riderMountId&&Overlap(cell,recovery,player,OccupiedSpaces(true))||actor!=-1&&Overlap(cell,recovery,monster,OccupiedSpaces(false)))continue;group.Cells.Add(cell);
+            if(!fits||!SummonFootprintClear(cell,recovery,carried&&recoveryIgnoreCarrierFootprint?RescueId:actor==0?riderMountId:actor)||actor!=0&&actor!=riderMountId&&Overlap(cell,recovery,player,OccupiedSpaces(true))||actor!=-1&&Overlap(cell,recovery,monster,OccupiedSpaces(false)))continue;group.Cells.Add(cell);
         }
         group.Cells.Sort((a,b)=>{double ax=a.x+recovery*.5-origin.x-occupied*.5,ay=a.y+recovery*.5-origin.y-occupied*.5,bx=b.x+recovery*.5-origin.x-occupied*.5,by=b.y+recovery*.5-origin.y-occupied*.5;int d=(ax*ax+ay*ay).CompareTo(bx*bx+by*by);return d!=0?d:a.y!=b.y?a.y.CompareTo(b.y):a.x.CompareTo(b.x);});
         if(group.Cells.Count==0)return false;groups.Add(group);return true;
     }
     bool PackRemainsRecovery(List<RemainsRecoveryGroup> groups,int index,Dictionary<int,Vector2Int> plan){if(index==groups.Count)return true;var group=groups[index];foreach(var cell in group.Cells){bool clear=true;for(int j=0;j<index;j++){var other=groups[j];if(Overlap(cell,group.Spaces,plan[other.Actor],other.Spaces)){clear=false;break;}}if(!clear)continue;plan[group.Actor]=cell;if(PackRemainsRecovery(groups,index+1,plan))return true;plan.Remove(group.Actor);}return false;}
-    bool RemainsRecoverySafe(Vector2Int player,Vector2Int monster){if(!HasRemainsRecovery&&playerRecoverySpaces==0&&monsterRecoverySpaces==0&&auxiliaryRecoverySpaces.Count==0)return true;Dictionary<int,Vector2Int> plan;return PlanRemainsRecovery(player,monster,out plan);}
+    bool RemainsRecoverySafe(Vector2Int player,Vector2Int monster){if(!HasRemainsRecovery&&playerRecoverySpaces==0&&monsterRecoverySpaces==0&&auxiliaryRecoverySpaces.Count==0)return true;bool handled=false,valid=false;CheckConditionalHeldRecovery(player,monster,ref handled,ref valid);if(handled)return valid;Dictionary<int,Vector2Int> plan;return PlanRemainsRecovery(player,monster,out plan);}
     public bool RestoreRemainsAnimalForm(int id,long now){int viewed=Scene;try{Scene=SceneOf(id);return RestoreRemainsAnimalFormInScene(id,now);}finally{Scene=viewed;}}
     bool RestoreRemainsAnimalFormInScene(int id,long now){
         var body=Remains.Find(id);if(body==null||!body.AnimalRestorationDue(now))return false;Dictionary<int,Vector2Int> plan;if(!PlanRemainsRecovery(Player,Monster,out plan))return false;
