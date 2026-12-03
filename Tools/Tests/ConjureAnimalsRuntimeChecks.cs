@@ -15,6 +15,7 @@ public static class AcidSplash {public static int DiceCount(int level)=>level>=1
 public static class PlayerAttributes {public static readonly string[] Names={"力量","敏捷","体质","感知","智力","魅力"};}
 public sealed partial class TrainingGame
 {
+ sealed class BodyView {public int blindsight;}BodyView CurrentBeastBody(int actor)=>null;int BodyDarkvision(int actor,int original,int spell)=>Math.Max(original,spell);
  sealed class Aquatic {public bool Submerged;}
  sealed class Breath {public int D20Penalty;}
  sealed partial class Unit {public bool CharmImmune,FearImmune,PoisonImmune;public Action<int?,int> SourceDamageReceived;public int Id=7,X=8,Y=4,Spaces=1,SleepStage;public readonly Aquatic Aquatic=new Aquatic();public bool Alive=true,Prone;public readonly Breath Breathing=new Breath();}

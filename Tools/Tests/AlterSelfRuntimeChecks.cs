@@ -22,6 +22,7 @@ public sealed partial class TrainingGame {
  readonly CorpseCarryingState playerCorpseLoad=new CorpseCarryingState();long PlayerEquipmentWeight=>PlayerInBeastForm?0:playerWeight.Weight.GearOunces;
  bool PlayerInBeastForm,PlayerPolymorphed,MonsterPolymorphed,rolling,reactionPending,rescueDropMode,PlayerTurnAllowed=true,wardBlocked;long worldRounds,concentrationExpiresWorld;int concentrationExpiresRound;string concentrationSpell="",dice="";
  bool PlayerFormReplacesStatistics=>PlayerPolymorphed;bool MonsterInBeastForm=>MonsterPolymorphed;BeastRecord MonsterBeast=>PolymorphBeast;BeastAttack CurrentMonsterNaturalAttack=>BeastAttack.Find(polymorph.Form);
+ BeastRecord CurrentBeastBody(int actor)=>actor==0?(PlayerInBeastForm?PlayerBeast:null):(MonsterInBeastForm?MonsterBeast:null);
  BeastRecord PlayerBeast=new BeastRecord();BeastRecord PolymorphBeast=>PlayerBeast;
  object small=new object(),button=new object(),label=new object(),fieldStyle=new object();readonly List<string> history=new List<string>();readonly List<int[]> rolls=new List<int[]>();readonly List<int> faces=new List<int>();
  bool CanUseFeature=>!rolling&&combat.PlayerCanAct;string IntegerField(string s,bool negative)=>s;

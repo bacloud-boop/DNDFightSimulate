@@ -10,6 +10,10 @@ $adapter+=[regex]::Match($source,'int PlayerSwimSpeed=>[^;]+;').Value
 $source=Get-Content Assets/Scripts/WaterBreathingRuntime.cs -Raw -Encoding utf8
 $a=$source.IndexOf('    bool WaterBreathingAllowed(');$b=$source.IndexOf('    void ObserveWaterBreathing(',$a)
 $adapter+=$source.Substring($a,$b-$a)
+$source=Get-Content Assets/Scripts/ShapeBodyRuntime.cs -Raw -Encoding utf8
+$a=$source.IndexOf('    void BodyBreathing(');$b=$source.IndexOf('    int BodyWalkSpeed(',$a)
+if($a -lt 0 -or $b -le $a){throw 'Production body breathing not found'}
+$adapter+=$source.Substring($a,$b-$a)
 $source=Get-Content Assets/Scripts/FindSteedSpell.cs -Raw -Encoding utf8
 $a=$source.IndexOf('    long RiderWeight(');$b=$source.IndexOf('    int SummonSaveModifier(',$a)
 $adapter+=$source.Substring($a,$b-$a)

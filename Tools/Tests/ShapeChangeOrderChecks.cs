@@ -4,7 +4,7 @@ using System.Collections.Generic;
 // Run the production TrainingGame selector against native effect and combat models.
 public sealed partial class TrainingGame
 {
-    sealed class BeastRecord { public string name; public float challenge; public int hp;public int Size=2;public int armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int[] abilities={13,11,17,10,2,5},saves={1,0,3,2,-2,-3},skillModifiers=Skills(); }
+    sealed class BeastRecord { public string name;public string[] actionNames;public bool noSleep,exhaustionImmune; public float challenge; public int hp;public int Size=2;public int armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int[] abilities={13,11,17,10,2,5},saves={1,0,3,2,-2,-3},skillModifiers=Skills(); }
     sealed class MapHost {public int Restores,RecoveryChanges,SpeedChanges;public bool RestoreForm(bool player){Restores++;return false;}public bool TrySetRecoverySize(bool p,int spaces){RecoveryChanges++;return true;}public void SetPlayerSpeed(int speed){SpeedChanges++;}}
     readonly MapHost map=new MapHost();
     readonly List<string> history=new List<string>();
@@ -74,6 +74,17 @@ public sealed partial class TrainingGame
     {
         var top=CurrentTransformation(0);
         C(top!=null&&top.Kind==kind&&top.Form==form,message);
+    }
+    public static void CheckBodyBreathing()
+    {
+        var g=new TrainingGame();bool air,water;
+        g.BodyBreathing(8,false,true,out air,out water);C(!air&&water,"original water-only summon keeps its native respiration");
+        var form=g.FindBeast("Camel");form.actionNames=new[]{"Water Breathing"};var cast=g.Animal(BattleMap.RescueId,"Camel",0);
+        g.BodyBreathing(BattleMap.RescueId,true,false,out air,out water);C(!air&&water,"rescue body can replace original air breathing with water-only trait");
+        form.actionNames=new[]{"Amphibious"};g.BodyBreathing(BattleMap.RescueId,true,false,out air,out water);C(air&&water,"amphibious form breathes both media");
+        form.actionNames=null;g.Animal(8,"Wolf",0);g.BodyBreathing(8,false,true,out air,out water);C(air&&!water,"land body does not retain original spirit underwater respiration");
+        g.worldRounds=cast.Expires;g.BodyBreathing(8,false,true,out air,out water);C(!air&&water,"body expiry restores native water respiration without overwriting original data");
+        Console.WriteLine("PASS: production current-body respiration, independent rescue/summon origins, land/water/amphibious traits and exact expiry");
     }
     public static void CheckAuxiliaryPhysicalHooks()
     {
@@ -278,7 +289,7 @@ public sealed partial class TrainingGame
         Console.WriteLine("PASS: production cross-form selector, same-round ordering, CR priority, native resource atomicity, expiry/reversion, body visibility, first HP grant and actor isolation");
     }
 }
-class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
+class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
 
 static class BattleMap {public const int RescueId=7;}
 

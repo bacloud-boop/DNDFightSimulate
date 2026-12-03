@@ -1,12 +1,20 @@
 using UnityEngine;
 public sealed partial class TrainingGame
 {
-    // All currently available rescue species breathe air. Surface state retains
-    // the project's floating convention; Water Walk grants no underwater breath.
-    bool RescueCanBreathe=>map.SceneOf(BattleMap.RescueId)>0||!map.RescueAquatic.Submerged;
+    // Surface state keeps the project's floating convention; body traits determine underwater breathing.
+    bool RescueCanBreathe
+    {
+        get
+        {
+            if(map.SceneOf(BattleMap.RescueId)>0||!map.RescuePosition.HasValue)return true;
+            bool air,water;BodyBreathing(BattleMap.RescueId,true,false,out air,out water);
+            return map.RescueAquatic.CanBreathe(air,water,map.ActorWaterCells(BattleMap.RescueId,map.RescuePosition.Value,map.RescueSpaces));
+        }
+    }
     void ObserveRescueBreathing()
     {
         if(!map.RescuePosition.HasValue||rescueCarrier.Dead)return;
+        rescueCarrier.Breathing.ExhaustionImmune=CurrentBeastBody(BattleMap.RescueId)?.exhaustionImmune??false;
         rescueCarrier.Breathing.Observe(RescueCanBreathe,worldRounds,rescueCarrier.EffectiveAbility(2));
         if(rescueCarrier.ApplyFatalSuffocation())RecordRescueSuffocationDeath();
     }
@@ -25,6 +33,7 @@ public sealed partial class TrainingGame
     }
     bool RestoreRescueBreathingAfterRevival()
     {
+        rescueCarrier.Breathing.ExhaustionImmune=CurrentBeastBody(BattleMap.RescueId)?.exhaustionImmune??false;
         if(rescueCarrier.ReconcileRevivalBreathing(RescueCanBreathe)){ObserveRescueBreathing();return true;}
         rescueCarrier.ObserveLife(worldRounds);ReconcileFallenRescue();
         history.Insert(0,"救援者复活后仍无法呼吸，保留6级窒息力竭并立即再次死亡；需先搬到可呼吸环境。");return false;

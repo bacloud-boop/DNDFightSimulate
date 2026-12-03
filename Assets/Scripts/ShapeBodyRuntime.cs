@@ -29,6 +29,14 @@ public sealed partial class TrainingGame
         // Animal Shapes retains the lower layer's current communication, rather than restoring speech itself.
         return layer.Kind==ShapeChangeKind.AnimalShapes&&FormAllowsVerbalCommands(actor,layer.AppliedOrder);
     }
+    void BodyBreathing(int actor,bool originalAir,bool originalWater,out bool air,out bool water)
+    {
+        var form=CurrentBeastBody(actor);
+        if(form==null){air=originalAir;water=originalWater;return;}
+        bool amphibious=form.actionNames!=null&&Array.IndexOf(form.actionNames,"Amphibious")>=0;
+        bool onlyWater=form.actionNames!=null&&Array.IndexOf(form.actionNames,"Water Breathing")>=0;
+        air=!onlyWater||amphibious;water=onlyWater||amphibious;
+    }
     int BodyWalkSpeed(int actor,int fallback)=>CurrentBeastBody(actor)?.walk??fallback;
     int BodyDarkvision(int actor,int original,int spellRange)
     {

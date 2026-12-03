@@ -43,7 +43,7 @@ public sealed partial class TrainingGame
             if(result.Value<sleepDc){combat.MonsterSleepStage=1;sleepRepeatRound=combat.Round;}
         }
         foreach(int id in ids){
-            var unit=FindSummon(id);if(unit==null||!unit.Alive||unit.NoSleep||unit.ExhaustionImmune)continue;
+            var unit=FindSummon(id);if(unit==null||!unit.Alive||(CurrentBeastBody(unit.Id)?.noSleep??unit.NoSleep)||(CurrentBeastBody(unit.Id)?.exhaustionImmune??unit.ExhaustionImmune))continue;
             var save=new SummonSave();yield return RollSummonSave(unit,3,sleepDc,new Vector2Int(unit.X,unit.Y),save);
             if(save.Failed){unit.SleepStage=1;unit.SleepRepeatRound=combat.Round;}
         }
@@ -77,7 +77,7 @@ public sealed partial class TrainingGame
     IEnumerator RepeatSummonSleep(SummonedUnit unit)
     {
         if(!unit.Alive||unit.SleepStage!=1||combat.Round<unit.SleepRepeatRound)yield break;
-        if(unit.NoSleep||unit.ExhaustionImmune){unit.SleepStage=0;RefreshSleepConcentration();yield break;}
+        if((CurrentBeastBody(unit.Id)?.noSleep??unit.NoSleep)||(CurrentBeastBody(unit.Id)?.exhaustionImmune??unit.ExhaustionImmune)){unit.SleepStage=0;RefreshSleepConcentration();yield break;}
         var save=new SummonSave();yield return RollSummonSave(unit,3,sleepDc,new Vector2Int(unit.X,unit.Y),save);
         unit.SleepStage=save.Failed?2:0;if(save.Failed)unit.Prone=true;
         RefreshSleepConcentration();
