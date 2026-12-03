@@ -7,7 +7,7 @@ public sealed partial class TrainingGame
     void ObserveRescueBreathing()
     {
         if(!map.RescuePosition.HasValue||rescueCarrier.Dead)return;
-        rescueCarrier.Breathing.Observe(RescueCanBreathe,worldRounds,rescueCarrier.Ability(2));
+        rescueCarrier.Breathing.Observe(RescueCanBreathe,worldRounds,rescueCarrier.EffectiveAbility(2));
         if(rescueCarrier.ApplyFatalSuffocation())RecordRescueSuffocationDeath();
     }
     void FinishRescueBreathingTurn()

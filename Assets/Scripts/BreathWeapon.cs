@@ -9,7 +9,7 @@ public sealed partial class TrainingGame
     SpeciesAbilityState BreathState(int caster)=>caster==BattleMap.RescueId?rescueCarrier.SpeciesAbilities:SpeciesAbilities(caster==0);
     int BreathProficiency(int caster)=>caster==BattleMap.RescueId?rescueCarrier.ProficiencyBonus:SpeciesProficiency(caster==0);
     int BreathLevel(int caster)=>caster==BattleMap.RescueId?rescueCarrier.Species.Level:SpeciesLevel(caster==0);
-    int BreathConstitution(int caster)=>caster==BattleMap.RescueId?rescueCarrier.Ability(2):caster==0?EffectivePlayerAbility(2):EffectiveMonsterAbility(2);
+    int BreathConstitution(int caster)=>caster==BattleMap.RescueId?rescueCarrier.EffectiveAbility(2):caster==0?EffectivePlayerAbility(2):EffectiveMonsterAbility(2);
     bool BreathReady(int caster)
     {
         if(page!="battle"||!map.Locked||BreathSpecies(caster).Kind!=Species2024.Dragonborn||!BreathState(caster).CanUse(Species2024.Dragonborn,BreathProficiency(caster),worldRounds))return false;
@@ -45,7 +45,7 @@ public sealed partial class TrainingGame
             var roll=RollArmorSave(player,ability,avoidsOrEndsCharmed:avoidsCharmed,avoidsOrEndsFrightened:avoidsFrightened,avoidsOrEndsPoisoned:avoidsPoisoned,advantage:advantage);shown=roll.Dice;value=roll.Value;
             modifier=player?PlayerSavingThrowModifier(ability):MonsterSavingThrowModifier(ability);
             var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(player,automatic,adjustment,ability,ignoreCover:true);modifier+=adjustment.Value;
-        }else if(target==BattleMap.RescueId){automatic=(ability==0||ability==1)&&(rescueCarrier.Hp==0||rescueCarrier.Dead);var rescueRoll=RollRescueSave(ability,advantage||RescueCharmSaveAdvantage(ability,avoidsCharmed));value=rescueRoll.Value;shown=rescueRoll.Dice;modifier=BondBonus(target)+AcidSplash.Modifier(rescueCarrier.Ability(ability))+rescueCarrier.RevivalPenalty+rescueCarrier.Breathing.D20Penalty;}
+        }else if(target==BattleMap.RescueId){automatic=(ability==0||ability==1)&&(rescueCarrier.Hp==0||rescueCarrier.Dead);var rescueRoll=RollRescueSave(ability,advantage||RescueCharmSaveAdvantage(ability,avoidsCharmed));value=rescueRoll.Value;shown=rescueRoll.Dice;modifier=BondBonus(target)+rescueCarrier.SavingThrowModifier(ability);}
         else {
             var unit=FindSummon(target);if(unit==null)yield break;automatic=(ability==0||ability==1)&&unit.SleepStage==2;
             modifier=BondBonus(target)+SummonSaveModifier(unit,ability)+unit.Breathing.D20Penalty;

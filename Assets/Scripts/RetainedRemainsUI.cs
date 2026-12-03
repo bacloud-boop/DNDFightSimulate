@@ -5,7 +5,7 @@ public sealed partial class TrainingGame
 {
     Vector2 remainsScroll;
     string remainsMessage="";
-    void InitializeAnimalRemainsRecovery(){map.RemainsNeedsGroundOnRestore=body=>rescueCarrier.Load.TargetId!=body.Id||(rescueCarrier.Load.Dragging?!CarryingRules.CanDragOunces(rescueCarrier.Strength,rescueCarrier.Species.CapacitySize(rescueCarrier.Size),body.AnimalRestorationOunces):!CarryingRules.CanCarryOunces(rescueCarrier.Strength,rescueCarrier.Species.CapacitySize(rescueCarrier.Size),rescueCarrier.Weight.GearOunces,body.AnimalRestorationOunces));}
+    void InitializeAnimalRemainsRecovery(){map.RemainsNeedsGroundOnRestore=body=>rescueCarrier.Load.TargetId!=body.Id||(rescueCarrier.Load.Dragging?!CarryingRules.CanDragOunces(rescueCarrier.Strength,rescueCarrier.CarryingSize,body.AnimalRestorationOunces):!CarryingRules.CanCarryOunces(rescueCarrier.Strength,rescueCarrier.CarryingSize,rescueCarrier.EquipmentOunces,body.AnimalRestorationOunces));}
     void RefreshAnimalRemainsRecovery(){foreach(var body in map.Remains.Bodies)if(body.AnimalRestorationDue(worldRounds)&&map.RestoreRemainsAnimalForm(body.Id,worldRounds)){if(rescueCarrier.Load.TargetId==body.Id&&map.RescueCargoId!=body.Id){rescueCarrier.Load.Clear();rescueDropMode=false;}RefreshRemainsWeight(body);history.Insert(0,body.Name+"的动物形态结束，已恢复底层遗体及融入的装备。");}}
     bool RemainsLootReach(RetainedRemains body)
     {
@@ -50,7 +50,7 @@ public sealed partial class TrainingGame
     {
         if(rescueCarrier.Load.Loaded)return;
         foreach(var body in map.Remains.Bodies)if(map.BodyPresent(body.Id))foreach(bool drag in new[]{false,true}){
-            bool fits=drag?CarryingRules.CanDragOunces(rescueCarrier.Strength,rescueCarrier.Species.CapacitySize(rescueCarrier.Size),body.Weight.TotalOunces):CarryingRules.CanCarryOunces(rescueCarrier.Strength,rescueCarrier.Species.CapacitySize(rescueCarrier.Size),rescueCarrier.Weight.GearOunces,body.Weight.TotalOunces);
+            bool fits=drag?CarryingRules.CanDragOunces(rescueCarrier.Strength,rescueCarrier.CarryingSize,body.Weight.TotalOunces):CarryingRules.CanCarryOunces(rescueCarrier.Strength,rescueCarrier.CarryingSize,rescueCarrier.EquipmentOunces,body.Weight.TotalOunces);
             bool enabled=GUI.enabled;GUI.enabled=enabled&&!rolling&&fits&&map.CanAttachRescueRemains(body.Id,drag)&&rescueCarrier.TurnActive&&rescueCarrier.ActionsRemaining>0;
             if(GUILayout.Button((drag?"拖行":"肩扛")+body.Name+"（1动作）",button))if(rescueCarrier.PickUp(body.Id,true,body.Weight,drag)&&map.AttachRescueRemains(body.Id,drag)){rescueMessage="已搬运独立旧躯体，重量包含尚未回收的装备。";history.Insert(0,rescueMessage);}
             GUI.enabled=enabled;

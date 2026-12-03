@@ -13,9 +13,27 @@ class RescueBreathingChecks
         armor=speed=swim=null;C(rescue.ArmorClass==12&&rescue.EffectiveSpeed==15&&rescue.SwimSpeed==0&&rescue.MovementRemaining==10&&rescue.Hp==10&&rescue.ActionsRemaining==1,"reversion restores original physical profile and retains HP/actions/spent movement");
         Console.WriteLine("PASS: native rescue body armor/walk/swim overlays, independent wards/speed effects, original profile and spent-resource preservation");
     }
+    static void CheckShapeAttributesAndLoad()
+    {
+        var rescue=new RescueCarrier();
+        C(rescue.ConfigureProfile(new[]{3,12,10,10,10,10},new SpeciesProfile{Kind=Species2024.Goliath},0,2,30,150,60,10),"original Goliath equipment fits its own powerful build");
+        bool shaped=true;int dexterity=16;int? save=6;
+        rescue.FormAbilityOverride=i=>shaped?(int?)(i==0?20:i==1?dexterity:i==2?17:10):null;
+        rescue.FormSaveOverride=i=>shaped&&i==1?save:null;rescue.FormSkillOverride=(skill,ability)=>shaped?(int?)4:null;
+        rescue.FormSizeOverride=()=>shaped?(int?)1:null;rescue.FormEquipmentOuncesOverride=()=>shaped?(long?)0:null;
+        C(rescue.Strength==20&&rescue.Dexterity==16&&rescue.EffectiveAbility(2)==17&&rescue.Ability(0)==3&&rescue.Ability(2)==10,"effective physical scores change without mutating original scores or recursively resolving themselves");
+        C(rescue.Size==1&&rescue.BaseSize==2&&rescue.CarryingSize==1&&rescue.EquipmentOunces==0&&rescue.Weight.GearOunces==960,"animal size and melded equipment replace carrying inputs; original Goliath capacity does not leak");
+        C(rescue.SkillCheckModifier(0,0)==4&&rescue.DexteritySaveModifier==6,"beast save proficiency is used once");save=null;dexterity=7;C(rescue.DexteritySaveModifier==-2,"unproficient beast save floors negative odd modifiers");
+        C(rescue.BeginTurn(1)&&!rescue.PickUp(0,true,new BodyWeight(301),false)&&rescue.ActionsRemaining==1,"over-capacity form pickup rejects free rather than applying original racial capacity");
+        C(rescue.PickUp(0,true,new BodyWeight(300),false)&&rescue.ActionsRemaining==0&&rescue.EffectiveSpeed==35,"exact form capacity can carry payload without counting melded equipment");
+        shaped=false;
+        C(rescue.Strength==3&&rescue.Dexterity==12&&rescue.Size==2&&rescue.CarryingSize==3&&rescue.EquipmentOunces==960&&rescue.DexteritySaveModifier==1,"source end restores original physical scores, racial carrying capacity, gear and save");
+        C(rescue.EffectiveSpeed==0&&rescue.Load.TargetId==0&&rescue.ActionsRemaining==0&&rescue.Hp==10,"overloaded restoration stops movement and leaves reserved forced-drop handling to map without refreshing resources");
+        Console.WriteLine("PASS: native rescue form scores/saves, negative rounding, original identity, melded gear, racial capacity isolation, exact pickup limits and restored overload");
+    }
     static void Main()
     {
-        CheckBodyOverrides();
+        CheckShapeAttributesAndLoad();CheckBodyOverrides();
         var rescue=new RescueCarrier();rescue.Configure(10,2,30,150,0);rescue.BeginTurn(1);
         rescue.Breathing.Observe(false,0,rescue.Ability(2));C(rescue.Breathing.BreathEndsAt==10,"constitution ten holds breath for one minute");
         C(!rescue.Breathing.EndTurn(1,9)&&rescue.Breathing.EndTurn(2,10),"suffocation starts only after hold expires");

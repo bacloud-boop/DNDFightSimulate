@@ -71,7 +71,7 @@ public sealed partial class TrainingGame
         old.Frozen=CurrentCorpse(actor).Frozen;old.BodySize=formerSize;equipmentObjects.Archive(actor,old.Id);
         if(actor==BattleMap.RescueId){
             if(!rescueCarrier.Reincarnate(species))return false;regeneration.RestoreBody(actor);RestoreRescueBreathingAfterRevival();
-            rescueSpeciesDraft=rescueCarrier.Species.Copy();rescueSize=rescueCarrier.Size;rescueSpeed=rescueCarrier.BaseSpeed.ToString();rescueEquipment="0";rescueBody=rescueCarrier.Weight.BodyPounds.Value.ToString();rescueMaxHp=rescueCarrier.BaseMaxHp.ToString();
+            rescueSpeciesDraft=rescueCarrier.Species.Copy();rescueSize=rescueCarrier.BaseSize;rescueSpeed=rescueCarrier.BaseSpeed.ToString();rescueEquipment="0";rescueBody=rescueCarrier.Weight.BodyPounds.Value.ToString();rescueMaxHp=rescueCarrier.BaseMaxHp.ToString();
         }
         else {
             int mass=ReincarnationRules.NewBodyPounds(old.Weight);

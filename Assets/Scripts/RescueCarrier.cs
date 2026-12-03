@@ -2,8 +2,8 @@ using System;
 // Aftermath-only manual carrier. Casting qualification remains in the external rescue flow.
 public sealed partial class RescueCarrier
 {
-    public int Strength {get=>abilityScores[0];private set=>abilityScores[0]=value;}
-    public int Dexterity {get=>abilityScores[1];private set=>abilityScores[1]=value;}
+    public int Strength {get=>EffectiveAbility(0);private set=>abilityScores[0]=value;}
+    public int Dexterity {get=>EffectiveAbility(1);private set=>abilityScores[1]=value;}
     public int BaseMaxHp {get;private set;}=10;
     public int MaxHp=>(int)Math.Min(int.MaxValue,(long)BaseMaxHp+Species.HpBonus(Species.Level));
     public int Hp {get;private set;}=10;
@@ -81,8 +81,17 @@ public sealed partial class RescueCarrier
     public bool ConditionProne=>ExtraProne!=null&&ExtraProne();
     bool prone;public bool Prone {get=>prone||ConditionProne;set=>prone=value;}
     public bool Stand(){int cost=EffectiveSpeed/2;if(ConditionProne||!Prone||!TurnActive||EffectiveSpeed<=0||MovementRemaining<cost)return false;MovementSpent+=cost;Prone=false;return true;}
-    public int DexteritySaveModifier=>(int)Math.Floor((Dexterity-10)/2.0)+RevivalPenalty+Breathing.D20Penalty;
-    public int Size {get;private set;}=2;
+    public Func<int,int?> FormAbilityOverride,FormSaveOverride;
+    public Func<int?> FormSizeOverride;
+    public Func<long?> FormEquipmentOuncesOverride;
+    public int EffectiveAbility(int ability)=>FormAbilityOverride?.Invoke(ability)??Ability(ability);
+    public int SavingThrowModifier(int ability)=>(FormSaveOverride?.Invoke(ability)??(int)Math.Floor((EffectiveAbility(ability)-10)/2.0))+RevivalPenalty+Breathing.D20Penalty;
+    public Func<int,int,int?> FormSkillOverride;
+    public long SkillCheckModifier(int skill,int ability)=>(FormSkillOverride?.Invoke(skill,ability)??((long)(int)Math.Floor((EffectiveAbility(ability)-10)/2.0)+(skill<0?0L:(long)SkillTier(skill)*ProficiencyBonus)))+RevivalPenalty+Breathing.D20Penalty;
+    public int DexteritySaveModifier=>SavingThrowModifier(1);
+    public int CarryingSize=>FormSizeOverride?.Invoke()??Species.CapacitySize(BaseSize);
+    public long EquipmentOunces=>FormEquipmentOuncesOverride?.Invoke()??Weight.GearOunces;
+    int baseSize=2;public int BaseSize=>baseSize;public int Size {get=>FormSizeOverride?.Invoke()??baseSize;private set=>baseSize=value;}
     int baseSpeed=30;public int BaseSpeed=>baseSpeed;public int Speed {get=>FormSpeedOverride?.Invoke()??baseSpeed;private set=>baseSpeed=value;}
     public int SwimSpeed=>FormSwimSpeedOverride?.Invoke()??0;
     public readonly BodyWeight Weight=new BodyWeight();
@@ -94,7 +103,7 @@ public sealed partial class RescueCarrier
     long lastTurn=-1;
     public Func<int,int> SpeedTransform;
     public int EffectiveSpeed=>SpeedTransform==null?UnmodifiedEffectiveSpeed:Math.Max(0,SpeedTransform(UnmodifiedEffectiveSpeed));
-    public int UnmodifiedEffectiveSpeed=>FeignDeath&&!HasMovementFreedom||Restrained?0:Math.Max(0,Load.AllowedSpeedOunces(Strength,Species.CapacitySize(Size),Weight.GearOunces,Speed)-Breathing.SpeedPenalty);
+    public int UnmodifiedEffectiveSpeed=>FeignDeath&&!HasMovementFreedom||Restrained?0:Math.Max(0,Load.AllowedSpeedOunces(Strength,CarryingSize,EquipmentOunces,Speed)-Breathing.SpeedPenalty);
     public int MovementRemaining=>(int)Math.Max(0,Math.Min(int.MaxValue,(long)EffectiveSpeed*(1+Dashes)-MovementSpent));
     public bool Configure(int strength,int size,int speed,int bodyPounds,int equipmentPounds,int dexterity=10,int maxHp=10)
     {
@@ -107,7 +116,7 @@ public sealed partial class RescueCarrier
     public Action TurnEnded,TurnStarted,FireExposure;
     public void EndTurn(bool notify=true){bool active=TurnActive;TurnActive=false;ActionsRemaining=0;if(active&&notify)TurnEnded?.Invoke();}
     public bool UseAction(){if(!Conscious||!TurnActive||ActionsRemaining<1)return false;ActionsRemaining--;return true;}
-    public bool PickUp(int id,bool dead,BodyWeight corpse,bool drag)=>TurnActive&&Load.PickUpOunces(id,dead,corpse,Strength,Species.CapacitySize(Size),Weight.GearOunces,drag,UseAction);
+    public bool PickUp(int id,bool dead,BodyWeight corpse,bool drag)=>TurnActive&&Load.PickUpOunces(id,dead,corpse,Strength,CarryingSize,EquipmentOunces,drag,UseAction);
     public bool Drop(Func<bool> place)=>TurnActive&&Load.Drop(place);
     public bool Move(int feet){if(!MovementReady||!TurnActive||feet<1||feet>MovementRemaining)return false;MovementSpent+=feet;return true;}
     public bool Dash(){if(!UseAction())return false;Dashes++;return true;}

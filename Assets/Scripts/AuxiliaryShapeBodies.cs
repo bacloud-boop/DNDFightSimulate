@@ -6,6 +6,11 @@ public sealed partial class TrainingGame
         rescueCarrier.FormArmorOverride=()=>CurrentBeastBody(BattleMap.RescueId)?.armor;
         rescueCarrier.FormSpeedOverride=()=>CurrentBeastBody(BattleMap.RescueId)?.walk;
         rescueCarrier.FormSwimSpeedOverride=()=>CurrentBeastBody(BattleMap.RescueId)?.swim;
+        rescueCarrier.FormAbilityOverride=ability=>CurrentBeastBody(BattleMap.RescueId)==null?(int?)null:TransformationAbility(BattleMap.RescueId,ability);
+        rescueCarrier.FormSaveOverride=ability=>CurrentAnimalShapeStats(BattleMap.RescueId)?.Save(ability);
+        rescueCarrier.FormSkillOverride=(skill,ability)=>{var form=CurrentAnimalShapeStats(BattleMap.RescueId);return form==null?(int?)null:skill<0?AcidSplash.Modifier(form.Ability(ability)):form.Skill(skill);};
+        rescueCarrier.FormSizeOverride=()=>{var form=CurrentBeastBody(BattleMap.RescueId);return form==null?(int?)null:BeastSizeIndex(form);};
+        rescueCarrier.FormEquipmentOuncesOverride=()=>CurrentBeastBody(BattleMap.RescueId)==null?(long?)null:0L;
     }
     void HookAuxiliaryShapeBody(SummonedUnit unit)
     {

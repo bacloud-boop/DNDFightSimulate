@@ -32,7 +32,7 @@ public sealed partial class TrainingGame
     bool SummonHitDiceValid(string name){var draft=SummonHitDiceDraft(name);int n;return ValidHitDiceInput(draft.Count,draft.Face,out n);}
     void ConfigureSummonHitDice(int actor,string name){var draft=SummonHitDiceDraft(name);int n;if(ValidHitDiceInput(draft.Count,draft.Face,out n))ActorHitDice(actor)?.Configure(n,HitDicePool.Faces[draft.Face]);}
     bool HitDiceActorAlive(int actor)=>actor==0?!combat.PlayerDead:actor==-1?combat.Hp>0:actor==BattleMap.RescueId?!rescueCarrier.Dead:FindSummon(actor)?.Alive==true;
-    int HitDiceConstitution(int actor)=>actor==0?EffectivePlayerAbility(2):actor==-1?EffectiveMonsterAbility(2):actor==BattleMap.RescueId?rescueCarrier.Ability(2):SummonAbility(FindSummon(actor),2);
+    int HitDiceConstitution(int actor)=>actor==0?EffectivePlayerAbility(2):actor==-1?EffectiveMonsterAbility(2):actor==BattleMap.RescueId?rescueCarrier.EffectiveAbility(2):SummonAbility(FindSummon(actor),2);
     void GrantShortRest(int actor)
     {
         if(actor==0){fighter.ShortRest();druid.ShortRest();playerSpeciesAbilities.ShortRest();shortRestReady=true;RefreshWildShape();}

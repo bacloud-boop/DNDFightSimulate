@@ -4,7 +4,7 @@ public sealed partial class TrainingGame
 {
     const string ShapeSizeBoundaryMessage="原形或仍可能恢复的形态会超出微型至超巨型的体型边界，不能施放；不消耗动作。";
     int OriginalShapeSize(int actor)=>actor==0?NaturalPlayerSize:actor==-1?monsterProfile.SizeIndex:
-        actor==BattleMap.RescueId?rescueCarrier.Size:FindSummon(actor)?.BaseSize??-1;
+        actor==BattleMap.RescueId?rescueCarrier.BaseSize:FindSummon(actor)?.BaseSize??-1;
     int CurrentShapeBaseSize(int actor,bool includePolymorph=true)
     {
         var current=CurrentTransformation(actor,includePolymorph:includePolymorph);

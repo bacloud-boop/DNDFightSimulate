@@ -33,7 +33,7 @@ public sealed partial class TrainingGame
             strength=TransformationAbility(actor,0);size=BeastSizeIndex(beast);
         }
         else if(actor==BattleMap.RescueId)
-            return new ShapeCarryProfile(rescueCarrier.Strength,rescueCarrier.Species.CapacitySize(rescueCarrier.Size),rescueCarrier.Weight);
+            return new ShapeCarryProfile(rescueCarrier.Strength,rescueCarrier.CarryingSize,rescueCarrier.Weight);
         else if(actor==0||actor==-1)
         {
             weight=actor==0?playerWeight.Weight:monsterWeight.Weight;

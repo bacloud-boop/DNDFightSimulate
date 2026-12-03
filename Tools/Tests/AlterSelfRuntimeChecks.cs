@@ -18,7 +18,7 @@ public sealed partial class TrainingGame {
  sealed class ClassHost {public int ProficiencyBonus=3,Fighter=5;public int this[int i]=>i==0?Fighter:0;}readonly ClassHost classes=new ClassHost();
  sealed class WeightDraft {public readonly BodyWeight Weight=new BodyWeight();}readonly WeightDraft playerWeight=new WeightDraft(),beastWeight=new WeightDraft();WeightDraft BeastWeight(string s)=>beastWeight;
  sealed class Species {public int CapacitySize(int n)=>n;}
- sealed class RescueHost {public readonly CorpseCarryingState Load=new CorpseCarryingState();public readonly BodyWeight Weight=new BodyWeight();public readonly Species Species=new Species();public int Strength=10,Size=2;}readonly RescueHost rescueCarrier=new RescueHost();
+ sealed class RescueHost {public int CarryingSize=>Species.CapacitySize(Size);public long EquipmentOunces=>Weight.GearOunces;public readonly CorpseCarryingState Load=new CorpseCarryingState();public readonly BodyWeight Weight=new BodyWeight();public readonly Species Species=new Species();public int Strength=10,Size=2;}readonly RescueHost rescueCarrier=new RescueHost();
  readonly CorpseCarryingState playerCorpseLoad=new CorpseCarryingState();long PlayerEquipmentWeight=>PlayerInBeastForm?0:playerWeight.Weight.GearOunces;
  bool PlayerInBeastForm,PlayerPolymorphed,MonsterPolymorphed,rolling,reactionPending,rescueDropMode,PlayerTurnAllowed=true,wardBlocked;long worldRounds,concentrationExpiresWorld;int concentrationExpiresRound;string concentrationSpell="",dice="";
  bool PlayerFormReplacesStatistics=>PlayerPolymorphed;bool MonsterInBeastForm=>MonsterPolymorphed;BeastRecord MonsterBeast=>PolymorphBeast;BeastAttack CurrentMonsterNaturalAttack=>BeastAttack.Find(polymorph.Form);
