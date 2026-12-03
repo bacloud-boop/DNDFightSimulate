@@ -7,8 +7,6 @@ public sealed partial class TrainingGame
     readonly PolymorphEffect polymorph=new PolymorphEffect();
     TemporaryHpLease polymorphTemporaryHp;
     bool PlayerPolymorphed=>polymorph.Active&&polymorph.TargetPlayer;
-    bool PlayerInBeastForm=>PlayerPolymorphed||IsWildShaped;
-    BeastRecord PlayerBeast=>PlayerPolymorphed?PolymorphBeast:wildForm;
     bool MonsterPolymorphed=>polymorph.Active&&!polymorph.TargetPlayer;
     string polymorphForm="Rat";
     Vector2Int polymorphAnchor;
@@ -20,12 +18,12 @@ public sealed partial class TrainingGame
         var animal=CurrentAnimalShapeStats(-1);
         return animal!=null?animal.Save(ability):MonsterPolymorphed?polymorph.Save(ability):AcidSplash.Modifier(monsterAttributes[ability]);
     }
-    int MonsterAttackReach=>MonsterPolymorphed?5:combat.MonsterAttackRange;
-    bool MonsterMeleeAttack=>MonsterPolymorphed||combat.MonsterAttackIsMelee;
+    int MonsterAttackReach=>MonsterInBeastForm?5:combat.MonsterAttackRange;
+    bool MonsterMeleeAttack=>MonsterInBeastForm||combat.MonsterAttackIsMelee;
     MonsterDamage CurrentMonsterDamage()
     {
-        if(!MonsterPolymorphed)return monster;
-        var attack=BeastAttack.Find(polymorph.Form);var packet=new MonsterDamage();
+        if(!MonsterInBeastForm)return monster;
+        var attack=CurrentMonsterNaturalAttack;var packet=new MonsterDamage();
         packet.Bonus=attack.Fixed;packet.Types[5]=DamageTypes.Index(attack.DamageType);
         for(int i=0;i<MonsterDamage.Sides.Length;i++){
             if(MonsterDamage.Sides[i]==attack.Sides){packet.Counts[i]+=attack.Count;packet.Types[i]=DamageTypes.Index(attack.DamageType);}

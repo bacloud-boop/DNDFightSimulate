@@ -4,7 +4,7 @@ public sealed partial class TrainingGame
 {
     readonly ElementalWeaponEffect elementalWeapon=new ElementalWeaponEffect();int elementalObject,elementalEnergy;
     int PlayerWeaponObject(Weapon weapon)=>equipmentObjects.Weapon(0,weapon.InventoryKey,weapon.InventoryKey,NaturalPlayerSize,!combat.BattleStarted).Id;
-    int MonsterWeaponObject=>!MonsterPolymorphed&&combat.MonsterAttackIsWeapon&&combat.MonsterWeaponIsHeld&&!monsterGroundWeapon.Dropped?equipmentObjects.Weapon(-1,"custom","木桩手持武器",monsterProfile.SizeIndex,!combat.BattleStarted).Id:0;
+    int MonsterWeaponObject=>!MonsterInBeastForm&&combat.MonsterAttackIsWeapon&&combat.MonsterWeaponIsHeld&&!monsterGroundWeapon.Dropped?equipmentObjects.Weapon(-1,"custom","木桩手持武器",monsterProfile.SizeIndex,!combat.BattleStarted).Id:0;
     int EnchantedWeaponAttack(int id)=>timedBuffs.MagicObjectBonus(id,worldRounds)+elementalWeapon.AttackBonus(id,worldRounds);
     bool WeaponObjectMagical(int id)=>EnchantedWeaponAttack(id)>0;
     string ElementalWeaponError(int id)

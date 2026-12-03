@@ -8,13 +8,13 @@ public sealed partial class TrainingGame
  readonly GroundWeaponState monsterGroundWeapon=new GroundWeaponState(-1);
  bool PlayerWeaponLoadFits(long ounces)=>EquipmentLoadRules.AllowedOunces(attributes[0],CarryingCreatureSize(true),((long)playerWeight.Weight.EquipmentPounds+playerWeight.Weight.ArmorPounds)*16+ounces+playerWeight.Weight.StoredGearOunces);
  bool WeaponFallsInWater(Vector2Int cell,int spaces)=>map.IsWater(new Vector2Int(cell.x+spaces/2,cell.y+spaces/2));
- void DropSleepingMonsterWeapon(){if(!MonsterPolymorphed&&combat.MonsterAttackIsWeapon&&combat.MonsterWeaponIsHeld)monsterGroundWeapon.Drop(map.Monster.x,map.Monster.y,map.MonsterSpaces,WeaponFallsInWater(map.Monster,map.MonsterSpaces),WeaponContainer(false));}
+ void DropSleepingMonsterWeapon(){if(!MonsterInBeastForm&&combat.MonsterAttackIsWeapon&&combat.MonsterWeaponIsHeld)monsterGroundWeapon.Drop(map.Monster.x,map.Monster.y,map.MonsterSpaces,WeaponFallsInWater(map.Monster,map.MonsterSpaces),WeaponContainer(false));}
  void SyncWeaponInventory()
  {
   carriedWeapons.SceneOf=map.SceneOf;monsterGroundWeapon.SceneProvider=()=>map.SceneOf(-1);
   if(combat.BattleStarted&&!carriedWeapons.Locked)carriedWeapons.BeginBattle();
   if(combat.PlayerHp==0&&!PlayerInBeastForm&&!weaponGrip.Stowed){carriedWeapons.BeginBattle();if(carriedWeapons.Drop(selectedWeapon.Name,map.Player.x,map.Player.y,map.PlayerSpaces,WeaponFallsInWater(map.Player,map.PlayerSpaces),WeaponContainer(true))){weaponGrip.DropHeld();RefreshShillelagh();}}
-  if(map.BodyPresent(-1)&&!UndeadClaimsCustomWeapon()&&combat.Hp==0&&!MonsterPolymorphed&&combat.MonsterWeaponIsHeld)monsterGroundWeapon.Drop(map.Monster.x,map.Monster.y,map.MonsterSpaces,WeaponFallsInWater(map.Monster,map.MonsterSpaces),WeaponContainer(false));
+  if(map.BodyPresent(-1)&&!UndeadClaimsCustomWeapon()&&combat.Hp==0&&!MonsterInBeastForm&&combat.MonsterWeaponIsHeld)monsterGroundWeapon.Drop(map.Monster.x,map.Monster.y,map.MonsterSpaces,WeaponFallsInWater(map.Monster,map.MonsterSpaces),WeaponContainer(false));
   playerWeight.Weight.SetWeaponWeight(checked((int)carriedWeapons.CarriedOunces));
   monsterWeight.Weight.SetWeaponWeight(combat.MonsterWeaponIsHeld&&!monsterGroundWeapon.Dropped?combat.MonsterWeaponOunces:0);
   if(objectLight.ObjectId>0||continualFlame.All.Length>0)RefreshLightSpell();
@@ -35,7 +35,7 @@ public sealed partial class TrainingGame
  }
  IEnumerator RecoverMonsterWeapon()
  {
-  if(monsterGroundWeapon.Scene!=map.SceneOf(-1)||UndeadClaimsCustomWeapon()||!monsterGroundWeapon.AccessibleFrom(WeaponContainer(false))||!combat.MonsterCanAct||MonsterPolymorphed)yield break;
+  if(monsterGroundWeapon.Scene!=map.SceneOf(-1)||UndeadClaimsCustomWeapon()||!monsterGroundWeapon.AccessibleFrom(WeaponContainer(false))||!combat.MonsterCanAct||MonsterInBeastForm)yield break;
   Func<bool> fits=()=>CarryingRules.CanCarryOunces(EffectiveMonsterAbility(0),CarryingCreatureSize(false),((long)monsterWeight.Weight.EquipmentPounds+monsterWeight.Weight.ArmorPounds)*16+combat.MonsterWeaponOunces+monsterWeight.Weight.StoredGearOunces,0);
   if(!fits())yield break;
   Func<int,int,bool> near=(x,y)=>(monsterGroundWeapon.ContainedBy.HasValue||monsterGroundWeapon.WithinReach(x,y,map.MonsterSpaces,WeaponContainer(false)))&&(!monsterGroundWeapon.Submerged||map.WaterCells(new Vector2Int(x,y),map.MonsterSpaces)==map.MonsterSpaces*map.MonsterSpaces);

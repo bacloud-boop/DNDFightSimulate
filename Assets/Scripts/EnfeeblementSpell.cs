@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
@@ -11,7 +11,7 @@ public sealed partial class TrainingGame
         if(result&&concentrationSpell=="衰弱射线"&&!enfeeblement.Active(true,worldRounds,combat.Round)&&!enfeeblement.Active(false,worldRounds,combat.Round))EndConcentration("下次攻击劣势已使用");
         return result||mockery||HeatDisadvantage(player?0:-1);
     }
-    int MonsterCustomAttackAbility=>MonsterPolymorphed?BeastAttack.Find(polymorph.Form).Ability:monsterAttackAbility-1;
+    int MonsterCustomAttackAbility=>MonsterInBeastForm?CurrentMonsterNaturalAttack.Ability:monsterAttackAbility-1;
     string EnfeeblementError(bool player)
     {
         if(player?combat.PlayerDead:combat.Hp==0)return "衰弱射线不能指定死亡目标。";

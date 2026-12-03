@@ -7,7 +7,7 @@ public sealed partial class TrainingGame
     bool JumpEnvironmentAllowed(bool player)
     {
         var load=player?playerCorpseLoad:monsterCorpseLoad;
-        bool melded=player?PlayerInBeastForm:MonsterPolymorphed;
+        bool melded=player?PlayerInBeastForm:MonsterInBeastForm;
         int size=EffectiveCreatureSize(player);
         long gear=player?PlayerEquipmentWeight:melded?0:monsterWeight.Weight.GearOunces;
         bool fits=load.FitsFormOunces(player?EffectivePlayerAbility(0):EffectiveMonsterAbility(0),size,gear,melded);

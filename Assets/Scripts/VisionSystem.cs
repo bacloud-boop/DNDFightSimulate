@@ -5,8 +5,8 @@ public sealed partial class TrainingGame
     string playerVisionInput="0",monsterVisionInput="0",visionColumn="1",visionRow="1";
     int? playerSightOverride,monsterSightOverride;
     int lightDraft;bool visionWilling,checkVisual;
-    int PlayerDarkvision=>PlayerPolymorphed?Mathf.Max(vision.SpellRange(true,worldRounds),polymorph.Darkvision):IsWildShaped?Mathf.Max(vision.SpellRange(true,worldRounds),wildForm.darkvision):Mathf.Max(vision.Range(true,worldRounds),playerSpecies.Darkvision);
-    int PlayerBlindsight=>PlayerPolymorphed?polymorph.Blindsight:IsWildShaped?wildForm.blindsight:0;
+    int PlayerDarkvision=>BodyDarkvision(0,Mathf.Max(vision.Range(true,worldRounds),playerSpecies.Darkvision),vision.SpellRange(true,worldRounds));
+    int PlayerBlindsight=>BodyBlindsight(0);
     int Visibility(bool viewerPlayer,bool targetPlayer){
         if(!map.SameScene(viewerPlayer?0:-1,targetPlayer?0:-1))return 2;
         if(viewerPlayer==targetPlayer)return 0;
@@ -19,7 +19,7 @@ public sealed partial class TrainingGame
     }
     int VisibilityBetween(bool viewerPlayer,double fromX,double fromY,int fromSize,double targetX,double targetY,int targetSize,bool invisible=false){
         if(mindSpike.IgnoresInvisibility(viewerPlayer,!viewerPlayer,worldRounds))invisible=false;
-        int range=viewerPlayer?PlayerDarkvision:MonsterPolymorphed?Mathf.Max(vision.SpellRange(false,worldRounds),polymorph.Darkvision):Mathf.Max(vision.Range(false,worldRounds),monsterSpecies.Darkvision),best=2,blind=viewerPlayer?PlayerBlindsight:MonsterPolymorphed?polymorph.Blindsight:0;
+        int range=viewerPlayer?PlayerDarkvision:BodyDarkvision(-1,Mathf.Max(vision.Range(false,worldRounds),monsterSpecies.Darkvision),vision.SpellRange(false,worldRounds)),best=2,blind=viewerPlayer?PlayerBlindsight:BodyBlindsight(-1);
         if(!viewerPlayer&&combat.MonsterSleepStage==2)return 2;
         bool viewerBlinded=ActorOtherBlinded(viewerPlayer?0:-1)||HadarBlindAt(map.SceneOf(viewerPlayer?0:-1),fromX,fromY,fromSize);
         for(int fy=0;fy<fromSize;fy++)for(int fx=0;fx<fromSize;fx++)for(int ty=0;ty<targetSize;ty++)for(int tx=0;tx<targetSize;tx++){

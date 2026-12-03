@@ -11,7 +11,7 @@ public sealed partial class TrainingGame
     readonly HashSet<int> playerExpertiseChoices=new HashSet<int>();
     int SpeciesLevel(bool player)=>player?classes.TotalLevel:monsterSpecies.Level;
     SpeciesProfile Species(bool player)=>player?playerSpecies:monsterSpecies;
-    bool SpeciesPhysicalActive(bool player)=>!(player?PlayerInBeastForm:MonsterPolymorphed);
+    bool SpeciesPhysicalActive(bool player)=>!(player?PlayerInBeastForm:MonsterInBeastForm);
     int NaturalPlayerSize=>playerSpecies.BodySize;
     int NaturalPlayerSpeed=>playerSpecies.Speed;
     int CarryingCreatureSize(bool player){int size=EffectiveCreatureSize(player);return SpeciesPhysicalActive(player)?Species(player).CapacitySize(size):size;}

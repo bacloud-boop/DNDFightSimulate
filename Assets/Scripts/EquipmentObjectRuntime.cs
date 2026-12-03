@@ -34,7 +34,7 @@ public sealed partial class TrainingGame
         bool player=actor==0;var cell=player?map.Player:map.Monster;int spaces=player?map.PlayerSpaces:map.MonsterSpaces;
         if(map.IsCarried(player)){EquipmentCenter(pose,map.RescuePosition.Value,map.RescueSpaces);pose.Carrier=BattleMap.RescueId;pose.Submerged=map.RescueAquatic.Submerged;pose.Location="救援者肩扛的遗体装备";}
         else {EquipmentCenter(pose,cell,spaces);pose.Carrier=(player?!combat.PlayerDead:combat.Hp>0)?(int?)actor:null;pose.Submerged=player?map.PlayerAquatic.Submerged:map.MonsterAquatic.Submerged;pose.Location=pose.Carrier.HasValue?(player?"玩家携带／穿戴":"木桩携带／穿戴"):"现身体遗体上的装备";}
-        pose.ScaleActor=actor;pose.Melded=player?PlayerInBeastForm:MonsterPolymorphed;pose.Hidden=map.IsContained(player);return true;
+        pose.ScaleActor=actor;pose.Melded=player?PlayerInBeastForm:MonsterInBeastForm;pose.Hidden=map.IsContained(player);return true;
     }
     bool EquipmentOnRemains(int id,out EquipmentPose pose)
     {

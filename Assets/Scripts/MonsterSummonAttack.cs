@@ -17,7 +17,7 @@ public sealed partial class TrainingGame
             foreach(var ally in map.SceneSummons)if(ally.Alive&&BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(ally.X,ally.Y),ally.Spaces)<=5&&SpiritSees(ally,-1,map.Monster,map.MonsterSpaces))disadvantage=true;
         }
         advantage|=Foresight(-1);int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0,value=second==0?first:advantage?Mathf.Max(first,second):Mathf.Min(first,second);
-        long bonus=(MonsterPolymorphed?BeastAttack.Find(polymorph.Form).HitBonus+combat.MonsterRevivalPenalty:MonsterCustomHitBonus)+monsterBreathing.D20Penalty;
+        long bonus=(MonsterInBeastForm?CurrentMonsterNaturalAttack.HitBonus+combat.MonsterRevivalPenalty:MonsterCustomHitBonus)+monsterBreathing.D20Penalty;
         int bless=combat.MonsterBlessed?Random.Range(1,5):0,bane=combat.MonsterBaned?Random.Range(1,5):0;
         bonus+=bless-bane;int cover=targetAt.HasValue?map.CreatureCoverAt(-1,unit.Id,new CreatureCover.Body(map.Monster.x,map.Monster.y,map.MonsterSpaces),targetAt.Value):map.CreatureCoverBonus(-1,unit.Id),armor=unit.Armor+cover;
         BreakOrdinaryInvisibility(false,"进行攻击检定");
@@ -32,9 +32,9 @@ public sealed partial class TrainingGame
         bool[] resistance=new bool[DamageTypes.Names.Length];if(unit.Stoneskin)resistance[0]=resistance[1]=resistance[2]=true;if(unit.Aquatic.Submerged)resistance[DamageTypes.Index("火焰")]=true;
         for(int i=0;i<resistance.Length;i++)resistance[i]|=unit.ResistsType(i);
         bool[] immunity=new bool[DamageTypes.Names.Length];immunity[12]=SilenceUnitImmune(unit,"雷鸣");
-        var sized=new RayDamage();sized.Raw=packet.LastRawTypedDamage;if(MonsterPolymorphed||combat.MonsterAttackIsWeapon)yield return ApplySizeWeaponDamage(false,sized.Raw,MonsterBaseWeaponDamageType,critical,sized);
+        var sized=new RayDamage();sized.Raw=packet.LastRawTypedDamage;if(MonsterInBeastForm||combat.MonsterAttackIsWeapon)yield return ApplySizeWeaponDamage(false,sized.Raw,MonsterBaseWeaponDamageType,critical,sized);
         yield return AddEnchantedWeaponDamage(MonsterWeaponObject,MonsterBaseWeaponDamageType,critical,sized.Raw);
-        var reduced=new RayDamage();yield return ReduceRayPacket(false,sized.Raw,elementalWeapon.AttackBonus(MonsterWeaponObject,worldRounds)>0||sides.Count>0||sizeChange.Applies(false)&&sizeChange.Delta>0&&(MonsterPolymorphed||combat.MonsterAttackIsWeapon),"木桩攻击召唤物",reduced);
+        var reduced=new RayDamage();yield return ReduceRayPacket(false,sized.Raw,elementalWeapon.AttackBonus(MonsterWeaponObject,worldRounds)>0||sides.Count>0||sizeChange.Applies(false)&&sizeChange.Delta>0&&(MonsterInBeastForm||combat.MonsterAttackIsWeapon),"木桩攻击召唤物",reduced);
         var resolved=DamageTypes.Resolve(unit.PrepareIncomingDamage(reduced.Raw),resistance,immunity);int damage=DamageTypes.Total(resolved);
         int actual=unit.Damage(damage,resolvedTypes:System.Array.ConvertAll(resolved,x=>(long)x),critical:critical,prepared:true,sourceActor:-1);history.Insert(0,"木桩对"+unit.Name+"造成 "+actual+" 伤害（结算值 "+damage+"），"+details);
         yield return DrainObjectOverflows();

@@ -231,7 +231,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         monsterAdvantage|=Foresight(-1);int secondHit=monsterAdvantage!=monsterDisadvantage?Random.Range(1,21):0;
         int hitRoll=secondHit>0?(monsterAdvantage?Mathf.Max(firstHit,secondHit):Mathf.Min(firstHit,secondHit)):firstHit;
         BreakOrdinaryInvisibility(false,"进行攻击检定");
-        long proficiency=MonsterPolymorphed?BeastAttack.Find(polymorph.Form).HitBonus+combat.MonsterRevivalPenalty:MonsterCustomHitBonus;
+        long proficiency=MonsterInBeastForm?CurrentMonsterNaturalAttack.HitBonus+combat.MonsterRevivalPenalty:MonsterCustomHitBonus;
         proficiency+=monsterBreathing.D20Penalty;
         int targetArmor=AttackArmor(false,true);
         LogAttackCover(false,true);
@@ -260,13 +260,13 @@ public sealed partial class TrainingGame : MonoBehaviour
                 yield return PresentRoll(sides[i],results[i],i==sides.Count-1?details:"本组 "+counts[i]+"d"+sides[i]+"；完整伤害见最终结算");
             }
             var sized=new RayDamage();sized.Raw=damagePacket.LastRawTypedDamage;
-            if(MonsterPolymorphed||combat.MonsterAttackIsWeapon)yield return ApplySizeWeaponDamage(false,sized.Raw,MonsterBaseWeaponDamageType,critical,sized);
+            if(MonsterInBeastForm||combat.MonsterAttackIsWeapon)yield return ApplySizeWeaponDamage(false,sized.Raw,MonsterBaseWeaponDamageType,critical,sized);
             yield return AddEnchantedWeaponDamage(MonsterWeaponObject,MonsterBaseWeaponDamageType,critical,sized.Raw);
-            var reduced=new RayDamage();yield return ReduceRayPacket(false,sized.Raw,elementalWeapon.AttackBonus(MonsterWeaponObject,worldRounds)>0||sides.Count>0||sizeChange.Applies(false)&&sizeChange.Delta>0&&(MonsterPolymorphed||combat.MonsterAttackIsWeapon),"木桩攻击",reduced);
+            var reduced=new RayDamage();yield return ReduceRayPacket(false,sized.Raw,elementalWeapon.AttackBonus(MonsterWeaponObject,worldRounds)>0||sides.Count>0||sizeChange.Applies(false)&&sizeChange.Delta>0&&(MonsterInBeastForm||combat.MonsterAttackIsWeapon),"木桩攻击",reduced);
             int rawDamage=damage;damage=ResolveRayPacket(true,reduced.Raw);
             if(damage!=rawDamage)details+="；抗性后伤害 "+damage;
             combat.ApplyPlayerDamage(damage,critical);
-            if(MonsterPolymorphed&&BeastAttack.Find(polymorph.Form).KnockProne&&map.PlayerSpaces==1&&combat.PlayerHp>0)combat.PlayerProne=true;
+            if(MonsterInBeastForm&&CurrentMonsterNaturalAttack.KnockProne&&map.PlayerSpaces==1&&combat.PlayerHp>0)combat.PlayerProne=true;
             yield return ResolveHitRetaliation(-1,retaliation);
             yield return MaintainConcentration(damage);
             dice=(critical?"木桩暴击":"木桩命中")+" · 伤害 "+damage;

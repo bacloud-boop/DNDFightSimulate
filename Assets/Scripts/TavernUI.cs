@@ -192,7 +192,7 @@ public sealed partial class TrainingGame
         }
         GUI.Label(new Rect(385,512,830,38),dice,new GUIStyle(centered){fontSize=16,normal={textColor=new Color(.98f,.86f,.63f)}});
         if(Btn(new Rect(1015,375,205,48),"普通移动 · "+map.MovementRemaining+"尺",!spellTargeting&&!rolling&&panel==""&&draggingToken<0))tacticalMovement=false;
-        if(Btn(new Rect(1015,430,205,48),"战术转进 · "+map.TacticalMovementRemaining+"尺",!spellTargeting&&!rolling&&panel==""&&draggingToken<0&&!PlayerPolymorphed&&classes[0]>=5))tacticalMovement=true;
+        if(Btn(new Rect(1015,430,205,48),"战术转进 · "+map.TacticalMovementRemaining+"尺",!spellTargeting&&!rolling&&panel==""&&draggingToken<0&&!PlayerFormReplacesStatistics&&classes[0]>=5))tacticalMovement=true;
         GUI.Label(new Rect(1015,485,205,36),tacticalMovement?"当前：战术转进（免借机）":"当前：普通移动",new GUIStyle(lightTitle){fontSize=15});
         if(combat.Aftermath&&Btn(new Rect(380,459,205,48),"战后施法 / 外部救援",!rolling&&panel==""&&draggingToken<0))panel="aftermath";
         if(!combat.Aftermath&&map.Summons.Count>0&&Btn(new Rect(380,459,205,48),"召唤物指令",!rolling&&panel==""&&draggingToken<0))panel="summons";
@@ -203,8 +203,8 @@ public sealed partial class TrainingGame
         if(map.WaterCells(map.Player,map.PlayerSpaces)>0&&Btn(new Rect(1015,520,205,30),(map.PlayerAquatic.Submerged?"浮出水面 · ":"潜入水下 · ")+WaterLayerCost(0),canChangeWaterLayer&&PlayerCanSwitchWaterLayer()&&(map.PlayerAquatic.Submerged||AquaticState.FullyInWater(map.WaterCells(map.Player,map.PlayerSpaces),map.PlayerSpaces*map.PlayerSpaces)))&&map.SwitchWaterState(true,!map.PlayerAquatic.Submerged)){combat.MarkBattleStarted();ObserveWaterBreathing();history.Insert(0,(map.PlayerAquatic.Submerged?"玩家潜入水下":"玩家浮出水面")+"，消耗"+WaterLayerCost(0)+"。");}
         bool attackInRange=AlterAttackSelected||PlayerInBeastForm?map.DistanceFeet<=5:(fighter.AttacksRemaining>0?actionWeapon:selectedWeapon).CanReach(map.DistanceFeet);
         bool bonusInRange=selectedWeapon.CanReach(map.DistanceFeet);
-        if(Btn(new Rect(395,555,260,48),classes[0]>=1?"回气（附赠动作） · 剩余 "+fighter.WindRemaining(classes[0])+" / "+fighter.WindMaximum(classes[0]):"回气 · 战士 1 级解锁",canAct&&!PlayerPolymorphed&&fighter.WindRemaining(classes[0])>0&&combat.BonusActionAvailable))SecondWind();
-        if(Btn(new Rect(670,555,260,48),classes[0]>=2?"动作如潮 · 剩余 "+fighter.SurgeRemaining(classes[0])+(fighter.SurgedThisRound?"（本回合已用）":""):"动作如潮 · 战士 2 级解锁",canAct&&!PlayerPolymorphed&&fighter.CanSurge(classes[0])))ActionSurge();
+        if(Btn(new Rect(395,555,260,48),classes[0]>=1?"回气（附赠动作） · 剩余 "+fighter.WindRemaining(classes[0])+" / "+fighter.WindMaximum(classes[0]):"回气 · 战士 1 级解锁",canAct&&!PlayerFormReplacesStatistics&&fighter.WindRemaining(classes[0])>0&&combat.BonusActionAvailable))SecondWind();
+        if(Btn(new Rect(670,555,260,48),classes[0]>=2?"动作如潮 · 剩余 "+fighter.SurgeRemaining(classes[0])+(fighter.SurgedThisRound?"（本回合已用）":""):"动作如潮 · 战士 2 级解锁",canAct&&!PlayerFormReplacesStatistics&&fighter.CanSurge(classes[0])))ActionSurge();
         if(Btn(new Rect(945,555,260,48),PlayerInBeastForm?"武器已融入形态":selectedWeapon.HasLight?(bonusInRange?(CanLightBonusAttack?"轻型攻击（附赠动作）":"需先用另一轻型武器攻击"):"无法进行攻击 · 超出射程"):"轻型攻击 · 需轻型武器",canAct&&bonusInRange&&CanLightBonusAttack&&combat.BonusActionAvailable))BonusAttack();
         string attackLabel=fighter.AttacksRemaining>0?"继续攻击 · 剩余 "+fighter.AttacksRemaining+" 次":combat.ActionAvailable?"攻击（动作） · "+(AlterAttackSelected?AlterSelfEffect.GrowthName(alterSelf.Growth):PlayerInBeastForm?BeastAttack.Find(PlayerBeast.name).AttackName:selectedWeapon.Name):"动作已使用";
         if(Btn(new Rect(430,615,360,57),attackInRange?attackLabel:"无法进行攻击 · 超出射程",canAct&&attackInRange&&(combat.ActionAvailable||fighter.AttacksRemaining>0)))Attack();

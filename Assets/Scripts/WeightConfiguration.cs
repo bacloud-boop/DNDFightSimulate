@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
     readonly Dictionary<string,WeightDraft> beastWeights=new Dictionary<string,WeightDraft>();
     readonly CorpseCarryingState playerCorpseLoad=new CorpseCarryingState(),monsterCorpseLoad=new CorpseCarryingState();
     long PlayerEquipmentWeight=>PlayerInBeastForm?0:playerWeight.Weight.GearOunces;
-    long MonsterEquipmentWeight=>MonsterPolymorphed?0:monsterWeight.Weight.GearOunces;
+    long MonsterEquipmentWeight=>MonsterInBeastForm?0:monsterWeight.Weight.GearOunces;
     static int BeastSizeIndex(BeastRecord form)=>form.size=="Tiny"?0:form.size=="Small"?1:form.size=="Large"?3:form.size=="Huge"?4:form.size=="Gargantuan"?5:2;
     bool CanKeepCorpseInForm(bool player,BeastRecord form,bool keepSizeChange=false)=>(player?playerCorpseLoad:monsterCorpseLoad).FitsForm(form.abilities[0],keepSizeChange&&sizeChange.Applies(player)?SizeChangeEffect.ChangedSize(BeastSizeIndex(form),sizeChange.Delta):BeastSizeIndex(form),player?playerWeight.Weight.EquipmentPounds:monsterWeight.Weight.EquipmentPounds,true);
     WeightDraft BeastWeight(string name){WeightDraft value;if(!beastWeights.TryGetValue(name,out value)){value=new WeightDraft(true);beastWeights.Add(name,value);}return value;}

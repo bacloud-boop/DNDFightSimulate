@@ -14,7 +14,7 @@ public sealed partial class TrainingGame
     sealed class EquipmentPose {public string Location="场内";public bool Touch=true;}
     readonly EquipmentObjectCatalog equipmentObjects=new EquipmentObjectCatalog();readonly TimedSpellBuffs timedBuffs=new TimedSpellBuffs();readonly CombatState combat=new CombatState();readonly Profile monsterProfile=new Profile();readonly Ground monsterGroundWeapon=new Ground();
     readonly List<string> history=new List<string>();readonly List<int> counts=new List<int>();readonly Dictionary<int,EquipmentPose> poses=new Dictionary<int,EquipmentPose>();
-    object button=new object(),small=new object();long worldRounds;string concentrationSpell="";long concentrationExpiresWorld;int concentrationExpiresRound;int NaturalPlayerSize=2;bool MonsterPolymorphed;
+    object button=new object(),small=new object();long worldRounds;string concentrationSpell="";long concentrationExpiresWorld;int concentrationExpiresRound;int NaturalPlayerSize=2;bool MonsterPolymorphed;bool MonsterInBeastForm=>MonsterPolymorphed;
     void SyncEquipmentObjects(){}bool EquipmentObjectPose(EquipmentObjectRecord item,out EquipmentPose pose){pose=null;return item!=null&&poses.TryGetValue(item.Id,out pose);}
     bool EquipmentInTouch(EquipmentPose pose)=>pose.Touch;
     IEnumerator PresentRoll(int sides,int[] rolls,string text){C(sides==4,"energy dice must be d4");counts.Add(rolls.Length);yield break;}

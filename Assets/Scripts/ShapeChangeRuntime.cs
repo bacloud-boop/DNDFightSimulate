@@ -31,7 +31,7 @@ public sealed partial class TrainingGame
         return layer!=null && layer.Kind==ShapeChangeKind.AnimalShapes;
     }
 
-    bool PlayerFormReplacesStatistics=>PlayerPolymorphed||AnimalShapeVisible(0);
+    bool PlayerFormReplacesStatistics=>FormReplacesStatistics(0);
 
     int UntransformedAbility(int actor,int ability)
     {

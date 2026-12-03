@@ -4,20 +4,20 @@ using System.Collections.Generic;
 // Run the production TrainingGame selector against native effect and combat models.
 public sealed partial class TrainingGame
 {
-    sealed class Beast { public string name; public float challenge; public int hp;public int Size=2;public int[] abilities={13,11,17,10,2,5},saves={1,0,3,2,-2,-3},skillModifiers=Skills(); }
+    sealed class BeastRecord { public string name; public float challenge; public int hp;public int Size=2;public int armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int[] abilities={13,11,17,10,2,5},saves={1,0,3,2,-2,-3},skillModifiers=Skills(); }
     static int[] Skills(){var skills=new int[18];for(int i=0;i<18;i++)skills[i]=-999;skills[4]=-2;skills[12]=2;return skills;}
-    readonly Dictionary<string,Beast> beasts=new Dictionary<string,Beast>
+    readonly Dictionary<string,BeastRecord> beasts=new Dictionary<string,BeastRecord>
     {
-        {"Rat",new Beast{name="Rat",challenge=0,hp=1,Size=0}},
-        {"Wolf",new Beast{name="Wolf",challenge=.25f,hp=11}},
-        {"Camel",new Beast{name="Camel",challenge=.125f,hp=17}},
-        {"Bear",new Beast{name="Bear",challenge=1,hp=34,Size=3}}
+        {"Rat",new BeastRecord{name="Rat",challenge=0,hp=1,Size=0}},
+        {"Wolf",new BeastRecord{name="Wolf",challenge=.25f,hp=11}},
+        {"Camel",new BeastRecord{name="Camel",challenge=.125f,hp=17}},
+        {"Bear",new BeastRecord{name="Bear",challenge=1,hp=34,Size=3}}
     };
     readonly CombatState combat=new CombatState();
     readonly PolymorphEffect polymorph=new PolymorphEffect();
     readonly object druid=new object();
     sealed class Breath {public int D20Penalty=0;}
-    sealed class RescueScores {public int Size=2;public int ProficiencyBonus=>0;public int RevivalPenalty=0;public readonly Breath Breathing=new Breath();public int SkillTier(int skill)=>0;public int[] Scores={10,10,10,14,16,18};public int Ability(int ability)=>Scores[ability];}
+    sealed class RescueScores {public int Size=2;public int armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int ProficiencyBonus=>0;public int RevivalPenalty=0;public readonly Breath Breathing=new Breath();public int SkillTier(int skill)=>0;public int[] Scores={10,10,10,14,16,18};public int Ability(int ability)=>Scores[ability];}
     readonly RescueScores rescueCarrier=new RescueScores();
     readonly int[] attributes={12,14,16,18,20,10},monsterAttributes={10,10,10,8,12,6};
     sealed class SummonedUnit {public int Id;public int BaseSize=2;public readonly Breath Breathing=new Breath();public int[] Scores={10,10,10,6,8,12};}
@@ -39,11 +39,11 @@ public sealed partial class TrainingGame
     sealed class MonsterSize {public int SizeIndex=2;}
     readonly MonsterSize monsterProfile=new MonsterSize();
     int NaturalPlayerSize=2;
-    int BeastSizeIndex(Beast beast)=>beast.Size;
-    Beast wildForm;
+    int BeastSizeIndex(BeastRecord beast)=>beast.Size;
+    BeastRecord wildForm;
     long worldRounds,wildShapeAppliedOrder,wildShapeAppliedAt,wildShapeEndsAt;
     object FriendsIdentity(int actor)=>actor==0||actor==-1?(object)combat:actor==BattleMap.RescueId?(object)rescueCarrier:FindSummon(actor);
-    Beast FindBeast(string form){Beast beast;return beasts.TryGetValue(form,out beast)?beast:null;}
+    BeastRecord FindBeast(string form){BeastRecord beast;return beasts.TryGetValue(form,out beast)?beast:null;}
     static void C(bool value,string message){if(!value)throw new Exception(message);}
     void Wild(string form,long now,long expires)
     {
@@ -65,6 +65,34 @@ public sealed partial class TrainingGame
     {
         var top=CurrentTransformation(0);
         C(top!=null&&top.Kind==kind&&top.Form==form,message);
+    }
+    public static void CheckVisiblePhysicalBody()
+    {
+        var g=new TrainingGame();
+        C(g.PlayerBeast==null&&!g.PlayerInBeastForm&&g.CanCastInCurrentForm&&g.BodyWalkSpeed(0,30)==30,"original body has no beast data and permits casting");
+        var rat=g.FindBeast("Rat");rat.walk=20;rat.darkvision=30;rat.blindsight=10;
+        var wolf=g.FindBeast("Wolf");wolf.walk=40;wolf.darkvision=0;wolf.blindsight=0;
+        var camel=g.FindBeast("Camel");camel.walk=50;camel.swim=15;
+        g.Wild("Rat",0,20);g.Poly(true,"Wolf",0);var cast=g.Animal(0,"Camel",0);
+        C(g.PlayerBeast==camel&&g.PlayerInBeastForm&&g.PlayerFormReplacesStatistics&&!g.CanCastInCurrentForm,"animal body covers both earlier wild shape and polymorph and blocks casting/class features");
+        C(g.BodyWalkSpeed(0,30)==50&&g.BodyDarkvision(0,120,0)==0&&g.BodyBlindsight(0)==0,"covered species/wild senses do not leak into visible animal physical profile");
+        C(g.BodyDarkvision(0,120,60)==60,"spell-granted darkvision remains available in animal body");
+        cast.Revert(0,g.combat,0);
+        C(g.PlayerBeast==wolf&&g.BodyWalkSpeed(0,30)==40&&!g.CanCastInCurrentForm,"animal reversion reveals still-active polymorph physical profile");
+        g.polymorph.Clear();
+        C(g.PlayerBeast==rat&&g.BodyDarkvision(0,120,0)==30&&g.BodyBlindsight(0)==10&&!g.PlayerFormReplacesStatistics,"polymorph end restores wild body senses and retained features");
+        var levels=new string[PlayerClasses.Names.Length];for(int i=0;i<levels.Length;i++)levels[i]="0";levels[11]="18";
+        C(g.classes.TryApply(levels,11)&&g.CanCastInCurrentForm,"18th-level druid can cast in visible Wild Shape");
+        g.Animal(0,"Camel",0);C(!g.CanCastInCurrentForm,"18th-level Wild Shape permission does not bypass Animal Shapes casting restriction");
+        g.worldRounds=AnimalShapesSession.Duration;
+        C(g.PlayerBeast==null&&!g.PlayerInBeastForm&&g.CanCastInCurrentForm&&g.BodyWalkSpeed(0,30)==30,"expired sources restore original physical view despite retained raw source objects");
+        g=new TrainingGame();g.Poly(false,"Rat",0);g.Animal(-1,"Camel",0);
+        C(g.MonsterInBeastForm&&g.MonsterBeast.name=="Camel"&&g.CurrentMonsterNaturalAttack==BeastAttack.Find("Camel"),"monster natural attack follows visible animal rather than covered polymorph");
+        C(!g.PlayerInBeastForm&&g.CurrentBeastBody(8)==null,"monster physical state cannot leak into player or summon");
+        g.Animal(BattleMap.RescueId,"Rat",0);g.Animal(8,"Wolf",0);
+        C(g.CurrentBeastBody(BattleMap.RescueId).name=="Rat"&&g.BodyWalkSpeed(8,30)==40,"rescue and summon resolve independent bodies through same production selector");
+        g.combat.ApplyDamage(g.combat.MaxHp);C(g.MonsterBeast.name=="Camel","confirmed Animal Shapes corpse retains physical data after native death");
+        Console.WriteLine("PASS: production visible body, walk/senses/natural actions, covered-source isolation, spell darkvision, casting/feature gates, expiry and four actor kinds");
     }
     public static void CheckDynamicAnimalStats()
     {
@@ -191,7 +219,7 @@ public sealed partial class TrainingGame
         Console.WriteLine("PASS: production cross-form selector, same-round ordering, CR priority, native resource atomicity, expiry/reversion, body visibility, first HP grant and actor isolation");
     }
 }
-class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
+class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
 
 static class BattleMap {public const int RescueId=7;}
 

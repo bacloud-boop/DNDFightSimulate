@@ -12,11 +12,11 @@ public sealed partial class TrainingGame
     bool PlayerArmorUntrained=>playerArmor.Untrained(PlayerArmorTraining,PlayerArmorMelded);
     bool PlayerHasShield=>playerArmor.Shield&&!PlayerArmorMelded;
     bool PlayerWeaponReactionReady=>UseAlterNatural||PlayerInBeastForm||!weaponGrip.Stowed&&WeaponHandError(selectedWeapon)=="";
-    bool MonsterArmorAttackDisadvantage=>!MonsterPolymorphed&&combat.MonsterAttackIsWeapon&&monsterArmor.Untrained(monsterArmorTraining);
-    bool MonsterCanCastAttack=>MonsterPolymorphed||!UndeadClaimsCustomWeapon()&&(combat.MonsterAttackIsWeapon?(!combat.MonsterWeaponIsHeld||!monsterGroundWeapon.Dropped&&!ObjectWeaponDestroyed(-1,"custom")):!monsterArmor.Untrained(monsterArmorTraining));
+    bool MonsterArmorAttackDisadvantage=>!MonsterInBeastForm&&combat.MonsterAttackIsWeapon&&monsterArmor.Untrained(monsterArmorTraining);
+    bool MonsterCanCastAttack=>MonsterInBeastForm||!UndeadClaimsCustomWeapon()&&(combat.MonsterAttackIsWeapon?(!combat.MonsterWeaponIsHeld||!monsterGroundWeapon.Dropped&&!ObjectWeaponDestroyed(-1,"custom")):!monsterArmor.Untrained(monsterArmorTraining));
     int PlayerArmorSpeedPenalty=>playerArmor.SpeedPenalty(EffectivePlayerAbility(0),PlayerArmorMelded);
-    int MonsterArmorSpeedPenalty=>monsterArmor.SpeedPenalty(EffectiveMonsterAbility(0),MonsterPolymorphed);
-    bool ArmorD20Disadvantage(bool player,int ability)=>(player?playerArmor:monsterArmor).D20Disadvantage(ability,player?PlayerArmorTraining:monsterArmorTraining,player?PlayerArmorMelded:MonsterPolymorphed);
+    int MonsterArmorSpeedPenalty=>monsterArmor.SpeedPenalty(EffectiveMonsterAbility(0),MonsterInBeastForm);
+    bool ArmorD20Disadvantage(bool player,int ability)=>(player?playerArmor:monsterArmor).D20Disadvantage(ability,player?PlayerArmorTraining:monsterArmorTraining,player?PlayerArmorMelded:MonsterInBeastForm);
     bool ArmorSpellAllowed(string spell)
     {
         if(!playerResurrectionCaster.CanCast||!SpellVoiceAllowed(true,spell))return false;
@@ -41,11 +41,11 @@ public sealed partial class TrainingGame
         SyncObjectBreakage();
         mageArmor.Observe(true,MageArmorTargetWearing(true),worldRounds);mageArmor.Observe(false,MageArmorTargetWearing(false),worldRounds);
         int dex=EffectivePlayerAbility(1);
-        int armor=ArmorFormulaRules.BestBase(playerArmor,dex,EffectivePlayerAbility(2),EffectivePlayerAbility(3),!PlayerPolymorphed&&classes[10]>0,!PlayerPolymorphed&&classes[8]>0,PlayerArmorMelded?PlayerBeast.armor:-1,PlayerArmorMelded,mageArmor.BaseArmor(true,dex,worldRounds));
+        int armor=ArmorFormulaRules.BestBase(playerArmor,dex,EffectivePlayerAbility(2),EffectivePlayerAbility(3),!PlayerFormReplacesStatistics&&classes[10]>0,!PlayerFormReplacesStatistics&&classes[8]>0,PlayerArmorMelded?PlayerBeast.armor:-1,PlayerArmorMelded,mageArmor.BaseArmor(true,dex,worldRounds));
         combat.PlayerEquipmentArmor=armor+playerArmor.ShieldBonus(PlayerArmorTraining,PlayerArmorMelded);
-        int monsterBase=MonsterPolymorphed?PolymorphBeast.armor:monsterArmor.Custom?combat.MonsterBaseArmorClass:monsterArmor.BaseArmor(EffectiveMonsterAbility(1));
+        int monsterBase=MonsterInBeastForm?MonsterBeast.armor:monsterArmor.Custom?combat.MonsterBaseArmorClass:monsterArmor.BaseArmor(EffectiveMonsterAbility(1));
         monsterBase=Math.Max(monsterBase,mageArmor.BaseArmor(false,EffectiveMonsterAbility(1),worldRounds));
-        combat.MonsterEquipmentArmor=monsterBase+monsterArmor.ShieldBonus(monsterArmorTraining,MonsterPolymorphed);
+        combat.MonsterEquipmentArmor=monsterBase+monsterArmor.ShieldBonus(monsterArmorTraining,MonsterInBeastForm);
         playerWeight.Weight.SetArmorWeight(playerArmor.Weight);monsterWeight.Weight.SetArmorWeight(monsterArmor.Weight);
     }
     void ToggleHeldWeapon()

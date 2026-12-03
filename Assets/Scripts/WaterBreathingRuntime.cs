@@ -41,7 +41,7 @@ public sealed partial class TrainingGame
     bool WaterBreathingAllowed(bool player)
     {
         if(map.SceneOf(player?0:-1)>0)return true;
-        BeastRecord form=player?(PlayerInBeastForm?PlayerBeast:null):(MonsterPolymorphed?PolymorphBeast:null);
+        BeastRecord form=player?(PlayerInBeastForm?PlayerBeast:null):(MonsterInBeastForm?MonsterBeast:null);
         bool amphibious=form!=null&&form.actionNames!=null&&Array.IndexOf(form.actionNames,"Amphibious")>=0;
         bool onlyWater=form!=null&&form.actionNames!=null&&Array.IndexOf(form.actionNames,"Water Breathing")>=0;
         var aquatic=player?map.PlayerAquatic:map.MonsterAquatic;var cell=player?map.Player:map.Monster;int spaces=player?map.PlayerSpaces:map.MonsterSpaces;
