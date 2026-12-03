@@ -34,12 +34,13 @@ public sealed class AnimalShapesLifetime
     readonly Func<int,object> identity;
     readonly Func<int,long,ShapeChangeLayer> visible;
     readonly Action<int,object,object> release;
+    readonly Func<int,bool> canReceive;
     readonly List<Casting> casts=new List<Casting>();
     public IReadOnlyList<Casting> Casts=>casts.AsReadOnly();
 
     public AnimalShapesLifetime(AnimalShapesLayers layers,Func<int,object> identity,
-        Func<int,long,ShapeChangeLayer> visible,Action<int,object,object> release)
-    {this.layers=layers??throw new ArgumentNullException(nameof(layers));this.identity=identity??throw new ArgumentNullException(nameof(identity));this.visible=visible??throw new ArgumentNullException(nameof(visible));this.release=release??throw new ArgumentNullException(nameof(release));}
+        Func<int,long,ShapeChangeLayer> visible,Action<int,object,object> release,Func<int,bool> canReceive)
+    {this.layers=layers??throw new ArgumentNullException(nameof(layers));this.identity=identity??throw new ArgumentNullException(nameof(identity));this.visible=visible??throw new ArgumentNullException(nameof(visible));this.release=release??throw new ArgumentNullException(nameof(release));this.canReceive=canReceive??throw new ArgumentNullException(nameof(canReceive));}
 
     public Casting Register(AnimalShapesSession session,long now)
     {
@@ -49,9 +50,28 @@ public sealed class AnimalShapesLifetime
         var result=new Casting(session);casts.Add(result);return result;
     }
 
-    // Eligibility to receive HP (for example life state) is decided by the runtime before this call.
+    public IReadOnlyList<int> PendingActors(long now)
+    {
+        var result=new List<int>();var seen=new HashSet<int>();
+        foreach(var cast in casts){if(cast.Generation!=cast.Session.Generation)continue;foreach(var target in cast.Targets){
+            if(!canReceive(target.Actor)||!ReferenceEquals(identity(target.Actor),target.Identity))continue;
+            var current=visible(target.Actor,now);if(current==null||current.Kind!=ShapeChangeKind.AnimalShapes||current.Actor!=target.Actor||!ReferenceEquals(current.Identity,target.Identity)||current.Source!=cast.Session||!current.Active(now))continue;
+            var state=cast.Session.Find(target.Actor,target.Identity,now);
+            if(state!=null&&state.Transformed&&!state.InitialGrantOffered&&seen.Add(target.Actor))result.Add(target.Actor);
+        }}return result.AsReadOnly();
+    }
+    public bool DeferOffer(Offer offer,long now)
+    {
+        if(offer==null||offer.Completed)return false;offer.Completed=true;
+        if(offer.Cast.Generation!=offer.Cast.Session.Generation)return false;
+        var state=offer.Cast.Session.Find(offer.Actor,offer.Identity,now);
+        if(state==null||!ReferenceEquals(identity(offer.Actor),offer.Identity))return false;
+        state.InitialGrantOffered=false;state.FirstForm="";state.FirstTemporaryHp=0;return true;
+    }
+    // Death defers the first opportunity; it never renews a previously completed offer.
     public Offer TakeOffer(int actor,long now,Func<string,int> hitPoints)
     {
+        if(!canReceive(actor))return null;
         var current=visible(actor,now);object who=identity(actor);
         if(current==null||current.Kind!=ShapeChangeKind.AnimalShapes||current.Actor!=actor||!ReferenceEquals(current.Identity,who)||!current.Active(now))return null;
         foreach(var cast in casts)

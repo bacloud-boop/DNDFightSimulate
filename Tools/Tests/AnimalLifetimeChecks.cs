@@ -11,7 +11,7 @@ static class AnimalLifetimeChecks
         var combat=new CombatState();object who=combat;bool hidden=false;
         var layers=new AnimalShapesLayers(name=>1);
         Action<int,object,object> release=(actor,identity,raw)=>{var token=(Token)raw;if(ReferenceEquals(who,identity)&&token.Revision==combat.PlayerTemporaryHpRevision&&combat.PlayerTemporaryHp>0)combat.ChooseTemporaryHp(true,0,true);};
-        var runtime=new AnimalShapesLifetime(layers,actor=>who,(actor,now)=>hidden?null:layers.Candidate(actor,who,now),release);
+        var runtime=new AnimalShapesLifetime(layers,actor=>who,(actor,now)=>hidden?null:layers.Candidate(actor,who,now),release,actor=>!combat.PlayerDead);
         var session=Cast(who,0);var first=runtime.Register(session,0);
         C(first!=null&&runtime.Register(session,0)==null,"register once");
         hidden=true;C(runtime.TakeOffer(0,0,n=>11)==null&&!session.Find(0,who,0).InitialGrantOffered,"hidden source preserves first offer");
@@ -34,6 +34,18 @@ static class AnimalLifetimeChecks
         C(!runtime.CompleteOffer(offer,new Token{Revision=combat.PlayerTemporaryHpRevision},14400)&&combat.PlayerTemporaryHp==0,"late UI result cannot leak HP from ended source");
         session=Cast(who,0);runtime.Register(session,0);offer=runtime.TakeOffer(0,0,n=>11);combat.ChooseTemporaryHp(true,11,true);runtime.CompleteOffer(offer,new Token{Revision=combat.PlayerTemporaryHpRevision},0);
         who=new object();runtime.Refresh(14400);C(combat.PlayerTemporaryHp==11,"reused actor identity cannot lose a different character's pool");
+        who=combat;runtime.Reset();combat.ResetBattle();session=Cast(who,0);runtime.Register(session,0);
+        hidden=true;combat.KillPlayer();hidden=false;
+        C(runtime.PendingActors(1).Count==0&&runtime.TakeOffer(0,1,n=>11)==null&&!session.Find(0,who,1).InitialGrantOffered,"first visible corpse form retains unused first grant without awarding HP");
+        C(combat.Revive(true,1,false)&&runtime.PendingActors(2).Count==1,"revival makes active visible unused source eligible");
+        offer=runtime.TakeOffer(0,2,n=>11);combat.ChooseTemporaryHp(true,11,true);runtime.CompleteOffer(offer,new Token{Revision=combat.PlayerTemporaryHpRevision},2);
+        combat.KillPlayer();combat.Revive(true,1,false);C(runtime.PendingActors(3).Count==0&&runtime.TakeOffer(0,3,n=>11)==null,"already-used first grant never refreshes on later revival");
+        runtime.Reset();session=Cast(who,0);runtime.Register(session,0);offer=runtime.TakeOffer(0,0,n=>11);combat.KillPlayer();
+        C(runtime.DeferOffer(offer,1)&&!session.Find(0,who,1).InitialGrantOffered&&!runtime.CompleteOffer(offer,new Token(),1),"death during pending choice defers without granting or retaining a stale offer");
+        combat.Revive(true,1,false);hidden=true;C(runtime.PendingActors(2).Count==0,"revival while still suppressed does not offer HP");hidden=false;
+        C(runtime.PendingActors(2).Count==1&&runtime.TakeOffer(0,2,n=>11)!=null,"unmasking after revival offers the single original opportunity");
+        runtime.Reset();session=Cast(who,0);runtime.Register(session,0);combat.KillPlayer();runtime.Refresh(14400);combat.Revive(true,1,false);
+        C(runtime.PendingActors(14400).Count==0&&runtime.TakeOffer(0,14400,n=>11)==null,"expired source never grants after revival");
         Console.WriteLine("PASS: casting lifetime, suppressed/declined grants, native HP revision ownership, exact expiry, source reuse, stale UI completion and reset");
     }
 }

@@ -7,8 +7,9 @@ public sealed partial class TrainingGame
     int temporaryHpDecision,temporaryHpOld,temporaryHpNew;
     string temporaryHpSource="";
     IEnumerator OfferTemporaryHp(bool player,int amount,string source)=>OfferActorTemporaryHp(player?0:-1,amount,source);
-    IEnumerator OfferActorTemporaryHp(int actor,int amount,string source,System.Action<bool> selected=null)
+    IEnumerator OfferActorTemporaryHp(int actor,int amount,string source,System.Action<bool> selected=null,System.Func<bool> canApply=null)
     {
+        if(canApply!=null&&!canApply()){selected?.Invoke(false);yield break;}
         int old=ActorTemporaryHp(actor);
         if(old>0){
             temporaryHpActor=actor;temporaryHpOld=old;temporaryHpNew=amount;temporaryHpSource=source;
@@ -16,6 +17,7 @@ public sealed partial class TrainingGame
             while(temporaryHpDecision==0)yield return null;
             temporaryHpPending=false;
         }else temporaryHpDecision=2;
+        if(canApply!=null&&!canApply()){selected?.Invoke(false);yield break;}
         bool takeNew=temporaryHpDecision==2;
         ChooseActorTemporaryHp(actor,amount,takeNew);selected?.Invoke(takeNew);
         history.Insert(0,source+"："+TransitActorName(actor)+(takeNew?"采用新临时生命 "+amount:"保留已有临时生命 "+old)+"，两者不叠加。");
