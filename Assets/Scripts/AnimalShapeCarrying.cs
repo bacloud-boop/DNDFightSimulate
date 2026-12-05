@@ -33,7 +33,7 @@ public sealed partial class TrainingGame
         var profiles=new List<ShapeCarryProfile>();
         return ShapeCarryProfile.AppendSizeVariants(profiles,strength,size,weight,AnimalCarryDelta(actor),capacity)?profiles[profiles.Count-1]:null;
     }
-    ShapeCarryProfile AnimalRecoveryCarryProfile(int actor,AnimalShapesSession session=null,IReadOnlyList<AnimalShapesSession.Change> changes=null,BeastRecord initial=null,bool revertAll=false)
+    ShapeCarryProfile AnimalRecoveryCarryProfile(int actor,AnimalShapesSession session=null,IReadOnlyList<AnimalShapesSession.Change> changes=null,BeastRecord initial=null,bool revertAll=false,bool includePolymorph=true)
     {
         int strength,size;BodyWeight weight;Func<int,int> capacity;
         if(!TryOriginalCarryData(actor,out strength,out size,out weight,out capacity))return null;
@@ -41,7 +41,7 @@ public sealed partial class TrainingGame
         if(!ShapeCarryProfile.AppendSizeVariants(profiles,strength,size,weight,delta,capacity))return null;
         var appearance=actor==0?alterSelf.AppearanceWeight(false,worldRounds):null;
         if(appearance.HasValue&&appearance!=weight.BodyPounds&&!ShapeCarryProfile.AppendSizeVariants(profiles,strength,size,weight.CopyWithBody(appearance),delta,capacity))return null;
-        var names=new HashSet<string>(PossibleBeastForms(actor,projected:session,changes:changes,includeAnimal:!revertAll));
+        var names=new HashSet<string>(PossibleBeastForms(actor,includePolymorph:includePolymorph,projected:session,changes:changes,includeAnimal:!revertAll));
         if(initial!=null)names.Add(initial.name);
         foreach(var name in names)
         {

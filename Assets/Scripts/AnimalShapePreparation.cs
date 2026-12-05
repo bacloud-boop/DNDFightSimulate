@@ -21,7 +21,7 @@ public sealed partial class TrainingGame
     bool TryPrepareAnimalGeometry(IReadOnlyDictionary<int,BeastRecord> visible,
         AnimalShapesSession session,IReadOnlyList<AnimalShapesSession.Change> changes,
         IReadOnlyList<AnimalShapesSession.Target> initial,bool revertAll,
-        IReadOnlyDictionary<int,Vector2Int> anchors,out BattleMap.ShapeGroupPlan plan,out string error,bool restoring=false,int? releaseCargo=null)
+        IReadOnlyDictionary<int,Vector2Int> anchors,out BattleMap.ShapeGroupPlan plan,out string error,bool restoring=false,int? releaseCargo=null,bool includePolymorph=true)
     {
         plan=null;error="";var desired=new List<BattleMap.ShapePlacement>();var fixedAnchors=new HashSet<int>();
         if(anchors!=null)foreach(var anchor in anchors)
@@ -33,9 +33,9 @@ public sealed partial class TrainingGame
             if(anchors!=null&&anchors.ContainsKey(pair.Key))cell=anchors[pair.Key];
             BeastRecord added=null;
             if(initial!=null)foreach(var target in initial)if(target.Actor==pair.Key){added=FindBeast(target.InitialForm);break;}
-            int mask=AnimalRecoverySizeMask(pair.Key,session,changes,added,revertAll);
+            int mask=AnimalRecoverySizeMask(pair.Key,session,changes,added,revertAll,includePolymorph);
             var current=PreviewAnimalCarryProfile(pair.Key,pair.Value);
-            var recovery=AnimalRecoveryCarryProfile(pair.Key,session,changes,added,revertAll);
+            var recovery=AnimalRecoveryCarryProfile(pair.Key,session,changes,added,revertAll,includePolymorph);
             if(mask==0||current==null||recovery==null){error="形态或恢复原形的资料不完整，未消耗动作。";return false;}
             int maximum=5;while(maximum>0&&(mask&(1<<maximum))==0)maximum--;
             desired.Add(new BattleMap.ShapePlacement(pair.Key,cell,current.BodySize,maximum,current,recovery,mask));

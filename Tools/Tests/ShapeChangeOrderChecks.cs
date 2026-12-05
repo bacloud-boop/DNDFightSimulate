@@ -96,6 +96,18 @@ public sealed partial class TrainingGame
         var top=CurrentTransformation(0);
         C(top!=null&&top.Kind==kind&&top.Form==form,message);
     }
+    public static void CheckPolymorphRetirementPreparation()
+    {
+        var g=new TrainingGame();var lower=g.Animal(0,"Bear",0);g.Poly(true,"Rat",1);long order=g.polymorph.AppliedOrder,expires=g.polymorph.Expires;
+        BattleMap.ShapeGroupPlan plan;int? release;string error;
+        C(g.TryPreparePolymorphRetirement(out plan,out release,out error)&&!release.HasValue&&plan.Placements[0].SizeIndex==3&&plan.Placements[0].RecoverySizeMask==((1<<2)|(1<<3)),"retirement preview reveals actual Large Animal body and excludes obsolete Tiny Polymorph from future sizes");
+        C(g.polymorph.Active&&g.CurrentBeastBody(0).name=="Rat"&&g.polymorph.AppliedOrder==order&&g.polymorph.Expires==expires&&lower.Expires==14400&&g.combat.ActionAvailable&&g.combat.BonusActionAvailable&&g.hpClears==0,"retirement preview does not end, reorder or refresh sources, clear HP, or pay actions");
+        g.map.GeometryAllowed=false;C(!g.TryPreparePolymorphRetirement(out plan,out release,out error)&&g.polymorph.Active,"failed restoration preview preserves old physical/stat layer for retry");g.map.GeometryAllowed=true;
+        g.worldRounds=14400;C(g.TryPreparePolymorphRetirement(out plan,out release,out error)&&plan.Placements[0].SizeIndex==2&&plan.Placements[0].CarryProfile.TotalOunces==2400,"expired lower source restores actual original body and gear weight");
+        g=new TrainingGame();g.Animal(-1,"Bear",0);g.Poly(false,"Rat",1);C(g.TryPreparePolymorphRetirement(out plan,out release,out error)&&plan.Placements[0].Actor==-1&&plan.Placements[0].SizeIndex==3,"monster retirement has independent lower Animal source");
+        g.polymorph.Clear();C(!g.TryPreparePolymorphRetirement(out plan,out release,out error),"no spurious retirement after source ended");
+        Console.WriteLine("PASS: production read-only Polymorph retirement plans, exact underlying body and future sizes, source/HP/resource preservation and retry");
+    }
     public static void CheckAnimalRestoration()
     {
         var g=new TrainingGame();var source=g.Animal(0,"Wolf",0);g.worldRounds=AnimalShapesSession.Duration;g.combat.KillPlayer();
@@ -461,7 +473,7 @@ public sealed partial class TrainingGame
         Console.WriteLine("PASS: production cross-form selector, same-round ordering, CR priority, native resource atomicity, expiry/reversion, body visibility, first HP grant and actor isolation");
     }
 }
-class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckFixedBodyBreath();TrainingGame.CheckAnimalRestoration();TrainingGame.CheckAnimalConfirmation();TrainingGame.CheckAnimalPreparation();TrainingGame.CheckAnimalCarryBuilders();TrainingGame.CheckRecoverySizeMasks();TrainingGame.CheckAnimalPhysicalPreviews();TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
+class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckPolymorphRetirementPreparation();TrainingGame.CheckFixedBodyBreath();TrainingGame.CheckAnimalRestoration();TrainingGame.CheckAnimalConfirmation();TrainingGame.CheckAnimalPreparation();TrainingGame.CheckAnimalCarryBuilders();TrainingGame.CheckRecoverySizeMasks();TrainingGame.CheckAnimalPhysicalPreviews();TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
 
 public sealed partial class BattleMap {public const int RescueId=7;}
 
