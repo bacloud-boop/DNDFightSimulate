@@ -45,7 +45,7 @@ public sealed partial class TrainingGame
                     else {var weapon=selectedWeapon;bool advantage=false;
                     yield return Roll(weapon,weapon.AttackModifier(attributes),classes.ProficiencyBonus,weapon.UsesDexterity(attributes)?"敏捷修正":"力量修正",advantage,"玩家借机攻击",true);}
                 } else yield return Counterattack(false);
-                } finally {opportunitySenseDistance=null;playerSightOverride=monsterSightOverride=null;playerAttackCoverOverride=monsterAttackCoverOverride=null;}
+                } finally {opportunitySenseDistance=null;playerSightOverride=monsterSightOverride=null;playerAttackCoverOverride=monsterAttackCoverOverride=null;playerOpportunityTarget=null;}
             }else history.Insert(0,(defenderPlayer?"玩家":"木桩")+"放弃借机攻击，保留反应。");
             rolling=true;
             if(page!="battle" || !map.Locked || !reactionMove&&combat.BattleFinished || (movingPlayer&&!combat.PlayerMovementReady) || (!movingPlayer&&combat.Hp==0)){rolling=false;yield break;}

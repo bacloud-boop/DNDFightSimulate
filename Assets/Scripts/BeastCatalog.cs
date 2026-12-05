@@ -43,6 +43,7 @@ public sealed partial class TrainingGame
             GUILayout.Label("攀爬 "+beast.climb+" · 游泳 "+beast.swim+" · 掘穴 "+beast.burrow+" 尺",small);
             GUILayout.Label("特性/动作索引："+string.Join("、",beast.actionNames)+(BeastAttack.Find(beast.name)!=null?"（当前地面战斗可用）":"（效果待接入）"),small);
             if(BeastAttack.Find(beast.name)?.WoundedPrey==true)GUILayout.Label("攻击当前HP低于上限的目标时具有优势；临时生命不参与此判定。",small);
+            if(beast.actionNames!=null&&Array.IndexOf(beast.actionNames,"Pack Tactics")>=0)GUILayout.Label("协同战术：目标5尺内有未失能的其他盟友时，攻击检定具有优势；不同场景或中立单位不计入。",small);
             int? hold=BeastBreathRules.FixedRounds(beast.name);if(hold.HasValue)GUILayout.Label("屏息上限 "+(hold.Value/10)+" 分钟；变形保留本次屏息已用时间，已呛水或窒息时不重新屏息。",small);
             GUILayout.Space(15);
         }

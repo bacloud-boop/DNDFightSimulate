@@ -18,7 +18,7 @@ public sealed partial class TrainingGame
     bool PlayerWeaponReactionReady=true,MonsterCanCastAttack=true;int MonsterAttackReach=>5;int MonsterTurnReach=>5;
     bool CalmMonsterIdle=>false;bool CommandMoving(int actor)=>false;bool MonsterAvoidsTarget(int actor)=>false;
     int? opportunitySenseDistance,playerSightOverride,monsterSightOverride,playerAttackCoverOverride,monsterAttackCoverOverride;
-    string page="battle",movementMessage="",dice="";Vector2 logScroll;
+    CreatureCover.Body? playerOpportunityTarget;string page="battle",movementMessage="",dice="";Vector2 logScroll;
     readonly List<string> history=new List<string>();long worldRounds=0;int terrainActor=0;long terrainTurn=1;
     readonly Weapon selectedWeapon=Weapon.Available[0];readonly PlayerClasses classes=new PlayerClasses();readonly PlayerAttributes attributes=new PlayerAttributes();
     sealed class Ground {public bool Dropped;}readonly Ground monsterGroundWeapon=new Ground();

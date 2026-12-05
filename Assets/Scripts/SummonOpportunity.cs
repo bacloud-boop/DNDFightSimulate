@@ -42,7 +42,7 @@ public sealed partial class TrainingGame
                 if(!combat.TryUseReaction(true))continue;
                 OpportunitySight(false,from,to,5,out ps,out ms);playerSightOverride=ps;monsterSightOverride=ms;opportunitySenseDistance=5;SnapshotOpportunityCover(false,from,to,5);
                 try{if(UseAlterNatural||PlayerInBeastForm)yield return RollNaturalAttack(true,UseAlterNatural);else{var weapon=selectedWeapon;yield return Roll(weapon,weapon.AttackModifier(attributes),classes.ProficiencyBonus,weapon.UsesDexterity(attributes)?"敏捷修正":"力量修正",false,"玩家借机攻击",true);}}
-                finally{playerSightOverride=monsterSightOverride=null;opportunitySenseDistance=null;playerAttackCoverOverride=monsterAttackCoverOverride=null;rolling=true;}
+                finally{playerSightOverride=monsterSightOverride=null;opportunitySenseDistance=null;playerAttackCoverOverride=monsterAttackCoverOverride=null;playerOpportunityTarget=null;rolling=true;}
             }else if(unit.UseReaction())yield return ResolveSpiritAttack(unit,-1,true,candidate.Target);
         }
     }
