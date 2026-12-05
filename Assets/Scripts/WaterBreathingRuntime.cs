@@ -51,13 +51,13 @@ public sealed partial class TrainingGame
         if(page!="battle"||!map.Locked)return;
         ObserveRescueBreathing();
         playerBreathing.ExhaustionImmune=EffectiveExhaustionImmune(true);monsterBreathing.ExhaustionImmune=EffectiveExhaustionImmune(false);
-        if(!combat.PlayerDead)playerBreathing.Observe(WaterBreathingAllowed(true),worldRounds,EffectivePlayerAbility(2));
-        if(combat.Hp>0)monsterBreathing.Observe(WaterBreathingAllowed(false),worldRounds,EffectiveMonsterAbility(2));
+        if(!combat.PlayerDead)playerBreathing.Observe(WaterBreathingAllowed(true),worldRounds,EffectivePlayerAbility(2),fixedHoldRounds:BodyHoldBreathRounds(0));
+        if(combat.Hp>0)monsterBreathing.Observe(WaterBreathingAllowed(false),worldRounds,EffectiveMonsterAbility(2),fixedHoldRounds:BodyHoldBreathRounds(-1));
         foreach(var unit in map.Summons)if(unit.Alive){
             int cells=map.ActorWaterCells(unit.Id,new Vector2Int(unit.X,unit.Y),unit.Spaces);
             unit.Aquatic.ObservePosition(cells,unit.Spaces*unit.Spaces);unit.Breathing.ExhaustionImmune=CurrentBeastBody(unit.Id)?.exhaustionImmune??unit.ExhaustionImmune;
             bool air,water;BodyBreathing(unit.Id,unit.BreathesAir,unit.BreathesWater,out air,out water);
-            unit.Breathing.Observe(map.SceneOf(unit.Id)>0||unit.Aquatic.CanBreathe(air,water||worldRounds<unit.WaterBreathingExpires,cells),worldRounds,SummonAbility(unit,2));
+            unit.Breathing.Observe(map.SceneOf(unit.Id)>0||unit.Aquatic.CanBreathe(air,water||worldRounds<unit.WaterBreathingExpires,cells),worldRounds,SummonAbility(unit,2),fixedHoldRounds:BodyHoldBreathRounds(unit.Id));
         }
     }
     bool RestoreBreathingAfterRevival(bool player)
@@ -84,7 +84,7 @@ public sealed partial class TrainingGame
         ObserveWaterBreathing();
         if(!map.PlayerAquatic.Submerged||playerBreathing.CanBreathe||combat.PlayerDead)return;
         bool wasHolding=playerBreathing.BreathEndsAt>worldRounds;
-        playerBreathing.Observe(false,worldRounds,EffectivePlayerAbility(2),true);
+        playerBreathing.Observe(false,worldRounds,EffectivePlayerAbility(2),true,BodyHoldBreathRounds(0));
         if(wasHolding)history.Insert(0,"水下"+reason+"：本次操作照常生效，玩家立即结束屏息并呛水，从本回合末起结算窒息力竭。");
     }
     bool IssueSummonVerbalCommand(SummonedUnit unit,SummonCommand command)

@@ -48,7 +48,7 @@ public sealed partial class TrainingGame
         var info=SpellInfo(spell.Name);
         if(info!=null&&System.Array.IndexOf(info.components,"声音")>=0){
             ObserveWaterBreathing();
-            if(map.MonsterAquatic.Submerged&&!monsterBreathing.CanBreathe){monsterBreathing.Observe(false,worldRounds,EffectiveMonsterAbility(2),true);history.Insert(0,"木桩水下声音施法，立即结束屏息并呛水。");}
+            if(map.MonsterAquatic.Submerged&&!monsterBreathing.CanBreathe){monsterBreathing.Observe(false,worldRounds,EffectiveMonsterAbility(2),true,BodyHoldBreathRounds(-1));history.Insert(0,"木桩水下声音施法，立即结束屏息并呛水。");}
         }
         var stopped=new SpellInterruption();yield return TryInterruptSpell(false,spell.Name,stopped);
         if(!stopped.Cancelled){

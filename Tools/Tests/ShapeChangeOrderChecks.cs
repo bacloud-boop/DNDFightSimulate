@@ -231,6 +231,19 @@ public sealed partial class TrainingGame
         C(g.PreviewAnimalReversionBody(0)==null&&g.PlayerBeast.name=="Camel","expired hidden wild source is excluded from original-body reversion preview");
         Console.WriteLine("PASS: production Animal initial/later/reversion physical previews, fresh versus original cast priority, cross-type projections, no mutation, supported/boundary/life gates and revival");
     }
+    public static void CheckFixedBodyBreath()
+    {
+        var g=new TrainingGame();g.beasts.Add("Crocodile",new BeastRecord{name="Crocodile",challenge=.5f,hp=22});g.beasts.Add("Hippopotamus",new BeastRecord{name="Hippopotamus",challenge=4,hp=75});
+        var breath=new BreathingState();breath.Observe(false,0,10);var source=g.Animal(0,"Crocodile",1);
+        C(g.BodyHoldBreathRounds(0)==600&&!g.BodyHoldBreathRounds(-1).HasValue,"fixed hold follows visible actor body independently");
+        breath.Observe(false,1,g.TransformationAbility(0,2),fixedHoldRounds:g.BodyHoldBreathRounds(0));C(breath.BreathEndsAt==600,"actual body selector extends original breath without restarting at transform timestamp");
+        g.Poly(true,"Rat",2);C(!g.BodyHoldBreathRounds(0).HasValue,"newer different shape suppresses hidden fixed-breath trait");g.polymorph.Clear();C(g.BodyHoldBreathRounds(0)==600,"removing upper layer reveals remaining hold-breath source");
+        g.Animal(-1,"Hippopotamus",2);g.Animal(BattleMap.RescueId,"Crocodile",2);g.Animal(8,"Hippopotamus",2);
+        C(g.BodyHoldBreathRounds(-1)==100&&g.BodyHoldBreathRounds(BattleMap.RescueId)==600&&g.BodyHoldBreathRounds(8)==100,"NPC, rescue and summon use their own current fixed duration");
+        source.Revert(0,g.combat,2);C(!g.BodyHoldBreathRounds(0).HasValue,"voluntary source exit restores constitution-based hold rule");
+        g.worldRounds=14402;C(!g.BodyHoldBreathRounds(-1).HasValue&&!g.BodyHoldBreathRounds(BattleMap.RescueId).HasValue&&!g.BodyHoldBreathRounds(8).HasValue,"expired sources cannot leave behind fixed-hold traits");
+        Console.WriteLine("PASS: production fixed-hold body selector, cross-source suppression/reveal, reversion/expiry and all four actor origins");
+    }
     public static void CheckBodyBreathing()
     {
         var g=new TrainingGame();bool air,water;
@@ -447,7 +460,7 @@ public sealed partial class TrainingGame
         Console.WriteLine("PASS: production cross-form selector, same-round ordering, CR priority, native resource atomicity, expiry/reversion, body visibility, first HP grant and actor isolation");
     }
 }
-class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckAnimalRestoration();TrainingGame.CheckAnimalConfirmation();TrainingGame.CheckAnimalPreparation();TrainingGame.CheckAnimalCarryBuilders();TrainingGame.CheckRecoverySizeMasks();TrainingGame.CheckAnimalPhysicalPreviews();TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
+class ShapeChangeOrderChecks { static void Main(){TrainingGame.CheckFixedBodyBreath();TrainingGame.CheckAnimalRestoration();TrainingGame.CheckAnimalConfirmation();TrainingGame.CheckAnimalPreparation();TrainingGame.CheckAnimalCarryBuilders();TrainingGame.CheckRecoverySizeMasks();TrainingGame.CheckAnimalPhysicalPreviews();TrainingGame.CheckBodyBreathing();TrainingGame.CheckAuxiliaryPhysicalHooks();TrainingGame.CheckCommunicationInheritance();TrainingGame.CheckCoveredRetirement();TrainingGame.CheckVisiblePhysicalBody();TrainingGame.CheckShapeChanges();TrainingGame.CheckDynamicAnimalStats();TrainingGame.CheckShapeSizeBoundaries();} }
 
 public sealed partial class BattleMap {public const int RescueId=7;}
 

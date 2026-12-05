@@ -44,4 +44,5 @@ public sealed partial class TrainingGame
         return Math.Max(form==null?original:form.darkvision,spellRange);
     }
     int BodyBlindsight(int actor)=>CurrentBeastBody(actor)?.blindsight??0;
+    int? BodyHoldBreathRounds(int actor)=>BeastBreathRules.FixedRounds(CurrentBeastBody(actor)?.name);
 }

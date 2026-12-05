@@ -15,7 +15,7 @@ public sealed partial class TrainingGame
     {
         if(!map.RescuePosition.HasValue||rescueCarrier.Dead)return;
         rescueCarrier.Breathing.ExhaustionImmune=CurrentBeastBody(BattleMap.RescueId)?.exhaustionImmune??false;
-        rescueCarrier.Breathing.Observe(RescueCanBreathe,worldRounds,rescueCarrier.EffectiveAbility(2));
+        rescueCarrier.Breathing.Observe(RescueCanBreathe,worldRounds,rescueCarrier.EffectiveAbility(2),fixedHoldRounds:BodyHoldBreathRounds(BattleMap.RescueId));
         if(rescueCarrier.ApplyFatalSuffocation())RecordRescueSuffocationDeath();
     }
     void FinishRescueBreathingTurn()
