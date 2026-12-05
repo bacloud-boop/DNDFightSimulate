@@ -168,7 +168,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         string damageDice=damageRolls.Length==0?"固定伤害 "+attackWeapon.FixedDamage:damageRolls.Length+"d"+damageSides+"="+string.Join("+",damageRolls)+(attackWeapon.FixedDamage!=0?"，固定加值 "+attackWeapon.FixedDamage:"");
         int[] weaponDamageByType=new int[DamageTypes.Names.Length];weaponDamageByType[DamageTypes.Index(trueStrike&&radiantWeapon?"光耀":forceWeapon?"力场":attackWeapon.DamageType)]=Mathf.Max(0,result+damageModifier);
         var sizedWeapon=new RayDamage();var rawWeapon=new long[weaponDamageByType.Length];for(int i=0;i<rawWeapon.Length;i++)rawWeapon[i]=weaponDamageByType[i];
-        rawWeapon[5]+=searingHit.Fire;rawWeapon[11]+=searingHit.Radiant;rawWeapon[12]+=searingHit.Thunder;rawWeapon[8]+=searingHit.Necrotic;
+        rawWeapon[5]+=searingHit.Fire;rawWeapon[11]+=searingHit.Radiant;rawWeapon[12]+=searingHit.Thunder;rawWeapon[8]+=searingHit.Necrotic;rawWeapon[10]+=searingHit.Psychic;
         yield return ApplySizeWeaponDamage(true,rawWeapon,DamageTypes.Index(trueStrike&&radiantWeapon?"光耀":forceWeapon?"力场":attackWeapon.DamageType),critical,sizedWeapon);
         for(int i=0;i<weaponDamageByType.Length;i++)weaponDamageByType[i]=(int)sizedWeapon.Raw[i];
         if(trueStrike){int count=(AcidSplash.DiceCount(classes.TotalLevel)-1)*(critical?2:1);if(count>0){int[] extra=new int[count];int radiant=0;for(int i=0;i<count;i++){extra[i]=Random.Range(1,7);radiant+=extra[i];}yield return PresentRoll(6,extra,"克敌机先强化：额外 "+radiant+" 光耀");weaponDamageByType[DamageTypes.Index("光耀")]+=radiant;}}
@@ -179,7 +179,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         var rawPacket=new long[DamageTypes.Names.Length];for(int i=0;i<rawPacket.Length;i++)rawPacket[i]=weaponDamageByType[i];if(markDamage.Raw>0)rawPacket[mark.DamageType]+=markDamage.Raw;
         yield return AddEnchantedWeaponDamage(attackObject,-1,critical,rawPacket,false);
         yield return AddCrusaderMantleDamage(0,critical,rawPacket);
-        var reduced=new RayDamage();yield return ReduceRayPacket(true,rawPacket,elementalBonus>0||CrusaderMantleBenefits(0)||damageRolls.Length>0||searingHit.Fire>0||searingHit.Radiant>0||searingHit.Thunder>0||searingHit.Necrotic>0||sizeChange.Applies(true)&&sizeChange.Delta>0||trueStrike&&classes.TotalLevel>=5||timedBuffs.DivineActive(worldRounds)||markDamage.Rolled,attackWeapon.Name,reduced);
+        var reduced=new RayDamage();yield return ReduceRayPacket(true,rawPacket,elementalBonus>0||CrusaderMantleBenefits(0)||damageRolls.Length>0||searingHit.Fire>0||searingHit.Radiant>0||searingHit.Thunder>0||searingHit.Necrotic>0||searingHit.Psychic>0||sizeChange.Applies(true)&&sizeChange.Delta>0||trueStrike&&classes.TotalLevel>=5||timedBuffs.DivineActive(worldRounds)||markDamage.Rolled,attackWeapon.Name,reduced);
         int damage=0;
         long[] weaponTypes=null;
         string modifierText=(damageModifier>=0?"+":"")+damageModifier;
@@ -194,6 +194,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         ApplyBlindingSmiteHit(-1,searingHit);BeginShiningSmite(-1,searingHit);
         yield return ResolveThunderousSmiteHit(-1,searingHit);
         yield return ResolveWrathfulSmiteHit(-1,searingHit);
+        yield return ResolveStaggeringSmiteHit(-1,searingHit);
         }finally{outcomeDeferDepth--;CheckBattleOutcome();}
         rolling=false;
     }

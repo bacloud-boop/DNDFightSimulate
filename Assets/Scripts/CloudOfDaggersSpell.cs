@@ -17,7 +17,7 @@ public sealed partial class TrainingGame
         return !((actor==0||actor==-1)&&map.IsContained(actor==0));
     }
     bool InDaggers(int actor){Vector2Int p;int n;return DaggersBody(actor,out p,out n)&&cloudDaggers.Intersects(p.x,p.y,n,worldRounds);}
-    bool DaggersEndAvailable(int actor)=>ActorStunned(actor)||TentaclesEndAvailable(actor)||FearEndAvailable(actor)||HadarEndAvailable(actor)||CordonEndAvailable(actor)||Laughing(actor)||MoonbeamEndAvailable(actor)||GustEndAvailable(actor)||GuardianEndAvailable(actor)||PackEndAvailable(actor)||InDaggers(actor)&&cloudDaggers.Available(actor,terrainTurn,worldRounds);
+    bool DaggersEndAvailable(int actor)=>powerWordStun.Stunned(actor)||TentaclesEndAvailable(actor)||FearEndAvailable(actor)||HadarEndAvailable(actor)||CordonEndAvailable(actor)||Laughing(actor)||MoonbeamEndAvailable(actor)||GustEndAvailable(actor)||GuardianEndAvailable(actor)||PackEndAvailable(actor)||InDaggers(actor)&&cloudDaggers.Available(actor,terrainTurn,worldRounds);
     void RefreshCloudDaggers(){if(daggersInsideMonster&&(combat.Hp==0||!cloudDaggers.Intersects(map.Monster.x,map.Monster.y,map.MonsterSpaces,worldRounds)))daggersInsideMonster=false;}
     void EndCloudDaggers(){cloudDaggers.Clear();daggerEntries.Clear();daggersInsideMonster=false;}
     string CloudDaggersError()

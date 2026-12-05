@@ -145,6 +145,7 @@ public sealed partial class TrainingGame
         else if(definition.Name=="Flame Blade")DrawFlameBladeChoices();
         else if(definition.Name=="Chromatic Orb")DrawChromaticOrbChoices();
         else if(definition.Name=="Spiritual Weapon")DrawSpiritualWeaponChoices();
+        else if(definition.Name=="Staggering Smite")GUILayout.Label("自身回合近战命中后选择惊惧斩，消耗附赠动作。4d6心灵，每升环＋1d6，暴击翻倍；感知豁免失败震慑至施法者下回合结束，无需专注。",small);
         else if(definition.Name=="Blinding Smite")GUILayout.Label("自身回合近战命中后选择致盲斩；三环3d8光耀，每升环＋1d8。目标直接目盲，回合末体质豁免成功结束；无需专注。不能直接从法术书施放。",small);
         else if(definition.Name=="Shining Smite")GUILayout.Label("自身回合近战命中后选择闪耀斩；二环2d6光耀，每升环＋1d6。专注至多1分钟，目标5尺明亮光照、被攻击有优势、不能受益于隐形。不能直接从法术书施放。",small);
         else if(definition.Name=="Wrathful Smite")GUILayout.Label("自身回合近战命中后选择激愤斩；每环1d6暗蚀，感知豁免失败恐慌，每回合末重复豁免成功结束。不能直接从法术书施放。",small);
@@ -240,7 +241,7 @@ public sealed partial class TrainingGame
         if(spell.Name==LightningArrowName)return "仅在自身回合远程武器命中或失手后立即触发。";
         if(spell.Name=="Ensnaring Strike")return "仅在自身回合武器命中后立即触发，不能直接施放。";
         if(spell.Name=="Hail of Thorns")return "仅在自己的回合远程武器命中后立即触发。";
-        if(spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite")return "仅在自身回合的近战命中后立即触发，不能直接施放。";
+        if(spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite"||spell.Name=="Staggering Smite")return "仅在自身回合的近战命中后立即触发，不能直接施放。";
         if(banishment.Concentrating&&map.SceneOf(0)>0&&(SelectedSpellMetadata()?.concentration==true||spell.Name=="Prayer of Healing")&&spell.Name!="Banishment")return "请先结束放逐术专注，再选择返回场景中的新法术目标。";
         string speciesError=SpeciesSpellCastError(spell.Name,directCastingClass,directSlotLevel);if(speciesError!="")return speciesError;
         if(page!="battle"||!map.Locked)return "部署完成后可施法。";
@@ -389,7 +390,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ResolveDirectSpellCore(DirectSpell spell,bool targetPlayer,int caster,int slotLevel,bool embedded,bool sanctuaryChecked)
     {
-        if(spell.Name==LightningArrowName||spell.Name=="Ensnaring Strike"||spell.Name=="Hail of Thorns"||spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite")yield break;
+        if(spell.Name==LightningArrowName||spell.Name=="Ensnaring Strike"||spell.Name=="Hail of Thorns"||spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite"||spell.Name=="Staggering Smite")yield break;
         if(RevivalRules.Supported(spell.Name)){yield return CastRevival(spell.Name,targetPlayer,false);yield break;}
         if(SpeciesSpellCastError(spell.Name,caster,slotLevel)!="")yield break;
         bool charmEngagedBeforeCast=combat.BattleStarted&&!combat.Aftermath;var charmSelected=new List<int>(charmTargets);var enthrallSelected=new List<int>(enthrallTargets);var enthrallFighting=CaptureEnthrallFighting(enthrallSelected,charmEngagedBeforeCast);

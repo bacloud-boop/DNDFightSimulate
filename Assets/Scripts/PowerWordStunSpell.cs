@@ -6,7 +6,8 @@ public sealed partial class TrainingGame
 {
     readonly PowerWordStunEffects powerWordStun=new PowerWordStunEffects();
     int powerStunTarget=-1;
-    bool ActorStunned(int actor)=>powerWordStun.Stunned(actor);
+    bool ActorStunned(int actor)=>powerWordStun.Stunned(actor)||turnConditions.Has(actor,4,worldRounds);
+    string StunStatusText(int actor)=>powerWordStun.Stunned(actor)?"震慑 · 失能／回合末体质豁免":"震慑 · 失能／至施法者下回合末";
     bool PowerStunSpeedZero(int actor)=>powerWordStun.SpeedZero(actor)&&!MovementFreedom(actor);
     int PowerWordTargetHp(int actor)=>actor==0?combat.PlayerHp:actor==-1?combat.Hp:actor==BattleMap.RescueId?rescueCarrier.Hp:FindSummon(actor)?.Hp??-1;
     void DrawPowerStunChoices()
