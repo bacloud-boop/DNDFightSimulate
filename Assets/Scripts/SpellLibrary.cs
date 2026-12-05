@@ -191,6 +191,7 @@ public sealed partial class TrainingGame
         else if(definition.Name=="Chain Lightning")DrawChainLightningChoices();
         else if(definition.Name=="Mass Heal")DrawMassHealChoices();
         else if(definition.Name=="Heal")DrawHealChoices();
+        else if(definition.Name=="Power Word Heal")DrawPowerHealChoices();
         else if(definition.Name=="Find Steed")DrawFindSteedChoices();
         else if(definition.Name=="Stoneskin")DrawStoneskinChoices();
         else if(definition.Name=="Cloud of Daggers")DrawCloudDaggersChoices();
@@ -333,6 +334,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Chain Lightning")return ChainLightningError(directSlotLevel);
         if(spell.Name=="Mass Heal")return MassHealError();
         if(spell.Name=="Heal")return HealSpellError();
+        if(spell.Name=="Power Word Heal")return PowerHealTargetError(powerHealTarget);
         if(spell.Name=="Find Steed")return FindSteedError(directSlotLevel);
         if(spell.Name=="Stoneskin")return StoneskinError();
         if(spell.Name=="Sleep")return SleepError();
@@ -482,6 +484,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Chain Lightning"&&ChainLightningError(slotLevel)!="")yield break;
         if(spell.Name=="Mass Heal"&&MassHealError()!="")yield break;
         if(spell.Name=="Heal"&&HealSpellError()!="")yield break;
+        int powerHealSelected=powerHealTarget;if(spell.Name=="Power Word Heal"&&PowerHealTargetError(powerHealSelected)!="")yield break;
         if(spell.Name=="Find Steed"&&FindSteedError(slotLevel)!="")yield break;
         if(spell.Name=="Stoneskin"&&StoneskinError()!="")yield break;
         if(spell.Name=="Sleep"&&SleepError()!="")yield break;
@@ -518,6 +521,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Chain Lightning"){yield return ResolveChainLightning(caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mass Heal"){ApplyMassHeal();if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Heal"){ApplyHealSpell(slotLevel);if(!embedded)rolling=false;yield break;}
+        if(spell.Name=="Power Word Heal"){yield return ResolvePowerWordHeal(powerHealSelected);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Find Steed"){ApplyFindSteed(caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Faerie Fire"){yield return ResolveFaerieFire(entangleAnchor,caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Dancing Lights"){ApplyDancingLights();if(!embedded)rolling=false;yield break;}
