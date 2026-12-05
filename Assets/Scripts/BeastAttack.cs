@@ -30,7 +30,8 @@ public sealed class BeastAttack
         new BeastAttack("Lizard","蜥蜴","啮咬",2,0,0,1,"穿刺",ability:1),
         new BeastAttack("Scorpion","蝎","螫刺",2,0,0,1,"穿刺",extraCount:1,extraSides:6,ability:1),
         new BeastAttack("Venomous Snake","毒蛇","啮咬",4,1,4,2,"穿刺",extraCount:1,extraSides:6,ability:1),
-        new BeastAttack("Piranha","食人鱼","啮咬",5,0,0,1,"穿刺",ability:1,woundedPrey:true)
+        new BeastAttack("Piranha","食人鱼","啮咬",5,0,0,1,"穿刺",ability:1,woundedPrey:true),
+        new BeastAttack("Mastiff","獒犬","啮咬",3,1,6,1,"穿刺",prone:true)
     };
     public static BeastAttack Find(string form){foreach(var attack in Supported)if(attack.Form==form)return attack;return null;}
 }
