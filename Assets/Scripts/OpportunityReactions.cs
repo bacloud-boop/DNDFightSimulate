@@ -27,7 +27,7 @@ public sealed partial class TrainingGame
         if(!movingPlayer&&!combat.Aftermath){yield return ResolveMonsterMoveSummonReactions(from,target);if(!reactionMove&&combat.BattleFinished||combat.Hp==0){rolling=false;yield break;}}
         bool defenderPlayer=!movingPlayer;
         bool reactionAvailable=!combat.Aftermath&&(defenderPlayer?PlayerWeaponReactionReady&&!combat.PlayerReactionsBlocked&&combat.PlayerReactionAvailable&&combat.PlayerCanAct&&!combat.PlayerOpportunityBlocked:!MonsterAvoidsTarget(0)&&MonsterCanCastAttack&&!combat.MonsterReactionsBlocked&&combat.MonsterReactionAvailable&&combat.MonsterCanAct&&!combat.MonsterOpportunityBlocked);
-        int reach=defenderPlayer?5:MonsterAttackReach;
+        int reach=defenderPlayer?PlayerMeleeReach:MonsterAttackReach;
         int opportunityPlayerSight,opportunityMonsterSight;
         if(movingPlayer&&OpportunitySight(movingPlayer,from,target,reach,out opportunityPlayerSight,out opportunityMonsterSight) && !tactical && !(movingPlayer&&PlayerInBeastForm&&BeastAttack.Find(PlayerBeast.name).Agile) && reactionAvailable && BattleMap.LeavesReach(from,target,movingPlayer?map.Monster:map.Player,reach,movingPlayer?map.PlayerSpaces:map.MonsterSpaces,movingPlayer?map.MonsterSpaces:map.PlayerSpaces)) {
             reactionForPlayer=defenderPlayer;reactionRange=reach;reactionDecision=0;reactionPending=true;

@@ -2,7 +2,7 @@ param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data')
 $ErrorActionPreference='Stop'
 $mono="$UnityData/MonoBleedingEdge/bin/mono.exe";$csc="$UnityData/MonoBleedingEdge/lib/mono/4.5/csc.exe"
 $wild=Get-Content Assets/Scripts/WildShape.cs -Raw -Encoding utf8
-$a=$wild.IndexOf('    IEnumerator RollNaturalAttack(');$b=$wild.LastIndexOf('}')
+$a=$wild.IndexOf('    int PlayerNaturalReach');$b=$wild.LastIndexOf('}')
 if($a -lt 0 -or $b -le $a){throw 'Actual natural attack coroutine not found'}
 $adapter='using System;using System.Collections;using UnityEngine;public sealed partial class TrainingGame {'+$wild.Substring($a,$b-$a)
 $source=Get-Content Assets/Scripts/UnderwaterCombat.cs -Raw -Encoding utf8

@@ -20,9 +20,9 @@ public sealed partial class TrainingGame
     IEnumerator ResolveMonsterMoveSummonReactions(Vector2Int from,Vector2Int to)
     {
         var candidates=new List<SummonOpportunity>();int ps,ms;
-        if(PlayerWeaponReactionReady&&combat.PlayerCanAct&&combat.PlayerReactionAvailable&&!combat.PlayerReactionsBlocked&&!combat.PlayerOpportunityBlocked&&BattleMap.LeavesReach(from,to,map.Player,5,map.MonsterSpaces,map.PlayerSpaces)&&OpportunitySight(false,from,to,5,out ps,out ms)){
-            double at=VisionState.ReachExit(from.x,from.y,to.x,to.y,map.MonsterSpaces,map.Player.x,map.Player.y,map.PlayerSpaces,5);
-            candidates.Add(new SummonOpportunity{Id=0,At=at,Target=MovingBodyAt(from,to,map.MonsterSpaces,at)});
+        if(PlayerWeaponReactionReady&&combat.PlayerCanAct&&combat.PlayerReactionAvailable&&!combat.PlayerReactionsBlocked&&!combat.PlayerOpportunityBlocked&&BattleMap.LeavesReach(from,to,map.Player,PlayerMeleeReach,map.MonsterSpaces,map.PlayerSpaces)&&OpportunitySight(false,from,to,PlayerMeleeReach,out ps,out ms)){
+            double at=VisionState.ReachExit(from.x,from.y,to.x,to.y,map.MonsterSpaces,map.Player.x,map.Player.y,map.PlayerSpaces,PlayerMeleeReach);
+            candidates.Add(new SummonOpportunity{Id=0,Reach=PlayerMeleeReach,At=at,Target=MovingBodyAt(from,to,map.MonsterSpaces,at)});
         }
         foreach(var unit in map.SceneSummons)if(unit.Alive&&unit.ControllerReady&&(!IsSteed(unit)||!ControlledSteed)&&unit.ReactionAvailable&&BattleMap.LeavesReach(from,to,new Vector2Int(unit.X,unit.Y),UndeadOpportunityReach(unit),map.MonsterSpaces,unit.Spaces)){
             double at=VisionState.ReachExit(from.x,from.y,to.x,to.y,map.MonsterSpaces,unit.X,unit.Y,unit.Spaces,UndeadOpportunityReach(unit));
@@ -40,7 +40,7 @@ public sealed partial class TrainingGame
             if(reactionDecision!=1)continue;
             if(candidate.Id==0){
                 if(!combat.TryUseReaction(true))continue;
-                OpportunitySight(false,from,to,5,out ps,out ms);playerSightOverride=ps;monsterSightOverride=ms;opportunitySenseDistance=5;SnapshotOpportunityCover(false,from,to,5);
+                OpportunitySight(false,from,to,candidate.Reach,out ps,out ms);playerSightOverride=ps;monsterSightOverride=ms;opportunitySenseDistance=candidate.Reach;SnapshotOpportunityCover(false,from,to,candidate.Reach);
                 try{if(UseAlterNatural||PlayerInBeastForm)yield return RollNaturalAttack(true,UseAlterNatural);else{var weapon=selectedWeapon;yield return Roll(weapon,weapon.AttackModifier(attributes),classes.ProficiencyBonus,weapon.UsesDexterity(attributes)?"敏捷修正":"力量修正",false,"玩家借机攻击",true);}}
                 finally{playerSightOverride=monsterSightOverride=null;opportunitySenseDistance=null;playerAttackCoverOverride=monsterAttackCoverOverride=null;playerOpportunityTarget=null;rolling=true;}
             }else if(unit.UseReaction())yield return ResolveSpiritAttack(unit,-1,true,candidate.Target);

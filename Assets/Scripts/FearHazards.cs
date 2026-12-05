@@ -17,7 +17,7 @@ public sealed partial class TrainingGame
  {
   if(combat.Aftermath||actor==BattleMap.RescueId)return false;
   if(actor==-1){
-   int ps,ms;if(PlayerWeaponReactionReady&&combat.PlayerCanAct&&combat.PlayerReactionAvailable&&!combat.PlayerReactionsBlocked&&!combat.PlayerOpportunityBlocked&&BattleMap.LeavesReach(from,to,map.Player,5,n,map.PlayerSpaces)&&OpportunitySight(false,from,to,5,out ps,out ms))return true;
+   int ps,ms;if(PlayerWeaponReactionReady&&combat.PlayerCanAct&&combat.PlayerReactionAvailable&&!combat.PlayerReactionsBlocked&&!combat.PlayerOpportunityBlocked&&BattleMap.LeavesReach(from,to,map.Player,PlayerMeleeReach,n,map.PlayerSpaces)&&OpportunitySight(false,from,to,PlayerMeleeReach,out ps,out ms))return true;
    foreach(var unit in map.SceneSummons)if(unit.Alive&&unit.ControllerReady&&(!IsSteed(unit)||!ControlledSteed)&&unit.ReactionAvailable&&BattleMap.LeavesReach(from,to,new Vector2Int(unit.X,unit.Y),UndeadOpportunityReach(unit),n,unit.Spaces)){
     double at=VisionState.ReachExit(from.x,from.y,to.x,to.y,n,unit.X,unit.Y,unit.Spaces,UndeadOpportunityReach(unit));var body=MovingBodyAt(from,to,n,at);
     if(at>=0&&SpiritSeesAt(unit,-1,unit.X,unit.Y,body.X,body.Y,n))return true;

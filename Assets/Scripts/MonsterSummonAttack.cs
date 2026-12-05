@@ -11,7 +11,8 @@ public sealed partial class TrainingGame
         NoteSanctuaryAttack(-1,unit.Id);double x=targetAt.HasValue?targetAt.Value.X:unit.X,y=targetAt.HasValue?targetAt.Value.Y:unit.Y;
         bool sees=VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,x,y,unit.Spaces)<2;
         bool targetSees=SpiritSeesAt(unit,-1,x,y,map.Monster.x,map.Monster.y,map.MonsterSpaces);
-        bool advantage=FaerieAdvantage(unit.Id,sees)||unit.SleepStage==2||unit.Prone&&BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)<=5||unit.Restrained||!targetSees,disadvantage=EvilGoodAttackPenalty(-1,unit.Id)||FearDisadvantage(false)||Entangled(false)|RayAttackDisadvantage(false,MonsterCustomAttackAbility)||unit.Prone&&BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)>5||MonsterArmorAttackDisadvantage||!sees||MonsterUnderwaterDisadvantage()||combat.MonsterPoisoned||combat.MonsterProne||(unit.Dodging&&targetSees&&unit.Speed>unit.Breathing.SpeedPenalty);
+        int attackDistance=targetAt.HasValue?SummonGeometry.Distance(new CreatureCover.Body(map.Monster.x,map.Monster.y,map.MonsterSpaces),targetAt.Value):BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces);
+        bool advantage=FaerieAdvantage(unit.Id,sees)||unit.SleepStage==2||unit.Prone&&attackDistance<=5||unit.Restrained||!targetSees,disadvantage=EvilGoodAttackPenalty(-1,unit.Id)||FearDisadvantage(false)||Entangled(false)|RayAttackDisadvantage(false,MonsterCustomAttackAbility)||unit.Prone&&attackDistance>5||MonsterArmorAttackDisadvantage||!sees||MonsterUnderwaterDisadvantage()||combat.MonsterPoisoned||combat.MonsterProne||(unit.Dodging&&targetSees&&unit.Speed>unit.Breathing.SpeedPenalty);
         if(!MonsterMeleeAttack){
             if(combat.PlayerHp>0&&!combat.PlayerParalyzed&&map.DistanceFeet<=5&&PlayerSeesMonster)disadvantage=true;
             foreach(var ally in map.SceneSummons)if(ally.Alive&&BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(ally.X,ally.Y),ally.Spaces)<=5&&SpiritSees(ally,-1,map.Monster,map.MonsterSpaces))disadvantage=true;
@@ -27,7 +28,7 @@ public sealed partial class TrainingGame
         if(bane>0)yield return PresentRoll(4,new[]{bane},"灾祸术 -"+bane);
         if(value==1||(value!=20&&(long)value+bonus<armor)){history.Insert(0,"木桩攻击"+unit.Name+"未命中，伤害0。");yield break;}
         var packet=CurrentMonsterDamage();var sides=new List<int>();var rolls=new List<int[]>();string details;
-        bool critical=value==20||unit.SleepStage==2&&BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)<=5;
+        bool critical=value==20||unit.SleepStage==2&&attackDistance<=5;
         packet.Roll(out details,critical,(s,v,c)=>{sides.Add(s);rolls.Add(v);});
         for(int i=0;i<sides.Count;i++)yield return PresentRoll(sides[i],rolls[i],details);
         bool[] resistance=new bool[DamageTypes.Names.Length];if(unit.Stoneskin)resistance[0]=resistance[1]=resistance[2]=true;if(unit.Aquatic.Submerged)resistance[DamageTypes.Index("火焰")]=true;

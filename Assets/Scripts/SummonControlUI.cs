@@ -41,9 +41,9 @@ public sealed partial class TrainingGame
                 if(GUILayout.Button((summonTarget==0?"✓ ":"")+"攻击目标：玩家",button))summonTarget=0;
                 if(IsSteed(unit)&&GUILayout.Button((summonTarget==unit.Id?"✓ ":"")+"能力目标：坐骑自身",button))summonTarget=unit.Id;
                 foreach(var other in map.SceneSummons)if(other.Alive&&other.Id!=unit.Id&&GUILayout.Button((summonTarget==other.Id?"✓ ":"")+"目标："+other.Name,button))summonTarget=other.Id;
-                var natural=SummonNaturalAttack(unit);Vector2Int target;int spaces;string name;bool legal=SummonTarget(summonTarget,out target,out spaces,out name)&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,target,spaces)<=(natural!=null||Undead(unit)==null?5:UndeadReach(Undead(unit)));
+                var natural=SummonNaturalAttack(unit);Vector2Int target;int spaces;string name;bool legal=SummonTarget(summonTarget,out target,out spaces,out name)&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,target,spaces)<=(natural!=null?natural.Reach:Undead(unit)==null?5:UndeadReach(Undead(unit)));
                 GUI.enabled=!summonActing&&(CurrentBeastBody(unit.Id)==null||natural!=null)&&summonTarget!=unit.Id&&legal&&(!IsSteed(unit)||OtherworldlySteedRules.CanAttack(map.Riding,combat.PlayerHp==0||combat.PlayerParalyzed))&&(unit.ActionAvailable||unit.AttacksRemaining>0);
-                if(GUILayout.Button(legal?(natural!=null?natural.Chinese+natural.AttackName+" · 逐次结算":IsSteed(unit)?"异界猛击 · 逐次结算":Undead(unit)!=null?"亡灵攻击 · 逐次结算":Animated(unit)!=null?"活化猛击 · 逐次结算":"撕裂攻击 · 逐次结算"):"无法攻击 · 目标不合法或超过5尺",button))StartCoroutine(ResolveSpiritAttack(unit,summonTarget));
+                if(GUILayout.Button(legal?(natural!=null?natural.Chinese+natural.AttackName+" · 逐次结算":IsSteed(unit)?"异界猛击 · 逐次结算":Undead(unit)!=null?"亡灵攻击 · 逐次结算":Animated(unit)!=null?"活化猛击 · 逐次结算":"撕裂攻击 · 逐次结算"):"无法攻击 · 目标不合法或超出触及距离",button))StartCoroutine(ResolveSpiritAttack(unit,summonTarget));
                 GUI.enabled=!summonActing&&unit.Prone;if(GUILayout.Button("起身（半速移动）",button))unit.Stand();
                 GUI.enabled=!summonActing&&unit.ActionAvailable;if(unit.Restrained&&(!IsSteed(unit)||!ControlledSteed)&&GUILayout.Button("挣脱束缚（动作）",button))StartCoroutine(EscapeSpiritEntangle(unit));
                 if(GUILayout.Button("疾走（动作）",button))unit.Dash();

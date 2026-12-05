@@ -15,7 +15,7 @@ public sealed partial class TrainingGame
     bool PlayerTurnAllowed=true,RescueTurnAllowed;bool rolling,reactionPending,reactionForPlayer,summonActing;int reactionDecision,reactionRange=5;string reactionActorLabel="";
     bool PlayerInBeastForm=>CurrentBeastBody(0)!=null;BeastRecord PlayerBeast=>CurrentBeastBody(0);
     bool MonsterInBeastForm=>CurrentBeastBody(-1)!=null;
-    bool PlayerWeaponReactionReady=true,MonsterCanCastAttack=true;int MonsterAttackReach=>5;int MonsterTurnReach=>5;
+    bool PlayerWeaponReactionReady=true,MonsterCanCastAttack=true;int PlayerMeleeReach=>BeastAttack.Find(CurrentBeastBody(0)?.name)?.Reach??5;int MonsterAttackReach=>5;int MonsterTurnReach=>5;
     bool CalmMonsterIdle=>false;bool CommandMoving(int actor)=>false;bool MonsterAvoidsTarget(int actor)=>false;
     int? opportunitySenseDistance,playerSightOverride,monsterSightOverride,playerAttackCoverOverride,monsterAttackCoverOverride;
     CreatureCover.Body? playerOpportunityTarget;string page="battle",movementMessage="",dice="";Vector2 logScroll;

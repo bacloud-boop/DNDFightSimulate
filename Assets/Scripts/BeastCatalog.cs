@@ -45,7 +45,7 @@ public sealed partial class TrainingGame
             if(BeastAttack.Find(beast.name)?.WoundedPrey==true)GUILayout.Label("攻击当前HP低于上限的目标时具有优势；临时生命不参与此判定。",small);
             if(beast.actionNames!=null&&Array.IndexOf(beast.actionNames,"Pack Tactics")>=0)GUILayout.Label("协同战术：目标5尺内有未失能的其他盟友时，攻击检定具有优势；不同场景或中立单位不计入。",small);
             if(beast.name=="Giant Fire Beetle")GUILayout.Label("火焰抗性；身体提供10尺明亮、外围再10尺微光，随形态和位置变化，不会被黑暗术驱散。",small);
-            var attack=BeastAttack.Find(beast.name);if(attack!=null&&attack.KnockProne)GUILayout.Label("啮咬命中后使"+CreatureProfile.SizeNames[attack.ProneMaximumSize]+"或更小目标倒地。",small);
+            var attack=BeastAttack.Find(beast.name);if(attack!=null)GUILayout.Label("自然攻击触及 "+attack.Reach+"尺",small);if(attack!=null&&attack.KnockProne)GUILayout.Label("啮咬命中后使"+CreatureProfile.SizeNames[attack.ProneMaximumSize]+"或更小目标倒地。",small);
             int? hold=BeastBreathRules.FixedRounds(beast.name);if(hold.HasValue)GUILayout.Label("屏息上限 "+(hold.Value/10)+" 分钟；变形保留本次屏息已用时间，已呛水或窒息时不重新屏息。",small);
             GUILayout.Space(15);
         }

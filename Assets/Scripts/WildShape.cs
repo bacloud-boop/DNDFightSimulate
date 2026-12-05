@@ -125,19 +125,23 @@ public sealed partial class TrainingGame
         Vector2Int anchor;bool valid=FindSizedWildPlacement(form,out anchor);
         if(valid)Fill(BodyRect(board,anchor,sizeChange.Applies(true)?CreatureProfile.SpacesForSize(SizeChangeEffect.ChangedSize(BeastSizeIndex(form),sizeChange.Delta)):BeastSpaces(form)),new Color(.3f,.75f,.3f,.35f));
     }
+    int PlayerNaturalReach=>BeastAttack.Find(PlayerBeast?.name)?.Reach??5;
+    int PlayerMeleeReach=>UseAlterNatural?5:PlayerNaturalReach;
     void NaturalAttack()
     {
         if(CharmBlocksHarm(0,-1)){dice=CharmTargetError;return;}
-        if(!PlayerInBeastForm||!CanUseFeature||map.DistanceFeet>5)return;
+        if(!PlayerInBeastForm||!CanUseFeature)return;
+        if(map.DistanceFeet>PlayerNaturalReach){dice="无法攻击：当前形态只能触及"+PlayerNaturalReach+"尺内目标。";return;}
         if(fighter.AttacksRemaining==0){if(!combat.TryUseAction())return;fighter.BeginAttackAction(PlayerFormReplacesStatistics?0:classes[0]);}
         alterAttackAction=false;fighter.ConsumeAttack();StartCoroutine(RollNaturalAttack());
     }
     IEnumerator RollNaturalAttack(bool opportunity=false,bool altered=false)
     {
+        int attackDistance=opportunity?(opportunitySenseDistance??map.DistanceFeet):map.DistanceFeet;
         var attack=altered?AlterNaturalWeapon():BeastAttack.Find(PlayerBeast.name);int naturalAbility=altered?alterSelf.Ability:attack.Ability;rolling=true;var sanctuary=new SanctuaryPlan(-1,"本次自然攻击");yield return PrepareSanctuary(0,sanctuary,int.MaxValue,primary:true,redirect:false);if(!sanctuary.Accepted){rolling=false;yield break;}
         NoteSanctuaryAttack(0,-1);int blessing=combat.PlayerBlessed?UnityEngine.Random.Range(1,5):0,bane=combat.PlayerBaned?UnityEngine.Random.Range(1,5):0,hitBonus=attack.HitBonus+blessing-bane+PlayerAquaticD20Penalty;
-        bool advantage=Entangled(false)|(!PlayerFormReplacesStatistics&&fighter.ConsumeAdvantage(classes[0]))|attack.HasWoundedPreyAdvantage(combat.Hp,combat.MaxHp)|(!altered&&BeastPackTactics(0,-1))||FaerieAdvantage(-1,PlayerSeesMonster)||!MonsterSeesPlayer||combat.MonsterHelpless||(combat.MonsterProne&&map.DistanceFeet<=5);
-        bool disadvantage=EvilGoodAttackPenalty(0,-1)|MonsterDodgeAgainst(0)|ResurrectionD20Disadvantage(true)|FearDisadvantage(true)|Entangled(true)|RayAttackDisadvantage(true,naturalAbility)||altered&&ArmorD20Disadvantage(true,naturalAbility)||UnderwaterCombatRules.Disadvantage(map.PlayerAquatic.Submerged,true,true,PlayerSwimSpeed,attack.DamageType=="穿刺")||combat.PlayerPoisoned||combat.PlayerProne||!PlayerSeesMonster;bool rollHigh=advantage&&!disadvantage,rollLow=disadvantage&&!advantage;
+        bool advantage=Entangled(false)|(!PlayerFormReplacesStatistics&&fighter.ConsumeAdvantage(classes[0]))|attack.HasWoundedPreyAdvantage(combat.Hp,combat.MaxHp)|(!altered&&BeastPackTactics(0,-1))||FaerieAdvantage(-1,PlayerSeesMonster)||!MonsterSeesPlayer||combat.MonsterHelpless||(combat.MonsterProne&&attackDistance<=5);
+        bool disadvantage=EvilGoodAttackPenalty(0,-1)|MonsterDodgeAgainst(0)|ResurrectionD20Disadvantage(true)|FearDisadvantage(true)|Entangled(true)|RayAttackDisadvantage(true,naturalAbility)||altered&&ArmorD20Disadvantage(true,naturalAbility)||UnderwaterCombatRules.Disadvantage(map.PlayerAquatic.Submerged,true,true,PlayerSwimSpeed,attack.DamageType=="穿刺")||combat.MonsterProne&&attackDistance>5||combat.PlayerPoisoned||combat.PlayerProne||!PlayerSeesMonster;bool rollHigh=advantage&&!disadvantage,rollLow=disadvantage&&!advantage;
         advantage=combat.ConsumeGuidingLight(false)||advantage;rollHigh=advantage&&!disadvantage;rollLow=disadvantage&&!advantage;
         advantage|=Foresight(0);rollHigh=advantage&&!disadvantage;rollLow=disadvantage&&!advantage;int first=UnityEngine.Random.Range(1,21),second=rollHigh||rollLow?UnityEngine.Random.Range(1,21):0;
         int value=rollHigh?Math.Max(first,second):rollLow?Math.Min(first,second):first;
@@ -148,7 +152,7 @@ public sealed partial class TrainingGame
         if(blessing>0)yield return PresentRoll(4,new[]{blessing},"祝福术：本次自然攻击 +"+blessing);
         if(bane>0)yield return PresentRoll(4,new[]{bane},"灾祸术：本次自然攻击 -"+bane);
         if(value==1||(value!=20&&value+hitBonus<AttackArmor(true,false))){history.Insert(0,dice+"，未命中。");if(!PlayerFormReplacesStatistics)fighter.RecordMiss(classes[0]);rolling=false;yield break;}
-        bool critical=value==20||(combat.MonsterHelpless&&map.DistanceFeet<=5);int damage=attack.Fixed;
+        bool critical=value==20||(combat.MonsterHelpless&&attackDistance<=5);int damage=attack.Fixed;
         var ensnaringHit=new EnsnaringHit();if(!altered)yield return OfferEnsnaringStrike(-1,ensnaringHit);
         var searingHit=new SmiteHitResult();yield return OfferSearingSmite(-1,critical,searingHit);
         int count=attack.Count*(critical?2:1);int[] values=new int[count];for(int i=0;i<count;i++){values[i]=UnityEngine.Random.Range(1,attack.Sides+1);damage+=values[i];}

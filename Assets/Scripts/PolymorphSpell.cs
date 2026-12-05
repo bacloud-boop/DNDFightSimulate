@@ -18,7 +18,7 @@ public sealed partial class TrainingGame
         var animal=CurrentAnimalShapeStats(-1);
         return animal!=null?animal.Save(ability):MonsterPolymorphed?polymorph.Save(ability):AcidSplash.Modifier(monsterAttributes[ability]);
     }
-    int MonsterAttackReach=>MonsterInBeastForm?5:combat.MonsterAttackRange;
+    int MonsterAttackReach=>MonsterInBeastForm?CurrentMonsterNaturalAttack.Reach:combat.MonsterAttackRange;
     bool MonsterMeleeAttack=>MonsterInBeastForm||combat.MonsterAttackIsMelee;
     MonsterDamage CurrentMonsterDamage()
     {
