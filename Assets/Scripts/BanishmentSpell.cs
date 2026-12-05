@@ -41,7 +41,14 @@ public sealed partial class TrainingGame
         foreach(int actor in chosen)if(BanishTargetError(actor)=="")yield return RollMappedAbilitySave(actor,0,dc,failed,"放逐术",5);
         var targets=failed.Where(BanishLiving).Select(id=>new BanishmentEffect.Target(id,BanishType(id))).ToArray();
         if(targets.Length==0){history.Insert(0,"放逐术：所有有效目标均通过豁免，没有目标离场。");yield break;}
-        if(!banishment.Begin(caster,slot,worldRounds,targets))yield break;
+        BeginBanishmentTrip(caster,slot,targets,"放逐术",true);
+    }
+    bool BeginBanishmentTrip(int caster,int slot,IReadOnlyList<BanishmentEffect.Target> targets,string title,bool allowPermanent,long? startedAt=null)
+    {
+        long starts=startedAt??worldRounds;
+        if(targets==null||targets.Count==0||nextDemiplane==int.MaxValue||!BanishmentEffect.ValidTime(starts)||worldRounds<starts||worldRounds>=starts+10)return false;
+        foreach(var target in targets){Vector2Int body;int spaces;if(target==null||!BanishLiving(target.Actor)||!map.SameScene(0,target.Actor)||!map.SceneBody(target.Actor,out body,out spaces))return false;}
+        if(!banishment.Begin(caster,slot,starts,targets,allowPermanent))return false;
         int scene=nextDemiplane++;var travelers=new HashSet<int>(targets.Select(t=>t.Actor));
         if(map.HasContainedCreature){int host=map.IsContained(true)?-1:0,passenger=host==0?-1:0;if(travelers.Contains(host))travelers.Add(passenger);}
         if(map.Riding&&travelers.Contains(0)!=travelers.Contains(map.RiderMountId))map.SeparatePlanarRider();
@@ -49,10 +56,10 @@ public sealed partial class TrainingGame
             bool underwater=actor==0?map.PlayerAquatic.Submerged:actor==-1?map.MonsterAquatic.Submerged:FindSummon(actor)?.Aquatic.Submerged??false;
             planarHomes.Add(new PlanarHome{Actor=actor,Scene=map.SceneOf(actor),Cell=p,Submerged=underwater});map.SetActorScene(actor,scene);
         }
-        concentrationSpell="放逐术";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=banishment.Expires;
+        concentrationSpell=title;concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=banishment.Expires;
         SyncBanishmentFlags();map.ViewActorScene(0);ObserveWaterBreathing();SyncTimedBuffs();
-        history.Insert(0,"放逐术："+string.Join("、",targets.Select(t=>TransitActorName(t.Actor)).ToArray())+"进入临时半位面并失能，至多1分钟；未被选中的随行者仍可行动。");
-        RefreshConcentration();
+        history.Insert(0,title+"："+string.Join("、",targets.Select(t=>TransitActorName(t.Actor)).ToArray())+"进入临时半位面并失能，至多1分钟；未被选中的随行者仍可行动。");
+        RefreshConcentration();return true;
     }
     void SyncBanishmentFlags()
     {
@@ -86,7 +93,7 @@ public sealed partial class TrainingGame
     {
         if(planarHomes.Count==0&&!combat.MonsterDeparted)return;
         string text=map.Scene==0?"训练场":map.Scene>0?"临时半位面 · 所有生物均可呼吸":"已离场";
-        if(banishment.Concentrating)text+=" · 放逐术剩余 "+Math.Max(0,banishment.Expires-worldRounds)+"回合";
+        if(banishment.Concentrating)text+=(banishment.AllowPermanent?" · 放逐术剩余 ":" · 放逐斩剩余 ")+Math.Max(0,banishment.Expires-worldRounds)+"回合";
         if(combat.MonsterDeparted)text+=" · 木桩永久放逐，玩家胜利";
         GUI.Label(new Rect(590,80,430,30),text,centered);
     }

@@ -21,6 +21,7 @@ class BanishmentEffectChecks
         spell.Clear();C(spell.Entries.Count==0&&!spell.Away(-1)&&!spell.Concentrating,"manual battle reset removes every departure and pending return");
         C(!spell.Begin(1,4,long.MaxValue-9,new[]{new BanishmentEffect.Target(1,9)})&&!spell.Begin(1,4,0,new[]{new BanishmentEffect.Target(1,9),new BanishmentEffect.Target(1,9)}),"overflow and duplicate/over-budget targets rejected atomically");
         C(!spell.Begin(1,5,0,new[]{new BanishmentEffect.Target(1,9),new BanishmentEffect.Target(2,14)})&&spell.Entries.Count==0,"invalid creature type cannot partially remove earlier targets");
-        Console.WriteLine("PASS: Banishment lifecycle model, upcast target budget, early return, full-minute type-dependent departure, independent pending placements and reset; runtime/map integration pending");
+        spell.Clear();C(spell.Begin(9,5,0,new[]{new BanishmentEffect.Target(-1,7)},allowPermanent:false)&&!spell.AllowPermanent&&spell.End(10)&&!spell.PermanentlyDeparted(-1)&&spell.Entries[0].State==BanishmentEffect.Location.Returning,"Banishing Smite returns even a fiend after full duration");spell.Clear();C(spell.AllowPermanent,"reset restores ordinary Banishment default policy");
+        Console.WriteLine("PASS: Banishment lifecycle model, upcast target budget, early return, full-minute type-dependent departure, independent pending placements reset and temporary-only smite policy");
     }
 }
