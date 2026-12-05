@@ -158,7 +158,7 @@ public sealed partial class TrainingGame
         var raw=new long[DamageTypes.Names.Length];raw[DamageTypes.Index(attack.DamageType)]=Math.Max(0,damage);raw[5]+=searingHit.Fire;raw[11]+=searingHit.Radiant;raw[12]+=searingHit.Thunder;raw[8]+=searingHit.Necrotic;raw[DamageTypes.Index("毒素")]+=poisonDamage;var sized=new RayDamage();yield return ApplySizeWeaponDamage(true,raw,DamageTypes.Index(attack.DamageType),critical,sized);raw=sized.Raw;if(markDamage.Raw>0)raw[mark.DamageType]+=markDamage.Raw;
         yield return AddCrusaderMantleDamage(0,critical,raw);
         var reduced=new RayDamage();yield return ReduceRayPacket(true,raw,CrusaderMantleBenefits(0)||count>0||extra>0||searingHit.Fire>0||searingHit.Radiant>0||searingHit.Thunder>0||searingHit.Necrotic>0||markDamage.Rolled||sizeChange.Applies(true)&&sizeChange.Delta>0,attack.Chinese+attack.AttackName,reduced);if(ensnaringHit.Before)yield return ResolveEnsnaringHit(ensnaringHit);damage=ResolveRayPacket(false,reduced.Raw);combat.ApplyDamage(damage);if(!ensnaringHit.Before)yield return ResolveEnsnaringHit(ensnaringHit);
-        if(attack.KnockProne&&combat.Hp>0&&EffectiveCreatureSize(false)<=2){combat.MonsterProne=true;history.Insert(0,attack.Chinese+attack.AttackName+"使中型或更小目标倒地。");}
+        if(attack.CanKnockProne(EffectiveCreatureSize(false))&&combat.Hp>0){combat.MonsterProne=true;history.Insert(0,attack.Chinese+attack.AttackName+"使目标倒地。");}
         history.Insert(0,attack.Chinese+attack.AttackName+"："+damage+"点"+attack.DamageType+(extra>0?"及毒素":"")+"伤害"+(critical?"（暴击）":"")+"。");
         ApplyBlindingSmiteHit(-1,searingHit);BeginShiningSmite(-1,searingHit);
         yield return ResolveThunderousSmiteHit(-1,searingHit);

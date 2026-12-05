@@ -87,7 +87,7 @@ public sealed partial class TrainingGame
             if(targetId==0){var retaliation=CaptureHitRetaliation(unit.Id,true,targetAt.HasValue?(int?)SummonGeometry.Distance(new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):null);var resolved=combat.ResolveIncomingPacket(true,packet);damage=PacketAmount(resolved);combat.ApplyPlayerDamage(damage,critical,sourcePlayer:null,resolvedTypes:resolved,sourceActor:unit.Id);yield return ResolveHitRetaliation(unit.Id,retaliation);yield return MaintainConcentration(damage);}
             else if(targetId==-1){var resolved=combat.ResolveIncomingPacket(false,packet);damage=PacketAmount(resolved);combat.ApplyDamage(damage,sourcePlayer:null,resolvedTypes:resolved,sourceActor:unit.Id);}
             else {var resolved=(long[])other.PrepareIncomingDamage(packet).Clone();for(int i=0;i<resolved.Length;i++)if(other.ResistsType(i)||i==5&&other.Aquatic.Submerged)resolved[i]/=2;damage=PacketAmount(resolved);other.Damage(damage,resolvedTypes:resolved,critical:critical,prepared:true,sourceActor:unit.Id);}
-            if(natural!=null&&natural.KnockProne&&EnsnareSize(targetId)<=2){if(targetId==0&&combat.PlayerHp>0)combat.PlayerProne=true;else if(targetId==-1&&combat.Hp>0)combat.MonsterProne=true;else if(other!=null&&other.Alive)other.Prone=true;}
+            if(natural!=null&&natural.CanKnockProne(EnsnareSize(targetId))){if(targetId==0&&combat.PlayerHp>0)combat.PlayerProne=true;else if(targetId==-1&&combat.Hp>0)combat.MonsterProne=true;else if(other!=null&&other.Alive)other.Prone=true;}
             history.Insert(0,unit.Name+"对"+target+"造成 "+damage+" "+damageName+"伤害。");yield return DrainObjectOverflows();RefreshBestialSpirit();CheckBattleOutcome();
         }finally{summonActing=previousBusy;}
     }

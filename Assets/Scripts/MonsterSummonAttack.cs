@@ -38,6 +38,7 @@ public sealed partial class TrainingGame
         var reduced=new RayDamage();yield return ReduceRayPacket(false,sized.Raw,elementalWeapon.AttackBonus(MonsterWeaponObject,worldRounds)>0||sides.Count>0||sizeChange.Applies(false)&&sizeChange.Delta>0&&(MonsterInBeastForm||combat.MonsterAttackIsWeapon),"木桩攻击召唤物",reduced);
         var resolved=DamageTypes.Resolve(unit.PrepareIncomingDamage(reduced.Raw),resistance,immunity);int damage=DamageTypes.Total(resolved);
         int actual=unit.Damage(damage,resolvedTypes:System.Array.ConvertAll(resolved,x=>(long)x),critical:critical,prepared:true,sourceActor:-1);history.Insert(0,"木桩对"+unit.Name+"造成 "+actual+" 伤害（结算值 "+damage+"），"+details);
+        if(unit.Alive&&MonsterInBeastForm&&CurrentMonsterNaturalAttack.CanKnockProne(EnsnareSize(unit.Id)))unit.Prone=true;
         yield return DrainObjectOverflows();
         RefreshBestialSpirit();
     }

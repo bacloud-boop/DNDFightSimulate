@@ -266,7 +266,7 @@ public sealed partial class TrainingGame : MonoBehaviour
             int rawDamage=damage;damage=ResolveRayPacket(true,reduced.Raw);
             if(damage!=rawDamage)details+="；抗性后伤害 "+damage;
             combat.ApplyPlayerDamage(damage,critical);
-            if(MonsterInBeastForm&&CurrentMonsterNaturalAttack.KnockProne&&map.PlayerSpaces==1&&combat.PlayerHp>0)combat.PlayerProne=true;
+            if(MonsterInBeastForm&&CurrentMonsterNaturalAttack.CanKnockProne(EffectiveCreatureSize(true))&&combat.PlayerHp>0)combat.PlayerProne=true;
             yield return ResolveHitRetaliation(-1,retaliation);
             yield return MaintainConcentration(damage);
             dice=(critical?"木桩暴击":"木桩命中")+" · 伤害 "+damage;
