@@ -89,14 +89,14 @@ public sealed partial class TrainingGame
             string target=i==0?"木桩":"玩家";
             NoteFriendsSave(0);var armorSave=RollArmorSave(i==1,1);int value=armorSave.Value,modifier=MonsterSavingThrowModifier(1);
             if(i==1)modifier=PlayerSavingThrowModifier(1);
-            bool automaticFailure=i==0?combat.MonsterHelpless:combat.PlayerHp==0||combat.PlayerParalyzed;
+            bool automaticFailure=i==0?combat.MonsterHelpless||combat.IsStunned(false):combat.PlayerHp==0||combat.PlayerParalyzed||combat.IsStunned(true);
             var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(i==1,automaticFailure,adjustment,1,spellCenter);modifier+=adjustment.Value;
             if(!automaticFailure){
                 dice="酸液飞溅 · "+target+"敏捷豁免";
                 yield return PresentRoll(20,armorSave.Dice,"豁免："+value+" + "+modifier+" / DC "+dc);
             }
             failed[i]=automaticFailure||value+modifier<dc;
-            history.Insert(0,"酸液飞溅："+target+(automaticFailure?"昏迷，敏捷豁免自动失败":("豁免 "+value+" + "+modifier+" / DC "+dc))+(failed[i]?"，失败。":"，成功，伤害0。"));
+            history.Insert(0,"酸液飞溅："+target+(automaticFailure?"状态影响，敏捷豁免自动失败":("豁免 "+value+" + "+modifier+" / DC "+dc))+(failed[i]?"，失败。":"，成功，伤害0。"));
         }
         foreach(var unit in summonTargets){var save=new SummonSave();yield return RollSummonSave(unit,1,dc,spellCenter,save);if(save.Failed)failedSummons.Add(unit);}
         if(failed[0]||failed[1]||failedSummons.Count>0){

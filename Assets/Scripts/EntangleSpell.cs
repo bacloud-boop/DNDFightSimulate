@@ -23,7 +23,7 @@ public sealed partial class TrainingGame
         int dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);
         entangle.Begin(anchor.x,anchor.y,dc,worldRounds);concentrationSpell="纠缠术";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+10;
         if(combat.Hp>0&&entangle.Intersects(map.Monster.x,map.Monster.y,map.MonsterSpaces,worldRounds)){
-            bool automatic=combat.MonsterParalyzed||combat.MonsterSleepStage==2;var roll=RollArmorSave(false,0);int modifier=MonsterSavingThrowModifier(0);var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(false,automatic,adjustment,0);modifier+=adjustment.Value;
+            bool automatic=combat.MonsterParalyzed||combat.MonsterSleepStage==2||combat.IsStunned(false);var roll=RollArmorSave(false,0);int modifier=MonsterSavingThrowModifier(0);var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(false,automatic,adjustment,0);modifier+=adjustment.Value;
             if(!automatic)yield return PresentRoll(20,roll.Dice,"纠缠术 · 木桩力量豁免："+roll.Value+" + "+modifier+" / DC "+dc);
             if(MovementFreedom(-1))history.Insert(0,"木桩受到行动自如保护，不会被纠缠术束缚。");
             else if(automatic||(long)roll.Value+modifier<dc){entangle.Bind(-1,worldRounds);history.Insert(0,"木桩被纠缠术束缚，需消耗动作进行力量（运动）检定脱困。");}else history.Insert(0,"木桩通过力量豁免，未被束缚；困难地形仍生效。");

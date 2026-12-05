@@ -9,7 +9,7 @@ public sealed partial class TrainingGame {
   yield return ResolveDirectSpell(impact,targetPlayer,caster,1,true,true);
   bool[] targets={combat.Hp>0&&BattleMap.BodyDistance(origin,spaces,map.Monster,map.MonsterSpaces)<=5,!combat.PlayerDead&&BattleMap.BodyDistance(origin,spaces,map.Player,map.PlayerSpaces)<=5};bool[] failed=new bool[2];int dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);
   for(int i=0;i<2;i++)if(targets[i]){
-   bool player=i==1,automatic=player?combat.PlayerHp==0||combat.PlayerParalyzed:combat.MonsterHelpless;
+   bool player=i==1,automatic=player?combat.PlayerHp==0||combat.PlayerParalyzed||combat.IsStunned(true):combat.MonsterHelpless||combat.IsStunned(false);
    NoteFriendsSave(0);var armorSave=RollArmorSave(player,1);int value=armorSave.Value,modifier=player?PlayerSavingThrowModifier(1):MonsterSavingThrowModifier(1);dice="冰刃爆炸 · "+(player?"玩家":"木桩")+"敏捷豁免";var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(player,automatic,adjustment,1,origin,originSpaces:spaces);modifier+=adjustment.Value;
    if(!automatic)yield return PresentRoll(20,armorSave.Dice,value+" + "+modifier+" / DC "+dc);failed[i]=automatic||value+modifier<dc;
   }

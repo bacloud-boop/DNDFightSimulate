@@ -41,13 +41,13 @@ public sealed partial class TrainingGame
         NoteFriendsSave(caster);advantage|=(avoidsCharmed||avoidsFrightened)&&EvilGoodOpposes(target,caster);
         bool automatic=false;long modifier;int value;int[] shown;
         if(target==0||target==-1){
-            bool player=target==0;automatic=(ability==0||ability==1)&&(player?combat.PlayerHp==0||combat.PlayerParalyzed:combat.MonsterHelpless);
+            bool player=target==0;automatic=(ability==0||ability==1)&&(player?combat.PlayerHp==0||combat.PlayerParalyzed||combat.IsStunned(true):combat.MonsterHelpless||combat.IsStunned(false));
             var roll=RollArmorSave(player,ability,avoidsOrEndsCharmed:avoidsCharmed,avoidsOrEndsFrightened:avoidsFrightened,avoidsOrEndsPoisoned:avoidsPoisoned,advantage:advantage);shown=roll.Dice;value=roll.Value;
             modifier=player?PlayerSavingThrowModifier(ability):MonsterSavingThrowModifier(ability);
             var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(player,automatic,adjustment,ability,ignoreCover:true);modifier+=adjustment.Value;
-        }else if(target==BattleMap.RescueId){automatic=(ability==0||ability==1)&&(rescueCarrier.Hp==0||rescueCarrier.Dead);var rescueRoll=RollRescueSave(ability,advantage||RescueCharmSaveAdvantage(ability,avoidsCharmed));value=rescueRoll.Value;shown=rescueRoll.Dice;modifier=BondBonus(target)+rescueCarrier.SavingThrowModifier(ability);}
+        }else if(target==BattleMap.RescueId){automatic=(ability==0||ability==1)&&(rescueCarrier.Hp==0||rescueCarrier.Dead||rescueCarrier.Stunned);var rescueRoll=RollRescueSave(ability,advantage||RescueCharmSaveAdvantage(ability,avoidsCharmed));value=rescueRoll.Value;shown=rescueRoll.Dice;modifier=BondBonus(target)+rescueCarrier.SavingThrowModifier(ability);}
         else {
-            var unit=FindSummon(target);if(unit==null)yield break;automatic=(ability==0||ability==1)&&unit.SleepStage==2;
+            var unit=FindSummon(target);if(unit==null)yield break;automatic=(ability==0||ability==1)&&(unit.SleepStage==2||unit.Stunned);
             modifier=BondBonus(target)+SummonSaveModifier(unit,ability)+unit.Breathing.D20Penalty;
             var roll=RollSummonSavingThrow(unit,ability,advantage);value=roll.Value;shown=roll.Dice;
         }

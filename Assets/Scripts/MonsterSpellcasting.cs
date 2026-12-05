@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
             if(kind==(int)MonsterActionKind.CustomAttack)return MonsterAttackReach;
         }return MonsterAttackReach;}
     }
-    bool MonsterSpellNeedsSight(DirectSpell spell)=>spell.Name=="Dissonant Whispers"||spell.Name=="Command"||spell.Name=="Sacred Flame"||spell.Name=="Toll the Dead"||spell.Name=="Magic Missile"||spell.Name=="Blight"||spell.Name=="Power Word Kill";
+    bool MonsterSpellNeedsSight(DirectSpell spell)=>spell.Name=="Power Word Stun"||spell.Name=="Dissonant Whispers"||spell.Name=="Command"||spell.Name=="Sacred Flame"||spell.Name=="Toll the Dead"||spell.Name=="Magic Missile"||spell.Name=="Blight"||spell.Name=="Power Word Kill";
     bool MonsterCanSeeTarget(int id)
     {
         if(id==0)return MonsterSeesPlayer;var unit=FindSummon(id);
@@ -37,7 +37,7 @@ public sealed partial class TrainingGame
         System.Collections.Generic.List<FireStormRules.Block> stormPlan=null;bool storm=spell!=null&&spell.Name=="Fire Storm";
         var commandVictims=spell!=null&&spell.Name=="Command"?MonsterCommandTargets(entry.Slot):null;
         int target=spell==null?-2:storm?(TryPlanMonsterFireStorm(out stormPlan)?-5:-2):commandVictims!=null?(commandVictims.Count>0?commandVictims[0]:-2):cone?((MonsterSpellCatalog.IsLine(spell)?TryPlanMonsterLightningBolt(out conePlan):spell.Name=="Conjure Barrage"?TryPlanMonsterBarrage(out conePlan):spell.Name=="Cone of Cold"?TryPlanMonsterConeOfCold(out conePlan):TryPlanMonsterBurningHands(out conePlan))?-4:-2):area?(TryPlanMonsterArea(spell,out areaCenter)?-3:-2):MonsterSpellTarget(spell);
-        if(!MonsterSpellReady||spell==null||target==-2||spell.Bonus&&!combat.MonsterBonusActionAvailable||!SpellVoiceAllowed(false,spell.Name)){history.Insert(0,"木桩本轮法术无法施放，改用自定义攻击；循环已移至下一项。");yield break;}
+        if(!MonsterSpellReady||spell==null||target==-2||spell.Name=="Power Word Stun"&&!powerWordStun.CanAdd(-1)||spell.Bonus&&!combat.MonsterBonusActionAvailable||!SpellVoiceAllowed(false,spell.Name)){history.Insert(0,"木桩本轮法术无法施放，改用自定义攻击；循环已移至下一项。");yield break;}
         if(!(spell.Bonus?combat.TryUseMonsterBonusAction():combat.TryUseMonsterAction()))yield break;
         result.Cast=true;result.Bonus=spell.Bonus;
         combat.MarkBattleStarted();
@@ -57,6 +57,7 @@ public sealed partial class TrainingGame
             if(storm)yield return ResolveFireStorm(false,0,stormPlan);
             else if(spell.Name=="Melf’s Acid Arrow")yield return ResolveAcidArrow(-1,0,entry.Slot,target);
             else if(spell.Name=="Dissonant Whispers")yield return ResolveDissonantWhispers(-1,0,entry.Slot,target);
+            else if(spell.Name=="Power Word Stun"){if(PowerStunTargetLegal(target,-1))ApplyPowerWordStun(target,-1,MonsterSpellDc);}
             else if(spell.Name=="Command")yield return ResolveCommandCast(-1,0,(CommandWord)entry.CommandMode,commandVictims);
             else if(MonsterSpellCatalog.IsLine(spell))yield return ResolveLightningBolt(false,0,entry.Slot,conePlan);
             else if(spell.Name=="Conjure Barrage"||spell.Name=="Conjure Volley")yield return ResolveConjuredWeapons(false,0,entry.Slot,spell.Name=="Conjure Volley",conePlan,areaCenter,MonsterConjuredSelection());
@@ -121,7 +122,7 @@ public sealed partial class TrainingGame
             critical=value==20||player&&(combat.PlayerHp==0||combat.PlayerParalyzed)&&distance<=5||unit!=null&&unit.SleepStage==2&&distance<=5;
         }
         if(spell.SaveAbility>=0){
-            bool automatic=(spell.SaveAbility==0||spell.SaveAbility==1)&&(player?combat.PlayerHp==0||combat.PlayerParalyzed:unit.SleepStage==2);
+            bool automatic=(spell.SaveAbility==0||spell.SaveAbility==1)&&(player?combat.PlayerHp==0||combat.PlayerParalyzed||combat.IsStunned(true):unit.SleepStage==2||unit.Stunned);
             int modifier=player?PlayerSavingThrowModifier(spell.SaveAbility):BondBonus(target)+SummonSaveModifier(unit,spell.SaveAbility)+unit.Breathing.D20Penalty;
             var roll=player?RollArmorSave(true,spell.SaveAbility):RollSummonSavingThrow(unit,spell.SaveAbility);
             int value=roll.Value;int[] shown=roll.Dice;

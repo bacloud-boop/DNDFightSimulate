@@ -5,6 +5,7 @@ class MonsterSpellCatalogChecks
     static void Main()
     {
         foreach(string name in MonsterSpellSequence.Supported){var spell=MonsterSpellCatalog.Find(name);Check(spell!=null&&spell.Level==MonsterSpellSequence.BaseLevel(name),name+" metadata and slot");}
+        var stun=DirectSpell.Find("Power Word Stun");Check(stun.Level==8&&stun.Range==60&&!stun.Attack&&stun.SaveAbility==-1&&stun.Sides==0,"Power Word Stun is an HP-threshold effect, not an initial saving throw or damage spell");
         var bolt=DirectSpell.Find("Fire Bolt");Check(bolt.DiceCount(1,0)==1&&bolt.DiceCount(5,0)==2&&bolt.DiceCount(11,0)==3&&bolt.DiceCount(17,0)==4,"caster-level scaling");
         var heal=DirectSpell.Find("Cure Wounds");Check(heal.DiceCount(1,1)==2&&heal.DiceCount(1,9)==18,"healing upcast");
         Check(DirectSpell.Find("Magic Missile").DiceCount(1,1)==3&&DirectSpell.Find("Magic Missile").DiceCount(1,9)==11,"missiles");

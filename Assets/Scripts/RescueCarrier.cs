@@ -80,7 +80,8 @@ public sealed partial class RescueCarrier
         if(Dead)return false;if(Breathing.ReconcileRevival(canBreathe))return true;ApplyFatalSuffocation();return false;
     }
     public void CompleteLongRest(){if(!Conscious)return;RevivalPenalty=Math.Min(0,RevivalPenalty+1);SpeciesAbilities.LongRest();SpeciesSpells.LongRest();TemporaryHp=0;Heal(int.MaxValue);}
-    public Func<bool> ExtraIncapacitated,ExtraProne;public Action<int> ConditionDamageReceived;
+    public Func<bool> ExtraIncapacitated,ExtraProne,ExtraStunned;
+    public bool Stunned=>ExtraStunned!=null&&ExtraStunned();public Action<int> ConditionDamageReceived;
     public bool ConditionIncapacitated=>ExtraIncapacitated!=null&&ExtraIncapacitated();
     public bool ConditionProne=>ExtraProne!=null&&ExtraProne();
     bool prone;public bool Prone {get=>prone||ConditionProne;set=>prone=value;}

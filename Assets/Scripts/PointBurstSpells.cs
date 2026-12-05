@@ -22,7 +22,7 @@ public sealed partial class TrainingGame {
   if(!targets[0]&&!targets[1]&&summonTargets.Count==0){history.Insert(0,spell.Chinese+"：范围内没有生物，已消耗动作。");yield break;}
   int dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);
   for(int i=0;i<2;i++)if(targets[i]&&!spell.Healing){
-   bool player=i==1,automatic=spell.SaveAbility==1&&(player?combat.PlayerHp==0||combat.PlayerParalyzed:combat.MonsterHelpless),disadvantage=spell.Name=="Shatter"&&!player&&monsterProfile.TypeIndex==3;
+   bool player=i==1,automatic=spell.SaveAbility==1&&(player?combat.PlayerHp==0||combat.PlayerParalyzed||combat.IsStunned(true):combat.MonsterHelpless||combat.IsStunned(false)),disadvantage=spell.Name=="Shatter"&&!player&&monsterProfile.TypeIndex==3;
    NoteFriendsSave(0);var armorSave=RollArmorSave(player,spell.SaveAbility,disadvantage);int value=armorSave.Value,modifier=player?PlayerSavingThrowModifier(spell.SaveAbility):MonsterSavingThrowModifier(spell.SaveAbility);
    dice=spell.Chinese+" · "+(player?"玩家":"木桩")+PlayerAttributes.Names[spell.SaveAbility]+"豁免";var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(player,automatic,adjustment,spell.SaveAbility,center);modifier+=adjustment.Value;
    if(!automatic)yield return PresentRoll(20,armorSave.Dice,(disadvantage?"构装生物劣势，采用 ":"采用 ")+value+" + "+modifier+" / DC "+dc);failed[i]=automatic||value+modifier<dc;

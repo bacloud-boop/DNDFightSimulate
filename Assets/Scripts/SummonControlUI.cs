@@ -35,6 +35,7 @@ public sealed partial class TrainingGame
                 var hitPool=ActorHitDice(unit.Id);GUILayout.Label("生命骰："+hitPool.Remaining+" / "+hitPool.Count+" d"+hitPool.Sides,small);
                 if(ResistanceStatus(unit.Id)!="")GUILayout.Label(ResistanceStatus(unit.Id),small);
                 if(Nauseated(unit.Id))GUILayout.Label("臭云中毒：本回合不能动作或附赠动作，仍可移动和反应。",small);
+                if(unit.Stunned)GUILayout.Label("震慑 · 失能；回合末体质豁免",small);else if(PowerStunSpeedZero(unit.Id))GUILayout.Label("律令震慑 · 速度0至施法者下回合",small);
                 GUILayout.Label("移动剩余 "+unit.MovementRemaining+"尺 · 动作 "+(unit.ActionAvailable?1:0)+" · 连击剩余 "+unit.AttacksRemaining,small);
                 bool old=GUI.enabled;GUI.enabled=!summonActing;
                 if(GUILayout.Button((summonTarget==-1?"✓ ":"")+"攻击目标：木桩",button))summonTarget=-1;

@@ -12,7 +12,8 @@ public sealed class CombatState
     public int RevivalPenalty(bool player)=>player?PlayerRevivalPenalty:MonsterRevivalPenalty;
     public void CompleteLongRest(bool player){if(player)PlayerMaxHpReduction=0;else MonsterMaxHpReduction=0;if(player)PlayerRevivalPenalty=Math.Min(0,PlayerRevivalPenalty+1);else MonsterRevivalPenalty=Math.Min(0,MonsterRevivalPenalty+1);}
     public Func<bool,bool> ExternalPoisoned,ActionBlock;public Action<bool> ExternalPoisonClear;
-    public Func<bool,bool> ExtraIncapacitated,ExtraProne;
+    public Func<bool,bool> ExtraIncapacitated,ExtraProne,ExtraStunned;
+    public bool IsStunned(bool player)=>ExtraStunned!=null&&ExtraStunned(player);
     public bool ConditionIncapacitated(bool player)=>ExtraIncapacitated!=null&&ExtraIncapacitated(player);
     public bool ConditionProne(bool player)=>ExtraProne!=null&&ExtraProne(player);
     bool ActionsBlocked(bool player)=>ConditionIncapacitated(player)||ActionBlock!=null&&ActionBlock(player);

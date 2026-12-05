@@ -54,6 +54,6 @@ public sealed partial class TrainingGame
 
     void ResetAnimalShapesLifecycle()
     {
-        animalShapesLifetime?.Reset();endedAnimalShapeCasts.Clear();animalShapeLayers?.Clear();animalShapeCasterTurns.Clear();animalRestoreError="";ResetAnimalDraft();
+        ResetPowerWordStun();animalShapesLifetime?.Reset();endedAnimalShapeCasts.Clear();animalShapeLayers?.Clear();animalShapeCasterTurns.Clear();animalRestoreError="";ResetAnimalDraft();
     }
 }

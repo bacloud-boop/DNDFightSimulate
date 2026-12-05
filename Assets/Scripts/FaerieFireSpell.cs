@@ -9,7 +9,7 @@ public sealed partial class TrainingGame
     int faerieColor,activeFaerieColor;
     bool FaerieOutlined(int actor)=>faerieFire.Outlined(actor,worldRounds);
     bool InvisibleWithFaerie(bool player)=>senses.Invisible(player,worldRounds)&&!FaerieOutlined(player?0:-1)&&!starryWisp.Suppresses(player?0:-1,worldRounds)&&!ShiningOutlined(player?0:-1);
-    bool FaerieAdvantage(int target,bool sees)=>ShiningOutlined(target)||faerieFire.AttackAdvantage(target,sees,worldRounds);
+    bool FaerieAdvantage(int target,bool sees)=>ActorStunned(target)||ShiningOutlined(target)||faerieFire.AttackAdvantage(target,sees,worldRounds);
     string FaerieFireError(){Vector2Int anchor;if(!VisionPoint(out anchor))return "妖火立方区域左上格须位于地图内。";return map.DistanceToCell(true,anchor)>60?"妖火区域起点超出60尺。":worldRounds<0||worldRounds>long.MaxValue-10?"世界时间超出范围。":"";}
     void DrawFaerieFireChoices(){GUILayout.Label("20尺立方（平面4×4格），输入左上格列／行。区域内所有生物（包括自身及召唤物）进行敏捷豁免。离开初始区域不会结束勾勒。",small);visionColumn=IntegerField(visionColumn,false);visionRow=IntegerField(visionRow,false);faerieColor=GUILayout.SelectionGrid(faerieColor,new[]{"蓝光","绿光","紫光"},3,button);}
     void EndFaerieFire(){faerieFire.Clear();vision.ClearLightGroup(FaerieLightGroup);}
@@ -39,7 +39,7 @@ public sealed partial class TrainingGame
         foreach(int actor in actors){
             if(!faerieFire.Active(worldRounds))break;
             bool failed;string name;
-            if(actor==0||actor==-1){bool player=actor==0;name=player?"玩家":"木桩";bool automatic=player?combat.PlayerHp==0||combat.PlayerParalyzed:combat.MonsterHelpless;var roll=RollArmorSave(player,1);int modifier=player?PlayerSavingThrowModifier(1):MonsterSavingThrowModifier(1);var adjust=new SaveAdjustment();yield return ApplySaveAdjustments(player,automatic,adjust,1,anchor);modifier+=adjust.Value;
+            if(actor==0||actor==-1){bool player=actor==0;name=player?"玩家":"木桩";bool automatic=player?combat.PlayerHp==0||combat.PlayerParalyzed||combat.IsStunned(true):combat.MonsterHelpless||combat.IsStunned(false);var roll=RollArmorSave(player,1);int modifier=player?PlayerSavingThrowModifier(1):MonsterSavingThrowModifier(1);var adjust=new SaveAdjustment();yield return ApplySaveAdjustments(player,automatic,adjust,1,anchor);modifier+=adjust.Value;
                 if(!automatic)yield return PresentRoll(20,roll.Dice,"妖火 · "+name+"敏捷豁免："+roll.Value+" + "+modifier+" / DC "+dc);failed=automatic||(long)roll.Value+modifier<dc;
             }else if(actor==BattleMap.RescueId){name="救援者";var rescueRoll=RollRescueSave(1);int raw=rescueRoll.Value;failed=rescueCarrier.Hp==0||rescueCarrier.Dead||(long)raw+rescueCarrier.DexteritySaveModifier<dc;if(rescueCarrier.Hp>0&&!rescueCarrier.Dead)yield return PresentRoll(20,rescueRoll.Dice,"妖火 · 救援者敏捷豁免："+raw+" + "+rescueCarrier.DexteritySaveModifier+" / DC "+dc);
             }else {var unit=FindSummon(actor);if(unit==null)continue;name=unit.Name;var save=new SummonSave();yield return RollSummonSave(unit,1,dc,anchor,save);failed=save.Failed;}

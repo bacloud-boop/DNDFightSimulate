@@ -192,6 +192,7 @@ public sealed partial class TrainingGame
         else if(definition.Name=="Mass Heal")DrawMassHealChoices();
         else if(definition.Name=="Heal")DrawHealChoices();
         else if(definition.Name=="Power Word Heal")DrawPowerHealChoices();
+        else if(definition.Name=="Power Word Stun")DrawPowerStunChoices();
         else if(definition.Name=="Find Steed")DrawFindSteedChoices();
         else if(definition.Name=="Stoneskin")DrawStoneskinChoices();
         else if(definition.Name=="Cloud of Daggers")DrawCloudDaggersChoices();
@@ -335,6 +336,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Mass Heal")return MassHealError();
         if(spell.Name=="Heal")return HealSpellError();
         if(spell.Name=="Power Word Heal")return PowerHealTargetError(powerHealTarget);
+        if(spell.Name=="Power Word Stun")return powerWordStun.CanAdd(0)?PowerHealTargetError(powerStunTarget):"震慑记录超出范围。";
         if(spell.Name=="Find Steed")return FindSteedError(directSlotLevel);
         if(spell.Name=="Stoneskin")return StoneskinError();
         if(spell.Name=="Sleep")return SleepError();
@@ -484,6 +486,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Chain Lightning"&&ChainLightningError(slotLevel)!="")yield break;
         if(spell.Name=="Mass Heal"&&MassHealError()!="")yield break;
         if(spell.Name=="Heal"&&HealSpellError()!="")yield break;
+        int powerStunSelected=powerStunTarget;if(spell.Name=="Power Word Stun"&&(!powerWordStun.CanAdd(0)||PowerHealTargetError(powerStunSelected)!=""))yield break;
         int powerHealSelected=powerHealTarget;if(spell.Name=="Power Word Heal"&&PowerHealTargetError(powerHealSelected)!="")yield break;
         if(spell.Name=="Find Steed"&&FindSteedError(slotLevel)!="")yield break;
         if(spell.Name=="Stoneskin"&&StoneskinError()!="")yield break;
@@ -521,6 +524,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Chain Lightning"){yield return ResolveChainLightning(caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mass Heal"){ApplyMassHeal();if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Heal"){ApplyHealSpell(slotLevel);if(!embedded)rolling=false;yield break;}
+        if(spell.Name=="Power Word Stun"){if(PowerHealTargetError(powerStunSelected)=="")ApplyPowerWordStun(powerStunSelected,0,8L+bonus);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Power Word Heal"){yield return ResolvePowerWordHeal(powerHealSelected);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Find Steed"){ApplyFindSteed(caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Faerie Fire"){yield return ResolveFaerieFire(entangleAnchor,caster,slotLevel);if(!embedded)rolling=false;yield break;}
@@ -662,7 +666,7 @@ public sealed partial class TrainingGame
         if(spell.SaveAbility>=0){
             int targetModifier=AcidSplash.Modifier((targetPlayer?attributes:monsterAttributes)[spell.SaveAbility]);
             if(targetPlayer)targetModifier=PlayerSavingThrowModifier(spell.SaveAbility);
-            NoteFriendsSave(0);var armorSave=RollArmorSave(targetPlayer,spell.SaveAbility);int value=armorSave.Value,dc=8+bonus;bool automatic=(spell.SaveAbility==0||spell.SaveAbility==1)&&(targetPlayer?(combat.PlayerHp==0||combat.PlayerParalyzed):combat.MonsterHelpless);
+            NoteFriendsSave(0);var armorSave=RollArmorSave(targetPlayer,spell.SaveAbility);int value=armorSave.Value,dc=8+bonus;bool automatic=(spell.SaveAbility==0||spell.SaveAbility==1)&&(targetPlayer?(combat.PlayerHp==0||combat.PlayerParalyzed||combat.IsStunned(true)):combat.MonsterHelpless||combat.IsStunned(false));
             automatic=automatic||(spell.Name=="Blight"&&!targetPlayer&&monsterProfile.TypeIndex==12);
             dice=spell.Chinese+" · "+target+"豁免";
             var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(targetPlayer,automatic,adjustment,spell.SaveAbility,ignoreCover:spell.Name=="Sacred Flame");targetModifier+=adjustment.Value;

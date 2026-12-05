@@ -61,7 +61,8 @@ public sealed class SummonedUnit
     public bool PoisonImmune {get=>!ReplacedStatistics&&poisonImmune;set=>poisonImmune=value;}
     public bool NoSleep {get;set;}
     public bool ExhaustionImmune {get;set;}
-    public Func<bool> ExtraIncapacitated,ExtraProne;public Action<int> ConditionDamageReceived;
+    public Func<bool> ExtraIncapacitated,ExtraProne,ExtraStunned;
+    public bool Stunned=>ExtraStunned!=null&&ExtraStunned();public Action<int> ConditionDamageReceived;
     public bool ConditionIncapacitated=>ExtraIncapacitated!=null&&ExtraIncapacitated();
     public bool ConditionProne=>ExtraProne!=null&&ExtraProne();
     bool prone;public bool Prone {get=>prone||ConditionProne;set=>prone=value;}

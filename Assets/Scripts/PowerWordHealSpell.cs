@@ -13,7 +13,7 @@ public sealed partial class TrainingGame
         if(!HealingHandsTarget(actor,out cell,out spaces,out name)||!map.SameScene(0,actor))return "请选择同一场景内尚未死亡的生物。";
         if(actor!=0&&map.IsContained(true)&&actor!=-1||(actor==0||actor==-1)&&map.IsContained(actor==0)&&actor!=0&&!map.IsContained(true))return "不能隔着吞咽者的身体选择目标。";
         if(BattleMap.BodyDistance(map.Player,map.PlayerSpaces,cell,spaces)>60)return "目标超出60尺。";
-        return ConjuredTargetVisible(true,actor)?"":"律令医疗必须能看见目标。";
+        return ConjuredTargetVisible(true,actor)?"":"法术必须能看见目标。";
     }
     void DrawPowerHealChoices()
     {
