@@ -11,6 +11,8 @@ public sealed class VisionState
     // 0 bright, 1 dim, 2 dark. Coordinates are in feet, at occupied cell centers.
     public int BaseLight,PlayerRange,MonsterRange;
     public Func<double,double,long,bool> LightObscuration,AbsoluteDarkness;
+    // Native illumination is suppressed inside magical darkness, never dispelled as a spell.
+    public Func<double,double,int> NaturalLight;
     public Func<double,double,double,double,long,bool> DarknessPath;
     readonly long[] darkvisionEnd={-1,-1};
     public readonly List<VisionZone> Zones=new List<VisionZone>();
@@ -57,7 +59,7 @@ public sealed class VisionState
     public int Light(double x,double y,long now){
         Refresh(now);if(AbsoluteDarkness!=null&&AbsoluteDarkness(x,y,now))return 2;int magical=2;bool dark=false;
         foreach(var z in Zones){if(z.Fog)continue;if(z.Dark){dark|=Contains(z,x,y,15);}else if(Contains(z,x,y,z.Radius))magical=Math.Min(magical,z.BrightRadius>0&&Contains(z,x,y,z.BrightRadius)?0:1);}
-        return dark?magical:Math.Min(BaseLight,magical);
+        return dark?magical:Math.Min(Math.Min(BaseLight,magical),NaturalLight==null?2:NaturalLight(x,y));
     }
     // Exact interval of a line segment inside a circular area.
     static bool Interval(VisionZone z,double ax,double ay,double bx,double by,out double lo,out double hi){

@@ -17,7 +17,7 @@ public sealed partial class TrainingGame
     bool BeastBodyResistance(int actor,int type)
     {
         var form=CurrentBeastBody(actor);
-        return type==9&&form!=null&&BeastAttack.Find(form.name)?.PoisonResistant==true;
+        return form!=null&&BeastAttack.Find(form.name)?.ResistsDamage(type)==true;
     }
     BeastAttack SummonNaturalAttack(SummonedUnit unit)
     {

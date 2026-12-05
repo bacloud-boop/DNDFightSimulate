@@ -6,6 +6,8 @@ public sealed class BeastAttack
     public readonly bool WoundedPrey;
     public bool CanKnockProne(int size)=>KnockProne&&size>=0&&size<=ProneMaximumSize;
     public bool HasWoundedPreyAdvantage(int hp,int maximum)=>WoundedPrey&&maximum>0&&hp>=0&&hp<maximum;
+    public int BrightLight=>Form=="Giant Fire Beetle"?10:0;
+    public bool ResistsDamage(int type)=>type==9&&PoisonResistant||type==5&&Form=="Giant Fire Beetle";
     public bool PoisonResistant=>Form=="Badger"||Form=="Giant Badger";
     public BeastAttack(string form,string chinese,string attack,int hit,int count,int sides,int fixedValue,string damage,bool agile=false,bool prone=false,int extraCount=0,int extraSides=0,int ability=0,bool woundedPrey=false,int proneMaximumSize=2)
     {if(proneMaximumSize<0||proneMaximumSize>5)throw new System.ArgumentOutOfRangeException(nameof(proneMaximumSize));ProneMaximumSize=proneMaximumSize;if(ability<0||ability>5)throw new System.ArgumentOutOfRangeException(nameof(ability));Form=form;Chinese=chinese;AttackName=attack;HitBonus=hit;Count=count;Sides=sides;Fixed=fixedValue;DamageType=damage;Agile=agile;KnockProne=prone;ExtraCount=extraCount;ExtraSides=extraSides;Ability=ability;WoundedPrey=woundedPrey;}
@@ -35,7 +37,8 @@ public sealed class BeastAttack
         new BeastAttack("Mastiff","獒犬","啮咬",3,1,6,1,"穿刺",prone:true),
         new BeastAttack("Giant Rat","巨鼠","啮咬",5,1,4,3,"穿刺",ability:1),
         new BeastAttack("Hyena","鬣狗","啮咬",2,1,6,0,"穿刺"),
-        new BeastAttack("Dire Wolf","恐狼","啮咬",5,1,10,3,"穿刺",prone:true,proneMaximumSize:3)
+        new BeastAttack("Dire Wolf","恐狼","啮咬",5,1,10,3,"穿刺",prone:true,proneMaximumSize:3),
+        new BeastAttack("Giant Fire Beetle","巨型火甲虫","啮咬",1,0,0,1,"火焰")
     };
     public static BeastAttack Find(string form){foreach(var attack in Supported)if(attack.Form==form)return attack;return null;}
 }

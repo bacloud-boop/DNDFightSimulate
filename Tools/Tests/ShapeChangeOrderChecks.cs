@@ -268,6 +268,7 @@ public sealed partial class TrainingGame
         followerCast.Revert(8,g.follower,0);C(g.follower.FormArmorOverride()==null&&g.follower.FormSpeedOverride()==null&&g.rescueCarrier.FormSpeedOverride()==50,"summon reversion releases only its own physical overlay");
         g.beasts.Add("Badger",new BeastRecord{name="Badger",challenge=0,hp=3});g.Animal(8,"Badger",0);
         C(g.follower.FormStatisticsReplaced()&&g.follower.FormDamageResistance(9)&&!g.follower.FormDamageResistance(0)&&g.rescueCarrier.FormStatisticsReplaced(),"production auxiliary hooks supply current beast-only defenses and replacement flags");
+        g.beasts.Add("Giant Fire Beetle",new BeastRecord{name="Giant Fire Beetle",challenge=0,hp=4});var luminous=g.Animal(8,"Giant Fire Beetle",0);C(g.follower.FormDamageResistance(5)&&!g.follower.FormDamageResistance(9),"visible fire beetle replaces hidden badger poison resistance with fire resistance");luminous.Revert(8,g.follower,0);C(g.follower.FormDamageResistance(9)&&!g.follower.FormDamageResistance(5),"reversion reveals only current underlying body resistance");
         g.worldRounds=rescueCast.Expires;C(g.rescueCarrier.FormArmorOverride()==null&&g.rescueCarrier.FormSpeedOverride()==null&&g.rescueCarrier.FormSwimSpeedOverride()==null,"expired rescue source automatically yields back to native data");
         Console.WriteLine("PASS: production auxiliary physical hook lifecycle, null fallback, independent actor sources, reversion and exact expiry");
     }
