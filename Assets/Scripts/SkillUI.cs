@@ -119,12 +119,14 @@ public sealed partial class TrainingGame
         int total=effective+modifier;bool success=SkillCheckRules.Success(effective,modifier,dc);
         dice=name+"检定 · "+(advantage&&disadvantage?"优势劣势抵消":advantage?"优势":disadvantage?"劣势":"正常");
         yield return PresentRoll(20,two?new[]{first,second}:new[]{first},"采用 "+raw+(effective!=raw?"，可靠才能按10":"")+" + 调整 "+modifier+" = "+total+" / DC "+dc+"，"+(success?"成功":"失败"));
+        var glibCheck=new GlibnessCheck();yield return ChooseGlibnessCheck(ability,effective,glibCheck);
+        if(glibCheck.Replaced){effective=glibCheck.Die;total=effective+modifier;success=SkillCheckRules.Success(effective,modifier,dc);rollCalculation="花言巧语采用15 + 调整 "+modifier+" = "+total+" / DC "+dc+"，"+(success?"成功":"失败");dice=name+"检定 · "+rollCalculation;yield return new WaitForSecondsRealtime(DiceResultHoldSeconds);}
         int tacticalBonus=0;
         if(!PlayerFormReplacesStatistics&&!success&&classes[0]>=2&&fighter.WindRemaining(classes[0])>0){
             tacticalMindDecision=0;tacticalMindPending=true;while(tacticalMindDecision==0)yield return null;tacticalMindPending=false;
             if(tacticalMindDecision==1){int extra=UnityEngine.Random.Range(1,11);yield return PresentRoll(10,new[]{extra},"战术头脑：原总值 "+total+" + "+extra+" / DC "+dc);bool turned=fighter.TacticalMind(classes[0],total,dc,extra);total+=extra;tacticalBonus=extra;success=turned;history.Insert(0,"战术头脑："+(turned?"检定成功，消耗1次回气":"仍失败，不消耗回气")+"；不治疗、不消耗额外动作或附赠动作。");}
         }
         if(webEscape&&success&&resolved==null){web.Release(0);SyncTimedBuffs();history.Insert(0,"玩家挣脱蛛网；其他束缚来源仍保留。");}
-        history.Insert(0,dice+"：D20="+raw+(effective!=raw?"（可靠才能10）":"")+" + "+modifier+" + 战术头脑 "+tacticalBonus+" = "+total+" / DC "+dc+"，"+(success?"成功":"失败")+"，消耗1动作。");resolved?.Invoke(success);rolling=false;
+        history.Insert(0,dice+"：D20="+raw+(glibCheck.Replaced?"（花言巧语替换为15）":effective!=raw?"（可靠才能10）":"")+" + "+modifier+" + 战术头脑 "+tacticalBonus+" = "+total+" / DC "+dc+"，"+(success?"成功":"失败")+"，消耗1动作。");resolved?.Invoke(success);rolling=false;
     }
 }

@@ -54,6 +54,6 @@ public sealed partial class TrainingGame
 
     void ResetAnimalShapesLifecycle()
     {
-        divineWord.Clear();divineTargets.Clear();divineTargets.Add(-1);divineOrderPending=false;divineOrderChoice=0;ResetPowerWordStun();animalShapesLifetime?.Reset();endedAnimalShapeCasts.Clear();animalShapeLayers?.Clear();animalShapeCasterTurns.Clear();animalRestoreError="";ResetAnimalDraft();
+        glibness.Clear();glibnessPending=false;glibnessDecision=0;divineWord.Clear();divineTargets.Clear();divineTargets.Add(-1);divineOrderPending=false;divineOrderChoice=0;ResetPowerWordStun();animalShapesLifetime?.Reset();endedAnimalShapeCasts.Clear();animalShapeLayers?.Clear();animalShapeCasterTurns.Clear();animalRestoreError="";ResetAnimalDraft();
     }
 }

@@ -22,7 +22,7 @@ public sealed partial class TrainingGame
         case "Wind Walk":effect="施法1分钟，使自己及30尺内至多10名自愿生物变为云雾，获得300尺飞行速度与悬浮；变回原形需要1分钟，效果持续8小时。";break;
         default:return "仅开放学习，不能施放或带入预先生成的效果。";
     }return effect+"\n飞行、高度与坠落按既定范围暂缓，本阶段仅开放学习，不生成战斗或战前效果。";}
-    static bool AftermathLightSpell(string name)=>name==AnimalShapesName||name==AlterSelfName||name==ForesightName||name==DuelName||name==FriendsName||name==SanctuaryName||name==EvilGoodName||name==HypnoticName||name=="Animate Objects"||name=="Enthrall"||IsCharmSpell(name)||name=="Cordon of Arrows"||name=="Summon Beast"||name=="Prayer of Healing"||name=="Fire Shield"||name=="Flame Blade"||name=="Regenerate"||name=="Dragon’s Breath"||name=="Light"||name=="Dancing Lights"||name=="Feign Death"||name=="Water Walk"||name=="Freedom of Movement"||name=="Aura of Vitality"||name=="Beacon of Hope"||name=="Pass without Trace"||name=="Continual Flame"||name=="Produce Flame"||name=="Animate Dead";
+    static bool AftermathLightSpell(string name)=>name=="Glibness"||name==AnimalShapesName||name==AlterSelfName||name==ForesightName||name==DuelName||name==FriendsName||name==SanctuaryName||name==EvilGoodName||name==HypnoticName||name=="Animate Objects"||name=="Enthrall"||IsCharmSpell(name)||name=="Cordon of Arrows"||name=="Summon Beast"||name=="Prayer of Healing"||name=="Fire Shield"||name=="Flame Blade"||name=="Regenerate"||name=="Dragon’s Breath"||name=="Light"||name=="Dancing Lights"||name=="Feign Death"||name=="Water Walk"||name=="Freedom of Movement"||name=="Aura of Vitality"||name=="Beacon of Hope"||name=="Pass without Trace"||name=="Continual Flame"||name=="Produce Flame"||name=="Animate Dead";
     int directCastingClass=1,directSlotLevel=1;
     bool directTargetPlayer,directBothTargets;
     static readonly string[] EnglishClassNames={"Fighter","Wizard","Ranger","Sorcerer","Warlock","Bard","Cleric","Rogue","Monk","Paladin","Barbarian","Druid"};
@@ -193,6 +193,7 @@ public sealed partial class TrainingGame
         else if(definition.Name=="Chain Lightning")DrawChainLightningChoices();
         else if(definition.Name=="Mass Heal")DrawMassHealChoices();
         else if(definition.Name=="Heal")DrawHealChoices();
+        else if(definition.Name=="Glibness"){directTargetPlayer=true;directBothTargets=false;GUILayout.Label("自身获得1小时花言巧语；魅力检定投骰展示后逐次选择是否采用15。保留对话／语言说明，当前无自动对话系统。",small);}
         else if(definition.Name=="Divine Word")DrawDivineWordChoices();
         else if(definition.Name=="Power Word Heal")DrawPowerHealChoices();
         else if(definition.Name=="Power Word Stun")DrawPowerStunChoices();
@@ -338,6 +339,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Chain Lightning")return ChainLightningError(directSlotLevel);
         if(spell.Name=="Mass Heal")return MassHealError();
         if(spell.Name=="Heal")return HealSpellError();
+        if(spell.Name=="Glibness")return GlibnessError(directTargetPlayer);
         if(spell.Name=="Divine Word")return DivineWordError();
         if(spell.Name=="Power Word Heal")return PowerHealTargetError(powerHealTarget);
         if(spell.Name=="Power Word Stun")return powerWordStun.CanAdd(0)?PowerHealTargetError(powerStunTarget):"震慑记录超出范围。";
@@ -491,6 +493,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Mass Heal"&&MassHealError()!="")yield break;
         if(spell.Name=="Heal"&&HealSpellError()!="")yield break;
         int powerStunSelected=powerStunTarget;if(spell.Name=="Power Word Stun"&&(!powerWordStun.CanAdd(0)||PowerHealTargetError(powerStunSelected)!=""))yield break;
+        if(spell.Name=="Glibness"&&GlibnessError(targetPlayer)!="")yield break;
         var divineSelected=new List<int>(divineTargets);if(spell.Name=="Divine Word"&&DivineWordError()!="")yield break;
         int powerHealSelected=powerHealTarget;if(spell.Name=="Power Word Heal"&&PowerHealTargetError(powerHealSelected)!="")yield break;
         if(spell.Name=="Find Steed"&&FindSteedError(slotLevel)!="")yield break;
@@ -530,6 +533,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Mass Heal"){ApplyMassHeal();if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Heal"){ApplyHealSpell(slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Power Word Stun"){if(PowerHealTargetError(powerStunSelected)=="")ApplyPowerWordStun(powerStunSelected,0,8L+bonus);if(!embedded)rolling=false;yield break;}
+        if(spell.Name=="Glibness"){ApplyGlibness(0);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Divine Word"){yield return ResolveDivineWord(0,8L+bonus,divineSelected);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Power Word Heal"){yield return ResolvePowerWordHeal(powerHealSelected);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Find Steed"){ApplyFindSteed(caster,slotLevel);if(!embedded)rolling=false;yield break;}
