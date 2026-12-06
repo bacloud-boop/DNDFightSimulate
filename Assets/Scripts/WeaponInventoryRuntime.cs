@@ -38,7 +38,7 @@ public sealed partial class TrainingGame
   if(monsterGroundWeapon.Scene!=map.SceneOf(-1)||UndeadClaimsCustomWeapon()||!monsterGroundWeapon.AccessibleFrom(WeaponContainer(false))||!combat.MonsterCanAct||MonsterInBeastForm)yield break;
   Func<bool> fits=()=>CarryingRules.CanCarryOunces(EffectiveMonsterAbility(0),CarryingCreatureSize(false),((long)monsterWeight.Weight.EquipmentPounds+monsterWeight.Weight.ArmorPounds)*16+combat.MonsterWeaponOunces+monsterWeight.Weight.StoredGearOunces,0);
   if(!fits())yield break;
-  Func<int,int,bool> near=(x,y)=>(monsterGroundWeapon.ContainedBy.HasValue||monsterGroundWeapon.WithinReach(x,y,map.MonsterSpaces,WeaponContainer(false)))&&(!monsterGroundWeapon.Submerged||map.WaterCells(new Vector2Int(x,y),map.MonsterSpaces)==map.MonsterSpaces*map.MonsterSpaces);
+  Func<int,int,bool> near=(x,y)=>ShellObjectTouchAllowed(-1,monsterGroundWeapon,new Vector2Int(x,y))&&(monsterGroundWeapon.ContainedBy.HasValue||monsterGroundWeapon.WithinReach(x,y,map.MonsterSpaces,WeaponContainer(false)))&&(!monsterGroundWeapon.Submerged||map.WaterCells(new Vector2Int(x,y),map.MonsterSpaces)==map.MonsterSpaces*map.MonsterSpaces);
   if(!near(map.Monster.x,map.Monster.y)){
    Vector2Int best=map.Monster;int bestDistance=int.MaxValue,bestCost=int.MaxValue;bool found=false;
    for(int y=0;y<map.Size;y++)for(int x=0;x<map.Size;x++){

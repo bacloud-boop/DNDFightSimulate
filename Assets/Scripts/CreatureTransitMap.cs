@@ -49,8 +49,13 @@ public sealed partial class BattleMap
         foreach(var body in TransitBodies(actor))if(Overlap(to,spaces,body.Cell,body.Spaces)&&!(transitStepActor==actor&&(CanPassBody(actor,spaces,body)||Overlap(from,spaces,body.Cell,body.Spaces))))return false;
         return true;
     }
+    public Func<int,Vector2Int,int,bool> PhysicalTouchAllowed;
+    public bool PhysicalTouchClear(int actor,Vector2Int target,int spaces)=>PhysicalTouchAllowed==null||PhysicalTouchAllowed(actor,target,spaces);
+    public Func<int,Vector2Int,Vector2Int,int,bool> PhysicalPathAllowed;
+    public bool PhysicalPathClear(int actor,Vector2Int from,Vector2Int to,int spaces)=>PhysicalPathAllowed==null||PhysicalPathAllowed(actor,from,to,spaces);
     bool CreaturePathClear(int actor,Vector2Int from,Vector2Int to,int spaces)
     {
+        if(!PhysicalPathClear(actor,from,to,spaces))return false;
         foreach(var body in TransitBodies(actor))if(SegmentCrossesBody(from,to,spaces,body.Cell,body.Spaces)&&!Overlap(from,spaces,body.Cell,body.Spaces)&&!CanPassBody(actor,spaces,body))return false;
         return !CrossesRemains(from,to,spaces,actor==RescueId?RescueCargoId??0:0);
     }

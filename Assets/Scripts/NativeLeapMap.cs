@@ -16,7 +16,7 @@ public sealed partial class BattleMap
     {
         Vector2Int from;int spaces;
         if(shapeNotificationPending||!Locked||!OnScene(actor)||!MovementBody(actor,out from,out spaces)||!VoluntaryMovementAllowed(actor,target)||
-            NativeLeapEnvironmentAllowed?.Invoke(actor)==false||ActorAquatic(actor)?.Submerged==true)return false;
+            !PhysicalPathClear(actor,from,target,spaces)||NativeLeapEnvironmentAllowed?.Invoke(actor)==false||ActorAquatic(actor)?.Submerged==true)return false;
         int cost=NativeLeapCost(actor,target);if(cost==int.MaxValue)return false;
         if(actor==0||actor==-1)
         {

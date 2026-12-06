@@ -22,7 +22,7 @@ public sealed partial class TrainingGame
         case "Wind Walk":effect="施法1分钟，使自己及30尺内至多10名自愿生物变为云雾，获得300尺飞行速度与悬浮；变回原形需要1分钟，效果持续8小时。";break;
         default:return "仅开放学习，不能施放或带入预先生成的效果。";
     }return effect+"\n飞行、高度与坠落按既定范围暂缓，本阶段仅开放学习，不生成战斗或战前效果。";}
-    static bool AftermathLightSpell(string name)=>name=="Glibness"||name==AnimalShapesName||name==AlterSelfName||name==ForesightName||name==DuelName||name==FriendsName||name==SanctuaryName||name==EvilGoodName||name==HypnoticName||name=="Animate Objects"||name=="Enthrall"||IsCharmSpell(name)||name=="Cordon of Arrows"||name=="Summon Beast"||name=="Prayer of Healing"||name=="Fire Shield"||name=="Flame Blade"||name=="Regenerate"||name=="Dragon’s Breath"||name=="Light"||name=="Dancing Lights"||name=="Feign Death"||name=="Water Walk"||name=="Freedom of Movement"||name=="Aura of Vitality"||name=="Beacon of Hope"||name=="Pass without Trace"||name=="Continual Flame"||name=="Produce Flame"||name=="Animate Dead";
+    static bool AftermathLightSpell(string name)=>name==ShellName||name=="Glibness"||name==AnimalShapesName||name==AlterSelfName||name==ForesightName||name==DuelName||name==FriendsName||name==SanctuaryName||name==EvilGoodName||name==HypnoticName||name=="Animate Objects"||name=="Enthrall"||IsCharmSpell(name)||name=="Cordon of Arrows"||name=="Summon Beast"||name=="Prayer of Healing"||name=="Fire Shield"||name=="Flame Blade"||name=="Regenerate"||name=="Dragon’s Breath"||name=="Light"||name=="Dancing Lights"||name=="Feign Death"||name=="Water Walk"||name=="Freedom of Movement"||name=="Aura of Vitality"||name=="Beacon of Hope"||name=="Pass without Trace"||name=="Continual Flame"||name=="Produce Flame"||name=="Animate Dead";
     int directCastingClass=1,directSlotLevel=1;
     bool directTargetPlayer,directBothTargets;
     static readonly string[] EnglishClassNames={"Fighter","Wizard","Ranger","Sorcerer","Warlock","Bard","Cleric","Rogue","Monk","Paladin","Barbarian","Druid"};
@@ -193,6 +193,7 @@ public sealed partial class TrainingGame
         else if(definition.Name=="Chain Lightning")DrawChainLightningChoices();
         else if(definition.Name=="Mass Heal")DrawMassHealChoices();
         else if(definition.Name=="Heal")DrawHealChoices();
+        else if(definition.Name==ShellName){directTargetPlayer=true;directBothTargets=false;GUILayout.Label("10尺外壳，非构装／非亡灵不能穿越边界。已有生物留在原位；远程与触及武器、非接触法术可穿过，接触法术不能伸手穿壳。施法者移动迫使生物穿壳时结束，专注至多1小时。",small);}
         else if(definition.Name=="Glibness"){directTargetPlayer=true;directBothTargets=false;GUILayout.Label("自身获得1小时花言巧语；魅力检定投骰展示后逐次选择是否采用15。保留对话／语言说明，当前无自动对话系统。",small);}
         else if(definition.Name=="Divine Word")DrawDivineWordChoices();
         else if(definition.Name=="Power Word Heal")DrawPowerHealChoices();
@@ -339,6 +340,8 @@ public sealed partial class TrainingGame
         if(spell.Name=="Chain Lightning")return ChainLightningError(directSlotLevel);
         if(spell.Name=="Mass Heal")return MassHealError();
         if(spell.Name=="Heal")return HealSpellError();
+        if(spell.Name==ShellName)return ShellError(directTargetPlayer);
+        string shellTouch=ShellSpellError(0,directTargetPlayer?0:-1,spell.Name);if(shellTouch!="")return shellTouch;
         if(spell.Name=="Glibness")return GlibnessError(directTargetPlayer);
         if(spell.Name=="Divine Word")return DivineWordError();
         if(spell.Name=="Power Word Heal")return PowerHealTargetError(powerHealTarget);
@@ -416,6 +419,7 @@ public sealed partial class TrainingGame
         int sizeDelta=sizeEnlarge?1:-1;bool sizeConsent=sizeWilling;var chosenSizeAnchor=sizeAnchor;
         bool blindnessBoth=directBothTargets,blindnessPlayer=blindnessPlayerMode==0,blindnessMonster=blindnessMonsterMode==0;
         int restorationCondition=lesserRestorationCondition;bool jumpBoth=directBothTargets;
+        if(ShellSpellError(0,targetPlayer?0:-1,spell.Name)!="")yield break;
         if(!SpellVoiceAllowed(true,spell.Name))yield break;
         if(MockeryTargetError(spell,targetPlayer)!="")yield break;
         if(!ArmorSpellAllowed(spell.Name))yield break;
@@ -493,6 +497,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Mass Heal"&&MassHealError()!="")yield break;
         if(spell.Name=="Heal"&&HealSpellError()!="")yield break;
         int powerStunSelected=powerStunTarget;if(spell.Name=="Power Word Stun"&&(!powerWordStun.CanAdd(0)||PowerHealTargetError(powerStunSelected)!=""))yield break;
+        if(spell.Name==ShellName&&ShellError(targetPlayer)!="")yield break;
         if(spell.Name=="Glibness"&&GlibnessError(targetPlayer)!="")yield break;
         var divineSelected=new List<int>(divineTargets);if(spell.Name=="Divine Word"&&DivineWordError()!="")yield break;
         int powerHealSelected=powerHealTarget;if(spell.Name=="Power Word Heal"&&PowerHealTargetError(powerHealSelected)!="")yield break;
@@ -515,7 +520,7 @@ public sealed partial class TrainingGame
         rolling=true;logScroll=Vector2.zero;
         if(spell.Name=="Produce Flame")EndProduceFlame();
         if(spell.Name=="Light")EndLightSpell("再次施放光亮术");
-        if(spell.Name==AlterSelfName||spell.Name==ForesightName||spell.Name==DuelName||spell.Name==FriendsName||spell.Name==EvilGoodName||spell.Name=="Calm Emotions"||spell.Name=="Fear"||spell.Name=="Hunger of Hadar"||spell.Name=="Summon Beast"||spell.Name=="Prayer of Healing"||spell.Name==LaughterEffect.Name||spell.Name=="Moonbeam"||spell.Name=="Resistance"||spell.Name=="Gust of Wind"||spell.Name=="Stinking Cloud"||spell.Name=="Spirit Guardians"||spell.Name=="Sleet Storm"||spell.Name=="Call Lightning"||spell.Name=="Conjure Animals"||spell.Name=="Elemental Weapon"||spell.Name=="Crusader's Mantle"||spell.Name=="Flame Blade"||spell.Name=="Spiritual Weapon"||spell.Name=="Witch Bolt"||spell.Name=="Banishment"||spell.Name=="Vampiric Touch"||spell.Name=="Dragon’s Breath"||spell.Name=="Pass without Trace"||spell.Name=="Beacon of Hope"||spell.Name=="Aura of Vitality"||spell.Name=="Flaming Sphere"||spell.Name=="Heat Metal"||spell.Name=="Heroism"||spell.Name=="Cloud of Daggers"||spell.Name=="Web"||spell.Name=="Dancing Lights"||spell.Name=="Faerie Fire"||spell.Name=="Stoneskin"||spell.Name=="Sleep"||spell.Name=="Spike Growth"||spell.Name=="Entangle"||spell.Name=="Enlarge/Reduce"||spell.Name=="Ray of Enfeeblement")EndConcentration("开始新的专注法术");
+        if(spell.Name==ShellName||spell.Name==AlterSelfName||spell.Name==ForesightName||spell.Name==DuelName||spell.Name==FriendsName||spell.Name==EvilGoodName||spell.Name=="Calm Emotions"||spell.Name=="Fear"||spell.Name=="Hunger of Hadar"||spell.Name=="Summon Beast"||spell.Name=="Prayer of Healing"||spell.Name==LaughterEffect.Name||spell.Name=="Moonbeam"||spell.Name=="Resistance"||spell.Name=="Gust of Wind"||spell.Name=="Stinking Cloud"||spell.Name=="Spirit Guardians"||spell.Name=="Sleet Storm"||spell.Name=="Call Lightning"||spell.Name=="Conjure Animals"||spell.Name=="Elemental Weapon"||spell.Name=="Crusader's Mantle"||spell.Name=="Flame Blade"||spell.Name=="Spiritual Weapon"||spell.Name=="Witch Bolt"||spell.Name=="Banishment"||spell.Name=="Vampiric Touch"||spell.Name=="Dragon’s Breath"||spell.Name=="Pass without Trace"||spell.Name=="Beacon of Hope"||spell.Name=="Aura of Vitality"||spell.Name=="Flaming Sphere"||spell.Name=="Heat Metal"||spell.Name=="Heroism"||spell.Name=="Cloud of Daggers"||spell.Name=="Web"||spell.Name=="Dancing Lights"||spell.Name=="Faerie Fire"||spell.Name=="Stoneskin"||spell.Name=="Sleep"||spell.Name=="Spike Growth"||spell.Name=="Entangle"||spell.Name=="Enlarge/Reduce"||spell.Name=="Ray of Enfeeblement")EndConcentration("开始新的专注法术");
         var interruption=new SpellInterruption();yield return TryInterruptSpell(true,spell.Name,interruption);
         if(interruption.Cancelled){if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mind Spike")EndConcentration("开始新的专注法术");
@@ -533,6 +538,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Mass Heal"){ApplyMassHeal();if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Heal"){ApplyHealSpell(slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Power Word Stun"){if(PowerHealTargetError(powerStunSelected)=="")ApplyPowerWordStun(powerStunSelected,0,8L+bonus);if(!embedded)rolling=false;yield break;}
+        if(spell.Name==ShellName){ApplyAntilifeShell();if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Glibness"){ApplyGlibness(0);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Divine Word"){yield return ResolveDivineWord(0,8L+bonus,divineSelected);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Power Word Heal"){yield return ResolvePowerWordHeal(powerHealSelected);if(!embedded)rolling=false;yield break;}

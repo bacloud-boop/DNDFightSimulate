@@ -30,7 +30,7 @@ public sealed partial class TrainingGame
         if(caster==target)return true;
         if((caster==0||caster==-1)&&map.IsContained(caster==0)&&target!=(caster==0?-1:0))return false;
         if((target==0||target==-1)&&map.IsContained(target==0)&&caster!=(target==0?-1:0))return false;
-        return BattleMap.BodyDistance(from,fromSpaces,to,toSpaces)<=5;
+        return BattleMap.BodyDistance(from,fromSpaces,to,toSpaces)<=5&&ShellTouchAllowed(caster,target);
     }
     IEnumerator UseHealingHands(int caster,int target,bool automatic=false)
     {

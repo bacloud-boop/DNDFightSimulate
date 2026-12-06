@@ -5,6 +5,9 @@ using UnityEngine;
 
 public sealed partial class TrainingGame
 {
+    bool MonsterShellAttackAllowed(int actor,CreatureCover.Body? targetAt=null)=>true;
+    bool ShellAttackAllowed(int actor,int target,int range,bool ranged=false,bool reachWeapon=false,CreatureCover.Body? targetAt=null,CreatureCover.Body? sourceAt=null)=>true;
+
     sealed class BeastRecord {public string name;}
     readonly BattleMap map=new BattleMap();readonly CombatState combat=new CombatState();
     readonly BeastRecord PlayerBeast=new BeastRecord{name="Giant Venomous Snake"};

@@ -12,12 +12,13 @@ public sealed class Weapon
     public bool HasLight { get; }
     public bool RequiresTwoHands=>Name=="长剑（双手）"||Name=="巨棒"||Name=="长柄刀"||Name=="巨斧"||Name=="巨剑"||Name=="戟"||Name=="骑枪"||Name=="巨锤"||Name=="长矛"||Name=="轻弩"||Name=="短弓"||Name=="重弩"||Name=="长弓"||Name=="火铳";
     public bool IsMelee { get; }
+    public bool HasReach=>IsMelee&&ReachFeet>5;
     public int ReachFeet { get; }
     public int MaxRangeFeet { get; }
     public string RangeText => IsMelee?ReachFeet+"尺":ReachFeet+"/"+MaxRangeFeet+"尺";
     public bool CanReach(int distanceFeet) => distanceFeet<=MaxRangeFeet;
     public bool HasRangeDisadvantage(int distanceFeet) => !IsMelee && distanceFeet>ReachFeet && CanReach(distanceFeet);
-    public string Traits => (IsMelee?"近战武器":"远程武器")+" · "+DamageType+" · "+RangeText+" · "+(HasFinesse?"灵巧":"无灵巧")+(HasLight?" · 轻型":"");
+    public string Traits => (IsMelee?"近战武器":"远程武器")+" · "+DamageType+" · "+RangeText+" · "+(HasFinesse?"灵巧":"无灵巧")+(HasLight?" · 轻型":"")+(HasReach?" · 触及":"");
     public Weapon(string name, int diceSides, bool hasFinesse = false, int diceCount = 1, bool hasLight = false, bool isMelee = true, int rangeFeet = 5, int maxRangeFeet = 5, int fixedDamage = 0) { Name = name; DiceSides = diceSides; HasFinesse = hasFinesse; DiceCount = diceCount; HasLight = hasLight; IsMelee = isMelee; ReachFeet = rangeFeet; MaxRangeFeet = maxRangeFeet; FixedDamage = fixedDamage; }
     public bool UsesDexterity(PlayerAttributes attributes) => HasFinesse?attributes.DexterityModifier>attributes.StrengthModifier:!IsMelee;
     public int AttackModifier(PlayerAttributes attributes) => UsesDexterity(attributes) ? attributes.DexterityModifier : attributes.StrengthModifier;

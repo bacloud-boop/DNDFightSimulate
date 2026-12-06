@@ -86,9 +86,9 @@ public sealed partial class TrainingGame
     {
         DrawHypnoticWakeChoices(actor.Id);
         var origin=new Vector2Int(actor.X,actor.Y);
-        if(combat.MonsterSleepStage>0&&BattleMap.BodyDistance(origin,actor.Spaces,map.Monster,map.MonsterSpaces)<=5&&GUILayout.Button("摇醒木桩（召唤物动作）",button)&&actor.TryUseAction())WakeSleepMonster();
+        if(combat.MonsterSleepStage>0&&ShellTouchAllowed(actor.Id,-1)&&BattleMap.BodyDistance(origin,actor.Spaces,map.Monster,map.MonsterSpaces)<=5&&GUILayout.Button("摇醒木桩（召唤物动作）",button)&&actor.TryUseAction())WakeSleepMonster();
         foreach(var target in map.Summons)
-            if(target.Id!=actor.Id&&target.Alive&&target.SleepStage>0&&BattleMap.BodyDistance(origin,actor.Spaces,new Vector2Int(target.X,target.Y),target.Spaces)<=5&&GUILayout.Button("摇醒 "+target.Name+"（召唤物动作）",button)&&actor.TryUseAction()){target.SleepStage=0;RefreshSleepConcentration();}
+            if(target.Id!=actor.Id&&target.Alive&&target.SleepStage>0&&ShellTouchAllowed(actor.Id,target.Id)&&BattleMap.BodyDistance(origin,actor.Spaces,new Vector2Int(target.X,target.Y),target.Spaces)<=5&&GUILayout.Button("摇醒 "+target.Name+"（召唤物动作）",button)&&actor.TryUseAction()){target.SleepStage=0;RefreshSleepConcentration();}
     }
     void WakeMonster(){if(combat.MonsterSleepStage>0&&map.DistanceFeet<=5&&combat.TryUseAction())WakeSleepMonster();}
 }

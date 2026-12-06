@@ -2,6 +2,7 @@ using UnityEngine;
 public sealed partial class TrainingGame
 {
     int? playerAttackCoverOverride,monsterAttackCoverOverride;
+    CreatureCover.Body? monsterOpportunityTarget;
     int AttackCover(bool attackerPlayer,bool targetPlayer)
     {
         if(attackerPlayer==targetPlayer)return 0;
@@ -16,7 +17,7 @@ public sealed partial class TrainingGame
         var mover=new CreatureCover.Body(from.x+(to.x-from.x)*t,from.y+(to.y-from.y)*t,moverSize);
         var attacker=new CreatureCover.Body(defender.x,defender.y,defenderSize);
         int cover=map.CreatureCoverAt(movingPlayer?-1:0,movingPlayer?0:-1,attacker,mover);
-        if(movingPlayer)monsterAttackCoverOverride=cover;else {playerAttackCoverOverride=cover;playerOpportunityTarget=mover;}
+        if(movingPlayer){monsterAttackCoverOverride=cover;monsterOpportunityTarget=mover;}else {playerAttackCoverOverride=cover;playerOpportunityTarget=mover;}
     }
     int AttackArmor(bool attackerPlayer,bool targetPlayer)=>(targetPlayer?combat.PlayerArmorClass:combat.MonsterArmorClass)+AttackCover(attackerPlayer,targetPlayer);
     void LogAttackCover(bool attackerPlayer,bool targetPlayer){if(AttackCover(attackerPlayer,targetPlayer)>0)history.Insert(0,(targetPlayer?"玩家":"木桩")+"获得生物半掩护，本次攻击对抗的护甲等级+2（不叠加）。");}

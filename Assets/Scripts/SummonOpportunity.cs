@@ -27,7 +27,7 @@ public sealed partial class TrainingGame
         foreach(var unit in map.SceneSummons)if(unit.Alive&&unit.ControllerReady&&(!IsSteed(unit)||!ControlledSteed)&&unit.ReactionAvailable&&BattleMap.LeavesReach(from,to,new Vector2Int(unit.X,unit.Y),UndeadOpportunityReach(unit),map.MonsterSpaces,unit.Spaces)){
             double at=VisionState.ReachExit(from.x,from.y,to.x,to.y,map.MonsterSpaces,unit.X,unit.Y,unit.Spaces,UndeadOpportunityReach(unit));
             var target=MovingBodyAt(from,to,map.MonsterSpaces,at);
-            if(at>=0&&SpiritSeesAt(unit,-1,unit.X,unit.Y,target.X,target.Y,map.MonsterSpaces))candidates.Add(new SummonOpportunity{Id=unit.Id,Reach=UndeadOpportunityReach(unit),At=at,Target=target});
+            if(at>=0&&ShellAttackAllowed(unit.Id,-1,UndeadOpportunityReach(unit),targetAt:target)&&SpiritSeesAt(unit,-1,unit.X,unit.Y,target.X,target.Y,map.MonsterSpaces))candidates.Add(new SummonOpportunity{Id=unit.Id,Reach=UndeadOpportunityReach(unit),At=at,Target=target});
         }
         candidates.Sort((a,b)=>a.At.CompareTo(b.At));
         while(candidates.Count>0&&combat.Hp>0&&!combat.BattleFinished){
@@ -58,7 +58,7 @@ public sealed partial class TrainingGame
             if(!combat.Aftermath&&!unit.Disengaged&&SummonNaturalAttack(unit)?.Agile!=true&&!MonsterAvoidsTarget(unit.Id)&&MonsterCanCastAttack&&combat.MonsterCanAct&&combat.MonsterReactionAvailable&&!combat.MonsterReactionsBlocked&&!combat.MonsterOpportunityBlocked&&BattleMap.LeavesReach(from,target,map.Monster,MonsterAttackReach,unit.Spaces,map.MonsterSpaces)){
                 double at=VisionState.ReachExit(from.x,from.y,target.x,target.y,unit.Spaces,map.Monster.x,map.Monster.y,map.MonsterSpaces,MonsterAttackReach);
                 var body=MovingBodyAt(from,target,unit.Spaces,at);
-                if(at>=0&&VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,body.X,body.Y,unit.Spaces)<2){
+                if(at>=0&&MonsterShellAttackAllowed(unit.Id,body)&&VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,body.X,body.Y,unit.Spaces)<2){
                     reactionActorLabel="木桩 → "+unit.Name;reactionForPlayer=false;reactionRange=MonsterAttackReach;reactionDecision=0;reactionPending=true;
                     while(reactionDecision==0)yield return null;reactionPending=false;reactionActorLabel="";
                     if(reactionDecision==1&&combat.TryUseReaction(false))yield return ResolveMonsterSpiritAttack(unit,body);

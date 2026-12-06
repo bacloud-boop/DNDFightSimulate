@@ -32,7 +32,7 @@ public sealed partial class TrainingGame
         double x=from.x+(to.x-from.x)*t,y=from.y+(to.y-from.y)*t;
         playerSight=movingPlayer?VisibilityBetween(true,x,y,movingSize,defender.x,defender.y,defenderSize,InvisibleWithFaerie(false)):VisibilityBetween(true,defender.x,defender.y,defenderSize,x,y,movingSize,InvisibleWithFaerie(false));
         monsterSight=movingPlayer?VisibilityBetween(false,defender.x,defender.y,defenderSize,x,y,movingSize,InvisibleWithFaerie(true)):VisibilityBetween(false,x,y,movingSize,defender.x,defender.y,defenderSize,InvisibleWithFaerie(true));
-        return t>=0&&(movingPlayer?monsterSight:playerSight)<2;
+        return t>=0&&(movingPlayer?monsterSight:playerSight)<2&&(!movingPlayer||MonsterShellAttackAllowed(0,new CreatureCover.Body(x,y,movingSize)));
     }
     bool PlayerSeesMonster=>Visibility(true,false)<2;
     bool MonsterSeesPlayer=>Visibility(false,true)<2;

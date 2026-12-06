@@ -16,13 +16,16 @@ namespace UnityEngine
 // sequence models; only animations, target planning and individual actions are stubbed.
 public sealed partial class TrainingGame
 {
+    bool MonsterShellAttackAllowed(int actor)=>true;
+    int NearestMonsterShellVictim(object origin){int id=map.NearestEnemyInReach(!combat.PlayerDead,MonsterAttackReach);return id<0?-2:id;}
+
     sealed class SanctuaryPlan {public readonly List<int> Targets;public bool Accepted;public SanctuaryPlan(int id,string scope){Targets=new List<int>{id};}}
     bool CalmMonsterIdle=>false;void CalmMonsterDodge(){}
     IEnumerator TryMonsterAnimalExit(){yield break;}
     bool wardReject;int wardRetarget=-2;bool MonsterHostileTo(int id)=>id>=0;bool SanctuaryLegal(int source,int id,int range)=>true;
     IEnumerator CheckSanctuary(int source,SanctuaryPlan plan,Func<int,int,bool> legal,bool automatic=false,bool redirect=true){C(!combat.MonsterActionAvailable,"ward check occurs after native action payment");plan.Accepted=!wardReject;if(wardRetarget!=-2)plan.Targets[0]=wardRetarget;yield break;}
     sealed class SpeciesStub {public int BonusPriority=0;}
-    sealed class MapStub {public bool Locked=true;public int Victim;public int NearestEnemyInReach(bool alive,int reach)=>Victim;}
+    sealed class MapStub {public object Monster=>this;public bool Locked=true;public int Victim;public int NearestEnemyInReach(bool alive,int reach)=>Victim;}
     sealed class MonsterSpellTurn {public bool Attempted,Cast,Bonus;}
     CombatState combat=new CombatState();SpeciesStub monsterSpecies=new SpeciesStub();MapStub map=new MapStub();
     MonsterSpellSequence monsterSpells=new MonsterSpellSequence();bool rolling;string page="battle";

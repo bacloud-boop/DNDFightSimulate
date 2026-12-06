@@ -6,7 +6,7 @@ public sealed class MonsterFormData {
  public int HitDiceCount=1,HitDieSides=8;
  public SpeciesProfile Species=new SpeciesProfile();
  public bool NativeToTraining=true;
- public bool NoSleep,ExhaustionImmune,HeldWeapon;
+ public bool NoSleep,ExhaustionImmune,HeldWeapon,ReachWeapon;
  public int HeldWeaponOunces=16;
  public int AttackAbility;
  public int BaseWeaponDamageType;

@@ -249,7 +249,7 @@ public sealed partial class BattleMap
             if(candidate==last)continue;
             if(FeetBetween(start,candidate)>feet)continue;
             if(toward&&BodyDistance(candidate,spaces,origin,originSpaces)>=BodyDistance(last,spaces,origin,originSpaces))continue;
-            if(!CanPlace(player,candidate)||!RecoveryPathSafe(player,last,candidate)||SegmentCrossesBody(last,candidate,spaces,obstacle,obstacleSpaces)||(!player&&CrossesEnemySummon(last,candidate,spaces)))break;
+            if(!PhysicalPathClear(player?0:-1,last,candidate,spaces)||!CanPlace(player,candidate)||!RecoveryPathSafe(player,last,candidate)||SegmentCrossesBody(last,candidate,spaces,obstacle,obstacleSpaces)||(!player&&CrossesEnemySummon(last,candidate,spaces)))break;
             // Commit each pushed/pulled step before observing it so breathing,
             // spell tethers and terrain see the actual position and water layer.
             if(player)Player=candidate;else Monster=candidate;SyncContainedPosition();

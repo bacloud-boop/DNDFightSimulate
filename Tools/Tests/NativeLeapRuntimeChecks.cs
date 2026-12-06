@@ -7,6 +7,10 @@ namespace UnityEngine {public struct Vector2 {public static Vector2 zero=>defaul
 // Run real player movement and NPC pursuit coroutines with native maps, combat budgets and leap gates.
 public sealed partial class TrainingGame
 {
+    CreatureCover.Body? monsterOpportunityTarget;
+    bool MonsterShellAttackAllowed(int actor,CreatureCover.Body? targetAt=null)=>true;
+    int NearestMonsterShellVictim(Vector2Int cell,int? reachOverride=null){int value=map.NearestEnemyInReach(!combat.PlayerDead,MonsterAttackReach);return value<0?-2:value;}
+
     sealed class BeastRecord {public string name;public BeastRecord(string value){name=value;}}
     readonly Dictionary<int,string> forms=new Dictionary<int,string>{{0,"Frog"},{-1,"Frog"}};
     BeastRecord CurrentBeastBody(int actor){string name;return forms.TryGetValue(actor,out name)?new BeastRecord(name):null;}

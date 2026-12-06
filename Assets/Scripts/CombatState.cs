@@ -70,6 +70,7 @@ public sealed class CombatState
     public bool MonsterAttackIsMelee {get;set;}=true;
     public bool MonsterRestrained {get;set;}
     public bool MonsterAttackIsWeapon {get;set;}=true;
+    public bool MonsterWeaponReach {get;set;}
     public bool MonsterWeaponIsHeld {get;set;}
     public int MonsterWeaponOunces {get;set;}=16;
     public Func<bool,bool> MovementFreedom;

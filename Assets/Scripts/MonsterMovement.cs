@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
         if(!combat.MonsterCanMove)yield break;
         if(needsWeapon&&monsterGroundWeapon.Dropped&&!MonsterInBeastForm&&combat.MonsterCanAct){yield return RecoverMonsterWeapon();if(monsterGroundWeapon.Dropped)yield break;}
         if(combat.MonsterProne&&!combat.ConditionProne(false)){int stand=combat.MonsterSpeed/2;if(combat.MonsterSpeed<=0||map.MonsterMovementRemaining<stand)yield break;map.SpendMonsterMovement(stand);combat.MonsterProne=false;SyncTimedBuffs();}
-        if(!map.HasSharedPosition(-1)&&map.NearestEnemyInReach(!combat.PlayerDead,reach)>=0)yield break;
+        if(!map.HasSharedPosition(-1)&&(needsWeapon?NearestMonsterShellVictim(map.Monster,reach)!=-2:map.NearestEnemyInReach(!combat.PlayerDead,reach)>=0))yield break;
         Vector2Int from=map.Monster,best=from;int initialSpaces=map.MonsterSpaces;
         int bestDistance,bestCost=0;map.NearestEnemyFrom(from,map.MonsterSpaces,!combat.PlayerDead,int.MaxValue,out bestDistance);
         bool foundInRange=false,bestJump=false,bestNativeLeap=false;
@@ -26,7 +26,7 @@ public sealed partial class TrainingGame
             int cost=useJump?jumpCost:map.MonsterMovementCost(cell);
             if(cost>map.MonsterMovementRemaining)continue;
             int distance;map.NearestEnemyFrom(cell,map.MonsterSpaces,!combat.PlayerDead,int.MaxValue,out distance);
-            bool inRange=distance<=reach;
+            bool inRange=distance<=reach&&(!needsWeapon||NearestMonsterShellVictim(cell,reach)!=-2);
             if(inRange && (!foundInRange || cost<bestCost || (cost==bestCost && distance<bestDistance)) ||
                 !inRange && !foundInRange && (distance<bestDistance || (distance==bestDistance && cost<bestCost))) {
                 best=cell;bestDistance=distance;bestCost=cost;foundInRange=inRange;bestJump=useJump&&!useNative;bestNativeLeap=useJump&&useNative;
