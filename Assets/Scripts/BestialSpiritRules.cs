@@ -14,7 +14,7 @@ public sealed class BestialSpiritRules
     static readonly int[] scores={18,11,16,14,4,5};
     public int Ability(int index)=>scores[index];
     public BestialSpiritRules(int slot,int spellAttackBonus){if(slot<2||slot>9)throw new ArgumentOutOfRangeException(nameof(slot));Slot=slot;AttackBonus=spellAttackBonus;}
-    public SummonedUnit CreateLandUnit(int id,string appearance="")=>new SummonedUnit(id,"大地野兽灵魄"+(string.IsNullOrWhiteSpace(appearance)?"":"（"+appearance+"）"),MaxHp,Armor,Speed,1,Attacks);
-    public SummonedUnit CreateWaterUnit(int id,string appearance="")=>new SummonedUnit(id,"海洋野兽灵魄"+(string.IsNullOrWhiteSpace(appearance)?"":"（"+appearance+"）"),MaxHp,Armor,Speed,1,Attacks,swimSpeed:30,breathesAir:false,breathesWater:true);
+    public SummonedUnit CreateLandUnit(int id,string appearance="")=>new SummonedUnit(id,"大地野兽灵魄"+(string.IsNullOrWhiteSpace(appearance)?"":"（"+appearance+"）"),MaxHp,Armor,Speed,1,Attacks){NativeToTraining=false};
+    public SummonedUnit CreateWaterUnit(int id,string appearance="")=>new SummonedUnit(id,"海洋野兽灵魄"+(string.IsNullOrWhiteSpace(appearance)?"":"（"+appearance+"）"),MaxHp,Armor,Speed,1,Attacks,swimSpeed:30,breathesAir:false,breathesWater:true){NativeToTraining=false};
     public static bool PackTactics(bool allyWithinFiveFeet,bool allyIncapacitated)=>allyWithinFiveFeet&&!allyIncapacitated;
 }

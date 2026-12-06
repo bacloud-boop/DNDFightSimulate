@@ -19,7 +19,7 @@ $adapter+='}'
 $path=Join-Path (Get-Location) 'Temp/PowerStunProductionAdapter.cs'
 [IO.File]::WriteAllText($path,$adapter,[Text.UTF8Encoding]::new($false))
 $out=Join-Path $env:TEMP 'DNDFight_PowerWordStunChecks.exe'
-& $mono $csc -nologo -nowarn:0649,0414 -main:PowerWordStunChecks "-out:$out" @files Assets/Scripts/PowerWordStunEffects.cs Assets/Scripts/PowerWordStunSpell.cs $path Tools/Tests/PowerWordStunChecks.cs
+& $mono $csc -nologo -nowarn:0649,0414 -main:PowerWordStunChecks "-out:$out" @files Assets/Scripts/DivineWordEffects.cs Assets/Scripts/PowerWordStunEffects.cs Assets/Scripts/PowerWordStunSpell.cs $path Tools/Tests/PowerWordStunChecks.cs
 if($LASTEXITCODE -ne 0){throw 'Power Word Stun runtime compile failed'}
 & $mono $out
 if($LASTEXITCODE -ne 0){throw 'Power Word Stun runtime checks failed'}

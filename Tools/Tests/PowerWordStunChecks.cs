@@ -6,6 +6,7 @@ namespace UnityEngine {public static class GUILayout {public static bool Button(
 public sealed partial class TrainingGame
 {
     readonly BattleMap map=new BattleMap();readonly CombatState combat=new CombatState();readonly RescueCarrier rescueCarrier=new RescueCarrier();
+    readonly DivineWordEffects divineWord=new DivineWordEffects();bool DivineStunned(int actor)=>divineWord.Has(actor,4,worldRounds);
     readonly TurnBoundConditions turnConditions=new TurnBoundConditions();readonly FeignDeathEffect feignDeath=new FeignDeathEffect();
     sealed class Cloud {public bool ClearPoison(int actor)=>false;}readonly Cloud stinkingCloud=new Cloud();
     sealed class FaerieHost {public bool AttackAdvantage(int actor,bool sees,long now)=>false;}readonly FaerieHost faerieFire=new FaerieHost();
@@ -66,6 +67,7 @@ public sealed partial class TrainingGame
         g=new TrainingGame();C(g.turnConditions.Add(0,-1,4,0)&&g.ActorStunned(-1)&&g.combat.IsStunned(false),"short stun uses the same native status hooks");g.QueuePowerStunEnd(-1);C(g.startStatuses.Count==0,"short stun does not borrow Word Stun's repeat Constitution save");C(g.EndAuxiliaryCondition(-1,4,0)==1&&!g.ActorStunned(-1),"restoration removes short stun sources too");
         g.ResetPowerWordStun();C(!g.PowerStunSpeedZero(-1)&&g.startStatuses.Count==0,"reset removes sources, timing and queued repeat saves");
         g=new TrainingGame();g.visible=false;g.ApplyPowerWordStun(-1,0,15);C(!g.PowerStunSpeedZero(-1)&&!g.ActorStunned(-1),"lost sight rejects resolution");
+        g=new TrainingGame();g.divineWord.AddConditions(-1,30,0);C(g.ActorStunned(-1)&&g.StunStatusText(-1).Contains("圣言"),"Divine Word feeds the shared native stun hook with its fixed duration");g.QueuePowerStunEnd(-1);C(g.startStatuses.Count==0,"Divine Word never receives Word Stun repeat saves");C(g.EndAuxiliaryCondition(-1,4,0)==1&&!g.ActorStunned(-1)&&g.divineWord.Has(-1,0,0)&&g.divineWord.Has(-1,1,0),"actual auxiliary condition removal clears only Divine Word stun and keeps blind/deaf");
         Console.WriteLine("PASS: native Power Word Stun thresholds, source-turn expiry, independent repeat saves, actual incapacitation/speed/advantage/save hooks, all actor origins, restoration and reset");
     }
 }

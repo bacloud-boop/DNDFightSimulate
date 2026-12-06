@@ -44,6 +44,7 @@ public sealed class BanishmentEffect
         foreach(var entry in entries)if(entry.State==Location.Demiplane)entry.State=AllowPermanent&&completed&&(living==null||living(entry.Actor))&&PermanentType(entry.CreatureType)?Location.Departed:Location.Returning;
         Concentrating=false;return true;
     }
+    public void Displace(int actor){entries.RemoveAll(e=>e.Actor==actor);}
     public bool FinishReturn(int actor)
     {
         int at=entries.FindIndex(e=>e.Actor==actor&&e.State==Location.Returning);

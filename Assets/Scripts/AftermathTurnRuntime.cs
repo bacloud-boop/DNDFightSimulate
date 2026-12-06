@@ -7,7 +7,7 @@ public sealed partial class TrainingGame
     bool aftermathAdvanceCompleted,automaticAftermathAdvance,advancingPlayerCast,revivalCastInterrupted;
     void NoticeCastingInterruption(){if(advancingPlayerCast&&!PlayerCanSustainCast)revivalCastInterrupted=true;}
     bool PlayerTurnAllowed=>!combat.Aftermath||aftermathTurns.PlayerTurn;
-    bool RescueTurnAllowed=>combat.Aftermath&&aftermathTurns.Active&&aftermathTurns.RescueTurn;
+    bool RescueTurnAllowed=>map.SceneOf(BattleMap.RescueId)>=0&&combat.Aftermath&&aftermathTurns.Active&&aftermathTurns.RescueTurn;
     void EnsureAftermathTurns(){if(!combat.Aftermath)return;aftermathTurns.Enter();combat.AftermathPlayerTurn=aftermathTurns.PlayerTurn;}
     void ExitAftermathTurns(){aftermathTurns.Exit();combat.AftermathPlayerTurn=true;}
     void DrawAftermathPhaseControls()

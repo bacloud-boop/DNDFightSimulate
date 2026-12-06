@@ -9,7 +9,8 @@ public sealed partial class BattleMap
     public bool OnScene(int actor)=>BodyPresent(actor)&&SceneOf(actor)>=0&&SceneOf(actor)==Scene;
     public void ViewScene(int scene){if(scene>=0)Scene=scene;}
     public void ViewActorScene(int actor){ViewScene(SceneOf(actor));}
-    public void SetActorScene(int actor,int scene){if(scene==0)actorScenes.Remove(actor);else actorScenes[actor]=scene;}
+    public System.Func<int,int,bool> PlaneEntryAllowed;
+    public bool SetActorScene(int actor,int scene){if(scene>=0&&PlaneEntryAllowed!=null&&!PlaneEntryAllowed(actor,scene))return false;if(scene==0)actorScenes.Remove(actor);else actorScenes[actor]=scene;return true;}
     public void ClearScenes(){actorScenes.Clear();Scene=0;}
     public System.Collections.Generic.IEnumerable<SummonedUnit> SceneSummons {get{foreach(var u in summons)if(OnScene(u.Id))yield return u;}}
     public bool SceneBody(int actor,out Vector2Int cell,out int spaces)
@@ -22,7 +23,7 @@ public sealed partial class BattleMap
     }
     public bool RestoreSceneBody(int actor,int scene,Vector2Int home,out bool shared)
     {
-        shared=false;Vector2Int old;int n;if(!SceneBody(actor,out old,out n)||scene<0)return false;
+        shared=false;Vector2Int old;int n;if(!SceneBody(actor,out old,out n)||scene<0||PlaneEntryAllowed!=null&&!PlaneEntryAllowed(actor,scene))return false;
         int viewed=Scene;Scene=scene;Vector2Int landing=home;long best=long.MaxValue;
         try{
             for(int y=0;y<=Size-n;y++)for(int x=0;x<=Size-n;x++){

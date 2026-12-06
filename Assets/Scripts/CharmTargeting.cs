@@ -24,6 +24,7 @@ public sealed partial class TrainingGame
   else if(name=="Fire Storm")safe=CharmSafeArea(0,(x,y,n)=>FireStormRules.Covers(fireStormBlocks,x,y,n));
   else if(name=="Ice Knife")safe=CharmSafeCircle(0,targetPlayer?map.Player:map.Monster,targetPlayer?map.PlayerSpaces:map.MonsterSpaces,5);
   else if(name=="Chain Lightning")safe=!CharmBlocksHarm(0,chainFirst)&&CharmSafeTargets(0,chainSecondary);
+  else if(name=="Divine Word")safe=CharmSafeTargets(0,divineTargets);
   else if(name=="Destructive Wave")safe=CharmSafeTargets(0,destructiveTargets);
   else if(name=="Hunger of Hadar"||name=="Spike Growth")safe=CharmSafeCircle(0,center,1,20);
   else if(name=="Moonbeam")safe=CharmSafeArea(0,(x,y,n)=>MoonbeamEffect.Covers(center.x,center.y,x,y,n));

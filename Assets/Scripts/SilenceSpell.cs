@@ -12,9 +12,9 @@ public sealed partial class TrainingGame
         if(!SilenceCentre(player))return true;
         var spell=SpellInfo(name);return spell==null||System.Array.IndexOf(spell.components,"声音")<0;
     }
-    bool SilenceHearMonster()=>!sensory.Deafened(true,worldRounds)&&!silence.BlocksSound(map.Player.x+(map.PlayerSpaces-1)*.5,map.Player.y+(map.PlayerSpaces-1)*.5,map.Monster.x+(map.MonsterSpaces-1)*.5,map.Monster.y+(map.MonsterSpaces-1)*.5,worldRounds);
+    bool SilenceHearMonster()=>!ActorDeafened(0)&&!silence.BlocksSound(map.Player.x+(map.PlayerSpaces-1)*.5,map.Player.y+(map.PlayerSpaces-1)*.5,map.Monster.x+(map.MonsterSpaces-1)*.5,map.Monster.y+(map.MonsterSpaces-1)*.5,worldRounds);
     string MockeryTargetError(DirectSpell spell,bool self)=>spell.Name=="Vicious Mockery"&&!self&&!PlayerSeesMonster&&!SilenceHearMonster()?"恶言相加需要看见或听见目标；当前目标不可见且无法听见。":"";
-    bool SilenceHearCommand(SummonedUnit unit)=>!silence.BlocksSound(map.Player.x+(map.PlayerSpaces-1)*.5,map.Player.y+(map.PlayerSpaces-1)*.5,unit.X+(unit.Spaces-1)*.5,unit.Y+(unit.Spaces-1)*.5,worldRounds);
+    bool SilenceHearCommand(SummonedUnit unit)=>!ActorDeafened(unit.Id)&&!silence.BlocksSound(map.Player.x+(map.PlayerSpaces-1)*.5,map.Player.y+(map.PlayerSpaces-1)*.5,unit.X+(unit.Spaces-1)*.5,unit.Y+(unit.Spaces-1)*.5,worldRounds);
     bool SilenceUnitImmune(SummonedUnit unit,string type)=>type=="雷鸣"&&silence.WholeInside(unit.X,unit.Y,unit.Spaces,worldRounds);
     void DrawSilenceChoices()
     {
@@ -44,7 +44,7 @@ public sealed partial class TrainingGame
     }
     void DrawSilenceStatus(float x,bool player)
     {
-        string text=ActorBlinded(player?0:-1)?"目盲":"";if(sensory.Deafened(player,worldRounds)||SilenceWhole(player))text+=(text==""?"":" · ")+"失聪";if(SilenceWhole(player))text+=" · 雷鸣免疫";else if(SilenceCentre(player))text+=(text==""?"":" · ")+"禁声";
+        string text=ActorBlinded(player?0:-1)?"目盲":"";if(ActorDeafened(player?0:-1)||SilenceWhole(player))text+=(text==""?"":" · ")+"失聪";if(SilenceWhole(player))text+=" · 雷鸣免疫";else if(SilenceCentre(player))text+=(text==""?"":" · ")+"禁声";
         if(Laughing(player?0:-1))text+=(text==""?"":" · ")+"狂笑：倒地／失能／不能自行起身";
         string resistance=ResistanceStatus(player?0:-1);if(resistance!="")text+=(text==""?"":" · ")+resistance;
         if(MoonbeamShapeBlocked(player?0:-1))text+=(text==""?"":" · ")+"月华禁变形";

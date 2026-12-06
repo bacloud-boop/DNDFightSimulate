@@ -193,6 +193,7 @@ public sealed partial class TrainingGame
         else if(definition.Name=="Chain Lightning")DrawChainLightningChoices();
         else if(definition.Name=="Mass Heal")DrawMassHealChoices();
         else if(definition.Name=="Heal")DrawHealChoices();
+        else if(definition.Name=="Divine Word")DrawDivineWordChoices();
         else if(definition.Name=="Power Word Heal")DrawPowerHealChoices();
         else if(definition.Name=="Power Word Stun")DrawPowerStunChoices();
         else if(definition.Name=="Find Steed")DrawFindSteedChoices();
@@ -337,6 +338,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Chain Lightning")return ChainLightningError(directSlotLevel);
         if(spell.Name=="Mass Heal")return MassHealError();
         if(spell.Name=="Heal")return HealSpellError();
+        if(spell.Name=="Divine Word")return DivineWordError();
         if(spell.Name=="Power Word Heal")return PowerHealTargetError(powerHealTarget);
         if(spell.Name=="Power Word Stun")return powerWordStun.CanAdd(0)?PowerHealTargetError(powerStunTarget):"震慑记录超出范围。";
         if(spell.Name=="Find Steed")return FindSteedError(directSlotLevel);
@@ -489,6 +491,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Mass Heal"&&MassHealError()!="")yield break;
         if(spell.Name=="Heal"&&HealSpellError()!="")yield break;
         int powerStunSelected=powerStunTarget;if(spell.Name=="Power Word Stun"&&(!powerWordStun.CanAdd(0)||PowerHealTargetError(powerStunSelected)!=""))yield break;
+        var divineSelected=new List<int>(divineTargets);if(spell.Name=="Divine Word"&&DivineWordError()!="")yield break;
         int powerHealSelected=powerHealTarget;if(spell.Name=="Power Word Heal"&&PowerHealTargetError(powerHealSelected)!="")yield break;
         if(spell.Name=="Find Steed"&&FindSteedError(slotLevel)!="")yield break;
         if(spell.Name=="Stoneskin"&&StoneskinError()!="")yield break;
@@ -527,6 +530,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Mass Heal"){ApplyMassHeal();if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Heal"){ApplyHealSpell(slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Power Word Stun"){if(PowerHealTargetError(powerStunSelected)=="")ApplyPowerWordStun(powerStunSelected,0,8L+bonus);if(!embedded)rolling=false;yield break;}
+        if(spell.Name=="Divine Word"){yield return ResolveDivineWord(0,8L+bonus,divineSelected);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Power Word Heal"){yield return ResolvePowerWordHeal(powerHealSelected);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Find Steed"){ApplyFindSteed(caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Faerie Fire"){yield return ResolveFaerieFire(entangleAnchor,caster,slotLevel);if(!embedded)rolling=false;yield break;}

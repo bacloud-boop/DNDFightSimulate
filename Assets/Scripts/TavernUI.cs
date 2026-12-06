@@ -87,6 +87,7 @@ public sealed partial class TrainingGame
         GUI.DrawTextureWithTexCoords(new Rect(0,0,1600,900),woodTexture,new Rect(0,0,5,3));
         for(int y=0;y<900;y+=150)Fill(new Rect(0,y,1600,3),new Color(.06f,.025f,.01f,.65f));
         if(sanctuaryChoosing){DrawSanctuaryRetarget();return;}
+        if(divineOrderPending){DrawDivineOrderPrompt();return;}
         if(powerHealStandPending){DrawPowerHealStandPrompt();return;}
         if(hellishPending){DrawHellishRebukePrompt();return;}
         if(reincarnationPending){DrawReincarnationPrompt();return;}

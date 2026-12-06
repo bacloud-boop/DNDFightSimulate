@@ -15,6 +15,7 @@ public struct SummonCommand : IEquatable<SummonCommand>
 // A summon owns its resources; spending them never spends its caster's action or movement.
 public sealed class SummonedUnit
 {
+    public bool NativeToTraining=true;
     public int Id {get;}
     public string Name {get;}
     public int MaxHp {get;}

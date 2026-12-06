@@ -5,9 +5,9 @@ public sealed partial class TrainingGame {
  readonly CorpseClock playerCorpse=new CorpseClock(),monsterCorpse=new CorpseClock();
  bool hasMonsterLongRest;long lastMonsterLongRestStart;
  bool revivalWilling;string aftermathMessage="",waitMinutes="1";Vector2 aftermathScroll;
- void ObserveDeaths(){if(map.RescuePosition.HasValue)rescueCarrier.ObserveLife(worldRounds);ReconcileFallenRescue();playerCorpse.Observe(combat.PlayerDead,9,worldRounds);monsterCorpse.Observe(combat.Hp==0,monsterProfile.TypeIndex,worldRounds);if(playerCorpse.Dead||monsterCorpse.Dead||combat.MonsterDeparted)combat.Aftermath=true;EnsureAftermathTurns();SuspendSummonControlAftermath();}
+ void ObserveDeaths(){if(map.RescuePosition.HasValue)rescueCarrier.ObserveLife(worldRounds);ReconcileFallenRescue();playerCorpse.Observe(combat.PlayerDead,9,worldRounds);monsterCorpse.Observe(combat.Hp==0,monsterProfile.TypeIndex,worldRounds);if(playerCorpse.Dead||monsterCorpse.Dead||combat.MonsterDeparted||combat.PlayerDeparted)combat.Aftermath=true;EnsureAftermathTurns();SuspendSummonControlAftermath();}
  void AdvanceAftermathClock(long rounds){ObserveDeaths();worldRounds+=rounds;playerCorpse.Age(worldRounds);monsterCorpse.Age(worldRounds);if(rounds>1)combat.ClearShortDurationEffects();RefreshAidEffects();RefreshConcentration();RefreshWildShape();SyncTimedBuffs();UpdateStableRecovery();ObserveDeaths();}
- bool CanPlayerAftermathCast=>combat.Aftermath&&PlayerTurnAllowed&&combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerParalyzed&&!combat.PlayerFeignDeath&&CanCastInCurrentForm&&playerResurrectionCaster.CanCast&&combat.AftermathMagicActionAvailable;
+ bool CanPlayerAftermathCast=>!combat.PlayerDeparted&&combat.Aftermath&&PlayerTurnAllowed&&combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerParalyzed&&!combat.PlayerFeignDeath&&CanCastInCurrentForm&&playerResurrectionCaster.CanCast&&combat.AftermathMagicActionAvailable;
  bool KnowsRevival(string name){if(spellMetadata==null)spellMetadata=JsonUtility.FromJson<SpellMetadataSet>(Resources.Load<TextAsset>("Rules2024/Spells").text);var metadata=spellMetadata.spells.FirstOrDefault(x=>x.name==name);return metadata!=null&&EligibleCasters(metadata).Any();}
  string RevivalError(string name,bool player,bool external){ObserveDeaths();string absent=MissingBodyError(name,player?0:-1,external);if(absent!="")return absent;if(!combat.Aftermath)return "请在战后阶段使用。";if(!(external?externalResurrectionCaster:playerResurrectionCaster).CanCast)return "施法者受复生术疲惫影响，必须先完成长休。";if(!external&&!SpellVoiceAllowed(true,name))return "单位中心位于沉默范围，不能进行声音施法。";if(!external&&!ArmorSpellAllowed(name))return "未受训护甲禁止施法，或需要先收起武器腾出空手。";if(!external&&!CanPlayerAftermathCast)return "玩家当前不能施法。";if(!external&&!KnowsRevival(name))return "当前职业不能施放该法术。";if(!external&&!player&&map.BodyPresent(-1)&&map.DistanceFeet>5)return "玩家必须先接近尸体至5尺内。";if(name=="True Resurrection"&&!player&&monsterCorpse.Type==13&&!CanRestoreOriginalMonster)return "生前形态在原位置越界或与玩家占地重叠，禁止施法且不推进时间。";if(name!="Gentle Repose"&&!revivalWilling)return "请确认目标愿意复活。";if(name=="Reincarnate"){string placement=ReincarnationPlacementError(player?0:-1);if(placement!="")return placement;}return RevivalRules.Error(name,player?playerCorpse:monsterCorpse,worldRounds);}
  void DrawAftermath(){
@@ -39,7 +39,7 @@ public sealed partial class TrainingGame {
   long monsterRestDuration=SpeciesPhysicalActive(false)?monsterSpecies.LongRestRounds:4800;
   if(GUILayout.Button("木桩完成长休（"+(monsterRestDuration/600)+"小时）",button)){StartCoroutine(RestMonsterAftermath(true));}
   DrawActorRestDice(-1);
-  GUI.enabled=combat.Aftermath&&!rolling&&combat.PlayerHp>0&&combat.Hp>0&&!combat.PlayerDead&&PlayerTurnAllowed&&RescueDepartureReady;
+  GUI.enabled=combat.Aftermath&&!rolling&&!combat.PlayerDeparted&&!combat.MonsterDeparted&&map.SameScene(0,-1)&&combat.PlayerHp>0&&combat.Hp>0&&!combat.PlayerDead&&PlayerTurnAllowed&&RescueDepartureReady;
   if(GUILayout.Button("继续战斗（新回合）",button)){StartCoroutine(ResumeAftermath());panel="";}
   GUI.enabled=previous;GUILayout.Label(aftermathMessage,small);GUILayout.EndScrollView();GUILayout.EndArea();
  }
@@ -69,9 +69,9 @@ public sealed partial class TrainingGame {
  IEnumerator ResumeAftermath(){
   if(!PlayerTurnAllowed){aftermathMessage="请先结束救援者回合。";yield break;}
   if(!RescueDepartureReady||rescueCarrier.Load.Loaded){aftermathMessage="请先让救援者恢复清醒并放下搬运对象。";yield break;}
-  if(combat.MonsterDeparted||combat.PlayerHp<=0||combat.PlayerDead||combat.Hp<=0)yield break;
+  if(combat.PlayerDeparted||combat.MonsterDeparted||combat.PlayerHp<=0||combat.PlayerDead||combat.Hp<=0)yield break;
   yield return AdvanceAftermathRounds(1);
-  if(combat.MonsterDeparted||combat.PlayerHp<=0||combat.PlayerDead||combat.Hp<=0||!RescueDepartureReady){aftermathMessage="回合结算后仍有伤亡，保留战后现场。";yield break;}
+  if(combat.PlayerDeparted||combat.MonsterDeparted||combat.PlayerHp<=0||combat.PlayerDead||combat.Hp<=0||!RescueDepartureReady){aftermathMessage="回合结算后仍有伤亡，保留战后现场。";yield break;}
   map.RemoveRescue();rescueCarrier.Reset();rescueDropMode=false;combat.Aftermath=false;ExitAftermathTurns();combat.StartMonsterTurn(false);map.StartMonsterMovementTurn(combat.MonsterSpeed);tacticalMovement=false;outcomeRecorded=false;history.Insert(0,"继续战斗：新玩家回合已开始，保留HP、职业消耗和持续法术。");
  }
 }

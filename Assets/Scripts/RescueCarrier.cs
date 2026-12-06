@@ -2,6 +2,7 @@ using System;
 // Aftermath-only manual carrier. Casting qualification remains in the external rescue flow.
 public sealed partial class RescueCarrier
 {
+    public bool NativeToTraining=true;
     public int Strength {get=>EffectiveAbility(0);private set=>abilityScores[0]=value;}
     public int Dexterity {get=>EffectiveAbility(1);private set=>abilityScores[1]=value;}
     public int BaseMaxHp {get;private set;}=10;
@@ -72,6 +73,7 @@ public sealed partial class RescueCarrier
     public bool ScheduleRecovery(long now,int hours){if(!Stable||RecoveryAt>=0||hours<1||hours>4||now<0||now>long.MaxValue-hours*600)return false;RecoveryAt=now+hours*600;return true;}
     public void ObserveLife(long now){if(Stable&&RecoveryAt>=0&&now>=RecoveryAt)Heal(1);Corpse.Observe(Dead,9,now);Corpse.Age(now);}
     public bool Revive(int hp,bool ordeal){if(!Dead||hp<1)return false;Dead=Stable=false;DeathFailures=DeathSuccesses=0;Hp=Math.Min(MaxHp,hp);RecoveryAt=-1;Corpse.Clear();if(ordeal)RevivalPenalty=-4;return true;}
+    public void Kill(){if(Dead)return;Hp=TemporaryHp=0;Dead=true;Stable=false;Prone=true;DeathFailures=DeathSuccesses=0;RecoveryAt=-1;BonusActionAvailable=ReactionAvailable=false;EndTurn();}
     public bool ApplyFatalSuffocation(){
         if(!Breathing.Fatal||Dead)return false;
         Hp=TemporaryHp=0;Dead=true;Stable=false;Prone=true;DeathFailures=DeathSuccesses=0;RecoveryAt=-1;BonusActionAvailable=ReactionAvailable=false;EndTurn();return true;

@@ -12,6 +12,7 @@ public sealed partial class TrainingGame
     }
     string MissingBodyError(string spell,int actor,bool external)
     {
+        if(map.SceneOf(actor)<0||!external&&!map.SameScene(0,actor))return "目标身体不在当前可接触的位面，不能在训练场复活或复制该身体。";
         if(map.BodyPresent(actor))return "";
         if(spell!="True Resurrection")return "原遗体已转化为独立亡灵；此法术需要原遗体，不能重复使用同一身体。";
         Vector2Int cell;if(!ReplacementPoint(actor,out cell))return "请为完全复生术选择地图内的新身体落点。";

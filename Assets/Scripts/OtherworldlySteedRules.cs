@@ -21,7 +21,7 @@ public sealed class OtherworldlySteedRules
         if(index<0||index>=scores.Length)throw new ArgumentOutOfRangeException(nameof(index));
         return scores[index];
     }
-    public SummonedUnit CreateUnit(int id)=>new SummonedUnit(id,"异界坐骑",MaxHp,Armor,Speed,3,1){CreatureType=Kind==SteedKind.Celestial?2:Kind==SteedKind.Fey?6:7};
+    public SummonedUnit CreateUnit(int id)=>new SummonedUnit(id,"异界坐骑",MaxHp,Armor,Speed,3,1){NativeToTraining=false,CreatureType=Kind==SteedKind.Celestial?2:Kind==SteedKind.Fey?6:7};
     public bool TryUseSpecial(Func<bool> operation)
     {
         if(!SpecialAvailable||operation==null||!operation())return false;

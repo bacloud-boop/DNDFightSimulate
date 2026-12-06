@@ -11,7 +11,7 @@ public sealed partial class TrainingGame
     readonly List<PlanarHome> planarHomes=new List<PlanarHome>();
     int nextDemiplane=1;bool endingBanishment;
     bool BanishLiving(int actor)=>actor==0?!combat.PlayerDead:actor==-1?combat.Hp>0:actor==BattleMap.RescueId?!rescueCarrier.Dead:FindSummon(actor)!=null;
-    bool BanishIncapacitated(int actor)=>banishment.Entries.Any(e=>e.Actor==actor&&e.State==BanishmentEffect.Location.Demiplane);
+    bool BanishIncapacitated(int actor)=>map.SceneOf(actor)>0&&banishment.Entries.Any(e=>e.Actor==actor&&e.State==BanishmentEffect.Location.Demiplane);
     int BanishType(int actor)=>actor==0?9:actor==-1?monsterProfile.TypeIndex:actor==BattleMap.RescueId?9:FindSummon(actor)?.CreatureType??9;
     string BanishTargetError(int actor)
     {
@@ -63,7 +63,7 @@ public sealed partial class TrainingGame
     }
     void SyncBanishmentFlags()
     {
-        combat.PlayerBanished=BanishIncapacitated(0);combat.MonsterBanished=BanishIncapacitated(-1);combat.MonsterDeparted=banishment.PermanentlyDeparted(-1);
+        combat.PlayerDeparted=map.SceneOf(0)<0;combat.PlayerBanished=BanishIncapacitated(0)||combat.PlayerDeparted;combat.MonsterBanished=BanishIncapacitated(-1);combat.MonsterDeparted=banishment.PermanentlyDeparted(-1)||map.SceneOf(-1)<0;
         foreach(var unit in map.Summons)unit.Banished=BanishIncapacitated(unit.Id)||map.SceneOf(unit.Id)<0;
     }
     void EndBanishment()
@@ -75,6 +75,7 @@ public sealed partial class TrainingGame
             if(map.HasContainedCreature&&playerLeaves!=monsterLeaves)map.SeparatePlanarContainment();
             foreach(var home in planarHomes){
                 if(banishment.PermanentlyDeparted(home.Actor)){map.SetActorScene(home.Actor,-1);acidArrows.RemoveTarget(home.Actor);history.Insert(0,TransitActorName(home.Actor)+"被永久放逐离场，未死亡，也不生成遗体。");continue;}
+                if(map.PlaneEntryAllowed!=null&&!map.PlaneEntryAllowed(home.Actor,home.Scene)){banishment.Displace(home.Actor);history.Insert(0,TransitActorName(home.Actor)+"因位面返回禁令留在当前位面，放逐术已结束。");continue;}
                 bool shared;if(map.RestoreSceneBody(home.Actor,home.Scene,home.Cell,out shared)){
                     map.RestoreSceneWater(home.Actor,home.Submerged);banishment.FinishReturn(home.Actor);if(shared)ObserveForcedSharedStop(home.Actor);
                     history.Insert(0,TransitActorName(home.Actor)+"从临时半位面返回原位置或最近空位。");
@@ -91,10 +92,10 @@ public sealed partial class TrainingGame
     }
     void DrawPlanarStatus()
     {
-        if(planarHomes.Count==0&&!combat.MonsterDeparted)return;
+        if(planarHomes.Count==0&&!combat.MonsterDeparted&&!combat.PlayerDeparted)return;
         string text=map.Scene==0?"训练场":map.Scene>0?"临时半位面 · 所有生物均可呼吸":"已离场";
         if(banishment.Concentrating)text+=(banishment.AllowPermanent?" · 放逐术剩余 ":" · 放逐斩剩余 ")+Math.Max(0,banishment.Expires-worldRounds)+"回合";
-        if(combat.MonsterDeparted)text+=" · 木桩永久放逐，玩家胜利";
+        if(combat.MonsterDeparted)text+=" · 木桩已离场";if(combat.PlayerDeparted)text+=" · 玩家已离场";
         GUI.Label(new Rect(590,80,430,30),text,centered);
     }
 }

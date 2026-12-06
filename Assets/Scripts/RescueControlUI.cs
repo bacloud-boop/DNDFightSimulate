@@ -16,7 +16,7 @@ public sealed partial class TrainingGame
     }
     void DrawRescueMarker(Rect board)
     {
-        if(!map.BodyPresent(BattleMap.RescueId)||!map.RescuePosition.HasValue)return;DrawRescueStoneSense(board);
+        if(!map.OnScene(BattleMap.RescueId)||!map.RescuePosition.HasValue)return;DrawRescueStoneSense(board);
         var rect=BodyRect(board,map.RescuePosition.Value,map.RescueSpaces);Fill(rect,new Color(.12f,.5f,.31f,.9f));
         GUI.Label(rect,"援",new GUIStyle(centered){fontSize=Mathf.Max(12,(int)(rect.width*.6f)),normal={textColor=Color.white}});
     }
@@ -26,6 +26,7 @@ public sealed partial class TrainingGame
         GUILayout.BeginArea(new Rect(375,185,390,630));rescueScroll=GUILayout.BeginScrollView(rescueScroll);
         GUILayout.Label("救援搬运者",heading);if(Laughing(BattleMap.RescueId))GUILayout.Label("狂笑：倒地／失能，不能自行起身，仍可爬行。",small);if(ResistanceStatus(BattleMap.RescueId)!="")GUILayout.Label(ResistanceStatus(BattleMap.RescueId),small);if(Nauseated(BattleMap.RescueId))GUILayout.Label("臭云中毒：不能动作或附赠动作，仍可移动和反应。",small);DrawAftermathPhaseControls();GUILayout.Label("从地图边缘入场；点击地图中的合法目标格移动。资源属于救援者。",small);
         bool old=GUI.enabled;GUI.enabled=!rolling&&combat.Aftermath&&PlayerTurnAllowed&&!map.RescuePosition.HasValue;
+        rescueCarrier.NativeToTraining=GUILayout.Toggle(rescueCarrier.NativeToTraining,"原生于训练场位面",label);
         GUILayout.Label("力量（3～20整数）",small);rescueStrength=IntegerField(rescueStrength,false);
         GUILayout.Label("敏捷（3～20整数，豁免无熟练）",small);rescueDexterity=IntegerField(rescueDexterity,false);
         for(int i=0;i<4;i++){GUILayout.Label(PlayerAttributes.Names[i+2]+"（3～20整数）",small);rescueOtherAbilities[i]=IntegerField(rescueOtherAbilities[i],false);}

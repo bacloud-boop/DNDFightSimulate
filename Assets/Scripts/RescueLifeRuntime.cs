@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
-    bool RescueDepartureReady=>!map.RescuePosition.HasValue||rescueCarrier.CanDepart;
+    bool RescueDepartureReady=>!map.RescuePosition.HasValue||map.SceneOf(BattleMap.RescueId)<0||rescueCarrier.CanDepart;
     void ReconcileFallenRescue()
     {
         if(!map.RescuePosition.HasValue||rescueCarrier.Conscious||!rescueCarrier.Load.Loaded)return;
