@@ -22,9 +22,8 @@ public sealed partial class TrainingGame
         if(!playerResurrectionCaster.CanCast||!SpellVoiceAllowed(true,spell))return false;
         if(PlayerArmorUntrained)return false;
         if(PlayerInBeastForm||PlayerFreeHand)return true;
-        if(spellMetadata==null)spellMetadata=JsonUtility.FromJson<SpellMetadataSet>(Resources.Load<TextAsset>("Rules2024/Spells").text);
-        foreach(var entry in spellMetadata.spells)if(entry.name==spell)return Array.IndexOf(entry.components,"姿势")<0;
-        return true;
+        var entry = SpellInfo(spell);
+        return entry == null || Array.IndexOf(entry.components, "姿势") < 0;
     }
     string WeaponHandError(Weapon weapon)=>ObjectWeaponDestroyed(0,weapon.InventoryKey)?"武器已毁坏，不能攻击。":!carriedWeapons.Carried(weapon.Name)?"武器未携带或已掉落。":!FlameBladeEffect.CanAttack(weapon.RequiresTwoHands,PlayerHasShield,FlameBladeHeld)?"盾牌或焰刃占手，无法使用所选武器攻击。":!ammunition.CanFire(weapon.Name,PlayerReloadHandFree)?"武器未装填；需要空手才能随攻击装填。":"";
     sealed class ArmorSaveRoll {public int Value;public int[] Dice;}

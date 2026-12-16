@@ -6,6 +6,9 @@ using UnityEngine;
 public sealed partial class TrainingGame
 {
     SpellMetadataSet spellMetadata;
+    SpellMetadataSet SpellBook => spellMetadata ?? (spellMetadata =
+        JsonUtility.FromJson<SpellMetadataSet>(Resources.Load<TextAsset>("Rules2024/Spells").text));
+    SpellMetadata SpellInfo(string name) => SpellBook.Find(name);
     string spellSearch="",selectedSpellName="";
     Vector2 spellLibraryScroll,directSpellScroll;
     bool onlyClassSpells=true;
@@ -13,7 +16,17 @@ public sealed partial class TrainingGame
     int energyChoice=2;bool energyTargetWilling;
     static readonly int[] EnergyTypes={3,4,5,7,12};
     readonly HashSet<string> learnedUtilitySpells=new HashSet<string>();
-    static bool IsLearningOnly(string name) => name=="Fly"||name=="Levitate"||name=="Feather Fall"||name=="Gaseous Form"||name=="Wind Walk"||name=="Comprehend Languages"||name=="Arcane Lock"||name=="Animal Messenger"||name=="Alarm"||name=="Goodberry"||name=="Find Familiar"||name=="Teleport"||name=="Plane Shift"||name=="Gate"||name=="Spider Climb"||name=="Control Water";
+    static readonly HashSet<string> LearningOnly = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "Fly", "Levitate", "Feather Fall", "Gaseous Form", "Wind Walk", "Comprehend Languages",
+        "Arcane Lock", "Animal Messenger", "Alarm", "Goodberry", "Find Familiar", "Teleport",
+        "Plane Shift", "Gate", "Spider Climb", "Control Water"
+    };
+    static readonly HashSet<string> ReactionSpells = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "Shield", "Counterspell", "Hellish Rebuke"
+    };
+
     static string LearningScopeSummary(string name){string effect;switch(name){
         case "Fly":effect="接触自愿目标，获得60尺飞行速度与悬浮，专注至多10分钟；每升环可多选1名目标，法术结束时仍在空中者可能坠落。";break;
         case "Levitate":effect="60尺内可见生物或至多500磅的非固定物件可垂直升起至多20尺；不自愿生物体质豁免。维持专注并控制高度，结束时缓缓落地。";break;
@@ -22,7 +35,10 @@ public sealed partial class TrainingGame
         case "Wind Walk":effect="施法1分钟，使自己及30尺内至多10名自愿生物变为云雾，获得300尺飞行速度与悬浮；变回原形需要1分钟，效果持续8小时。";break;
         default:return "仅开放学习，不能施放或带入预先生成的效果。";
     }return effect+"\n飞行、高度与坠落按既定范围暂缓，本阶段仅开放学习，不生成战斗或战前效果。";}
-    static bool AftermathLightSpell(string name)=>name==ShellName||name=="Glibness"||name==AnimalShapesName||name==AlterSelfName||name==ForesightName||name==DuelName||name==FriendsName||name==SanctuaryName||name==EvilGoodName||name==HypnoticName||name=="Animate Objects"||name=="Enthrall"||IsCharmSpell(name)||name=="Cordon of Arrows"||name=="Summon Beast"||name=="Prayer of Healing"||name=="Fire Shield"||name=="Flame Blade"||name=="Regenerate"||name=="Dragon’s Breath"||name=="Light"||name=="Dancing Lights"||name=="Feign Death"||name=="Water Walk"||name=="Freedom of Movement"||name=="Aura of Vitality"||name=="Beacon of Hope"||name=="Pass without Trace"||name=="Continual Flame"||name=="Produce Flame"||name=="Animate Dead";
+    bool AftermathLightSpell(string name) =>
+        SpellRoutes.Find(name)?.Aftermath == true || name == AnimalShapesName || name == AlterSelfName ||
+        name == ForesightName || name == FriendsName || name == "Enthrall" || IsCharmSpell(name) ||
+        name == "Light" || name == "Dancing Lights";
     int directCastingClass=1,directSlotLevel=1;
     bool directTargetPlayer,directBothTargets;
     static readonly string[] EnglishClassNames={"Fighter","Wizard","Ranger","Sorcerer","Warlock","Bard","Cleric","Rogue","Monk","Paladin","Barbarian","Druid"};
@@ -38,13 +54,12 @@ public sealed partial class TrainingGame
     }
     void DrawSpellPanel()
     {
-        if(spellMetadata==null)spellMetadata=JsonUtility.FromJson<SpellMetadataSet>(Resources.Load<TextAsset>("Rules2024/Spells").text);
         if(selectedSpellName=="Acid Splash"){DrawAcidSpellPanel();return;}
         if(selectedSpellName!=""){DrawDirectSpellPanel();return;}
         Surface(new Rect(350,110,480,745),paperTexture);
         if(Btn(new Rect(720,125,90,46),"关闭")){panel="";return;}
         GUILayout.BeginArea(new Rect(375,185,430,635));
-        GUILayout.Label("2024法术集 · "+spellMetadata.count+"项",heading);DrawForesightChannel();DrawAnimateChannelControls();DrawRegenerateChannel();DrawPrayerChannel();DrawEnsnaringControls();
+        GUILayout.Label("2024法术集 · "+SpellBook.count+"项",heading);DrawForesightChannel();DrawAnimateChannelControls();DrawRegenerateChannel();DrawPrayerChannel();DrawEnsnaringControls();
         if(witchBolt.Active(worldRounds)&&concentrationSpell=="巫术箭"&&GUILayout.Button("巫术箭放电（附赠动作）",button))selectedSpellName="Witch Bolt";
         if(VampiricTouchActive&&GUILayout.Button("使用现存吸血之触（魔法动作）",button))selectedSpellName="Vampiric Touch";
         if(IsConcentrating&&GUILayout.Button("结束专注："+concentrationSpell,button))EndConcentration("玩家主动结束");
@@ -59,31 +74,28 @@ public sealed partial class TrainingGame
         spellSearch=GUILayout.TextField(spellSearch,fieldStyle);
         onlyClassSpells=GUILayout.Toggle(onlyClassSpells,"仅显示当前职业与种族的法术",label);
         spellLibraryScroll=GUILayout.BeginScrollView(spellLibraryScroll);
-        foreach(var spell in spellMetadata.spells){
+        foreach(var spell in SpellBook.spells){
             bool eligible=System.Linq.Enumerable.Any(EligibleCasters(spell));
             if(onlyClassSpells&&!eligible)continue;
             var direct=DirectSpell.Find(spell.name);
             string chinese=!string.IsNullOrEmpty(spell.chineseName)?spell.chineseName:direct!=null?direct.Chinese:spell.name=="Acid Splash"?"酸液飞溅":spell.name=="Alarm"?"警报术":spell.name=="Goodberry"?"神莓术":spell.name=="Find Familiar"?"召唤魔宠":spell.name=="Teleport"?"传送术":spell.name=="Plane Shift"?"异界传送":spell.name=="Gate"?"异界之门":"";
             if(spellSearch!=""&&(spell.name+chinese).IndexOf(spellSearch,StringComparison.OrdinalIgnoreCase)<0)continue;
             bool available=direct!=null||spell.name=="Acid Splash";
-            bool reactionSpell=spell.name=="Shield"||spell.name=="Counterspell"||spell.name=="Hellish Rebuke";
-            string status=reactionSpell?"反应触发时选择施放":available?(spell.name=="Reincarnate"?"复生与新躯体已接入 · 部分种族特性待接入":spell.name=="Polymorph"?"战斗结算已接入 · "+BeastAttack.Supported.Length+"种地面形态":"战斗结算已接入"):IsLearningOnly(spell.name)?((spell.name=="Alarm"?alarmLearned:learnedUtilitySpells.Contains(spell.name))?"已学习 · 战斗禁用":"可学习 · 战斗禁用"):"待接入";
+            bool reactionSpell = ReactionSpells.Contains(spell.name);
+            bool learningOnly = LearningOnly.Contains(spell.name);
+            string status=reactionSpell?"反应触发时选择施放":available?(spell.name=="Reincarnate"?"复生与新躯体已接入 · 部分种族特性待接入":spell.name=="Polymorph"?"战斗结算已接入 · "+BeastAttack.Supported.Length+"种地面形态":"战斗结算已接入"):learningOnly?((spell.name=="Alarm"?alarmLearned:learnedUtilitySpells.Contains(spell.name))?"已学习 · 战斗禁用":"可学习 · 战斗禁用"):"待接入";
             string text=(chinese==""?spell.name:chinese+" · "+spell.name)+"\n"+(spell.level==0?"戏法":spell.level+"环")+" · "+SchoolChinese(spell.school)+" · "+status;
-            string tooltip=spell.name=="Hellish Rebuke"?"炼狱叱喝｜Hellish Rebuke\n一环塑能 · 反应 · 声音、姿势\n受到60尺内可见生物的伤害后可消耗反应。伤害来源敏捷豁免，失败2d10火焰，成功减半；每升环+1d10。守护之链转移不触发。":spell.name=="Counterspell"?CounterspellRules.Summary:reactionSpell?"护盾术｜Shield\n一环防护 · 反应 · 声音、姿势\n被攻击命中或成为魔法飞弹目标时选择施放。AC+5，免疫魔法飞弹，至下一玩家回合开始。选择前隐藏命中骰值与总值。":direct!=null?direct.Summary:spell.name=="Acid Splash"?AcidSplash.Summary:spell.name=="Alarm"?AlarmSpell.Summary:spell.name+"\n施法时间："+spell.castingTime+"\n距离："+spell.range+"\n成分："+string.Join("、",spell.components)+"\n持续："+spell.duration+"\n"+(IsLearningOnly(spell.name)?LearningScopeSummary(spell.name):"效果待接入。");
-            bool previous=GUI.enabled;GUI.enabled=eligible&&(available||(IsLearningOnly(spell.name)&&!combat.BattleStarted));
+            string tooltip=spell.name=="Hellish Rebuke"?"炼狱叱喝｜Hellish Rebuke\n一环塑能 · 反应 · 声音、姿势\n受到60尺内可见生物的伤害后可消耗反应。伤害来源敏捷豁免，失败2d10火焰，成功减半；每升环+1d10。守护之链转移不触发。":spell.name=="Counterspell"?CounterspellRules.Summary:reactionSpell?"护盾术｜Shield\n一环防护 · 反应 · 声音、姿势\n被攻击命中或成为魔法飞弹目标时选择施放。AC+5，免疫魔法飞弹，至下一玩家回合开始。选择前隐藏命中骰值与总值。":direct!=null?direct.Summary:spell.name=="Acid Splash"?AcidSplash.Summary:spell.name=="Alarm"?AlarmSpell.Summary:spell.name+"\n施法时间："+spell.castingTime+"\n距离："+spell.range+"\n成分："+string.Join("、",spell.components)+"\n持续："+spell.duration+"\n"+(learningOnly?LearningScopeSummary(spell.name):"效果待接入。");
+            bool previous=GUI.enabled;GUI.enabled=eligible&&(available||(learningOnly&&!combat.BattleStarted));
             if(GUILayout.Button(new GUIContent(text,tooltip),new GUIStyle(button){fixedHeight=76,fontSize=17})){
-                if(IsLearningOnly(spell.name)){learnedUtilitySpells.Add(spell.name);if(spell.name=="Alarm")alarmLearned=true;}
+                if(learningOnly){learnedUtilitySpells.Add(spell.name);if(spell.name=="Alarm")alarmLearned=true;}
                 else {selectedSpellName=spell.name;directSlotLevel=Math.Max(1,spell.level);directTargetPlayer=direct!=null&&(direct.Name=="Protection from Poison"||direct.Name=="Jump"||direct.Name=="Lesser Restoration"||direct.Name=="Arcane Vigor"||direct.Name=="Detect Evil and Good"||direct.Name=="Mage Armor"||direct.Name=="Shillelagh"||direct.Healing||direct.Stable||IsSenseSpell(direct.Name)||direct.Name=="Mirror Image"||direct.Name=="Death Ward"||direct.Name=="Darkvision"||direct.Name=="Guidance"||direct.Name=="Enhance Ability"||direct.Name=="False Life"||IsTimedBuff(direct.Name)||direct.Name=="Protection from Energy"||direct.Name=="Blade Ward"||direct.Name=="Shield of Faith"||direct.Name=="Aid"||direct.Name=="Armor of Agathys"||direct.Name=="Bless");directBothTargets=false;trueSeeingWilling=false;energyTargetWilling=false;visionWilling=false;}
             }
             GUI.enabled=previous;GUILayout.Space(6);
         }
         GUILayout.EndScrollView();GUILayout.EndArea();
     }
-    SpellMetadata SelectedSpellMetadata()
-    {
-        foreach(var spell in spellMetadata.spells)if(spell.name==selectedSpellName)return spell;
-        return null;
-    }
+    SpellMetadata SelectedSpellMetadata() => SpellInfo(selectedSpellName);
     void DrawDirectSpellPanel()
     {
         if(RevivalRules.Supported(selectedSpellName)){selectedSpellName="";panel="aftermath";DrawAftermath();return;}
@@ -108,43 +120,18 @@ public sealed partial class TrainingGame
         GUILayout.Label("施法调整值 "+modifier+" · 法术命中 +"+(classes.ProficiencyBonus+modifier+PlayerAquaticD20Penalty)+" · 豁免DC "+(8+classes.ProficiencyBonus+modifier),small);
         DrawSpeciesSpellResource(definition);
         if(definition.Level>0){bool slotEnabled=GUI.enabled;GUI.enabled=slotEnabled&&!(directCastingClass==SpeciesSpellRules.Caster&&useSpeciesFreeCast);GUILayout.Label("施法环阶（法术位资源暂不扣除）",small);directSlotLevel=GUILayout.SelectionGrid(directSlotLevel-definition.Level,System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(definition.Level,10-definition.Level),x=>x.ToString())),Math.Min(9,10-definition.Level),new GUIStyle(button){fontSize=16,fixedHeight=34})+definition.Level;GUI.enabled=slotEnabled;}
-        if(definition.Name=="Fire Storm")DrawFireStormChoices();
-        else if(definition.Name=="Animate Dead")DrawAnimateDeadChoices();
-        else if(definition.Name=="Flame Strike")DrawFlameStrikeChoices();
+        var route = SpellRoutes.Find(definition.Name);
+        if (route != null) route.Draw();
         else if(definition.Name=="Conjure Volley")DrawVolleyChoices();
         else if(definition.Name==LightningArrowName)GUILayout.Label("仅在自身回合远程武器命中或失手后立即选择，不能从法术书直接施放。替换原武器伤害、属性与魔法加值，以及印记等附带效果；原目标不承受溅射，玩家与盟友仍可能被溅射。",small);
         else if(definition.Name=="Ensnaring Strike")DrawEnsnaringInfo();
-        else if(definition.Name=="Cordon of Arrows")DrawCordonChoices();
-        else if(definition.Name=="Summon Beast")DrawSummonBeastChoices();
-        else if(definition.Name=="Prayer of Healing")DrawPrayerChoices();
-        else if(definition.Name==LaughterEffect.Name)DrawLaughterChoices();
-        else if(definition.Name=="Moonbeam")DrawMoonbeamChoices();
-        else if(definition.Name=="Resistance")DrawResistanceChoices();
         else if(definition.Name==AlterSelfName)DrawAlterChoices();
         else if(definition.Name==ForesightName)DrawForesightChoices();
-        else if(definition.Name==DuelName)DrawDuelChoices();
         else if(definition.Name==FriendsName)DrawFriendsChoices();
-        else if(definition.Name==SanctuaryName)DrawSanctuaryChoices();
-        else if(definition.Name==EvilGoodName)DrawEvilGoodChoices();
-        else if(definition.Name==HypnoticName)DrawHypnoticChoices();
-        else if(definition.Name==TentaclesName)DrawBlackTentaclesChoices();
-        else if(definition.Name=="Animate Objects")DrawAnimateObjectsChoices();
         else if(definition.Name=="Enthrall")DrawEnthrallChoices();
         else if(IsCharmSpell(definition.Name))DrawCharmChoices(definition.Name);
         else if(definition.Name=="Calm Emotions")DrawCalmChoices();
-        else if(definition.Name=="Hunger of Hadar")DrawHadarChoices();
-        else if(definition.Name=="Stinking Cloud")DrawStinkingCloudChoices();
-        else if(definition.Name=="Spirit Guardians")DrawGuardianChoices();
-        else if(definition.Name=="Sleet Storm")DrawSleetStormChoices();
-        else if(definition.Name=="Call Lightning")DrawCallLightningChoices();
         else if(definition.Name=="Hail of Thorns")GUILayout.Label("仅在自己的回合远程武器命中后立即触发，选择施法环阶及武器／法术伤害先后；范围包含玩家与盟友。不可从法术书直接施放。",small);
-        else if(definition.Name=="Conjure Animals")DrawConjureAnimalsChoices();
-        else if(definition.Name=="Elemental Weapon")DrawElementalWeaponChoices();
-        else if(definition.Name=="Crusader's Mantle")GUILayout.Label("30尺光环随玩家移动，自己与范围内受控盟友的武器或徒手命中额外1d4光耀；暴击2d4。兽形自然攻击可受益，法术攻击不受益。专注至多1分钟；升环不增强。吞咽隔离内外，其他位面不受益。",small);
-        else if(definition.Name=="Fire Shield")DrawFireShieldChoices();
-        else if(definition.Name=="Flame Blade")DrawFlameBladeChoices();
-        else if(definition.Name=="Chromatic Orb")DrawChromaticOrbChoices();
-        else if(definition.Name=="Spiritual Weapon")DrawSpiritualWeaponChoices();
         else if(definition.Name=="Banishing Smite")GUILayout.Label("自身回合近战命中后选择，附赠动作追加5d10力场（暴击10d10）。实际HP至少减少1点且剩余≤50时魅力豁免，失败暂时放逐；专注1分钟，结束始终返回，不按生物类型永久离场。",small);
         else if(definition.Name=="Staggering Smite")GUILayout.Label("自身回合近战命中后选择惊惧斩，消耗附赠动作。4d6心灵，每升环＋1d6，暴击翻倍；感知豁免失败震慑至施法者下回合结束，无需专注。",small);
         else if(definition.Name=="Blinding Smite")GUILayout.Label("自身回合近战命中后选择致盲斩；三环3d8光耀，每升环＋1d8。目标直接目盲，回合末体质豁免成功结束；无需专注。不能直接从法术书施放。",small);
@@ -153,32 +140,7 @@ public sealed partial class TrainingGame
         else if(definition.Name=="Thunderous Smite")GUILayout.Label("在自身回合近战命中后选择雷鸣斩；额外2d6雷鸣，每升环＋1d6。力量豁免失败推离10尺并倒地，成功不减伤。不能直接从法术书施放。",small);
         else if(definition.Name=="Divine Smite")GUILayout.Label("在自身回合近战命中后，从斩击弹窗选择神圣斩；一环2d8光耀，每升环＋1d8，邪魔／亡灵另＋1d8。不能直接从法术书施放。",small);
         else if(definition.Name=="Searing Smite")DrawSearingSmiteInfo();
-        else if(definition.Name=="Witch Bolt")DrawWitchBoltChoices();
-        else if(definition.Name=="Regenerate")DrawRegenerateChoices();
-        else if(definition.Name=="Banishment")DrawBanishmentChoices();
-        else if(definition.Name=="Vampiric Touch")DrawVampiricTouchChoices();
-        else if(definition.Name=="Vitriolic Sphere")DrawVitriolicSphereChoices();
-        else if(definition.Name=="Ice Storm")DrawIceStormChoices();
-        else if(definition.Name=="Produce Flame")DrawProduceFlameChoices();
-        else if(definition.Name=="Continual Flame")DrawContinualFlameChoices();
-        else if(definition.Name=="Pass without Trace")DrawPassTraceChoices();
-        else if(definition.Name=="Beacon of Hope")DrawBeaconHopeChoices();
-        else if(definition.Name=="Aura of Vitality")DrawAuraVitalityChoices();
-        else if(definition.Name=="Freedom of Movement")DrawFreedomMovementChoices();
         else if(definition.Name==AnimalShapesName)DrawAnimalShapesChoices();
-        else if(definition.Name=="Water Walk")DrawWaterWalkChoices();
-        else if(definition.Name=="Warding Bond")DrawWardingBondChoices();
-        else if(definition.Name=="Flaming Sphere")DrawFlamingSphereChoices();
-        else if(definition.Name=="Heat Metal")DrawHeatMetalChoices();
-        else if(definition.Name=="Heroism")DrawHeroismChoices();
-        else if(definition.Name=="Melf’s Acid Arrow")DrawAcidArrowChoices();
-        else if(definition.Name=="Dragon’s Breath")DrawDragonBreathChoices();
-        else if(definition.Name=="Dissonant Whispers")DrawDissonantWhispersChoices();
-        else if(definition.Name=="Command")DrawCommandChoices();
-        else if(definition.Name=="Starry Wisp")DrawStarryChoices();
-        else if(definition.Name=="Feign Death")DrawFeignDeathChoices();
-        else if(definition.Name=="Faerie Fire")DrawFaerieFireChoices();
-        else if(definition.Name=="Silence")DrawSilenceChoices();
         else if(IsPointBurst(definition))DrawPointBurstChoices(definition);
         else if(definition.Name=="Power Word Fortify")DrawFortifyAllocation();
         else if(IsSimpleEmanation(definition.Name))DrawEmanationTargets(definition);
@@ -189,21 +151,6 @@ public sealed partial class TrainingGame
         else if(definition.Name=="Eldritch Blast")DrawMissileTargets(definition.DiceCount(classes.TotalLevel,1),"魔能束","每束分别选择目标，独立攻击并造成1d10力场伤害。");
         else if(definition.Name=="Scorching Ray")DrawMissileTargets(definition.DiceCount(classes.TotalLevel,directSlotLevel),"射线","每道射线单独攻击与伤害；先分配所有目标。");
         else if(definition.Name=="Magic Missile")DrawMissileTargets(definition.DiceCount(classes.TotalLevel,directSlotLevel));
-        else if(definition.Name=="Destructive Wave")DrawDestructiveWaveChoices();
-        else if(definition.Name=="Chain Lightning")DrawChainLightningChoices();
-        else if(definition.Name=="Mass Heal")DrawMassHealChoices();
-        else if(definition.Name=="Heal")DrawHealChoices();
-        else if(definition.Name==ShellName){directTargetPlayer=true;directBothTargets=false;GUILayout.Label("10尺外壳，非构装／非亡灵不能穿越边界。已有生物留在原位；远程与触及武器、非接触法术可穿过，接触法术不能伸手穿壳。施法者移动迫使生物穿壳时结束，专注至多1小时。",small);}
-        else if(definition.Name=="Glibness"){directTargetPlayer=true;directBothTargets=false;GUILayout.Label("自身获得1小时花言巧语；魅力检定投骰展示后逐次选择是否采用15。保留对话／语言说明，当前无自动对话系统。",small);}
-        else if(definition.Name=="Divine Word")DrawDivineWordChoices();
-        else if(definition.Name=="Power Word Heal")DrawPowerHealChoices();
-        else if(definition.Name=="Power Word Stun")DrawPowerStunChoices();
-        else if(definition.Name=="Find Steed")DrawFindSteedChoices();
-        else if(definition.Name=="Stoneskin")DrawStoneskinChoices();
-        else if(definition.Name=="Cloud of Daggers")DrawCloudDaggersChoices();
-        else if(definition.Name=="Web")DrawWebChoices();
-        else if(definition.Name=="Water Breathing")DrawWaterBreathingChoices();
-        else if(definition.Name=="Sleep")DrawSleepChoices();
         else if(definition.Name=="Spike Growth")GUILayout.Label("指定地面区域中心，所有生物均受影响。",small);
         else if(definition.Name=="Grease")GUILayout.Label("指定10尺方形地面区域，初始影响其中所有生物。",small);
         else if(definition.Name=="Entangle")GUILayout.Label("指定地面方形区域，初始影响除施法者外的范围内生物。",small);
@@ -261,95 +208,35 @@ public sealed partial class TrainingGame
         if(!ArmorSpellAllowed(spell.Name))return PlayerArmorUntrained?"未受训护甲使玩家不能施法。":"双手被武器／盾牌／焰刃占用，请先空出一只手执行姿势成分。";
         if(spell.Name=="True Strike"&&(weaponGrip.Stowed||WeaponHandError(selectedWeapon)!=""))return "克敌机先需要可使用的已持握武器。";
         if(spell.Bonus?!combat.BonusActionAvailable:!(aftermathLight?combat.AftermathMagicActionAvailable:combat.MagicActionAvailable))return "没有可用的"+(spell.Bonus?"附赠动作":"施法动作")+"。";
+        var route = SpellRoutes.Find(spell.Name);
+        if (route != null)
+        {
+            string touch = ShellSpellError(0, directTargetPlayer ? 0 : -1, spell.Name);
+            if (touch != "") return touch;
+            return route.Error(new SpellInput(directTargetPlayer, directCastingClass, directSlotLevel));
+        }
         if(spell.Name=="Shillelagh")return !directTargetPlayer?"橡棍术只作用于自身持有的武器。":ShillelaghError();
         if(spell.Name=="Mage Armor"&&MageArmorError(directTargetPlayer)!="")return MageArmorError(directTargetPlayer);
         if(spell.Name=="Detect Evil and Good"&&DetectEvilGoodError(directTargetPlayer)!="")return DetectEvilGoodError(directTargetPlayer);
         if(spell.Name=="Arcane Vigor")return ArcaneVigorError(directTargetPlayer,directSlotLevel);
-        if(spell.Name=="Faerie Fire")return FaerieFireError();
         if(spell.Name=="Dancing Lights")return DancingLightsError();
-        if(spell.Name=="Cloud of Daggers")return CloudDaggersError();
-        if(spell.Name=="Web")return WebError();
         if(spell.Name=="Conjure Barrage"||spell.Name=="Conjure Volley")return ConjuredWeaponsError(spell.Name=="Conjure Volley");
         if(spell.Name=="Cone of Cold")return ConeOfColdError();
         if(spell.Name=="Finger of Death")return FingerOfDeathError(directTargetPlayer);
-        if(spell.Name=="Fire Storm")return FireStormError();
-        if(spell.Name=="Animate Dead")return AnimateDeadError();
-        if(spell.Name=="Flame Strike")return FlameStrikeError();
-        if(spell.Name=="Cordon of Arrows")return CordonError(directSlotLevel);
-        if(spell.Name=="Summon Beast")return SummonBeastError(directCastingClass,directSlotLevel);
-        if(spell.Name=="Prayer of Healing")return PrayerError(directSlotLevel);
-        if(spell.Name==LaughterEffect.Name)return LaughterError(directSlotLevel);
-        if(spell.Name=="Moonbeam")return MoonbeamError();
-        if(spell.Name=="Resistance")return ResistanceError();
         if(spell.Name=="Gust of Wind")return GustWindError();
         if(spell.Name==AlterSelfName)return AlterSelfError();
         if(spell.Name==ForesightName)return ForesightError();
-        if(spell.Name==DuelName)return DuelError();
         if(spell.Name==FriendsName)return FriendsError();
-        if(spell.Name==SanctuaryName)return SanctuaryError();
-        if(spell.Name==EvilGoodName)return EvilGoodError();
-        if(spell.Name==HypnoticName)return HypnoticError();
-        if(spell.Name==TentaclesName)return BlackTentaclesError();
-        if(spell.Name=="Animate Objects")return AnimateObjectsError(directCastingClass,directSlotLevel);
         if(spell.Name=="Enthrall")return EnthrallError();
         if(IsCharmSpell(spell.Name))return CharmError(spell.Name,directSlotLevel);
         if(spell.Name=="Calm Emotions")return CalmError();
-        if(spell.Name=="Hunger of Hadar")return HadarError();
-        if(spell.Name=="Stinking Cloud")return StinkingCloudError();
-        if(spell.Name=="Spirit Guardians")return GuardianError();
-        if(spell.Name=="Sleet Storm")return SleetStormError();
-        if(spell.Name=="Call Lightning")return CallLightningError();
-        if(spell.Name=="Conjure Animals")return ConjureAnimalsError();
-        if(spell.Name=="Elemental Weapon")return ElementalWeaponError(elementalObject);
-        if(spell.Name=="Crusader's Mantle")return CrusaderMantleError();
-        if(spell.Name=="Fire Shield")return FireShieldError();
-        if(spell.Name=="Flame Blade")return FlameBladeError();
-        if(spell.Name=="Chromatic Orb")return ChromaticOrbError();
-        if(spell.Name=="Spiritual Weapon")return SpiritualWeaponError();
-        if(spell.Name=="Witch Bolt")return WitchBoltError();
-        if(spell.Name=="Regenerate")return RegenerateError();
-        if(spell.Name=="Banishment")return BanishmentError(directSlotLevel);
-        if(spell.Name=="Vampiric Touch")return VampiricTouchError();
-        if(spell.Name=="Vitriolic Sphere")return VitriolicSphereError();
-        if(spell.Name=="Ice Storm")return IceStormError();
-        if(spell.Name=="Produce Flame")return ProduceFlameError();
-        if(spell.Name=="Continual Flame")return ContinualFlameError(continualObject);
-        if(spell.Name=="Pass without Trace")return PassTraceError();
-        if(spell.Name=="Beacon of Hope")return BeaconHopeError();
-        if(spell.Name=="Aura of Vitality")return AuraVitalityError();
-        if(spell.Name=="Freedom of Movement")return FreedomMovementError(directSlotLevel);
         if(spell.Name==AnimalShapesName)return AnimalDraftCastError();
-        if(spell.Name=="Water Walk")return WaterWalkError();
-        if(spell.Name=="Warding Bond")return WardingBondError();
-        if(spell.Name=="Flaming Sphere")return FlamingSphereError();
-        if(spell.Name=="Heat Metal")return HeatObjectError(heatObject,true);
-        if(spell.Name=="Heroism")return HeroismError(directSlotLevel);
-        if(spell.Name=="Melf’s Acid Arrow")return AcidArrowError();
-        if(spell.Name=="Dragon’s Breath")return DragonBreathError();
-        if(spell.Name=="Dissonant Whispers")return DissonantWhispersError();
-        if(spell.Name=="Command")return CommandError(directSlotLevel);
         if(spell.Name=="Color Spray")return ColorSprayError();
         if(spell.Name=="Fear"){BreathTemplate fear;return worldRounds<0||worldRounds>long.MaxValue-10?"世界时间超出范围。":PlayerBurningTemplate(out fear,30)?"":"请选择有效的30尺锥形源点与方向。";}
         if(spell.Name=="Burning Hands")return BurningHandsError();
         if(spell.Name=="Lightning Bolt")return LightningBoltError();
         if(spell.Name=="Light")return LightSpellError();
-        if(spell.Name=="Starry Wisp")return StarryWispError();
-        if(spell.Name=="Feign Death")return FeignDeathError();
-        if(spell.Name=="Silence")return SilenceError();
-        if(spell.Name=="Destructive Wave")return DestructiveWaveError();
-        if(spell.Name=="Chain Lightning")return ChainLightningError(directSlotLevel);
-        if(spell.Name=="Mass Heal")return MassHealError();
-        if(spell.Name=="Heal")return HealSpellError();
-        if(spell.Name==ShellName)return ShellError(directTargetPlayer);
         string shellTouch=ShellSpellError(0,directTargetPlayer?0:-1,spell.Name);if(shellTouch!="")return shellTouch;
-        if(spell.Name=="Glibness")return GlibnessError(directTargetPlayer);
-        if(spell.Name=="Divine Word")return DivineWordError();
-        if(spell.Name=="Power Word Heal")return PowerHealTargetError(powerHealTarget);
-        if(spell.Name=="Power Word Stun")return powerWordStun.CanAdd(0)?PowerHealTargetError(powerStunTarget):"震慑记录超出范围。";
-        if(spell.Name=="Find Steed")return FindSteedError(directSlotLevel);
-        if(spell.Name=="Stoneskin")return StoneskinError();
-        if(spell.Name=="Sleep")return SleepError();
-        if(spell.Name=="Water Breathing")return WaterBreathingError(directTargetPlayer,directBothTargets);
         if(spell.Name=="Spike Growth")return SpikeGrowthError();
         if(spell.Name=="Grease")return GreaseError();
         if(spell.Name=="Entangle")return EntangleError();
@@ -401,21 +288,22 @@ public sealed partial class TrainingGame
         if(spell.Name==LightningArrowName||spell.Name=="Ensnaring Strike"||spell.Name=="Hail of Thorns"||spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite"||spell.Name=="Staggering Smite"||spell.Name=="Banishing Smite")yield break;
         if(RevivalRules.Supported(spell.Name)){yield return CastRevival(spell.Name,targetPlayer,false);yield break;}
         if(SpeciesSpellCastError(spell.Name,caster,slotLevel)!="")yield break;
-        bool charmEngagedBeforeCast=combat.BattleStarted&&!combat.Aftermath;var charmSelected=new List<int>(charmTargets);var enthrallSelected=new List<int>(enthrallTargets);var enthrallFighting=CaptureEnthrallFighting(enthrallSelected,charmEngagedBeforeCast);
+        var route = SpellRoutes.Find(spell.Name);
+        var prepared = route?.Prepare(new SpellInput(targetPlayer, caster, slotLevel));
+        if (route != null && prepared == null) yield break;
+        bool charmEngagedBeforeCast=combat.BattleStarted&&!combat.Aftermath;
+        var charmSelected=IsCharmSpell(spell.Name)?new List<int>(charmTargets):null;
+        var enthrallSelected=spell.Name=="Enthrall"?new List<int>(enthrallTargets):null;
+        var enthrallFighting=enthrallSelected==null?null:CaptureEnthrallFighting(enthrallSelected,charmEngagedBeforeCast);
         int alterSelected=alterMode,alterGrowthSelected=alterGrowth,alterMass;int.TryParse(alterPounds,out alterMass);string alterLook=alterAppearance;if(spell.Name==AlterSelfName&&AlterSelfError()!="")yield break;
         int foresightSelected=foresightTarget;if(spell.Name==ForesightName&&ForesightError()!="")yield break;
         PreparedAnimalShape animalSelected=null;string animalError;if(spell.Name==AnimalShapesName&&(animalDraftLater||!TryPrepareAnimalDraft(out animalSelected,out animalError)))yield break;
-        int duelSelected=duelTarget;if(spell.Name==DuelName&&DuelError()!="")yield break;
-        int friendsSelected=friendsTarget;bool friendsFighting=charmEngagedBeforeCast&&CharmEngagementTarget(friendsSelected),friendsRepeated=false;if(spell.Name==FriendsName&&FriendsError()!="")yield break;
-        int sanctuarySelected=sanctuaryTarget;if(spell.Name==SanctuaryName&&SanctuaryError()!="")yield break;
-        int evilGoodSelected=evilGoodTarget;if(spell.Name==EvilGoodName&&EvilGoodError()!="")yield break;
-        if(spell.Name==HypnoticName&&HypnoticError()!="")yield break;
-        if(spell.Name==TentaclesName&&BlackTentaclesError()!="")yield break;
-        if(spell.Name=="Animate Objects"&&AnimateObjectsError(caster,slotLevel)!="")yield break;
+        int friendsSelected=friendsTarget;bool friendsFighting=spell.Name==FriendsName&&charmEngagedBeforeCast&&CharmEngagementTarget(friendsSelected),friendsRepeated=false;if(spell.Name==FriendsName&&FriendsError()!="")yield break;
         if(spell.Name=="Enthrall"&&EnthrallError()!="")yield break;
         if(IsCharmSpell(spell.Name)&&CharmError(spell.Name,slotLevel)!="")yield break;
         if(CharmDamageSpellError(spell,targetPlayer,slotLevel)!="")yield break;
-        Vector2Int entangleAnchor;VisionPoint(out entangleAnchor);
+        var entangleAnchor = spell.Name=="Calm Emotions" || spell.Name=="Conjure Volley" || spell.Name=="Conjure Barrage" ||
+            spell.Name=="Spike Growth" || spell.Name=="Grease" || spell.Name=="Entangle" ? SelectedSpellPoint() : default;
         int sizeDelta=sizeEnlarge?1:-1;bool sizeConsent=sizeWilling;var chosenSizeAnchor=sizeAnchor;
         bool blindnessBoth=directBothTargets,blindnessPlayer=blindnessPlayerMode==0,blindnessMonster=blindnessMonsterMode==0;
         int restorationCondition=lesserRestorationCondition;bool jumpBoth=directBothTargets;
@@ -427,9 +315,8 @@ public sealed partial class TrainingGame
         if(spell.Name=="Mage Armor"&&MageArmorError(targetPlayer)!="")yield break;
         if(spell.Name=="Detect Evil and Good"&&DetectEvilGoodError(targetPlayer)!="")yield break;
         if(spell.Name=="Arcane Vigor"&&ArcaneVigorError(targetPlayer,slotLevel)!="")yield break;
-        if(spell.Name=="Faerie Fire"&&FaerieFireError()!="")yield break;
         if(spell.Name=="Dancing Lights"&&DancingLightsError()!="")yield break;
-        bool conjuredVolley=spell.Name=="Conjure Volley";var conjuredSelected=new HashSet<int>(conjuredVolley?volleySelected:barrageSelected);
+        bool conjuredVolley=spell.Name=="Conjure Volley";var conjuredSelected=conjuredVolley||spell.Name=="Conjure Barrage"?new HashSet<int>(conjuredVolley?volleySelected:barrageSelected):null;
         BreathTemplate coldAim=default(BreathTemplate);if(spell.Name=="Cone of Cold"&&!PlayerBurningTemplate(out coldAim,60))yield break;
         BreathTemplate barrageAim=default(BreathTemplate);if(spell.Name=="Conjure Barrage"&&!PlayerBarrageTemplate(out barrageAim))yield break;
         if((spell.Name=="Conjure Barrage"||conjuredVolley)&&ConjuredWeaponsError(conjuredVolley)!="")yield break;
@@ -437,73 +324,15 @@ public sealed partial class TrainingGame
         BreathTemplate fearAim=default(BreathTemplate);if(spell.Name=="Fear"&&!PlayerBurningTemplate(out fearAim,30))yield break;
         BreathTemplate burningAim=default(BreathTemplate);if((spell.Name=="Burning Hands"||spell.Name=="Color Spray")&&!PlayerBurningTemplate(out burningAim))yield break;
         if(spell.Name=="Color Spray"&&ColorSprayError()!="")yield break;
-        if(spell.Name=="Web"&&WebError()!="")yield break;
-        if(spell.Name=="Cloud of Daggers"&&CloudDaggersError()!="")yield break;
         if(spell.Name=="Finger of Death"&&FingerOfDeathError(targetPlayer)!="")yield break;
-        var stormSelection=new List<FireStormRules.Block>(fireStormBlocks);if(spell.Name=="Fire Storm"&&FireStormError()!="")yield break;
-        if(spell.Name=="Animate Dead"&&AnimateDeadError()!="")yield break;
-        if(spell.Name=="Flame Strike"&&FlameStrikeError()!="")yield break;
-        var cordonSelected=new List<Vector2Int>(cordonPlanting);var cordonExcluded=new HashSet<int>(cordonIgnored);bool cordonSelectedBolts=cordonBolts;if(spell.Name=="Cordon of Arrows"&&CordonError(slotLevel)!="")yield break;
-        Vector2Int spiritSelected;SpiritCell(out spiritSelected);bool spiritSelectedWater=spiritWater;string spiritSelectedAppearance=spiritAppearance;if(spell.Name=="Summon Beast"&&SummonBeastError(caster,slotLevel)!="")yield break;
-        var prayerSelected=new List<int>(prayerTargets);if(spell.Name=="Prayer of Healing"&&PrayerError(slotLevel)!="")yield break;
-        var laughterSelected=new List<int>(laughterTargets);if(spell.Name==LaughterEffect.Name&&LaughterError(slotLevel)!="")yield break;
-        if(spell.Name=="Moonbeam"&&MoonbeamError()!="")yield break;
-        int resistanceSelected=resistanceTarget,resistanceSelectedType=ResistanceTypes[resistanceType];if(spell.Name=="Resistance"&&ResistanceError()!="")yield break;
-        BreathTemplate gustAim;PlayerGustTemplate(out gustAim);int gustEdge=gustChoice.Edge,gustOffset=gustChoice.Offset;if(spell.Name=="Gust of Wind"&&GustWindError()!="")yield break;
-        var calmSelectedModes=new Dictionary<int,int>(calmModes);var calmSelectedToward=new Dictionary<int,HashSet<int>>();var calmSelectedWilling=new HashSet<int>(calmWilling);
+        BreathTemplate gustAim=default;if(spell.Name=="Gust of Wind")PlayerGustTemplate(out gustAim);int gustEdge=gustChoice.Edge,gustOffset=gustChoice.Offset;if(spell.Name=="Gust of Wind"&&GustWindError()!="")yield break;
+        bool selectingCalm = spell.Name=="Calm Emotions";
+        var calmSelectedModes = selectingCalm ? new Dictionary<int,int>(calmModes) : null;
+        var calmSelectedToward = selectingCalm ? new Dictionary<int,HashSet<int>>() : null;
+        var calmSelectedWilling = selectingCalm ? new HashSet<int>(calmWilling) : null;
         if(spell.Name=="Calm Emotions"){if(CalmError()!="")yield break;foreach(int actor in CalmTargets(entangleAnchor))calmSelectedToward[actor]=new HashSet<int>(CalmDraftToward(actor));}
-        bool hadarSelectedCold=hadarCold;if(spell.Name=="Hunger of Hadar"&&HadarError()!="")yield break;
-        if(spell.Name=="Stinking Cloud"&&StinkingCloudError()!="")yield break;
-        int guardAppearance=guardianAppearance;var guardExcluded=new HashSet<int>(guardianExclusions);if(spell.Name=="Spirit Guardians"&&GuardianError()!="")yield break;
-        if(spell.Name=="Sleet Storm"&&SleetStormError()!="")yield break;
-        Vector2Int lightningCloud;CloudPoint(out lightningCloud);if(spell.Name=="Call Lightning"&&CallLightningError()!="")yield break;
-        int packChosenAppearance=packAppearance;if(spell.Name=="Conjure Animals"&&ConjureAnimalsError()!="")yield break;
-        int elementalSelected=elementalObject,elementalType=EnergyTypes[elementalEnergy];
-        if(spell.Name=="Elemental Weapon"&&ElementalWeaponError(elementalSelected)!="")yield break;
         if(spell.Name=="Magic Weapon"&&(PlayerInBeastForm||ElementalWeaponError(PlayerWeaponObject(selectedWeapon))!=""))yield break;
-        if(spell.Name=="Crusader's Mantle"&&CrusaderMantleError()!="")yield break;
-        bool fireShieldSelected=fireShieldCold;if(spell.Name=="Fire Shield"&&FireShieldError()!="")yield break;
-        if(spell.Name=="Flame Blade"&&FlameBladeError()!="")yield break;
-        int orbSelected=orbTarget,orbSelectedType=ChromaticOrbRules.Types[orbType];if(spell.Name=="Chromatic Orb"&&ChromaticOrbError()!="")yield break;
-        Vector2Int spiritualPoint;SpiritualInput(out spiritualPoint);int spiritualSelected=spiritualTarget,spiritualSelectedHost=SpiritualCreationHost(spiritualPoint);bool spiritualSelectedAttack=spiritualAttack;if(spell.Name=="Spiritual Weapon"&&SpiritualWeaponError()!="")yield break;
-        int witchSelected=witchTarget;if(spell.Name=="Witch Bolt"&&WitchBoltError()!="")yield break;
-        int regenerateSelected=regenerateTarget;if(spell.Name=="Regenerate"&&RegenerateError()!="")yield break;
-        var banishSelected=new List<int>(banishTargets);if(spell.Name=="Banishment"&&BanishmentError(slotLevel)!="")yield break;
-        int vampiricSelected=vampiricTarget;if(spell.Name=="Vampiric Touch"&&VampiricTouchError()!="")yield break;
-        if(spell.Name=="Vitriolic Sphere"&&VitriolicSphereError()!="")yield break;
-        if(spell.Name=="Ice Storm"&&IceStormError()!="")yield break;
-        if(spell.Name=="Produce Flame"&&ProduceFlameError()!="")yield break;
-        int continualSelected=continualObject;if(spell.Name=="Continual Flame"&&ContinualFlameError(continualSelected)!="")yield break;
-        var traceSelected=new List<int>(passTraceTargets);if(spell.Name=="Pass without Trace"&&PassTraceError()!="")yield break;
-        var beaconSelected=new List<int>(beaconTargets);if(spell.Name=="Beacon of Hope"&&BeaconHopeError()!="")yield break;
-        if(spell.Name=="Aura of Vitality"&&AuraVitalityError()!="")yield break;
-        var freedomSelected=new List<int>(freedomTargets);if(spell.Name=="Freedom of Movement"&&FreedomMovementError(slotLevel)!="")yield break;
-        var walkSelected=new List<int>(waterWalkTargets);if(spell.Name=="Water Walk"&&WaterWalkError()!="")yield break;
-        int bondedSelection=bondTarget;if(spell.Name=="Warding Bond"&&WardingBondError()!="")yield break;
-        if(spell.Name=="Flaming Sphere"&&FlamingSphereError()!="")yield break;
-        int heatedSelection=heatObject;if(spell.Name=="Heat Metal"&&HeatObjectError(heatedSelection,true)!="")yield break;
-        var heroismSelected=new System.Collections.Generic.List<int>(heroismTargets);if(spell.Name=="Heroism"&&HeroismError(slotLevel)!="")yield break;
-        int acidSelected=acidArrowTarget;if(spell.Name=="Melf’s Acid Arrow"&&AcidArrowError()!="")yield break;
-        int dragonSelected=dragonBreathTarget,dragonTypeSelected=DragonBreathTypes[dragonBreathType];if(spell.Name=="Dragon’s Breath"&&DragonBreathError()!="")yield break;
-        int whispersSelected=whispersTarget;if(spell.Name=="Dissonant Whispers"&&DissonantWhispersError()!="")yield break;
-        var commandSelected=new System.Collections.Generic.List<int>(commandTargets);var chosenCommand=(CommandWord)commandChoice;if(spell.Name=="Command"&&CommandError(slotLevel)!="")yield break;
-        int starrySelected=starryTarget;if(spell.Name=="Starry Wisp"&&StarryWispError()!="")yield break;
-        int feignSelected=feignTarget;if(spell.Name=="Feign Death"&&FeignDeathError()!="")yield break;
         int lightTarget=lightObjectId,lightR=0,lightG=0,lightB=0;if(spell.Name=="Light"&&(LightSpellError()!=""||!LightColors(out lightR,out lightG,out lightB)))yield break;
-        if(spell.Name=="Silence"&&SilenceError()!="")yield break;
-        if(spell.Name=="Water Breathing"&&WaterBreathingError(targetPlayer,directBothTargets)!="")yield break;
-        if(spell.Name=="Destructive Wave"&&DestructiveWaveError()!="")yield break;
-        if(spell.Name=="Chain Lightning"&&ChainLightningError(slotLevel)!="")yield break;
-        if(spell.Name=="Mass Heal"&&MassHealError()!="")yield break;
-        if(spell.Name=="Heal"&&HealSpellError()!="")yield break;
-        int powerStunSelected=powerStunTarget;if(spell.Name=="Power Word Stun"&&(!powerWordStun.CanAdd(0)||PowerHealTargetError(powerStunSelected)!=""))yield break;
-        if(spell.Name==ShellName&&ShellError(targetPlayer)!="")yield break;
-        if(spell.Name=="Glibness"&&GlibnessError(targetPlayer)!="")yield break;
-        var divineSelected=new List<int>(divineTargets);if(spell.Name=="Divine Word"&&DivineWordError()!="")yield break;
-        int powerHealSelected=powerHealTarget;if(spell.Name=="Power Word Heal"&&PowerHealTargetError(powerHealSelected)!="")yield break;
-        if(spell.Name=="Find Steed"&&FindSteedError(slotLevel)!="")yield break;
-        if(spell.Name=="Stoneskin"&&StoneskinError()!="")yield break;
-        if(spell.Name=="Sleep"&&SleepError()!="")yield break;
         if(spell.Name=="Spike Growth"&&SpikeGrowthError()!="")yield break;
         if(spell.Name=="Grease"&&GreaseError()!="")yield break;
         if(spell.Name=="Entangle"&&EntangleError()!="")yield break;
@@ -520,11 +349,22 @@ public sealed partial class TrainingGame
         rolling=true;logScroll=Vector2.zero;
         if(spell.Name=="Produce Flame")EndProduceFlame();
         if(spell.Name=="Light")EndLightSpell("再次施放光亮术");
-        if(spell.Name==ShellName||spell.Name==AlterSelfName||spell.Name==ForesightName||spell.Name==DuelName||spell.Name==FriendsName||spell.Name==EvilGoodName||spell.Name=="Calm Emotions"||spell.Name=="Fear"||spell.Name=="Hunger of Hadar"||spell.Name=="Summon Beast"||spell.Name=="Prayer of Healing"||spell.Name==LaughterEffect.Name||spell.Name=="Moonbeam"||spell.Name=="Resistance"||spell.Name=="Gust of Wind"||spell.Name=="Stinking Cloud"||spell.Name=="Spirit Guardians"||spell.Name=="Sleet Storm"||spell.Name=="Call Lightning"||spell.Name=="Conjure Animals"||spell.Name=="Elemental Weapon"||spell.Name=="Crusader's Mantle"||spell.Name=="Flame Blade"||spell.Name=="Spiritual Weapon"||spell.Name=="Witch Bolt"||spell.Name=="Banishment"||spell.Name=="Vampiric Touch"||spell.Name=="Dragon’s Breath"||spell.Name=="Pass without Trace"||spell.Name=="Beacon of Hope"||spell.Name=="Aura of Vitality"||spell.Name=="Flaming Sphere"||spell.Name=="Heat Metal"||spell.Name=="Heroism"||spell.Name=="Cloud of Daggers"||spell.Name=="Web"||spell.Name=="Dancing Lights"||spell.Name=="Faerie Fire"||spell.Name=="Stoneskin"||spell.Name=="Sleep"||spell.Name=="Spike Growth"||spell.Name=="Entangle"||spell.Name=="Enlarge/Reduce"||spell.Name=="Ray of Enfeeblement")EndConcentration("开始新的专注法术");
+        if (route?.StartFocus == true || spell.Name == AlterSelfName || spell.Name == ForesightName ||
+            spell.Name == FriendsName || spell.Name == "Calm Emotions" || spell.Name == "Fear" ||
+            spell.Name == "Gust of Wind" || spell.Name == "Dancing Lights" || spell.Name == "Spike Growth" ||
+            spell.Name == "Entangle" || spell.Name == "Enlarge/Reduce" || spell.Name == "Ray of Enfeeblement")
+            EndConcentration("开始新的专注法术");
         var interruption=new SpellInterruption();yield return TryInterruptSpell(true,spell.Name,interruption);
         if(interruption.Cancelled){if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mind Spike")EndConcentration("开始新的专注法术");
         if(!sanctuaryChecked&&SanctuaryPrimaryDamage(spell)){var sanctuary=new SanctuaryPlan(targetPlayer?0:-1,"整次法术");yield return PrepareSanctuary(0,sanctuary,spell.EffectiveRange(classes.TotalLevel),SanctuarySpellSight(spell.Name),true);if(!sanctuary.Accepted){if(!embedded)rolling=false;yield break;}targetPlayer=sanctuary.Targets[0]==0;NoteDuelSpellTarget(sanctuary.Targets[0]);}
+        if (prepared != null)
+        {
+            var effect = prepared(new SpellInput(targetPlayer, caster, slotLevel));
+            if (effect != null) yield return effect;
+            if (!embedded) rolling = false;
+            yield break;
+        }
         int modifier=AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]),bonus=classes.ProficiencyBonus+modifier;
         string damageType=spell.Name=="Sorcerous Burst"?BurstTypes[burstType]:spell.DamageType;
         string target=targetPlayer?"玩家":"木桩";bool critical=false,saveSucceeded=false;HitRetaliation selfHitRetaliation=null;
@@ -533,95 +373,28 @@ public sealed partial class TrainingGame
         if(spell.Name=="Mage Armor"){ApplyMageArmor(targetPlayer);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Detect Evil and Good"){ApplyDetectEvilGood();if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Jump"){if(jumpBoth){ApplyJumpSpell(true);ApplyJumpSpell(false);}else ApplyJumpSpell(targetPlayer);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Destructive Wave"){yield return ResolveDestructiveWave(caster);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Chain Lightning"){yield return ResolveChainLightning(caster,slotLevel);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Mass Heal"){ApplyMassHeal();if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Heal"){ApplyHealSpell(slotLevel);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Power Word Stun"){if(PowerHealTargetError(powerStunSelected)=="")ApplyPowerWordStun(powerStunSelected,0,8L+bonus);if(!embedded)rolling=false;yield break;}
-        if(spell.Name==ShellName){ApplyAntilifeShell();if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Glibness"){ApplyGlibness(0);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Divine Word"){yield return ResolveDivineWord(0,8L+bonus,divineSelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Power Word Heal"){yield return ResolvePowerWordHeal(powerHealSelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Find Steed"){ApplyFindSteed(caster,slotLevel);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Faerie Fire"){yield return ResolveFaerieFire(entangleAnchor,caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Dancing Lights"){ApplyDancingLights();if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Cloud of Daggers"){yield return CastCloudDaggers(entangleAnchor,slotLevel);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Web"){ApplyWeb(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Conjure Barrage"||conjuredVolley){yield return ResolveConjuredWeapons(true,caster,slotLevel,conjuredVolley,barrageAim,entangleAnchor,conjuredSelected);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Cone of Cold"){yield return ResolveConeOfCold(true,caster,slotLevel,coldAim);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Finger of Death"){yield return ResolveFingerOfDeath(targetPlayer,caster);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Fire Storm"){yield return ResolveFireStorm(true,caster,stormSelection);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Animate Dead"){BeginAnimateDead(caster,slotLevel);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Flame Strike"){yield return ResolveFlameStrike(true,caster,slotLevel,entangleAnchor);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Cordon of Arrows"){CastCordon(cordonSelected,slotLevel,caster,cordonExcluded,cordonSelectedBolts);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Summon Beast"){CastBestialSpirit(caster,slotLevel,spiritSelectedWater,spiritSelected,true,spiritSelectedAppearance);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Prayer of Healing"){BeginPrayer(prayerSelected,slotLevel);if(!embedded)rolling=false;yield break;}
-        if(spell.Name==LaughterEffect.Name){yield return CastLaughter(laughterSelected,caster);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Moonbeam"){yield return CastMoonbeam(entangleAnchor,caster,slotLevel);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Resistance"){CastResistance(resistanceSelected,resistanceSelectedType);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Gust of Wind"){yield return CastGustWind(gustAim,gustEdge,gustOffset,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name==AlterSelfName){CastAlterSelf(alterSelected,alterGrowthSelected,alterMass,alterLook,SpellAbilityIndex(caster));if(!embedded)rolling=false;yield break;}
         if(spell.Name==ForesightName){BeginForesight(foresightSelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name==DuelName){yield return CastDuel(duelSelected,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name==FriendsName){yield return CastFriends(friendsSelected,caster,friendsFighting,friendsRepeated);if(!embedded)rolling=false;yield break;}
-        if(spell.Name==SanctuaryName){CastSanctuary(sanctuarySelected,caster);if(!embedded)rolling=false;yield break;}
-        if(spell.Name==EvilGoodName){CastEvilGoodProtection(evilGoodSelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name==HypnoticName){yield return CastHypnotic(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
-        if(spell.Name==TentaclesName){yield return CastBlackTentacles(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Animate Objects"){CastAnimateObjects(caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Enthrall"){yield return CastEnthrall(enthrallSelected,caster,enthrallFighting);if(!embedded)rolling=false;yield break;}
         if(IsCharmSpell(spell.Name)){yield return CastCharm(spell.Name,caster,charmSelected,charmEngagedBeforeCast);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Calm Emotions"){yield return CastCalmEmotions(entangleAnchor,caster,calmSelectedModes,calmSelectedToward,calmSelectedWilling);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Fear"){yield return CastFear(fearAim,caster);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Hunger of Hadar"){CastHadar(entangleAnchor,caster,slotLevel,hadarSelectedCold);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Stinking Cloud"){CastStinkingCloud(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Spirit Guardians"){CastGuardians(caster,slotLevel,guardExcluded,guardAppearance);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Sleet Storm"){CastSleetStorm(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Call Lightning"){yield return CastCallLightning(lightningCloud,entangleAnchor,caster,slotLevel);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Conjure Animals"){CastConjureAnimals(entangleAnchor,caster,slotLevel,packChosenAppearance);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Elemental Weapon"){CastElementalWeapon(elementalSelected,slotLevel,elementalType);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Crusader's Mantle"){CastCrusaderMantle();if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Fire Shield"){CastFireShield(slotLevel,fireShieldSelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Flame Blade"){CastFlameBlade(caster,slotLevel);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Chromatic Orb"){yield return ResolveChromaticOrb(caster,slotLevel,orbSelected,orbSelectedType);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Spiritual Weapon"){yield return CastSpiritualWeapon(spiritualPoint,caster,slotLevel,spiritualSelected,spiritualSelectedAttack,spiritualSelectedHost);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Witch Bolt"){yield return CastWitchBolt(caster,slotLevel,witchSelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Regenerate"){BeginRegenerate(regenerateSelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Banishment"){yield return ResolveBanishment(caster,slotLevel,banishSelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Vampiric Touch"){yield return CastVampiricTouch(caster,slotLevel,vampiricSelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Vitriolic Sphere"){yield return ResolveVitriolicSphere(true,caster,slotLevel,entangleAnchor);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Ice Storm"){yield return ResolveIceStorm(true,caster,slotLevel,entangleAnchor);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Produce Flame"){CastProduceFlame(caster);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Continual Flame"){CastContinualFlame(continualSelected,slotLevel);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Pass without Trace"){CastPassTrace(traceSelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Beacon of Hope"){CastBeaconHope(beaconSelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Aura of Vitality"){yield return CastAuraVitality();if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Freedom of Movement"){CastFreedomMovement(freedomSelected,slotLevel);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Water Walk"){CastWaterWalk(walkSelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Warding Bond"){CastWardingBond(bondedSelection);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Flaming Sphere"){CastFlamingSphere(entangleAnchor,caster,slotLevel);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Heat Metal"){yield return CastHeatMetal(heatedSelection,caster,slotLevel);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Heroism"){ApplyHeroism(caster,slotLevel,heroismSelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Melf’s Acid Arrow"){yield return ResolveAcidArrow(0,caster,slotLevel,acidSelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Dragon’s Breath"){CastDragonBreath(caster,dragonSelected,slotLevel,dragonTypeSelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Dissonant Whispers"){yield return ResolveDissonantWhispers(0,caster,slotLevel,whispersSelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Command"){yield return ResolveCommandCast(0,caster,chosenCommand,commandSelected);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Color Spray"){yield return ResolveColorSpray(true,caster,burningAim);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Lightning Bolt"){yield return ResolveLightningBolt(true,caster,slotLevel,lightningAim);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Burning Hands"){yield return ResolveBurningHands(true,caster,slotLevel,burningAim);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Starry Wisp"){yield return ResolvePlayerStarryWisp(caster,starrySelected);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Feign Death"){ApplyFeignDeath(feignSelected);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Light"){ApplyLightSpell(lightTarget,lightR,lightG,lightB);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Stoneskin"){ApplyStoneskin();if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Water Breathing"){ApplyWaterBreathing(targetPlayer,directBothTargets);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Sleep"){yield return ResolveSleep(caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Spike Growth"){ResolveSpikeGrowth(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Grease"){yield return ResolveGrease(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Entangle"){yield return ResolveEntangle(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Enlarge/Reduce"){yield return ResolveSizeChange(targetPlayer,caster,sizeDelta,sizeConsent,chosenSizeAnchor);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Ray of Enfeeblement"){yield return ResolveEnfeeblement(targetPlayer,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Protection from Poison"){ApplyPoisonProtection(targetPlayer);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Silence"){ApplySilence();if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Lesser Restoration"){ApplyLesserRestoration(targetPlayer,restorationCondition);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Blindness/Deafness"){yield return ResolveBlindnessDeafness(targetPlayer,caster,slotLevel,blindnessBoth,blindnessPlayer,blindnessMonster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Arcane Vigor"){yield return ResolveArcaneVigor(caster,slotLevel);if(!embedded)rolling=false;yield break;}

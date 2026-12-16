@@ -34,8 +34,7 @@ public sealed partial class TrainingGame
     }
     SpellMetadata[] WizardCantripOptions()
     {
-        if(spellMetadata==null)spellMetadata=JsonUtility.FromJson<SpellMetadataSet>(Resources.Load<TextAsset>("Rules2024/Spells").text);
-        return spellMetadata.spells.Where(s=>s.level==0&&Array.IndexOf(s.classes,"Wizard")>=0&&SpeciesSpellRules.ValidHighElfCantrip(s.name)).OrderBy(s=>s.name).ToArray();
+        return SpellBook.spells.Where(s=>s.level==0&&Array.IndexOf(s.classes,"Wizard")>=0&&SpeciesSpellRules.ValidHighElfCantrip(s.name)).OrderBy(s=>s.name).ToArray();
     }
     void DrawHighElfCantrip(SpeciesProfile p)
     {

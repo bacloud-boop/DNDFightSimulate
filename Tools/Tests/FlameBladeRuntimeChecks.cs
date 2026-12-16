@@ -16,6 +16,7 @@ public sealed partial class TrainingGame {
  bool ObjectWeaponDestroyed(int owner,string key)=>false;
  bool PlayerHasShield=false,PlayerInBeastForm=false,PlayerArmorUntrained=false,voiceAllowed=true;
  SpellMetadataSet spellMetadata=new SpellMetadataSet{spells=new[]{new SpellMetadata{name="Shield",components=new[]{"声音","姿势"}},new SpellMetadata{name="Divine Smite",components=new[]{"声音"}}}};
+ SpellMetadata SpellInfo(string name) => spellMetadata.spells.FirstOrDefault(spell => spell.name == name);
  bool SpellVoiceAllowed(bool player,string name)=>voiceAllowed;
  void EndConcentration(string reason){EndFlameBlade();concentrationSpell="";concentrationExpiresWorld=-1;}
  static TrainingGame BladeGame(int slot=2){UnityEngine.Random.D20=10;UnityEngine.Random.D20Queue.Clear();UnityEngine.Random.D8.Clear();var g=new TrainingGame();g.map.Monster=new Vector2Int(1,0);g.combat.BonusActionAvailable=false;g.CastFlameBlade(3,slot);return g;}

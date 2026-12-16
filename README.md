@@ -38,6 +38,7 @@ Windows 程序通过 **File > Build Settings > Build And Run** 构建。
 | [技能与工具](Docs/SkillsSystem.md) | 背景、熟练、专精及检定 |
 | [光照与视觉](Docs/VisionSystem.md) | 可见性、隐形与感官效果 |
 | [战后与复活](Docs/AftermathAndRevival.md) | 死亡计时、复活及生前形态 |
+| [法术接入](Docs/SpellImport.md) | 批量生成草稿、登记效果、同步清单及检查 |
 | [法术清单](Docs/FreeSpellInventory.json) | 法术元数据与逐项实现状态 |
 | [2024规则说明](Docs/Rules2024.md) | 规则范围与来源 |
 

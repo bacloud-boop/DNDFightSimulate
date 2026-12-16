@@ -1,0 +1,232 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public sealed partial class TrainingGame
+{
+    SpellRouteTable spellRoutes;
+    SpellRouteTable SpellRoutes
+    {
+        get
+        {
+            if (spellRoutes != null) return spellRoutes;
+            var routes = new SpellRouteTable();
+            RegisterAreas(routes);
+            RegisterTargets(routes);
+            RegisterEffects(routes);
+            spellRoutes = routes;
+            return routes;
+        }
+    }
+
+    Vector2Int SelectedSpellPoint()
+    {
+        VisionPoint(out var point);
+        return point;
+    }
+
+    long RouteSaveDc(int caster) => 8L + (classes.ProficiencyBonus + AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]));
+
+    void DrawSelfSpell(string message)
+    {
+        directTargetPlayer = true;
+        directBothTargets = false;
+        GUILayout.Label(message, small);
+    }
+
+    void RegisterAreas(SpellRouteTable routes)
+    {
+        routes.Coroutine("Fire Storm", DrawFireStormChoices, q => FireStormError(),
+            () => new List<FireStormRules.Block>(fireStormBlocks),
+            (q, choice) => ResolveFireStorm(true, q.Caster, choice));
+        routes.Coroutine("Flame Strike", DrawFlameStrikeChoices, q => FlameStrikeError(),
+            SelectedSpellPoint,
+            (q, choice) => ResolveFlameStrike(true, q.Caster, q.Slot, choice));
+        routes.Instant("Cordon of Arrows", DrawCordonChoices, q => CordonError(q.Slot),
+            () => (plants: new List<Vector2Int>(cordonPlanting), excluded: new HashSet<int>(cordonIgnored), bolts: cordonBolts),
+            (q, choice) => CastCordon(choice.plants, q.Slot, q.Caster, choice.excluded, choice.bolts), aftermath: true);
+        routes.Coroutine("Moonbeam", DrawMoonbeamChoices, q => MoonbeamError(),
+            SelectedSpellPoint,
+            (q, choice) => CastMoonbeam(choice, q.Caster, q.Slot), startFocus: true);
+        routes.Coroutine(HypnoticName, DrawHypnoticChoices, q => HypnoticError(),
+            SelectedSpellPoint,
+            (q, choice) => CastHypnotic(choice, q.Caster), aftermath: true);
+        routes.Coroutine(TentaclesName, DrawBlackTentaclesChoices, q => BlackTentaclesError(),
+            SelectedSpellPoint,
+            (q, choice) => CastBlackTentacles(choice, q.Caster));
+        routes.Instant("Hunger of Hadar", DrawHadarChoices, q => HadarError(),
+            () => (point: SelectedSpellPoint(), cold: hadarCold),
+            (q, choice) => CastHadar(choice.point, q.Caster, q.Slot, choice.cold), startFocus: true);
+        routes.Instant("Stinking Cloud", DrawStinkingCloudChoices, q => StinkingCloudError(),
+            SelectedSpellPoint,
+            (q, choice) => CastStinkingCloud(choice, q.Caster), startFocus: true);
+        routes.Instant("Spirit Guardians", DrawGuardianChoices, q => GuardianError(),
+            () => (excluded: new HashSet<int>(guardianExclusions), appearance: guardianAppearance),
+            (q, choice) => CastGuardians(q.Caster, q.Slot, choice.excluded, choice.appearance), startFocus: true);
+        routes.Instant("Sleet Storm", DrawSleetStormChoices, q => SleetStormError(),
+            SelectedSpellPoint,
+            (q, choice) => CastSleetStorm(choice, q.Caster), startFocus: true);
+        routes.Coroutine("Call Lightning", DrawCallLightningChoices, q => CallLightningError(),
+            () => { CloudPoint(out var cloud); return (cloud: cloud, point: SelectedSpellPoint()); },
+            (q, choice) => CastCallLightning(choice.cloud, choice.point, q.Caster, q.Slot), startFocus: true);
+        routes.Instant("Conjure Animals", DrawConjureAnimalsChoices, q => ConjureAnimalsError(),
+            () => (point: SelectedSpellPoint(), appearance: packAppearance),
+            (q, choice) => CastConjureAnimals(choice.point, q.Caster, q.Slot, choice.appearance), startFocus: true);
+        routes.Coroutine("Spiritual Weapon", DrawSpiritualWeaponChoices, q => SpiritualWeaponError(),
+            () => { SpiritualInput(out var point); return (point: point, target: spiritualTarget, attack: spiritualAttack, host: SpiritualCreationHost(point)); },
+            (q, choice) => CastSpiritualWeapon(choice.point, q.Caster, q.Slot, choice.target, choice.attack, choice.host), startFocus: true);
+        routes.Coroutine("Vitriolic Sphere", DrawVitriolicSphereChoices, q => VitriolicSphereError(),
+            SelectedSpellPoint,
+            (q, choice) => ResolveVitriolicSphere(true, q.Caster, q.Slot, choice));
+        routes.Coroutine("Ice Storm", DrawIceStormChoices, q => IceStormError(),
+            SelectedSpellPoint,
+            (q, choice) => ResolveIceStorm(true, q.Caster, q.Slot, choice));
+        routes.Instant("Flaming Sphere", DrawFlamingSphereChoices, q => FlamingSphereError(),
+            SelectedSpellPoint,
+            (q, choice) => CastFlamingSphere(choice, q.Caster, q.Slot), startFocus: true);
+        routes.Coroutine("Faerie Fire", DrawFaerieFireChoices, q => FaerieFireError(),
+            SelectedSpellPoint,
+            (q, choice) => ResolveFaerieFire(choice, q.Caster, q.Slot), startFocus: true);
+        routes.Coroutine("Cloud of Daggers", DrawCloudDaggersChoices, q => CloudDaggersError(),
+            SelectedSpellPoint,
+            (q, choice) => CastCloudDaggers(choice, q.Slot), startFocus: true);
+        routes.Instant("Web", DrawWebChoices, q => WebError(),
+            SelectedSpellPoint,
+            (q, choice) => ApplyWeb(choice, q.Caster), startFocus: true);
+    }
+
+    void RegisterTargets(SpellRouteTable routes)
+    {
+        routes.Instant("Summon Beast", DrawSummonBeastChoices, q => SummonBeastError(q.Caster, q.Slot),
+            () => { SpiritCell(out var cell); return (water: spiritWater, cell: cell, appearance: spiritAppearance); },
+            (q, choice) => CastBestialSpirit(q.Caster, q.Slot, choice.water, choice.cell, true, choice.appearance), aftermath: true, startFocus: true);
+        routes.Instant("Prayer of Healing", DrawPrayerChoices, q => PrayerError(q.Slot),
+            () => new List<int>(prayerTargets),
+            (q, choice) => BeginPrayer(choice, q.Slot), aftermath: true, startFocus: true);
+        routes.Coroutine(LaughterEffect.Name, DrawLaughterChoices, q => LaughterError(q.Slot),
+            () => new List<int>(laughterTargets),
+            (q, choice) => CastLaughter(choice, q.Caster), startFocus: true);
+        routes.Instant("Resistance", DrawResistanceChoices, q => ResistanceError(),
+            () => (target: resistanceTarget, type: ResistanceTypes[resistanceType]),
+            (q, choice) => CastResistance(choice.target, choice.type), startFocus: true);
+        routes.Coroutine(DuelName, DrawDuelChoices, q => DuelError(),
+            () => duelTarget,
+            (q, choice) => CastDuel(choice, q.Caster), aftermath: true, startFocus: true);
+        routes.Instant(SanctuaryName, DrawSanctuaryChoices, q => SanctuaryError(),
+            () => sanctuaryTarget,
+            (q, choice) => CastSanctuary(choice, q.Caster), aftermath: true);
+        routes.Instant(EvilGoodName, DrawEvilGoodChoices, q => EvilGoodError(),
+            () => evilGoodTarget,
+            (q, choice) => CastEvilGoodProtection(choice), aftermath: true, startFocus: true);
+        routes.Instant("Elemental Weapon", DrawElementalWeaponChoices, q => ElementalWeaponError(elementalObject),
+            () => (item: elementalObject, type: EnergyTypes[elementalEnergy]),
+            (q, choice) => CastElementalWeapon(choice.item, q.Slot, choice.type), startFocus: true);
+        routes.Instant("Fire Shield", DrawFireShieldChoices, q => FireShieldError(),
+            () => fireShieldCold,
+            (q, choice) => CastFireShield(q.Slot, choice), aftermath: true);
+        routes.Coroutine("Chromatic Orb", DrawChromaticOrbChoices, q => ChromaticOrbError(),
+            () => (target: orbTarget, type: ChromaticOrbRules.Types[orbType]),
+            (q, choice) => ResolveChromaticOrb(q.Caster, q.Slot, choice.target, choice.type));
+        routes.Coroutine("Witch Bolt", DrawWitchBoltChoices, q => WitchBoltError(),
+            () => witchTarget,
+            (q, choice) => CastWitchBolt(q.Caster, q.Slot, choice), startFocus: true);
+        routes.Instant("Regenerate", DrawRegenerateChoices, q => RegenerateError(),
+            () => regenerateTarget,
+            (q, choice) => BeginRegenerate(choice), aftermath: true);
+        routes.Coroutine("Banishment", DrawBanishmentChoices, q => BanishmentError(q.Slot),
+            () => new List<int>(banishTargets),
+            (q, choice) => ResolveBanishment(q.Caster, q.Slot, choice), startFocus: true);
+        routes.Coroutine("Vampiric Touch", DrawVampiricTouchChoices, q => VampiricTouchError(),
+            () => vampiricTarget,
+            (q, choice) => CastVampiricTouch(q.Caster, q.Slot, choice), startFocus: true);
+        routes.Instant("Continual Flame", DrawContinualFlameChoices, q => ContinualFlameError(continualObject),
+            () => continualObject,
+            (q, choice) => CastContinualFlame(choice, q.Slot), aftermath: true);
+        routes.Instant("Pass without Trace", DrawPassTraceChoices, q => PassTraceError(),
+            () => new List<int>(passTraceTargets),
+            (q, choice) => CastPassTrace(choice), aftermath: true, startFocus: true);
+        routes.Instant("Beacon of Hope", DrawBeaconHopeChoices, q => BeaconHopeError(),
+            () => new List<int>(beaconTargets),
+            (q, choice) => CastBeaconHope(choice), aftermath: true, startFocus: true);
+        routes.Instant("Freedom of Movement", DrawFreedomMovementChoices, q => FreedomMovementError(q.Slot),
+            () => new List<int>(freedomTargets),
+            (q, choice) => CastFreedomMovement(choice, q.Slot), aftermath: true);
+        routes.Instant("Water Walk", DrawWaterWalkChoices, q => WaterWalkError(),
+            () => new List<int>(waterWalkTargets),
+            (q, choice) => CastWaterWalk(choice), aftermath: true);
+        routes.Instant("Warding Bond", DrawWardingBondChoices, q => WardingBondError(),
+            () => bondTarget,
+            (q, choice) => CastWardingBond(choice));
+        routes.Coroutine("Heat Metal", DrawHeatMetalChoices, q => HeatObjectError(heatObject, true),
+            () => heatObject,
+            (q, choice) => CastHeatMetal(choice, q.Caster, q.Slot), startFocus: true);
+        routes.Instant("Heroism", DrawHeroismChoices, q => HeroismError(q.Slot),
+            () => new List<int>(heroismTargets),
+            (q, choice) => ApplyHeroism(q.Caster, q.Slot, choice), startFocus: true);
+        routes.Coroutine("Melf’s Acid Arrow", DrawAcidArrowChoices, q => AcidArrowError(),
+            () => acidArrowTarget,
+            (q, choice) => ResolveAcidArrow(0, q.Caster, q.Slot, choice));
+        routes.Instant("Dragon’s Breath", DrawDragonBreathChoices, q => DragonBreathError(),
+            () => (target: dragonBreathTarget, type: DragonBreathTypes[dragonBreathType]),
+            (q, choice) => CastDragonBreath(q.Caster, choice.target, q.Slot, choice.type), aftermath: true, startFocus: true);
+        routes.Coroutine("Dissonant Whispers", DrawDissonantWhispersChoices, q => DissonantWhispersError(),
+            () => whispersTarget,
+            (q, choice) => ResolveDissonantWhispers(0, q.Caster, q.Slot, choice));
+        routes.Coroutine("Command", DrawCommandChoices, q => CommandError(q.Slot),
+            () => (word: (CommandWord)commandChoice, targets: new List<int>(commandTargets)),
+            (q, choice) => ResolveCommandCast(0, q.Caster, choice.word, choice.targets));
+        routes.Coroutine("Starry Wisp", DrawStarryChoices, q => StarryWispError(),
+            () => starryTarget,
+            (q, choice) => ResolvePlayerStarryWisp(q.Caster, choice));
+        routes.Instant("Feign Death", DrawFeignDeathChoices, q => FeignDeathError(),
+            () => feignTarget,
+            (q, choice) => ApplyFeignDeath(choice), aftermath: true);
+        routes.Coroutine("Divine Word", DrawDivineWordChoices, q => DivineWordError(),
+            () => new List<int>(divineTargets),
+            (q, choice) => ResolveDivineWord(0, RouteSaveDc(q.Caster), choice));
+        routes.Coroutine("Power Word Heal", DrawPowerHealChoices, q => PowerHealTargetError(powerHealTarget),
+            () => powerHealTarget,
+            (q, choice) => ResolvePowerWordHeal(choice));
+        routes.Instant("Power Word Stun", DrawPowerStunChoices, q => powerWordStun.CanAdd(0)?PowerHealTargetError(powerStunTarget):"震慑记录超出范围。",
+            () => powerStunTarget,
+            (q, choice) => { if(PowerHealTargetError(choice)=="")ApplyPowerWordStun(choice, 0, RouteSaveDc(q.Caster)); });
+        routes.Instant("Water Breathing", DrawWaterBreathingChoices, q => WaterBreathingError(q.Self, directBothTargets),
+            () => directBothTargets,
+            (q, choice) => ApplyWaterBreathing(q.Self, choice));
+    }
+
+    void RegisterEffects(SpellRouteTable routes)
+    {
+        routes.Instant("Animate Dead", DrawAnimateDeadChoices, q => AnimateDeadError(),
+            q => BeginAnimateDead(q.Caster, q.Slot), aftermath: true);
+        routes.Instant("Animate Objects", DrawAnimateObjectsChoices, q => AnimateObjectsError(q.Caster, q.Slot),
+            q => CastAnimateObjects(q.Caster, q.Slot), aftermath: true);
+        routes.Instant("Crusader's Mantle", () => GUILayout.Label("30尺光环随玩家移动，自己与范围内受控盟友的武器或徒手命中额外1d4光耀；暴击2d4。兽形自然攻击可受益，法术攻击不受益。专注至多1分钟；升环不增强。吞咽隔离内外，其他位面不受益。", small), q => CrusaderMantleError(),
+            q => CastCrusaderMantle(), startFocus: true);
+        routes.Instant("Flame Blade", DrawFlameBladeChoices, q => FlameBladeError(),
+            q => CastFlameBlade(q.Caster, q.Slot), aftermath: true, startFocus: true);
+        routes.Instant("Produce Flame", DrawProduceFlameChoices, q => ProduceFlameError(),
+            q => CastProduceFlame(q.Caster), aftermath: true);
+        routes.Coroutine("Aura of Vitality", DrawAuraVitalityChoices, q => AuraVitalityError(),
+            q => CastAuraVitality(), aftermath: true, startFocus: true);
+        routes.Instant("Silence", DrawSilenceChoices, q => SilenceError(),
+            q => ApplySilence());
+        routes.Coroutine("Destructive Wave", DrawDestructiveWaveChoices, q => DestructiveWaveError(),
+            q => ResolveDestructiveWave(q.Caster));
+        routes.Coroutine("Chain Lightning", DrawChainLightningChoices, q => ChainLightningError(q.Slot),
+            q => ResolveChainLightning(q.Caster, q.Slot));
+        routes.Instant("Mass Heal", DrawMassHealChoices, q => MassHealError(),
+            q => ApplyMassHeal());
+        routes.Instant("Heal", DrawHealChoices, q => HealSpellError(),
+            q => ApplyHealSpell(q.Slot));
+        routes.Instant(ShellName, () => DrawSelfSpell("10尺外壳，非构装／非亡灵不能穿越边界。已有生物留在原位；远程与触及武器、非接触法术可穿过，接触法术不能伸手穿壳。施法者移动迫使生物穿壳时结束，专注至多1小时。"), q => ShellError(q.Self),
+            q => ApplyAntilifeShell(), aftermath: true, startFocus: true);
+        routes.Instant("Glibness", () => DrawSelfSpell("自身获得1小时花言巧语；魅力检定投骰展示后逐次选择是否采用15。保留对话／语言说明，当前无自动对话系统。"), q => GlibnessError(q.Self),
+            q => ApplyGlibness(0), aftermath: true);
+        routes.Instant("Find Steed", DrawFindSteedChoices, q => FindSteedError(q.Slot),
+            q => ApplyFindSteed(q.Caster, q.Slot));
+        routes.Instant("Stoneskin", DrawStoneskinChoices, q => StoneskinError(),
+            q => ApplyStoneskin(), startFocus: true);
+        routes.Coroutine("Sleep", DrawSleepChoices, q => SleepError(),
+            q => ResolveSleep(q.Caster), startFocus: true);
+    }
+}

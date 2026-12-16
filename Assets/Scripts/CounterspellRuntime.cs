@@ -6,11 +6,6 @@ public sealed partial class TrainingGame
     sealed class SpellInterruption {public bool Cancelled;}
     bool counterspellPending;int counterspellDecision,counterspellClass=1;
     string counterspellIncoming="";
-    SpellMetadata SpellInfo(string name)
-    {
-        if(spellMetadata==null)spellMetadata=JsonUtility.FromJson<SpellMetadataSet>(Resources.Load<TextAsset>("Rules2024/Spells").text);
-        foreach(var entry in spellMetadata.spells)if(entry.name==name)return entry;return null;
-    }
     bool MonsterSpellReady=>combat.MonsterCanAct&&!MonsterInBeastForm&&!monsterArmor.Untrained(monsterArmorTraining);
     bool CanPlayerCounterspell=>combat.PlayerCanAct&&!combat.PlayerReactionsBlocked&&combat.PlayerReactionAvailable&&CanCastInCurrentForm&&ArmorSpellAllowed("Counterspell")&&(classes[1]>0||classes[3]>0||classes[4]>0);
     long MonsterSpellDc=>MonsterSpellSequence.SaveDc(combat.MonsterProficiencyBonus,EffectiveMonsterAbility(monsterSpells.Ability));
