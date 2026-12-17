@@ -74,6 +74,8 @@ public sealed partial class TrainingGame
         routes.Coroutine("Spiritual Weapon", DrawSpiritualWeaponChoices, q => SpiritualWeaponError(),
             () => { SpiritualInput(out var point); return (point: point, target: spiritualTarget, attack: spiritualAttack, host: SpiritualCreationHost(point)); },
             (q, choice) => CastSpiritualWeapon(choice.point, q.Caster, q.Slot, choice.target, choice.attack, choice.host), startFocus: true);
+        routes.Coroutine("Sunburst", DrawSunburstChoices, q => SunburstError(), SelectedSpellPoint,
+            (q, center) => ResolveSunburst(true, q.Caster, center));
         routes.Coroutine("Vitriolic Sphere", DrawVitriolicSphereChoices, q => VitriolicSphereError(),
             SelectedSpellPoint,
             (q, choice) => ResolveVitriolicSphere(true, q.Caster, q.Slot, choice));

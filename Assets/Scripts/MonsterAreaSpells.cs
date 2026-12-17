@@ -16,6 +16,7 @@ public sealed partial class TrainingGame
     }
     bool TryPlanMonsterArea(DirectSpell spell,out Vector2Int center)
     {
+        if(spell.Name=="Sunburst"&&(map.IsContained(false)||worldRounds>long.MaxValue-10)){center=Vector2Int.zero;return false;}
         if(spell.Name=="Vitriolic Sphere")return TryPlanMonsterVitriolicSphere(out center);
         if(spell.Name=="Conjure Volley")return TryPlanMonsterVolley(out center);
         if((spell.Name=="Flame Strike"||spell.Name=="Ice Storm")&&map.IsContained(false)){center=Vector2Int.zero;return false;}

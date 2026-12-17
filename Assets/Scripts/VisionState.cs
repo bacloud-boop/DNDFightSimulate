@@ -5,6 +5,55 @@ public sealed class VisionZone
     public double X,Y;public int Level;public bool Dark,Fog;public int FogRadius;public long End;
     public int LightGroup,BrightRadius=60,DimRadius=120;
     public double Radius=>Fog?FogRadius:Dark?15:DimRadius;
+    // Cleared regions belong to this particular casting, never to the map.
+    internal readonly List<VisionZone> Cleared = new List<VisionZone>();
+    public bool ClearedAt(double x,double y) =>
+        Cleared.Exists(c=>VisionState.Distance(c.X,c.Y,x,y)<=c.Radius+.000001);
+
+    public bool Cut(double x,double y,int radius)
+    {
+        if (!Overlaps(x,y,radius)) return false;
+        Cleared.Add(new VisionZone{X=x,Y=y,DimRadius=radius});
+        return true;
+    }
+    public bool Overlaps(double x,double y,double radius)
+    {
+        if (VisionState.Distance(x,y,X,Y)>radius+Radius) return false;
+        if (Cleared.Count==0) return true;
+        // Between circle intersections, membership is constant along each arc.
+        if (OpenArc(X,Y,Radius,x,y,radius) || OpenArc(x,y,radius,X,Y,Radius))return true;
+        // Several overlapping bursts can leave an island bounded only by cuts.
+        foreach(var cut in Cleared)
+            if(OpenArc(cut.X,cut.Y,cut.Radius,x,y,radius,cut))return true;
+        return false;
+    }
+    bool OpenArc(double x,double y,double radius,double ox,double oy,double other,VisionZone edge=null)
+    {
+        var angles=new List<double>{0,2*Math.PI};
+        Action<double,double,double> split=(cx,cy,r)=>{
+            double d=VisionState.Distance(x,y,cx,cy);
+            if(d<.000001||d>r+radius||d<Math.Abs(r-radius))return;
+            double a=Math.Atan2(cy-y,cx-x);
+            double b=Math.Acos(Math.Max(-1,Math.Min(1,(d*d+radius*radius-r*r)/(2*d*radius))));
+            angles.Add((a+b+2*Math.PI)%(2*Math.PI));
+            angles.Add((a-b+2*Math.PI)%(2*Math.PI));
+        };
+        split(ox,oy,other);
+        if(edge!=null)split(X,Y,Radius);
+        foreach(var c in Cleared)split(c.X,c.Y,c.Radius);
+        angles.Sort();
+        for(int i=1;i<angles.Count;i++)
+        {
+            double a=(angles[i-1]+angles[i])/2,px=x+radius*Math.Cos(a),py=y+radius*Math.Sin(a);
+            if(edge==null){
+                if(VisionState.Distance(px,py,ox,oy)<=other+.000001&&!ClearedAt(px,py))return true;
+            }else if(VisionState.Distance(px,py,ox,oy)<other-.000001 &&
+                     VisionState.Distance(px,py,X,Y)<Radius-.000001 &&
+                     !Cleared.Exists(c=>c!=edge&&VisionState.Distance(px,py,c.X,c.Y)<=c.Radius+.000001))
+                return true;
+        }
+        return false;
+    }
 }
 public sealed class VisionState
 {
@@ -30,7 +79,7 @@ public sealed class VisionState
         if(group==0||brightRadius<0||brightRadius>radius||radius<1||slot<0||slot>9||end<-1||end!=-1&&end<=now||dispelledLightGroups.Remove(group))return false;
         var added=new List<VisionZone>();
         foreach(var point in points){
-            if(slot<=2&&Zones.Exists(z=>z.Dark&&Distance(z.X,z.Y,point[0],point[1])<=z.Radius+radius))return false;
+            if(slot<=2&&Zones.Exists(z=>z.Dark&&z.Overlaps(point[0],point[1],radius)))return false;
             added.Add(new VisionZone{X=point[0],Y=point[1],Level=slot,End=end,LightGroup=group,BrightRadius=brightRadius,DimRadius=radius});
         }
         Zones.AddRange(added);return true;
@@ -44,6 +93,11 @@ public sealed class VisionState
     public void AddFog(double x,double y,int slot,long now){Refresh(now);Zones.Add(new VisionZone{X=x,Y=y,Fog=true,FogRadius=20*slot,Level=slot,End=now+600});}
     public void EndFog(){Zones.RemoveAll(z=>z.Fog);}
     public bool FogAt(double x,double y,long now){Refresh(now);return Zones.Exists(z=>z.Fog&&Contains(z,x,y,z.Radius));}
+    public void DispelDarkness(double x,double y,int radius,long now)
+    {
+        Refresh(now);
+        Zones.RemoveAll(z=>z.Dark && z.Cut(x,y,radius) && !z.Overlaps(z.X,z.Y,z.Radius));
+    }
     public void EndDarkness(){Zones.RemoveAll(z=>z.Dark);}
     public bool HasDarkness(long now){Refresh(now);return Zones.Exists(z=>z.Dark);}
     public void AddZone(bool dark,double x,double y,int slot,long now){
@@ -51,14 +105,14 @@ public sealed class VisionState
         // Only Daylight dispels Darkness; another light-producing spell does not.
         if(dark&&slot<=3&&Zones.Exists(z=>!z.Fog&&!z.Dark&&z.LightGroup==0&&Distance(z.X,z.Y,x,y)<=z.Radius+added.Radius))return;
         // The outer dim-light region is part of the light spell's area.
-        Zones.RemoveAll(z=>{bool remove=!z.Fog&&z.Dark!=dark&&Distance(z.X,z.Y,x,y)<=z.Radius+added.Radius&&z.Level<=(dark?2:3);if(remove&&z.LightGroup!=0)dispelledLightGroups.Add(z.LightGroup);return remove;});
+        Zones.RemoveAll(z=>{bool remove=!z.Fog&&z.Dark!=dark&&z.Overlaps(x,y,added.Radius)&&z.Level<=(dark?2:3);if(remove&&z.LightGroup!=0)dispelledLightGroups.Add(z.LightGroup);return remove;});
         // Existing Darkness also dispels a newly overlapping light spell of level <=2.
-        if(!dark&&slot<=2&&Zones.Exists(z=>z.Dark&&Distance(z.X,z.Y,x,y)<=z.Radius+added.Radius))return;
+        if(!dark&&slot<=2&&Zones.Exists(z=>z.Dark&&z.Overlaps(x,y,added.Radius)))return;
         Zones.Add(added);
     }
     public int Light(double x,double y,long now){
         Refresh(now);if(AbsoluteDarkness!=null&&AbsoluteDarkness(x,y,now))return 2;int magical=2;bool dark=false;
-        foreach(var z in Zones){if(z.Fog)continue;if(z.Dark){dark|=Contains(z,x,y,15);}else if(Contains(z,x,y,z.Radius))magical=Math.Min(magical,z.BrightRadius>0&&Contains(z,x,y,z.BrightRadius)?0:1);}
+        foreach(var z in Zones){if(z.Fog)continue;if(z.Dark){dark|=Contains(z,x,y,15)&&!z.ClearedAt(x,y);}else if(Contains(z,x,y,z.Radius))magical=Math.Min(magical,z.BrightRadius>0&&Contains(z,x,y,z.BrightRadius)?0:1);}
         return dark?magical:Math.Min(Math.Min(BaseLight,magical),NaturalLight==null?2:NaturalLight(x,y));
     }
     // Exact interval of a line segment inside a circular area.
@@ -68,11 +122,28 @@ public sealed class VisionState
         double b=2*(ox*dx+oy*dy),c=ox*ox+oy*oy-z.Radius*z.Radius,d=b*b-4*a*c;if(d<0)return false;
         lo=Math.Max(0,(-b-Math.Sqrt(d))/(2*a));hi=Math.Min(1,(-b+Math.Sqrt(d))/(2*a));return lo<=hi;
     }
+    public static bool BlocksSegment(VisionZone zone,double ax,double ay,double bx,double by,List<VisionZone> lights=null)
+    {
+        if(!Interval(zone,ax,ay,bx,by,out var lo,out var hi))return false;
+        var clear=new List<double[]>();
+        Action<VisionZone> add=z=>{
+            if(Interval(z,ax,ay,bx,by,out var start,out var end))clear.Add(new[]{start,end});
+        };
+        foreach(var cut in zone.Cleared)add(cut);
+        if(lights!=null)foreach(var light in lights)if(!light.Dark&&!light.Fog)add(light);
+        clear.Sort((a,b)=>a[0].CompareTo(b[0]));
+        double covered=lo;
+        foreach(var interval in clear){
+            if(interval[1]<covered)continue;
+            if(interval[0]>covered+.000001)return true;
+            covered=interval[1];
+            if(covered>=hi-.000001)return false;
+        }
+        return true;
+    }
     bool MagicalBlock(double ax,double ay,double bx,double by,long now){
-        foreach(var dark in Zones)if(dark.Dark){double lo,hi;if(!Interval(dark,ax,ay,bx,by,out lo,out hi))continue;
-            var lights=new List<double[]>();foreach(var light in Zones)if(!light.Fog&&!light.Dark){double a,b;if(Interval(light,ax,ay,bx,by,out a,out b))lights.Add(new[]{a,b});}
-            lights.Sort((a,b)=>a[0].CompareTo(b[0]));double covered=lo;foreach(var light in lights){if(light[1]<covered)continue;if(light[0]>covered+.000001)break;covered=Math.Max(covered,light[1]);}if(covered<hi-.000001||hi==lo&&Light(ax+(bx-ax)*lo,ay+(by-ay)*lo,now)==2)return true;
-        }return false;
+        foreach(var dark in Zones)if(dark.Dark&&BlocksSegment(dark,ax,ay,bx,by,Zones))return true;
+        return false;
     }
     // 0 clear, 1 dim/visual Perception disadvantage, 2 cannot see.
     public int Quality(double ax,double ay,double bx,double by,int darkvision,long now,int blindsight=0,bool truesight=false){

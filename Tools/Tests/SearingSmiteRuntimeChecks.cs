@@ -33,6 +33,12 @@ public sealed partial class TrainingGame
  int nextDemiplane=1,banishTrips;bool canSustain=true;bool PlayerCanSustainCast=>canSustain;long tripStarted;bool tripPermanent;
  bool BeginBanishmentTrip(int caster,int slot,IReadOnlyList<BanishmentEffect.Target> targets,string title,bool permanent,long? startedAt=null){banishTrips++;tripStarted=startedAt??worldRounds;tripPermanent=permanent;return true;}
  bool ActorStunned(int actor)=>powerWordStun.Stunned(actor)||turnConditions.Has(actor,4,worldRounds);
+ readonly HidingState hiding=new HidingState();
+ readonly DivineWordEffects divineWord=new DivineWordEffects();
+ bool DivineBlind(int actor)=>divineWord.Has(actor,0,worldRounds);
+ bool SunburstBlind(int actor)=>false;
+ int ClearSunburstBlindness(int actor,long now)=>0;
+ IEnumerator RepeatSunburstSave(long id){yield break;}
  IEnumerator RepeatPowerStunSave(long id){yield break;}void RefreshConcentration(){}void RefreshWildShape(){}
  readonly TurnBoundConditions turnConditions=new TurnBoundConditions();readonly FeignDeathEffect feignDeath=new FeignDeathEffect();
  readonly SensoryAfflictions sensory=new SensoryAfflictions();readonly AcidArrowResidue acidArrows=new AcidArrowResidue();readonly EnfeeblementStub enfeeblement=new EnfeeblementStub();

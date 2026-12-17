@@ -77,7 +77,7 @@ public sealed partial class TrainingGame
         for(int y=0;y<n;y++)for(int x=0;x<n;x++){
             int px=p.x+x,py=p.y+y,scene=map.SceneOf(actor);
             bool obscured=scene==0&&(vision.Light(px*5,py*5,worldRounds)==2||vision.FogAt(px*5,py*5,worldRounds));
-            obscured|=sleetStorm.Scene==scene&&sleetStorm.Cell(px,py,worldRounds)||hadar.Scene==scene&&hadar.Cell(px,py,worldRounds)||stinkingCloud.Scene==scene&&!ActorDiving(actor)&&stinkingCloud.Cell(px,py,worldRounds);
+            obscured|=sleetStorm.Scene==scene&&sleetStorm.Cell(px,py,worldRounds)||hadar.Scene==scene&&hadar.DarkCell(px,py,worldRounds)||stinkingCloud.Scene==scene&&!ActorDiving(actor)&&stinkingCloud.Cell(px,py,worldRounds);
             if(!obscured)return false;
         }return true;
     }

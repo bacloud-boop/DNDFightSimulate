@@ -30,6 +30,7 @@ public sealed partial class TrainingGame
     bool ShiningOutlined(int actor)=>false;bool Laughing(int actor)=>false;bool Hypnotized(int actor)=>false;
     void QueueLaughterDamage(int actor,int amount){}void NoteRestDamage(int actor,int amount){}void NoteCalmDamage(int actor,int amount,Vector2Int? cell=null,int spaces=1,int? scene=null){}
     void NoteSanctuaryDamage(int? source,int amount,int target){}void NoteCharmDamage(int target,int? source,int amount){}
+    int ClearSunburstBlindness(int actor,long now)=>0;
     int EndBlindingSmite(int actor,long now)=>0;
     void RefreshConcentration(){}void RefreshWildShape(){}
     void SyncTimedBuffs(){powerWordStun.RemoveMissing(LaughterAlive);map.SetPlayerSpeed(GuardianSpeed(0,30));}
