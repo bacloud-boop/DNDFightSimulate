@@ -19,11 +19,13 @@ public sealed partial class TrainingGame
         silence.Clear();
         history.Insert(0,concentrationSpell+"专注结束："+reason+"。");
         senses.EndConcentration();expeditiousRetreat=false;vision.EndFog();vision.EndDarkness();concentrationSpell="";concentrationExpiresWorld=-1;checkBuff.Clear();mark.Clear();combat.PlayerBaned=combat.MonsterBaned=false;combat.PlayerBlessed=combat.MonsterBlessed=false;combat.PlayerArmorBonus=combat.MonsterArmorBonus=0;combat.PlayerBladeWard=false;combat.PlayerEnergyResistance=combat.MonsterEnergyResistance=-1;combat.PlayerParalyzed=false;combat.MonsterParalyzed=false;
+        EndHaste();
     }
     void RefreshConcentration()
     {
         RefreshEnsnaring();RefreshLaughter();RefreshBestialSpirit();RefreshSleepConcentration();
         if(!IsConcentrating||resolvingHoldPerson)return;
+        if(haste.Target.HasValue && !ReferenceEquals(hasteIdentity,FriendsIdentity(haste.Target.Value))){EndConcentration("加速目标离场");return;}
         if(combat.Hp==0)combat.MonsterParalyzed=false;
         if(combat.PlayerHp==0||combat.PlayerDead||combat.PlayerBanished||combat.PlayerParalyzed||combat.PlayerFeignDeath||combat.ConditionIncapacitated(true))EndConcentration("施法者失能或死亡");
         else if((concentrationExpiresWorld>=0&&worldRounds>=concentrationExpiresWorld)||combat.Round>=concentrationExpiresRound)EndConcentration("持续时间结束");

@@ -88,7 +88,7 @@ public sealed partial class TrainingGame
     string EquipmentHandleError(EquipmentObjectRecord item)
     {
         if(page!="battle"||!map.Locked||rolling||spellTargeting||reactionPending||draggingToken>=0)return "请先完成当前操作。";
-        if(!PlayerTurnAllowed||combat.PlayerFeignDeath||combat.PlayerHp<=0||combat.PlayerDead||combat.PlayerParalyzed||PlayerInBeastForm||summonTurns.Active)return "玩家当前无法进行物件交互。";
+        if(combat.ConditionIncapacitated(true)||!PlayerTurnAllowed||combat.PlayerFeignDeath||combat.PlayerHp<=0||combat.PlayerDead||combat.PlayerParalyzed||PlayerInBeastForm||summonTurns.Active)return "玩家当前无法进行物件交互。";
         EquipmentPose pose;if(!EquipmentObjectPose(item,out pose)||!EquipmentInTouch(pose))return "装备不在可接触的5尺范围，或已融入／位于水下。";
         if(pose.Carrier.HasValue&&pose.Carrier!=0)return "不能直接操作其他角色穿戴或携带的装备。";
         if(PlayerHasShield&&!weaponGrip.Stowed)return "请先收起武器，腾出空手进行遮盖／揭开。";
@@ -98,6 +98,6 @@ public sealed partial class TrainingGame
     {
         if(!combat.BattleStarted){equipmentObjects.Configure(item.Id,item.Size,!item.Covered);RefreshLightSpell();return;}
         RefreshLightSpell();if(EquipmentHandleError(item)!="")return;
-        if(equipmentObjects.Cover(item.Id,!item.Covered,()=>weaponGrip.TryInteract(combat.Round,worldRounds,()=>combat.TryUseObjectAction()))){combat.MarkBattleStarted();history.Insert(0,(item.Covered?"完全遮盖":"揭开")+item.Name+"；使用本回合物件交互，额外交互消耗动作。");RefreshLightSpell();}
+        if(equipmentObjects.Cover(item.Id,!item.Covered,()=>weaponGrip.TryInteract(combat.Round,worldRounds,PayEquipmentAction))){combat.MarkBattleStarted();history.Insert(0,(item.Covered?"完全遮盖":"揭开")+item.Name+"；使用本回合物件交互，额外交互消耗动作。");RefreshLightSpell();}
     }
 }

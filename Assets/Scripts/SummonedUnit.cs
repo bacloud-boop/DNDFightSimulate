@@ -32,8 +32,8 @@ public sealed class SummonedUnit
     public bool IsDamageVulnerable(int type)=>!ReplacedStatistics&&IntrinsicVulnerability?.Invoke(type)==true;
     public Func<int,bool> IntrinsicImmunity,IntrinsicVulnerability;public Func<int,long[],bool,bool> LethalGuard;
     readonly int baseArmor;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride,FormAttacksPerActionOverride;
-    public int Armor=>(FormArmorOverride?.Invoke()??(BaseArmorOverride==null?baseArmor:BaseArmorOverride()))+(WardBonus==null?0:WardBonus());
-    public Func<int> WardBonus;public Action<long[]> DamageApplied;
+    public int Armor=>(FormArmorOverride?.Invoke()??(BaseArmorOverride==null?baseArmor:BaseArmorOverride()))+(WardBonus==null?0:WardBonus())+(ExtraArmor?.Invoke()??0);
+    public Func<int> ExtraArmor;public Func<int> WardBonus;public Action<long[]> DamageApplied;
     readonly int baseSpeed;public int BaseSpeed=>baseSpeed;public int Speed=>FormSpeedOverride?.Invoke()??baseSpeed;
     public int BaseSize {get;}
     internal int? ShapeSizeOverride {get;set;}
@@ -84,7 +84,8 @@ public sealed class SummonedUnit
     public bool Disengaged {get;private set;}
     bool bonusAvailable;public bool BonusAvailable {get=>bonusAvailable&&!ActionsBlocked;private set=>bonusAvailable=value;}
     public bool TryUseBonus(){if(Banished||!ControllerReady||!Alive||!TurnActive||FeignDeath||SleepStage>0||!BonusAvailable)return false;BonusAvailable=false;return true;}
-    public bool Disengage(){if(!TryUseAction())return false;Disengaged=true;return true;}
+    public bool Disengage(){if(!TryUseAction())return false;GrantDisengage();return true;}
+    public void GrantDisengage(){Disengaged=true;}
     public SummonCommand Orders {get;private set;}
     public bool HasVerbalOrders=>Orders.Kind!=SummonCommandKind.None;
     public void ClearOrders(){Orders=default(SummonCommand);}
@@ -125,7 +126,8 @@ public sealed class SummonedUnit
         AttacksRemaining--;return true;
     }
     public bool Dodge(){if(Banished||!ControllerReady||!Alive||!TurnActive||!ActionAvailable)return false;actionAvailable=false;Dodging=true;return true;}
-    public bool Dash(){if(Banished||!ControllerReady||!Alive||!TurnActive||!ActionAvailable)return false;actionAvailable=false;dashes++;return true;}
+    public bool Dash(){if(Banished||!ControllerReady||!Alive||!TurnActive||!ActionAvailable)return false;actionAvailable=false;GrantDash();return true;}
+    public void GrantDash(){dashes++;}
     public bool TryUseAction(){if(Banished||!ControllerReady||!Alive||!TurnActive||!ActionAvailable)return false;actionAvailable=false;return true;}
     public bool UseReaction(){if(Banished||!ControllerReady||!Alive||FeignDeath||SleepStage>0||!ReactionAvailable)return false;ReactionAvailable=false;return true;}
     public void Dismiss(){Hp=0;TemporaryHp=0;EndTurn();ReactionAvailable=false;Dodging=false;movementSpent=0;dashes=0;}

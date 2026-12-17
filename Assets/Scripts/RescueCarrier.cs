@@ -22,7 +22,7 @@ public sealed partial class RescueCarrier
     bool HasMovementFreedom=>MovementFreedom!=null&&MovementFreedom();
     public bool MovementReady=>Hp>0&&!Dead&&(!FeignDeath||HasMovementFreedom);
     public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;
-    public Func<int> WardBonus;public int ArmorClass=>(FormArmorOverride?.Invoke()??(10+(int)Math.Floor((Dexterity-10)/2.0)))+(WardBonus==null?0:WardBonus());
+    public Func<int> ExtraArmor;public Func<int> WardBonus;public int ArmorClass=>(FormArmorOverride?.Invoke()??(10+(int)Math.Floor((Dexterity-10)/2.0)))+(WardBonus==null?0:WardBonus())+(ExtraArmor?.Invoke()??0);
     public Func<bool> FormStatisticsReplaced;
     public bool SpeciesTraitsAvailable=>FormStatisticsReplaced?.Invoke()!=true;
     public int LongRestRounds=>SpeciesTraitsAvailable?Species.LongRestRounds:4800;
@@ -126,7 +126,8 @@ public sealed partial class RescueCarrier
     public bool PickUp(int id,bool dead,BodyWeight corpse,bool drag)=>TurnActive&&Load.PickUpOunces(id,dead,corpse,Strength,CarryingSize,EquipmentOunces,drag,UseAction);
     public bool Drop(Func<bool> place)=>TurnActive&&Load.Drop(place);
     public bool Move(int feet){if(!MovementReady||!TurnActive||feet<1||feet>MovementRemaining)return false;MovementSpent+=feet;return true;}
-    public bool Dash(){if(!UseAction())return false;Dashes++;return true;}
+    public bool Dash(){if(!UseAction())return false;GrantDash();return true;}
+    public void GrantDash(){Dashes++;}
     public bool CanMove(int feet)=>MovementReady&&TurnActive&&feet>0&&feet<=MovementRemaining;
     public void Reset(){Breathing.Reset();FeignDeath=Restrained=false;SpeciesAbilities.Reset();SpeciesSpells.LongRest();TemporaryHp=0;BonusActionAvailable=ReactionAvailable=true;Dead=Stable=false;DeathFailures=DeathSuccesses=RevivalPenalty=0;RecoveryAt=lastDeathSave=-1;Corpse.Clear();Hp=MaxHp;Prone=false;EndTurn(false);Load.Clear();MovementSpent=0;Dashes=0;lastTurn=-1;}
 }

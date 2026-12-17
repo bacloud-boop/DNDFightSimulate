@@ -37,17 +37,17 @@ public sealed partial class TrainingGame
     {
         return PackSupport(attacker.Id,targetId,targetAt??new CreatureCover.Body(target.x,target.y,spaces));
     }
-    IEnumerator ResolveSpiritAttack(SummonedUnit unit,int targetId,bool opportunity=false,CreatureCover.Body? targetAt=null)
+    IEnumerator ResolveSpiritAttack(SummonedUnit unit,int targetId,bool opportunity=false,CreatureCover.Body? targetAt=null,bool hasteAttack=false)
     {
         if(unit!=null&&CharmBlocksHarm(unit.Id,targetId)){history.Insert(0,CharmTargetError);yield break;}
         Vector2Int cell;int spaces;string target;
         if(page!="battle"||combat.Aftermath||combat.BattleFinished||unit==null||!unit.Alive||(unit!=bestialSpirit.Unit&&unit!=steed&&Undead(unit)==null&&Animated(unit)==null)||(IsSteed(unit)&&ControlledSteed)||targetId==unit.Id||!SummonTarget(targetId,out cell,out spaces,out target))yield break;
         var beastBody=CurrentBeastBody(unit.Id);var natural=SummonNaturalAttack(unit);
         if(beastBody!=null&&natural==null)yield break;
-        if(Undead(unit)!=null&&natural==null){yield return ResolveUndeadAttack(Undead(unit),targetId,opportunity,targetAt);yield break;}
+        if(Undead(unit)!=null&&natural==null){yield return ResolveUndeadAttack(Undead(unit),targetId,opportunity,targetAt,hasteAttack:hasteAttack);yield break;}
         if(!ShellAttackAllowed(unit.Id,targetId,natural?.Reach??5,targetAt:targetAt)){history.Insert(0,"生命之壳阻止召唤物穿过壳面攻击，未消耗动作。");yield break;}
         if(!opportunity&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces)>(natural?.Reach??5))yield break;
-        if(!opportunity&&(!unit.TurnActive||unit.Orders.Kind!=SummonCommandKind.AssistCombat||!unit.Attack()))yield break;
+        if(!opportunity&&(!unit.TurnActive||unit.Orders.Kind!=SummonCommandKind.AssistCombat||!(hasteAttack?SpendHaste(unit.Id):unit.Attack())))yield break;
         bool previousBusy=summonActing;summonActing=true;
         try{
             var sanctuary=new SanctuaryPlan(targetId,"本次召唤物攻击");yield return CheckSanctuary(unit.Id,sanctuary,(id,index)=>id!=unit.Id&&ShellAttackAllowed(unit.Id,id,natural?.Reach??5,targetAt:opportunity?targetAt:null)&&(opportunity?id==targetId:SanctuaryLegal(unit.Id,id,natural?.Reach??5)),redirect:!opportunity);if(!sanctuary.Accepted)yield break;targetId=sanctuary.Targets[0];if(!SummonTarget(targetId,out cell,out spaces,out target))yield break;

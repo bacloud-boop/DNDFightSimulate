@@ -15,7 +15,7 @@ $source=Get-Content Assets/Scripts/FaerieFireSpell.cs -Raw -Encoding utf8
 $adapter+=[regex]::Match($source,'bool FaerieAdvantage[^\r\n]+').Value
 $source=Get-Content Assets/Scripts/SpiritGuardiansSpell.cs -Raw -Encoding utf8
 $adapter+=[regex]::Match($source,'int GuardianSpeed[^\r\n]+').Value
-$adapter+='}'
+$adapter+='readonly HasteEffect haste=new HasteEffect();}'+(Get-Content Assets/Scripts/HasteEffect.cs -Raw -Encoding utf8).Replace('using System;','').Replace('using System.Collections.Generic;','')
 $path=Join-Path (Get-Location) 'Temp/PowerStunProductionAdapter.cs'
 [IO.File]::WriteAllText($path,$adapter,[Text.UTF8Encoding]::new($false))
 $out=Join-Path $env:TEMP 'DNDFight_PowerWordStunChecks.exe'

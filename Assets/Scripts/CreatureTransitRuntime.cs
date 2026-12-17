@@ -19,6 +19,7 @@ public sealed partial class TrainingGame
     }
     void ApplySharedTurnEnd(int actor)
     {
+        if(haste.FinishTurn(actor))SyncTimedBuffs();
         EndDuelCasterTurn(actor);stinkingCloud.ClearPoison(actor);
         if(actor==0){EndAnimateCastingTurn();EndRegenerateCastingTurn();EndForesightCastingTurn();EndPrayerCastingTurn();}iceStorm.EndTurn(actor,terrainTurn);turnConditions.EndTurn(actor);starryWisp.EndTurn(actor);RefreshStarryWisp();
         if(!map.SharedTurnNeedsProne(actor)||ActorProne(actor))return;

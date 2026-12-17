@@ -96,6 +96,8 @@ public sealed partial class TrainingGame
 
     void RegisterTargets(SpellRouteTable routes)
     {
+        routes.Instant("Haste", DrawHasteChoices, q => HasteError(), () => hasteTarget,
+            (q, actor) => ApplyHaste(actor), aftermath: true, startFocus: true);
         routes.Instant("Summon Beast", DrawSummonBeastChoices, q => SummonBeastError(q.Caster, q.Slot),
             () => { SpiritCell(out var cell); return (water: spiritWater, cell: cell, appearance: spiritAppearance); },
             (q, choice) => CastBestialSpirit(q.Caster, q.Slot, choice.water, choice.cell, true, choice.appearance), aftermath: true, startFocus: true);

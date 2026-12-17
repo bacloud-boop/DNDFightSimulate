@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
     bool RescueCharmSaveAdvantage(int ability,bool charm)=>charm&&rescueCarrier.SpeciesTraitsAvailable&&rescueCarrier.Species.SaveAdvantage(ability,charm:true);
     ArmorSaveRoll RollRescueSave(int ability,bool advantage=false,bool disadvantage=false)
     {
-        advantage|=Foresight(BattleMap.RescueId);
+        advantage|=Foresight(BattleMap.RescueId)||ability==1&&haste.Active(BattleMap.RescueId);
         advantage|=ability==3&&BeaconHope(BattleMap.RescueId);
         disadvantage|=ability==1&&rescueCarrier.Restrained;
         return RollSavingThrowDice(advantage,disadvantage);
@@ -40,6 +40,7 @@ public sealed partial class TrainingGame
     void StartWebTurn(int actor)=>StartTerrainTurn(actor,false);
     void StartTerrainTurn(int actor,bool independent)
     {
+        haste.StartTurn(actor);
         powerWordStun.StartTurn(actor);if(actor==-1)combat.EndMonsterDodge();map.ViewActorScene(actor);acidArrows.StartTurn(actor);if(actor==0){StartFingerCasterTurn();heatMetal.CasterTurnStarts();}
         bool shared=!independent&&actor>0&&IsSteed(FindSummon(actor))&&ControlledSteed;
         if(!shared){terrainActor=actor;terrainTurn++;}if(actor==0)animalPack.StartPlayerTurn(terrainTurn);RegenerationTurnStarts(actor,terrainTurn);QueueSearingStart(actor);QueueEnsnaringStart(actor);web.StartTurn(actor);SyncWeb();

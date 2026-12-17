@@ -22,6 +22,7 @@ public sealed partial class TrainingGame
     }
     public static void Main()
     {
+        CheckHaste();
         var g=new TrainingGame();
         g.map.EnemyEligible=g.MonsterLocatedEnemy;
         AssertHide(g.map.Lock(),"lock");

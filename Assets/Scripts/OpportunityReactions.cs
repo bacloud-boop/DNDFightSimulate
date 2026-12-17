@@ -29,7 +29,7 @@ public sealed partial class TrainingGame
         bool reactionAvailable=!combat.Aftermath&&(defenderPlayer?PlayerWeaponReactionReady&&!combat.PlayerReactionsBlocked&&combat.PlayerReactionAvailable&&combat.PlayerCanAct&&!combat.PlayerOpportunityBlocked:!MonsterAvoidsTarget(0)&&MonsterCanCastAttack&&!combat.MonsterReactionsBlocked&&combat.MonsterReactionAvailable&&combat.MonsterCanAct&&!combat.MonsterOpportunityBlocked);
         int reach=defenderPlayer?PlayerMeleeReach:MonsterAttackReach;
         int opportunityPlayerSight,opportunityMonsterSight;
-        if(movingPlayer&&OpportunitySight(movingPlayer,from,target,reach,out opportunityPlayerSight,out opportunityMonsterSight) && !tactical && !(movingPlayer&&PlayerInBeastForm&&BeastAttack.Find(PlayerBeast.name).Agile) && reactionAvailable && BattleMap.LeavesReach(from,target,movingPlayer?map.Monster:map.Player,reach,movingPlayer?map.PlayerSpaces:map.MonsterSpaces,movingPlayer?map.MonsterSpaces:map.PlayerSpaces)) {
+        if(movingPlayer&&!haste.Disengaged&&OpportunitySight(movingPlayer,from,target,reach,out opportunityPlayerSight,out opportunityMonsterSight) && !tactical && !(movingPlayer&&PlayerInBeastForm&&BeastAttack.Find(PlayerBeast.name).Agile) && reactionAvailable && BattleMap.LeavesReach(from,target,movingPlayer?map.Monster:map.Player,reach,movingPlayer?map.PlayerSpaces:map.MonsterSpaces,movingPlayer?map.MonsterSpaces:map.PlayerSpaces)) {
             reactionForPlayer=defenderPlayer;reactionRange=reach;reactionDecision=0;reactionPending=true;
             dice="移动将离开 "+reach+" 尺范围，等待借机攻击选择。";
             while(reactionDecision==0)yield return null;

@@ -20,7 +20,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator HideAuxiliary(int actor,Func<bool> payment=null)
     {
-        if(!AuxiliaryHideReady(actor)||HideError(actor)!=""||!(payment!=null?payment():PayAuxiliaryHideAction(actor)))yield break;
+        if(!(payment!=null?HasteReady(actor):AuxiliaryHideReady(actor))||HideError(actor)!=""||!(payment!=null?payment():PayAuxiliaryHideAction(actor)))yield break;
         bool oldBusy=rolling,oldActing=summonActing;rolling=true;if(actor>0)summonActing=true;
         try{
             bool advantage=Foresight(actor),disadvantage=HeatDisadvantage(actor)||FearDisadvantage(actor)||actor==BattleMap.RescueId&&rescueCarrier.RevivalPenalty<0||FindSummon(actor)?.Poisoned?.Invoke()==true;
@@ -41,6 +41,7 @@ public sealed partial class TrainingGame
         if(GUILayout.Button("躲藏（1动作，隐匿DC15）",button))StartCoroutine(HideAuxiliary(actor));
         GUI.enabled=old&&AuxiliaryHideReady(actor);if(GUILayout.Button("搜寻（1动作，察觉）",button))StartCoroutine(AuxiliarySearch(actor));
         GUI.enabled=old&&!rolling&&hiding.Hidden(actor);if(GUILayout.Button("主动显露位置（免费）",button))RevealHiding(actor,"主动显露");GUI.enabled=old;
+        DrawAuxiliaryHaste(actor);
         if(hiding.Hidden(actor))GUILayout.Label(HidingStatus(actor),small);
     }
 }

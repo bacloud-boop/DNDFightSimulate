@@ -47,6 +47,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         map.PlaneEntryAllowed=(actor,scene)=>divineWord.CanEnter(actor,scene,worldRounds);InitializeAntilifeShell();InitializeAlterSelf();InitializeAnimalRemainsRecovery();InitializeShapeCarrying();combat.MonsterDamaged=()=>{if(combat.MonsterSleepStage>0)WakeSleepMonster();};InitializeLaughter();InitializeResistance();InitializeGustWind();InitializeStinkingCloud();InitializeGuardians();InitializeGrease();map.MovementObserved+=ObserveHidingMovement;InitializeEntangle();InitializeDeathWard();InitializeInvisibilityEvents();InitializeSilence();InitializePoisonProtection();vision.NaturalLight=BeastIlluminationAt;
         map.VoluntaryMovement=(id,cell)=>(!Feigning(id)||MovementFreedom(id))&&(!combat.Aftermath||CommandMoving(id)||(id==0?PlayerTurnAllowed:id==BattleMap.RescueId&&RescueTurnAllowed))&&FearAllowsMovement(id,cell)&&DuelMoveAllowed(id,cell);map.EnemyEligible=MonsterLocatedEnemy;InitializeCreatureTransit();InitializeWeb();InitializeWardingBond();combat.DamageReceived=(p,s,n)=>{QueueHellishDamage(p,s,n);NoteSanctuaryDamage(s,n,p?0:-1);NoteCharmDamage(p?0:-1,s,n);};InitializeWaterWalk();InitializeFreedomMovement();map.ContainmentEnded=ReleaseContainedWeapons;
         combat.ExtraConditionRemoval=(player,condition,now)=>EndAuxiliaryCondition(player?0:-1,condition,now);
+        InitializeHaste();
         Application.targetFrameRate = 60;
         font = Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei", "SimHei", "Arial"}, 24);
         musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat("MusicVolume", .35f));
@@ -95,7 +96,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(!combat.PlayerCanAct || spellTargeting || rolling || panel!="" || page!="battle" || draggingToken>=0 || !CanLightBonusAttack)return;
         if(WeaponHandError(selectedWeapon)!=""){dice=WeaponHandError(selectedWeapon);return;}
         if(!combat.BonusActionAvailable||!CheckWeaponRange(selectedWeapon))return;
-        if(weaponGrip.Stowed&&!weaponGrip.TrySetStowed(false,combat.Round,worldRounds,()=>combat.TryUseAction())){dice="请先取出武器：没有可用交互或动作。";return;}
+        if(weaponGrip.Stowed&&!weaponGrip.TrySetStowed(false,combat.Round,worldRounds,PayEquipmentAction)){dice="请先取出武器：没有可用交互或动作。";return;}
         if(!combat.TryUseBonusAction())return;
         Weapon weapon=selectedWeapon;
         bool advantage=false;
@@ -220,7 +221,7 @@ public sealed partial class TrainingGame : MonoBehaviour
             worldRounds++;RefreshAidEffects();RefreshConcentration();RefreshWildShape();SyncTimedBuffs();yield return FinishPendingRegenerate();yield return FinishPendingForesight();yield return FinishPendingPrayer();if(combat.MonsterDeparted){CheckBattleOutcome();rolling=false;yield break;}shortRestReady=false;combat.StartMonsterTurn();map.StartMonsterMovementTurn(combat.MonsterSpeed);if(PendingTerrainCount>0)yield return DrainGreaseEntries();
             var commandTurn=new CommandResolution();yield return FollowCommand(-1,commandTurn);if(commandTurn.Consumed){yield return FinishMonsterSpellTurn();yield break;}
             RefreshHiding();
-            if(map.NearestEnemyInReach(!combat.PlayerDead,int.MaxValue)<0){if(HasHiddenMonsterEnemy())yield return MonsterSearchHidden();else {CalmMonsterDodge();history.Insert(0,"木桩没有可攻击的敌对目标，结束主动行动。");}yield return FinishMonsterSpellTurn();yield break;}
+            if(map.NearestEnemyInReach(!combat.PlayerDead,int.MaxValue)<0){if(HasHiddenMonsterEnemy()){yield return MonsterSearchHidden();yield return RunHasteMonster();}else {CalmMonsterDodge();history.Insert(0,"木桩没有可攻击的敌对目标，结束主动行动。");}yield return FinishMonsterSpellTurn();yield break;}
             if(Entangled(false)&&combat.MonsterCanAct&&combat.MonsterActionAvailable){
                 yield return EscapeMonsterEntangle();
                 if(!Entangled(false)){yield return FollowFear(-1);if(combat.MonsterProne&&combat.MonsterSpeed>0){combat.MonsterProne=false;map.SpendMonsterMovement(combat.MonsterSpeed/2);}yield return ChasePlayer();}
@@ -228,7 +229,7 @@ public sealed partial class TrainingGame : MonoBehaviour
             }
             if(combat.MonsterProne&&combat.MonsterCanAct&&combat.MonsterSpeed>0){combat.MonsterProne=false;map.SpendMonsterMovement(combat.MonsterSpeed/2);history.Insert(0,"木桩消耗"+(combat.MonsterSpeed/2)+"尺移动力起身。");}
             if(combat.MonsterBanished){yield return ChasePlayer(MonsterAttackReach,false);yield return FinishMonsterSpellTurn();yield break;}
-            yield return RunMonsterPriorityTurn();yield return FinishMonsterSpellTurn();yield break;
+            yield return RunMonsterPriorityTurn();yield return RunHasteMonster();yield return FinishMonsterSpellTurn();yield break;
         }
         if(!sanctuaryChecked){var wardCheck=new SanctuaryPlan(0,"本次攻击");yield return PrepareSanctuary(-1,wardCheck,int.MaxValue,primary:true,redirect:false);if(!wardCheck.Accepted){rolling=false;yield break;}}
         if(!MonsterShellAttackAllowed(0,monsterOpportunityTarget)){history.Insert(0,"生命之壳阻止木桩伸过壳面攻击。");if(endTurn)yield return FinishMonsterSpellTurn();else rolling=false;yield break;}
@@ -287,6 +288,7 @@ public sealed partial class TrainingGame : MonoBehaviour
     }
     void DrawPanel()
     {
+        if(panel=="haste"){DrawHastePanel();return;}
         if(panel=="jump"){DrawJumpPanel();return;}
         if(panel=="dragonBreath"){DrawDragonBreathPanel();return;}
         if(panel=="remains"){DrawRemainsPanel();return;}

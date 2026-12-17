@@ -98,7 +98,7 @@ if($Foresight){
  $src=Get-Content Assets/Scripts/SpellLibrary.cs -Raw -Encoding utf8
  if($src.IndexOf('if(spell.Name==ForesightName)foresight.Clear();') -lt $src.IndexOf('if(!embedded&&!(spell.Bonus?') -or $src.IndexOf('if(spell.Name==ForesightName)foresight.Clear();') -gt $src.IndexOf('var interruption=new SpellInterruption();')){throw 'Foresight recast must end prior effect after payment before counterspell'}
 }
-$adapter+='}'
+$adapter+='readonly HasteEffect haste=new HasteEffect();}'+(Get-Content Assets/Scripts/HasteEffect.cs -Raw -Encoding utf8).Replace('using System;','').Replace('using System.Collections.Generic;','')
 $file=Join-Path $env:TEMP 'DNDFight_ConjureAnimalsProductionAdapters.cs'
 Set-Content -LiteralPath $file -Encoding utf8 -Value ($geometry+$adapter.Replace('using System;using System.Collections;using System.Collections.Generic;using UnityEngine;',''))
 if($Laughter){

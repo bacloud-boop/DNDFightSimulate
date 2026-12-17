@@ -197,6 +197,7 @@ public sealed partial class TrainingGame
         if(Btn(new Rect(1015,375,205,48),"普通移动 · "+map.MovementRemaining+"尺",!spellTargeting&&!rolling&&panel==""&&draggingToken<0))tacticalMovement=false;
         if(Btn(new Rect(1015,430,205,48),"战术转进 · "+map.TacticalMovementRemaining+"尺",!spellTargeting&&!rolling&&panel==""&&draggingToken<0&&!PlayerFormReplacesStatistics&&classes[0]>=5))tacticalMovement=true;
         GUI.Label(new Rect(1015,485,205,36),tacticalMovement?"当前：战术转进（免借机）":"当前：普通移动",new GUIStyle(lightTitle){fontSize=15});
+        if(haste.Active(0)&&Btn(new Rect(380,405,205,44),"加速动作 · "+(haste.Available(0)?1:0),!rolling&&!spellTargeting&&panel==""&&draggingToken<0&&!summonTurns.Active))OpenPanel("haste");
         if(combat.Aftermath&&Btn(new Rect(380,459,205,48),"战后施法 / 外部救援",!rolling&&panel==""&&draggingToken<0))panel="aftermath";
         if(!combat.Aftermath&&map.Summons.Count>0&&Btn(new Rect(380,459,205,48),"召唤物指令",!rolling&&panel==""&&draggingToken<0))panel="summons";
         bool canAct=!combat.Aftermath&&!spellTargeting&&!rolling&&panel==""&&draggingToken<0;

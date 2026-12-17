@@ -19,24 +19,24 @@ public sealed partial class TrainingGame
         var unit=f.Unit;GUILayout.Label(NeutralUndead(unit.Id)?"中立失控：不移动、不攻击、不接受指令。":f.Verbal?"永久服从口头指令 · 更改指令时需要开口":"受控 · 精神指令保留至更改或控制到期",small);
         if(f.ArmorIndex>0)GUILayout.Label("继承护甲未受训：力量／敏捷D20检定劣势；继承盾牌不提供受训AC加值。",small);
         GUILayout.Label("装备负重 "+WeightUnits.Format(f.Weight.GearOunces)+" · "+(f.Shield?"持盾；双手武器不可用":"未持盾"),small);
-        bool old=GUI.enabled;GUI.enabled=old&&unit.ControllerReady&&unit.TurnActive&&!summonActing;
-        if(GUILayout.Button(f.Equipped==null?"✓ 徒手／自然攻击":"改用徒手／自然攻击",button))if(f.Grip.TrySetStowed(true,combat.Round,worldRounds,unit.TryUseAction))f.Equipped=null;
+        bool old=GUI.enabled;GUI.enabled=old&&!unit.ConditionIncapacitated&&unit.ControllerReady&&unit.TurnActive&&!summonActing;
+        if(GUILayout.Button(f.Equipped==null?"✓ 徒手／自然攻击":"改用徒手／自然攻击",button))if(f.Grip.TrySetStowed(true,combat.Round,worldRounds,()=>SpendHaste(unit.Id)||unit.TryUseAction()))f.Equipped=null;
         foreach(var item in f.Items){
             if(item.Ground.Dropped){
                 bool near=item.Ground.WithinReach(unit.X,unit.Y,1)&&(!item.Ground.Submerged||unit.Aquatic.Submerged);
                 bool before=GUI.enabled;GUI.enabled=before&&near&&f.Equipped==null;
                 if(GUILayout.Button("拾回 "+item.Object.Name+(item.Ground.Submerged?"（水下，须潜水）":"（5尺内）"),button)){
-                    Func<bool> pay=()=>f.Grip.TryInteract(combat.Round,worldRounds,unit.TryUseAction);Func<long,bool> fits=ounces=>CarryingRules.CanCarryOunces(f.Rules.Ability(0),2,f.Weight.GearOunces,ounces);
+                    Func<bool> pay=()=>f.Grip.TryInteract(combat.Round,worldRounds,()=>SpendHaste(unit.Id)||unit.TryUseAction());Func<long,bool> fits=ounces=>CarryingRules.CanCarryOunces(f.Rules.Ability(0),2,f.Weight.GearOunces,ounces);
                     bool picked=item.Inventory!=null?carriedWeapons.FollowerPickUp(item.Inventory.Key,unit.Id,fits,pay,unit.Aquatic.Submerged):item.Ground.PickUp(item.Ground.Owner,unit.X,unit.Y,1,true,true,()=>fits(item.Ounces),pay,unit.Aquatic.Submerged);
                     if(picked){f.Equipped=item;f.Grip.TrySetStowed(false,combat.Round,worldRounds,()=>true,true);RefreshUndeadFollowers();}
                 }GUI.enabled=before;continue;
             }
             bool allowed=!f.Shield||item.Definition==null||!item.Definition.RequiresTwoHands,enabled=GUI.enabled;GUI.enabled=enabled&&allowed;
-            if(GUILayout.Button((f.Equipped==item?"✓ ":"")+item.Object.Name+(!allowed?"（持盾不可用）":""),button)&&f.Grip.TryInteract(combat.Round,worldRounds,unit.TryUseAction)){f.Equipped=item;f.Grip.TrySetStowed(false,combat.Round,worldRounds,()=>true,true);}
+            if(GUILayout.Button((f.Equipped==item?"✓ ":"")+item.Object.Name+(!allowed?"（持盾不可用）":""),button)&&f.Grip.TryInteract(combat.Round,worldRounds,()=>SpendHaste(unit.Id)||unit.TryUseAction())){f.Equipped=item;f.Grip.TrySetStowed(false,combat.Round,worldRounds,()=>true,true);}
             GUI.enabled=enabled;
             if(item.Definition!=null&&item.Definition.InventoryKey=="长剑")foreach(var grip in Weapon.Available)if(grip.InventoryKey=="长剑"){
                 bool gripEnabled=GUI.enabled;GUI.enabled=gripEnabled&&(!f.Shield||!grip.RequiresTwoHands);
-                if(GUILayout.Button((item.Definition==grip?"✓ ":"")+grip.Name,button)&&f.Grip.TryInteract(combat.Round,worldRounds,unit.TryUseAction)){item.Definition=grip;f.Equipped=item;}
+                if(GUILayout.Button((item.Definition==grip?"✓ ":"")+grip.Name,button)&&f.Grip.TryInteract(combat.Round,worldRounds,()=>SpendHaste(unit.Id)||unit.TryUseAction())){item.Definition=grip;f.Equipped=item;}
                 GUI.enabled=gripEnabled;
             }
         }
@@ -44,7 +44,7 @@ public sealed partial class TrainingGame
         if(UndeadLightReady(f)&&unit.BonusAvailable&&GUILayout.Button("轻型附赠攻击 · 不触发额外攻击",button))StartCoroutine(ResolveUndeadAttack(f,summonTarget,bonusAttack:true));
         GUI.enabled=old;
     }
-    IEnumerator ResolveUndeadAttack(UndeadFollower f,int target,bool opportunity=false,CreatureCover.Body? targetAt=null,bool bonusAttack=false)
+    IEnumerator ResolveUndeadAttack(UndeadFollower f,int target,bool opportunity=false,CreatureCover.Body? targetAt=null,bool bonusAttack=false,bool hasteAttack=false)
     {
         if(f!=null&&CharmBlocksHarm(f.Unit.Id,target)){history.Insert(0,CharmTargetError);yield break;}
         var unit=f.Unit;Vector2Int cell;int spaces;string name;
@@ -56,7 +56,7 @@ public sealed partial class TrainingGame
         if(!opportunity&&distance>reach||f.Shield&&weapon!=null&&weapon.Definition!=null&&weapon.Definition.RequiresTwoHands)yield break;
         var definition=weapon==null?null:weapon.Definition;bool freeHand=definition!=null&&definition.RequiresTwoHands||!f.Shield;
         if(definition!=null&&!f.Ammo.CanFire(definition.Name,freeHand))yield break;
-        if(!opportunity){if(bonusAttack){if(!UndeadLightReady(f)||!unit.TryUseBonus())yield break;}else if(unit.Orders.Kind!=SummonCommandKind.AssistCombat||!unit.Attack())yield break;}
+        if(!opportunity){if(bonusAttack){if(!UndeadLightReady(f)||!unit.TryUseBonus())yield break;}else if(unit.Orders.Kind!=SummonCommandKind.AssistCombat||!(hasteAttack?SpendHaste(unit.Id):unit.Attack()))yield break;}
         if(definition!=null)f.Ammo.Fire(definition.Name,freeHand);
         if(!opportunity&&!bonusAttack&&definition!=null&&definition.HasLight){f.LastLightKey=definition.InventoryKey;f.LightRound=combat.Round;}
         bool busy=summonActing;summonActing=true;

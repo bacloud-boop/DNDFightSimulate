@@ -169,7 +169,8 @@ public sealed class CombatState
     public int MonsterArmorFloor {get;set;}
     public int? PlayerEquipmentArmor {get;set;}
     public int? MonsterEquipmentArmor {get;set;}
-    public int PlayerArmorClass => (WardBonus==null?0:WardBonus(true))+Math.Max(PlayerArmorFloor,(PlayerEquipmentArmor??playerArmorOverride??10)+(ShieldActive?5:0)+PlayerArmorBonus);
+    public Func<bool,int> ExtraArmor;
+    public int PlayerArmorClass => (ExtraArmor?.Invoke(true)??0)+(WardBonus==null?0:WardBonus(true))+Math.Max(PlayerArmorFloor,(PlayerEquipmentArmor??playerArmorOverride??10)+(ShieldActive?5:0)+PlayerArmorBonus);
     public void SetPlayerArmorOverride(int? armor){playerArmorOverride=armor;}
     public int MonsterProficiencyBonus { get; set; } = 0;
     public int MonsterAttackRange { get; private set; } = 5;
@@ -178,7 +179,7 @@ public sealed class CombatState
         MonsterAttackRange=rangeFeet;
     }
     int monsterBaseArmor=10;
-    public int MonsterArmorClass => (WardBonus==null?0:WardBonus(false))+Math.Max(MonsterArmorFloor,(MonsterEquipmentArmor??MonsterFormArmor??monsterBaseArmor)+MonsterArmorBonus);
+    public int MonsterArmorClass => (ExtraArmor?.Invoke(false)??0)+(WardBonus==null?0:WardBonus(false))+Math.Max(MonsterArmorFloor,(MonsterEquipmentArmor??MonsterFormArmor??monsterBaseArmor)+MonsterArmorBonus);
     public void UpdateMonsterArmorClass(int armorClass) {
         if(armorClass < 5 || armorClass > 30) throw new ArgumentOutOfRangeException(nameof(armorClass));
         monsterBaseArmor = armorClass;
