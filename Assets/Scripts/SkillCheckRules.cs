@@ -16,5 +16,5 @@ public static class SkillCheckRules
         return advantage?Math.Max(first,second):Math.Min(first,second);
     }
     public static int EffectiveDie(int die,bool reliableTalent,int tier)=>reliableTalent&&tier>0?Math.Max(10,die):die;
-    public static bool Success(int die,int modifier,int dc)=> (long)die+modifier>=dc;
+    public static bool Success(int die,int modifier,long dc)=> (long)die+modifier>=dc;
 }

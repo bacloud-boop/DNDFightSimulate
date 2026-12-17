@@ -1,0 +1,99 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+public sealed partial class TrainingGame
+{
+    Transform transform=>throw new NotSupportedException();
+    GameObject gameObject=>throw new NotSupportedException();
+    Coroutine StartCoroutine(IEnumerator flow)=>throw new NotSupportedException();
+    readonly Queue<int> results = new Queue<int>();
+    int TestDie(int min,int max)
+    {
+        int result=results.Dequeue();
+        AssertHide(result>=min && result<max,"invalid test roll");
+        return result;
+    }
+    static void AssertHide(bool value,string message){if(!value)throw new Exception(message);}
+    void RunHide(IEnumerator flow)
+    {
+        if(flow.GetType().Name.Contains("<PresentRoll>"))return;
+        while(flow.MoveNext())if(flow.Current is IEnumerator nested)RunHide(nested);
+    }
+    public static void Main()
+    {
+        var g=new TrainingGame();
+        g.map.EnemyEligible=g.MonsterLocatedEnemy;
+        AssertHide(g.map.Lock(),"lock");
+        g.vision.BaseLight=2;
+        g.skillDirty=false;
+        g.skillSignature=SkillCreationRules.Signature(g.classes);
+        g.playerSkillTiers[3]=1;
+        g.results.Enqueue(13);
+        g.RunHide(g.RollSkillCheck(15,hidingCheck:true));
+        AssertHide(g.hiding.Dc(0)==15 && !g.combat.ActionAvailable,"stored DC and action");
+        AssertHide(!g.MonsterLocatedEnemy(0)&&g.LocationKnown(0,0),"enemy loses player only");
+        AssertHide(g.map.NearestEnemyInReach(true,int.MaxValue)<0,"no target");
+        AssertHide(!g.MonsterAreaTargets(g.map.Player,5,planning:true).Contains(0)
+                   &&g.MonsterAreaTargets(g.map.Player,5).Contains(0),"area planning vs incidental hit");
+        var start=g.map.Monster;
+        g.results.Enqueue(14);
+        g.RunHide(g.MonsterSearchHidden());
+        AssertHide(g.hiding.Hidden(0)&&!g.combat.MonsterActionAvailable&&g.map.Monster==start,"failed search paid, no pursuit");
+        g.combat.StartMonsterTurn();
+        g.results.Enqueue(15);
+        g.RunHide(g.MonsterSearchHidden());
+        AssertHide(!g.hiding.Hidden(0)&&!g.combat.MonsterActionAvailable&&g.map.Monster==start,"equal active perception reveals");
+        g.combat.StartMonsterTurn();
+        g.hiding.Begin(0,15);
+        g.monsterSkillTiers[12]=1;
+        g.combat.MonsterProficiencyBonus=5;
+        g.silence.Begin(0,0,0);
+        g.RefreshHiding();
+        AssertHide(g.hiding.Hidden(0),"no usable sense");
+        g.silence.Clear();
+        g.RefreshHiding();
+        AssertHide(!g.hiding.Hidden(0)&&g.combat.MonsterActionAvailable,"passive equality free");
+        g.combat.MonsterProficiencyBonus=0;
+        g.hiding.Begin(0,21);
+        g.results.Enqueue(20);
+        g.RunHide(g.MonsterSearchHidden());
+        AssertHide(g.hiding.Hidden(0),"natural twenty does not bypass skill DC");
+        g.map.SetActorScene(-1,1);
+        g.vision.BaseLight=0;
+        g.RefreshHiding();
+        AssertHide(g.hiding.Hidden(0),"other plane");
+        g.map.SetActorScene(-1,0);
+        g.RefreshHiding();
+        AssertHide(!g.hiding.Hidden(0)&&g.HideError(0)!="","exposed");
+        g.vision.BaseLight=2;
+        g.combat.EndRound();
+        g.passTrace.Begin(new[]{0},0);
+        g.results.Enqueue(4);
+        int paid=0;
+        g.RunHide(g.RollSkillCheck(15,hidingCheck:true,payment:()=>++paid==1));
+        AssertHide(g.hiding.Dc(0)==16&&g.combat.ActionAvailable&&paid==1,"trace bonus and independent resource");
+        g.senses.NormalInvisibility(true,0);
+        g.vision.BaseLight=0;
+        g.RefreshHiding();
+        AssertHide(g.hiding.Hidden(0),"independent magical source blocks sight");
+        g.NoteSanctuaryAttack(0,-1);
+        AssertHide(!g.hiding.Hidden(0)&&g.senses.Invisible(true,0)&&g.MonsterLocatedEnemy(0),"only hiding ends");
+        g.spellMetadata=new SpellMetadataSet{spells=new[]{new SpellMetadata{name="S",components=new[]{"姿势"}},new SpellMetadata{name="V",components=new[]{"声音"}}}};
+        g.hiding.Begin(0,25);
+        g.HiddenVoice(0,"S");
+        AssertHide(g.hiding.Hidden(0),"silent casting");
+        g.HiddenVoice(0,"V");
+        AssertHide(!g.hiding.Hidden(0),"verbal casting");
+        g.vision.BaseLight=2;
+        g.hiding.Begin(0,25);
+        var unit=new SummonedUnit(1,"Spirit",10,12,30,2,1);
+        AssertHide(g.map.AddSummon(unit,new Vector2Int(2,2))&&g.map.NearestEnemyInReach(true,100)==1,"other known enemy");
+        g.hiding.Begin(-1,26);
+        g.mindSpike.Cast(false,0);
+        AssertHide(g.LocationKnown(0,-1)&&!g.PlayerSeesMonster,"tracking is not sight");
+        g.hiding.Clear();
+        AssertHide(!g.hiding.Any&&g.results.Count==0,"clear");
+        Console.WriteLine("PASS: formal Hide, action cost, trace, active/passive discovery, sound, planes, targeting, separate invisibility");
+    }
+}

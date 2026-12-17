@@ -70,7 +70,7 @@ public sealed partial class TrainingGame
     }
     void PlayerCastWhileSubmerged(string name)
     {
-        EndSanctuary(0,"施放法术");
+        HiddenVoice(0,name);EndSanctuary(0,"施放法术");
         var spell = SpellInfo(name);
         if (spell != null && Array.IndexOf(spell.components, "声音") >= 0)
             PlayerVoiceWhileSubmerged("声音施法");
@@ -96,7 +96,7 @@ public sealed partial class TrainingGame
         bool changed;if(!unit.ReceiveVerbalOrders(command,out changed))return false;
         if(!changed)return true; // Continuing an existing order is silent.
         combat.MarkBattleStarted();
-        PlayerVoiceWhileSubmerged("口头指令");
+        if(!SilenceCentre(true))RevealHiding(0,"发出口头指令");PlayerVoiceWhileSubmerged("口头指令");
         history.Insert(0,"玩家向"+unit.Name+"发出新口头指令，不消耗动作或附赠动作；指令跨回合保留，更改时才需重新开口。");
         return true;
     }

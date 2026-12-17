@@ -15,13 +15,13 @@ public sealed partial class TrainingGame
     }
     bool SpiritSees(SummonedUnit unit,int id,Vector2Int target,int targetSpaces)
         =>SpiritSeesAt(unit,id,unit.X,unit.Y,target.x,target.y,targetSpaces);
-    bool SpiritSeesAt(SummonedUnit unit,int id,double fromX,double fromY,double targetX,double targetY,int targetSpaces)
+    bool SpiritSeesAt(SummonedUnit unit,int id,double fromX,double fromY,double targetX,double targetY,int targetSpaces,bool ignoreHiding=false)
     {
         int blind=CurrentBeastBody(unit.Id)?.blindsight??(Animated(unit)!=null?30:0);
         int range=BodyDarkvision(unit.Id,IsSteed(unit)?0:BestialSpiritRules.Darkvision,0);
         if(blind>0&&map.SameScene(unit.Id,id)&&unit.SleepStage!=2&&SummonGeometry.Distance(new CreatureCover.Body(fromX,fromY,unit.Spaces),new CreatureCover.Body(targetX,targetY,targetSpaces))<=blind)return true;
         if(!map.SameScene(unit.Id,id)||ActorOtherBlinded(unit.Id)||HadarBlindAt(map.SceneOf(unit.Id),fromX,fromY,unit.Spaces)||unit.SleepStage==2)return false;
-        bool invisible=(id==0||id==-1)&&InvisibleWithFaerie(id==0);
+        bool invisible=ignoreHiding?IntrinsicInvisible(id):ActorInvisible(id);
         if(invisible)return false;
         for(int dy=0;dy<unit.Spaces;dy++)for(int dx=0;dx<unit.Spaces;dx++)
         for(int y=0;y<targetSpaces;y++)for(int x=0;x<targetSpaces;x++)
@@ -30,7 +30,7 @@ public sealed partial class TrainingGame
     }
     bool TargetSeesSpirit(int target,SummonedUnit attacker)
     {
-        if(target==0||target==-1){var origin=target==0?map.Player:map.Monster;return VisibilityBetween(target==0,origin.x,origin.y,target==0?map.PlayerSpaces:map.MonsterSpaces,attacker.X,attacker.Y,attacker.Spaces)<2;}
+        if(target==0||target==-1){var origin=target==0?map.Player:map.Monster;return VisibilityBetween(target==0,origin.x,origin.y,target==0?map.PlayerSpaces:map.MonsterSpaces,attacker.X,attacker.Y,attacker.Spaces,ActorInvisible(attacker.Id))<2;}
         var unit=FindSummon(target);return unit!=null&&SpiritSees(unit,attacker.Id,new Vector2Int(attacker.X,attacker.Y),attacker.Spaces);
     }
     bool SpiritPackTactics(SummonedUnit attacker,int targetId,Vector2Int target,int spaces,CreatureCover.Body? targetAt=null)
@@ -50,16 +50,16 @@ public sealed partial class TrainingGame
         if(!opportunity&&(!unit.TurnActive||unit.Orders.Kind!=SummonCommandKind.AssistCombat||!unit.Attack()))yield break;
         bool previousBusy=summonActing;summonActing=true;
         try{
-            var sanctuary=new SanctuaryPlan(targetId,"本次召唤物攻击");yield return CheckSanctuary(unit.Id,sanctuary,(id,index)=>id!=unit.Id&&ShellAttackAllowed(unit.Id,id,natural?.Reach??5,targetAt:opportunity?targetAt:null)&&(opportunity?id==targetId:SanctuaryLegal(unit.Id,id,natural?.Reach??5)),redirect:!opportunity);if(!sanctuary.Accepted)yield break;targetId=sanctuary.Targets[0];if(!SummonTarget(targetId,out cell,out spaces,out target))yield break;NoteSanctuaryAttack(unit.Id,targetId);
+            var sanctuary=new SanctuaryPlan(targetId,"本次召唤物攻击");yield return CheckSanctuary(unit.Id,sanctuary,(id,index)=>id!=unit.Id&&ShellAttackAllowed(unit.Id,id,natural?.Reach??5,targetAt:opportunity?targetAt:null)&&(opportunity?id==targetId:SanctuaryLegal(unit.Id,id,natural?.Reach??5)),redirect:!opportunity);if(!sanctuary.Accepted)yield break;targetId=sanctuary.Targets[0];if(!SummonTarget(targetId,out cell,out spaces,out target))yield break;
             bool sees=targetAt.HasValue?SpiritSeesAt(unit,targetId,unit.X,unit.Y,targetAt.Value.X,targetAt.Value.Y,spaces):SpiritSees(unit,targetId,cell,spaces),targetSees=TargetSeesSpirit(targetId,unit);
-            if(targetAt.HasValue&&targetId==-1)targetSees=VisibilityBetween(false,targetAt.Value.X,targetAt.Value.Y,spaces,unit.X,unit.Y,unit.Spaces)<2;
+            if(targetAt.HasValue&&targetId==-1)targetSees=VisibilityBetween(false,targetAt.Value.X,targetAt.Value.Y,spaces,unit.X,unit.Y,unit.Spaces,ActorInvisible(unit.Id))<2;
             int attackDistance=targetAt.HasValue?SummonGeometry.Distance(new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces);
             bool advantage=FaerieAdvantage(targetId,sees)||(FindSummon(targetId)!=null&&FindSummon(targetId).Prone&&attackDistance<=5)||targetId==0&&combat.PlayerProne&&attackDistance<=5||targetId==-1&&combat.MonsterProne&&attackDistance<=5||(targetId==0||targetId==-1?Entangled(targetId==0):FindSummon(targetId)!=null&&FindSummon(targetId).Restrained)||((natural!=null?beastBody.actionNames!=null&&System.Array.IndexOf(beastBody.actionNames,"Pack Tactics")>=0:!IsSteed(unit)&&Animated(unit)==null)&&SpiritPackTactics(unit,targetId,cell,spaces,targetAt))||!targetSees||(targetId==0&&(combat.PlayerHp==0||combat.PlayerParalyzed))||(targetId==-1&&combat.MonsterHelpless);
             bool disadvantage=attackDistance>5&&(targetId==0?combat.PlayerProne:targetId==-1?combat.MonsterProne:FindSummon(targetId)?.Prone==true)||EvilGoodAttackPenalty(unit.Id,targetId)||(targetId==-1&&MonsterDodgeAgainst(unit.Id))||unit.Poisoned!=null&&unit.Poisoned()||FearDisadvantage(unit.Id)||unit.Prone||unit.Restrained||!sees||UnderwaterCombatRules.Disadvantage(unit.Aquatic.Submerged,true,true,SummonSwimSpeed(unit),SummonDamageType(unit)==1);
             if(targetId==0)disadvantage|=senses.Blurred(worldRounds);
             var other=FindSummon(targetId);if(other!=null&&other.Dodging&&other.Speed>other.Breathing.SpeedPenalty&&targetSees)disadvantage=true;
             if(natural!=null)advantage|=targetId==0?natural.HasWoundedPreyAdvantage(combat.PlayerHp,combat.PlayerMaxHp):targetId==-1?natural.HasWoundedPreyAdvantage(combat.Hp,combat.MaxHp):other!=null&&natural.HasWoundedPreyAdvantage(other.Hp,other.MaxHp);
-            advantage|=Foresight(unit.Id);int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0;
+            NoteSanctuaryAttack(unit.Id,targetId);advantage|=Foresight(unit.Id);int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0;
             int value=second==0?first:advantage?Mathf.Max(first,second):Mathf.Min(first,second);
             int bonus=SummonAttackBonus(unit)+unit.Breathing.D20Penalty;
             int cover=targetAt.HasValue?map.CreatureCoverAt(unit.Id,targetId,new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):map.CreatureCoverBonus(unit.Id,targetId),armor=(targetId==0?combat.PlayerArmorClass:targetId==-1?combat.MonsterArmorClass:other.Armor)+cover;

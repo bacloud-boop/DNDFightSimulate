@@ -16,14 +16,14 @@ public sealed partial class TrainingGame
     bool MonsterCanSeeTarget(int id)
     {
         if(id==0)return MonsterSeesPlayer;var unit=FindSummon(id);
-        return unit!=null&&unit.Alive&&VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,unit.X,unit.Y,unit.Spaces)<2;
+        return unit!=null&&unit.Alive&&VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,unit.X,unit.Y,unit.Spaces,ActorInvisible(unit.Id))<2;
     }
     int MonsterSpellTarget(DirectSpell spell)
     {
         if(spell.Healing||spell.Name=="Glibness")return -1;
         int target=-2,best=int.MaxValue;
-        if(MonsterHostileTo(0)&&!combat.PlayerDead&&!map.IsContained(true)&&map.DistanceFeet<=spell.Range&&ShellSpellError(-1,0,spell.Name)==""&&(!MonsterSpellNeedsSight(spell)||MonsterSeesPlayer)){target=0;best=map.DistanceFeet;}
-        foreach(var unit in map.SceneSummons)if(unit.Alive&&MonsterHostileTo(unit.Id)&&(spell.Name!="Melf’s Acid Arrow"||!AcidArrowIsolated(-1,unit.Id))){int distance=BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces);if(distance<=spell.Range&&distance<best&&ShellSpellError(-1,unit.Id,spell.Name)==""&&(!MonsterSpellNeedsSight(spell)||MonsterCanSeeTarget(unit.Id))){target=unit.Id;best=distance;}}
+        if(MonsterLocatedEnemy(0)&&!combat.PlayerDead&&!map.IsContained(true)&&map.DistanceFeet<=spell.Range&&ShellSpellError(-1,0,spell.Name)==""&&(!MonsterSpellNeedsSight(spell)||MonsterSeesPlayer)){target=0;best=map.DistanceFeet;}
+        foreach(var unit in map.SceneSummons)if(unit.Alive&&MonsterLocatedEnemy(unit.Id)&&(spell.Name!="Melf’s Acid Arrow"||!AcidArrowIsolated(-1,unit.Id))){int distance=BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces);if(distance<=spell.Range&&distance<best&&ShellSpellError(-1,unit.Id,spell.Name)==""&&(!MonsterSpellNeedsSight(spell)||MonsterCanSeeTarget(unit.Id))){target=unit.Id;best=distance;}}
         return target;
     }
     IEnumerator TryMonsterTurnSpell(MonsterSpellTurn result)
@@ -101,7 +101,7 @@ public sealed partial class TrainingGame
         }
         bool critical=false,half=false;
         if(spell.Attack){
-            NoteSanctuaryAttack(-1,target);bool sees=MonsterCanSeeTarget(target),targetSees=player?PlayerSeesMonster:SpiritSees(unit,-1,map.Monster,map.MonsterSpaces);
+            bool sees=MonsterCanSeeTarget(target),targetSees=player?PlayerSeesMonster:SpiritSees(unit,-1,map.Monster,map.MonsterSpaces);
             bool advantage=FaerieAdvantage(target,sees)||unit!=null&&unit.Prone&&distance<=5||player&&Entangled(true)||unit!=null&&unit.Restrained||!targetSees||player&&(combat.PlayerHp==0||combat.PlayerParalyzed||combat.PlayerProne&&distance<=5);
             bool disadvantage=EvilGoodAttackPenalty(-1,target)||FearDisadvantage(false)||Entangled(false)|RayAttackDisadvantage(false,monsterSpells.Ability)||unit!=null&&unit.Prone&&distance>5||!sees||combat.MonsterPoisoned||combat.MonsterProne||player&&BlurDisadvantage(false,true)||player&&combat.PlayerProne&&distance>5||unit!=null&&unit.Dodging&&targetSees&&unit.EffectiveSpeed>0;
             if(player)advantage=combat.ConsumeGuidingLight(true)||advantage;
@@ -109,7 +109,7 @@ public sealed partial class TrainingGame
                 if(combat.PlayerCanAct&&map.DistanceFeet<=5&&PlayerSeesMonster)disadvantage=true;
                 foreach(var ally in map.SceneSummons)if(ally.Alive&&BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(ally.X,ally.Y),ally.Spaces)<=5&&SpiritSees(ally,-1,map.Monster,map.MonsterSpaces))disadvantage=true;
             }
-            advantage|=Foresight(-1);int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0,value=second==0?first:advantage?Mathf.Max(first,second):Mathf.Min(first,second);
+            NoteSanctuaryAttack(-1,target);advantage|=Foresight(-1);int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0,value=second==0?first:advantage?Mathf.Max(first,second):Mathf.Min(first,second);
             BreakOrdinaryInvisibility(false,"进行攻击检定");
             long bonus=MonsterSpellSequence.AttackBonus(combat.MonsterProficiencyBonus,EffectiveMonsterAbility(monsterSpells.Ability))+combat.MonsterRevivalPenalty+monsterBreathing.D20Penalty;
             int bless=combat.MonsterBlessed?Random.Range(1,5):0,bane=combat.MonsterBaned?Random.Range(1,5):0,ward=player&&combat.PlayerBladeWard?Random.Range(1,5):0;

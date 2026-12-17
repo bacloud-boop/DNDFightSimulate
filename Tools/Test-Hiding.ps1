@@ -1,0 +1,33 @@
+param([string]$UnityData='C:/Program Files/Unity 2022.3.62f3c1/Editor/Data')
+$ErrorActionPreference='Stop'
+$engine="$UnityData/Managed/UnityEngine"
+$mono="$UnityData/MonoBleedingEdge/bin/mono.exe"
+$csc="$UnityData/MonoBleedingEdge/lib/mono/4.5/csc.exe"
+$out=Join-Path $env:TEMP "DNDFight_Hiding_$PID.exe"
+$oldPath=$env:MONO_PATH
+Push-Location (Split-Path $PSScriptRoot -Parent)
+try {
+    $dir=Join-Path (Get-Location) 'Temp/HidingChecks'
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    $options=@('-nologo','-nostdlib+','-main:TrainingGame',('-out:"'+$out+'"'))
+    Get-ChildItem $engine,"$UnityData/NetStandard/ref/2.1.0" -Filter '*.dll' | ForEach-Object {$options+='-r:"'+$_.FullName+'"'}
+    foreach($file in Get-ChildItem Assets/Scripts -Filter '*.cs'){
+        $path=$file.FullName
+        if($file.BaseName -in @('TrainingGame','HidingRuntime','SkillUI','HidingAuxiliaryActions')){
+            # Keep real field initializers and rules, bypass the native scene constructor and feed deterministic dice.
+            $source=Get-Content $path -Raw -Encoding utf8
+            if($file.BaseName -eq 'TrainingGame'){$source=$source.Replace('TrainingGame : MonoBehaviour','TrainingGame : UnityEngine.Object')}
+            else {$source=$source.Replace('UnityEngine.Random.Range(', 'TestDie(')}
+            $path=Join-Path $dir $file.Name
+            [IO.File]::WriteAllText($path,$source)
+        }
+        $options+='"'+$path+'"'
+    }
+    $response=Join-Path $dir 'compile.rsp'
+    [IO.File]::WriteAllLines($response,[string[]]$options,[Text.UTF8Encoding]::new($true))
+    & $mono $csc -noconfig "@$response" Tools/Tests/HidingChecks.cs
+    if($LASTEXITCODE -ne 0){throw 'Hiding compilation failed'}
+    $env:MONO_PATH=$engine
+    & $mono $out
+    if($LASTEXITCODE -ne 0){throw 'Hiding checks failed'}
+} finally {$env:MONO_PATH=$oldPath;Pop-Location}

@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
+ bool LocationKnown(int viewer,int target)=>true;
+ void RevealHiding(int source,string reason){}
  readonly Queue<int> sanctuaryReplies=new Queue<int>();int embeddedBeams;
  int SpellTargetDistance(int a,int b){Vector2Int p,q;int n,m;string name;return HealingHandsTarget(a,out p,out n,out name)&&HealingHandsTarget(b,out q,out m,out name)?BattleMap.BodyDistance(p,n,q,m):int.MaxValue;}
  IEnumerator OfferShield(bool attack){yield break;}

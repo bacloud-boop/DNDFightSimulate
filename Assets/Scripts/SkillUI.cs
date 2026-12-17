@@ -28,6 +28,7 @@ public sealed partial class TrainingGame
         Surface(new Rect(350,110,480,745),paperTexture);if(Btn(new Rect(720,125,90,46),"关闭")){panel="";return;}
         GUILayout.BeginArea(new Rect(375,185,430,635));skillScroll=GUILayout.BeginScrollView(skillScroll);
         GUILayout.Label("属性、技能与工具检定",heading);
+        DrawPlayerHidingControls();
         GUILayout.Label("手动检定消耗1个动作。自然1/20不自动失败/成功。",small);
         bool previous=GUI.enabled;GUI.enabled=!combat.BattleStarted;
         GUILayout.Label("角色创建 · 背景与熟练",heading);
@@ -85,13 +86,15 @@ public sealed partial class TrainingGame
         if(Btn(new Rect(495,525,285,55),"使用战术头脑"))tacticalMindDecision=1;
         if(Btn(new Rect(820,525,285,55),"放弃"))tacticalMindDecision=2;
     }
-    IEnumerator RollSkillCheck(int dc,bool webEscape=false,System.Action<bool> resolved=null)
+    IEnumerator RollSkillCheck(long dc,bool webEscape=false,System.Action<bool> resolved=null,bool hidingCheck=false,bool searchingCheck=false,System.Func<bool> payment=null)
     {
-        if((!SkillProfileReady&&!PlayerFormReplacesStatistics&&!webEscape)||!(webEscape&&resolved==null?combat.TryUseObjectAction():combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseAction()))yield break;
+        bool formal=hidingCheck||searchingCheck,special=webEscape||formal;
+        if(hidingCheck&&HideError(0)!="")yield break;
+        if((!SkillProfileReady&&!PlayerFormReplacesStatistics&&!webEscape)||!(payment!=null?payment():webEscape&&resolved==null||formal?combat.TryUseObjectAction():combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseAction()))yield break;
         rolling=true;
-        if(!webEscape&&checkHearing&&!SilenceHearMonster()){history.Insert(0,"听觉检定自动失败：耳聋或沉默术使玩家无法听见声源，消耗1动作。");dice="听觉检定 · 自动失败";rolling=false;yield break;}
-        if(!webEscape&&checkKind==1&&checkSkill==12&&checkVisual&&!PlayerSeesMonster){history.Insert(0,"视觉察觉自动失败：无法看见木桩，消耗1动作。");dice="视觉察觉 · 自动失败";rolling=false;yield break;}
-        int kind=webEscape?1:checkKind,skill=webEscape?0:kind==1?checkSkill:-1,tool=webEscape?-1:kind==2?checkTool:kind==1?checkAuxTool:-1;
+        if(!special&&checkHearing&&!SilenceHearMonster()){history.Insert(0,"听觉检定自动失败：耳聋或沉默术使玩家无法听见声源，消耗1动作。");dice="听觉检定 · 自动失败";rolling=false;yield break;}
+        if(!special&&checkKind==1&&checkSkill==12&&checkVisual&&!PlayerSeesMonster){history.Insert(0,"视觉察觉自动失败：无法看见木桩，消耗1动作。");dice="视觉察觉 · 自动失败";rolling=false;yield break;}
+        int kind=special?1:checkKind,skill=webEscape?0:hidingCheck?3:searchingCheck?12:kind==1?checkSkill:-1,tool=special?-1:kind==2?checkTool:kind==1?checkAuxTool:-1;
         int ability=kind==0?checkAbility:kind==1?SkillCheckRules.Abilities[skill]:SkillSourceTables.ToolAbilities[tool];
         int tier=skill>=0?EffectivePlayerSkillTier(skill):0;bool toolProf=tool>=0&&EffectivePlayerSkillTier(18+tool)>0;
         if(PlayerFormReplacesStatistics){tier=0;toolProf=false;}
@@ -109,8 +112,8 @@ public sealed partial class TrainingGame
         modifier+=enthrall.CheckPenalty(0,ability,skill,worldRounds);
         int traceBonus=passTrace.CheckBonus(0,ability,skill,BeaconHopeTarget(0),worldRounds);modifier+=traceBonus;
         if(traceBonus>0)history.Insert(0,"无踪步：本次敏捷（隐匿）检定 +10。");
-        bool advantage=Foresight(0)||(!webEscape&&checkSocial&&CharmSocialAdvantage(checkSocialTarget))||SizeStrengthAdvantage(true,ability)||checkBuff.Advantage(true,ability,worldRounds)||!webEscape&&checkCircumstance==1||(skill>=0&&tier>0&&toolProf)||(!webEscape&&checkTracking&&skill>=0&&(skill==12||skill==13)&&mark.Active&&!mark.Hex);
-        bool disadvantage=HeatDisadvantage(0)||ResurrectionD20Disadvantage(true)||FearDisadvantage(true)||SizeStrengthDisadvantage(true,ability)||RayStrengthDisadvantage(true,ability)||ArmorD20Disadvantage(true,ability)||(skill==3&&playerArmor.StealthPenalty(PlayerArmorMelded))||combat.PlayerPoisoned||(skill==12&&checkVisual&&Visibility(true,false)==1)||!webEscape&&checkCircumstance==2||mark.CheckDisadvantage(true,ability),two=advantage!=disadvantage;
+        bool advantage=searchingCheck&&HidePerceptionAdvantage(0,-1)||Foresight(0)||(!special&&checkSocial&&CharmSocialAdvantage(checkSocialTarget))||SizeStrengthAdvantage(true,ability)||checkBuff.Advantage(true,ability,worldRounds)||!special&&checkCircumstance==1||(skill>=0&&tier>0&&toolProf)||(!special&&checkTracking&&skill>=0&&(skill==12||skill==13)&&mark.Active&&!mark.Hex);
+        bool disadvantage=HeatDisadvantage(0)||ResurrectionD20Disadvantage(true)||FearDisadvantage(true)||SizeStrengthDisadvantage(true,ability)||RayStrengthDisadvantage(true,ability)||ArmorD20Disadvantage(true,ability)||(skill==3&&playerArmor.StealthPenalty(PlayerArmorMelded))||combat.PlayerPoisoned||(!special&&skill==12&&checkVisual&&Visibility(true,false)==1)||!special&&checkCircumstance==2||mark.CheckDisadvantage(true,ability),two=advantage!=disadvantage;
         int first=UnityEngine.Random.Range(1,21),second=two?UnityEngine.Random.Range(1,21):0;
         int raw=SkillCheckRules.SelectDie(first,second,advantage,disadvantage),effective=SkillCheckRules.EffectiveDie(raw,!PlayerFormReplacesStatistics&&classes[7]>=7,effectiveTier>0||beastProficient?1:0);
         string name=kind==0?PlayerAttributes.Names[ability]:kind==1?SkillCheckRules.Names[skill]:SkillSourceTables.ToolNames[tool];
@@ -124,9 +127,9 @@ public sealed partial class TrainingGame
         int tacticalBonus=0;
         if(!PlayerFormReplacesStatistics&&!success&&classes[0]>=2&&fighter.WindRemaining(classes[0])>0){
             tacticalMindDecision=0;tacticalMindPending=true;while(tacticalMindDecision==0)yield return null;tacticalMindPending=false;
-            if(tacticalMindDecision==1){int extra=UnityEngine.Random.Range(1,11);yield return PresentRoll(10,new[]{extra},"战术头脑：原总值 "+total+" + "+extra+" / DC "+dc);bool turned=fighter.TacticalMind(classes[0],total,dc,extra);total+=extra;tacticalBonus=extra;success=turned;history.Insert(0,"战术头脑："+(turned?"检定成功，消耗1次回气":"仍失败，不消耗回气")+"；不治疗、不消耗额外动作或附赠动作。");}
+            if(tacticalMindDecision==1){int extra=UnityEngine.Random.Range(1,11);yield return PresentRoll(10,new[]{extra},"战术头脑：原总值 "+total+" + "+extra+" / DC "+dc);bool turned=dc>=int.MinValue&&dc<=int.MaxValue&&fighter.TacticalMind(classes[0],total,(int)dc,extra);total+=extra;tacticalBonus=extra;success=turned;history.Insert(0,"战术头脑："+(turned?"检定成功，消耗1次回气":"仍失败，不消耗回气")+"；不治疗、不消耗额外动作或附赠动作。");}
         }
         if(webEscape&&success&&resolved==null){web.Release(0);SyncTimedBuffs();history.Insert(0,"玩家挣脱蛛网；其他束缚来源仍保留。");}
-        history.Insert(0,dice+"：D20="+raw+(glibCheck.Replaced?"（花言巧语替换为15）":effective!=raw?"（可靠才能10）":"")+" + "+modifier+" + 战术头脑 "+tacticalBonus+" = "+total+" / DC "+dc+"，"+(success?"成功":"失败")+"，消耗1动作。");resolved?.Invoke(success);rolling=false;
+        history.Insert(0,dice+"：D20="+raw+(glibCheck.Replaced?"（花言巧语替换为15）":effective!=raw?"（可靠才能10）":"")+" + "+modifier+" + 战术头脑 "+tacticalBonus+" = "+total+" / DC "+dc+"，"+(success?"成功":"失败")+"，消耗1动作。");if(hidingCheck)CompleteHide(0,success,total);if(searchingCheck)CompleteSearch(0,total);resolved?.Invoke(success);rolling=false;
     }
 }

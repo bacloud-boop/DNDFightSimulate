@@ -62,7 +62,7 @@ public sealed partial class TrainingGame
         int reach=reachOverride??MonsterAttackReach;
         if(!ShellActive){int ignored;int old=map.NearestEnemyFrom(origin,map.MonsterSpaces,!combat.PlayerDead,reach,out ignored);return old<0?-2:old;}
         int chosen=-2,best=int.MaxValue;foreach(int id in BreathActors()){Vector2Int p;int n;string name;
-            if(id==-1||id==BattleMap.RescueId||!MonsterHostileTo(id)||!SummonTarget(id,out p,out n,out name)||!map.SameScene(-1,id))continue;
+            if(id==-1||id==BattleMap.RescueId||!MonsterLocatedEnemy(id)||!SummonTarget(id,out p,out n,out name)||!map.SameScene(-1,id))continue;
             int distance=BattleMap.BodyDistance(origin,map.MonsterSpaces,p,n);
             if(distance>reach||distance>=best||!ShellAttackAllowed(-1,id,reach,!MonsterMeleeAttack,!MonsterInBeastForm&&combat.MonsterAttackIsWeapon&&combat.MonsterWeaponIsHeld&&combat.MonsterWeaponReach,null,new CreatureCover.Body(origin.x,origin.y,map.MonsterSpaces)))continue;
             chosen=id;best=distance;

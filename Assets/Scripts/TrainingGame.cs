@@ -44,8 +44,8 @@ public sealed partial class TrainingGame : MonoBehaviour
 
     void Awake()
     {
-        map.PlaneEntryAllowed=(actor,scene)=>divineWord.CanEnter(actor,scene,worldRounds);InitializeAntilifeShell();InitializeAlterSelf();InitializeAnimalRemainsRecovery();InitializeShapeCarrying();combat.MonsterDamaged=()=>{if(combat.MonsterSleepStage>0)WakeSleepMonster();};InitializeLaughter();InitializeResistance();InitializeGustWind();InitializeStinkingCloud();InitializeGuardians();InitializeGrease();InitializeEntangle();InitializeDeathWard();InitializeInvisibilityEvents();InitializeSilence();InitializePoisonProtection();vision.NaturalLight=BeastIlluminationAt;
-        map.VoluntaryMovement=(id,cell)=>(!Feigning(id)||MovementFreedom(id))&&(!combat.Aftermath||CommandMoving(id)||(id==0?PlayerTurnAllowed:id==BattleMap.RescueId&&RescueTurnAllowed))&&FearAllowsMovement(id,cell)&&DuelMoveAllowed(id,cell);map.EnemyEligible=MonsterHostileTo;InitializeCreatureTransit();InitializeWeb();InitializeWardingBond();combat.DamageReceived=(p,s,n)=>{QueueHellishDamage(p,s,n);NoteSanctuaryDamage(s,n,p?0:-1);NoteCharmDamage(p?0:-1,s,n);};InitializeWaterWalk();InitializeFreedomMovement();map.ContainmentEnded=ReleaseContainedWeapons;
+        map.PlaneEntryAllowed=(actor,scene)=>divineWord.CanEnter(actor,scene,worldRounds);InitializeAntilifeShell();InitializeAlterSelf();InitializeAnimalRemainsRecovery();InitializeShapeCarrying();combat.MonsterDamaged=()=>{if(combat.MonsterSleepStage>0)WakeSleepMonster();};InitializeLaughter();InitializeResistance();InitializeGustWind();InitializeStinkingCloud();InitializeGuardians();InitializeGrease();map.MovementObserved+=ObserveHidingMovement;InitializeEntangle();InitializeDeathWard();InitializeInvisibilityEvents();InitializeSilence();InitializePoisonProtection();vision.NaturalLight=BeastIlluminationAt;
+        map.VoluntaryMovement=(id,cell)=>(!Feigning(id)||MovementFreedom(id))&&(!combat.Aftermath||CommandMoving(id)||(id==0?PlayerTurnAllowed:id==BattleMap.RescueId&&RescueTurnAllowed))&&FearAllowsMovement(id,cell)&&DuelMoveAllowed(id,cell);map.EnemyEligible=MonsterLocatedEnemy;InitializeCreatureTransit();InitializeWeb();InitializeWardingBond();combat.DamageReceived=(p,s,n)=>{QueueHellishDamage(p,s,n);NoteSanctuaryDamage(s,n,p?0:-1);NoteCharmDamage(p?0:-1,s,n);};InitializeWaterWalk();InitializeFreedomMovement();map.ContainmentEnded=ReleaseContainedWeapons;
         combat.ExtraConditionRemoval=(player,condition,now)=>EndAuxiliaryCondition(player?0:-1,condition,now);
         Application.targetFrameRate = 60;
         font = Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei", "SimHei", "Arial"}, 24);
@@ -219,7 +219,8 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(endTurn) {
             worldRounds++;RefreshAidEffects();RefreshConcentration();RefreshWildShape();SyncTimedBuffs();yield return FinishPendingRegenerate();yield return FinishPendingForesight();yield return FinishPendingPrayer();if(combat.MonsterDeparted){CheckBattleOutcome();rolling=false;yield break;}shortRestReady=false;combat.StartMonsterTurn();map.StartMonsterMovementTurn(combat.MonsterSpeed);if(PendingTerrainCount>0)yield return DrainGreaseEntries();
             var commandTurn=new CommandResolution();yield return FollowCommand(-1,commandTurn);if(commandTurn.Consumed){yield return FinishMonsterSpellTurn();yield break;}
-            if(map.NearestEnemyInReach(!combat.PlayerDead,int.MaxValue)<0){CalmMonsterDodge();history.Insert(0,"木桩没有可攻击的敌对目标，结束主动行动。");yield return FinishMonsterSpellTurn();yield break;}
+            RefreshHiding();
+            if(map.NearestEnemyInReach(!combat.PlayerDead,int.MaxValue)<0){if(HasHiddenMonsterEnemy())yield return MonsterSearchHidden();else {CalmMonsterDodge();history.Insert(0,"木桩没有可攻击的敌对目标，结束主动行动。");}yield return FinishMonsterSpellTurn();yield break;}
             if(Entangled(false)&&combat.MonsterCanAct&&combat.MonsterActionAvailable){
                 yield return EscapeMonsterEntangle();
                 if(!Entangled(false)){yield return FollowFear(-1);if(combat.MonsterProne&&combat.MonsterSpeed>0){combat.MonsterProne=false;map.SpendMonsterMovement(combat.MonsterSpeed/2);}yield return ChasePlayer();}
@@ -231,9 +232,9 @@ public sealed partial class TrainingGame : MonoBehaviour
         }
         if(!sanctuaryChecked){var wardCheck=new SanctuaryPlan(0,"本次攻击");yield return PrepareSanctuary(-1,wardCheck,int.MaxValue,primary:true,redirect:false);if(!wardCheck.Accepted){rolling=false;yield break;}}
         if(!MonsterShellAttackAllowed(0,monsterOpportunityTarget)){history.Insert(0,"生命之壳阻止木桩伸过壳面攻击。");if(endTurn)yield return FinishMonsterSpellTurn();else rolling=false;yield break;}
-        NoteSanctuaryAttack(-1,0);mirrorIntercepted=false;int attackDistance=opportunitySenseDistance??map.DistanceFeet;int firstHit=Random.Range(1,21);
+        mirrorIntercepted=false;int attackDistance=opportunitySenseDistance??map.DistanceFeet;int firstHit=Random.Range(1,21);
         bool monsterAdvantage=Entangled(true)|combat.ConsumeGuidingLight(true)|(MonsterInBeastForm&&CurrentMonsterNaturalAttack.HasWoundedPreyAdvantage(combat.PlayerHp,combat.PlayerMaxHp))||FaerieAdvantage(0,MonsterSeesPlayer)||!PlayerSeesMonster||combat.PlayerHp==0||combat.PlayerParalyzed||(combat.PlayerProne&&attackDistance<=5),monsterDisadvantage=EvilGoodAttackPenalty(-1,0)||FearDisadvantage(false)||Entangled(false)|RayAttackDisadvantage(false,MonsterCustomAttackAbility)||MonsterArmorAttackDisadvantage||MonsterUnderwaterDisadvantage()||combat.MonsterPoisoned||BlurDisadvantage(false,true)||!MonsterSeesPlayer||combat.MonsterProne||(combat.PlayerProne&&attackDistance>5)||(!MonsterMeleeAttack&&combat.PlayerCanAct&&PlayerSeesMonster&&attackDistance<=5);
-        monsterAdvantage|=Foresight(-1);int secondHit=monsterAdvantage!=monsterDisadvantage?Random.Range(1,21):0;
+        NoteSanctuaryAttack(-1,0);monsterAdvantage|=Foresight(-1);int secondHit=monsterAdvantage!=monsterDisadvantage?Random.Range(1,21):0;
         int hitRoll=secondHit>0?(monsterAdvantage?Mathf.Max(firstHit,secondHit):Mathf.Min(firstHit,secondHit)):firstHit;
         BreakOrdinaryInvisibility(false,"进行攻击检定");
         long proficiency=MonsterInBeastForm?CurrentMonsterNaturalAttack.HitBonus+combat.MonsterRevivalPenalty:MonsterCustomHitBonus;

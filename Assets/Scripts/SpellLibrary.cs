@@ -271,6 +271,7 @@ public sealed partial class TrainingGame
         if(directBothTargets)distance=map.DistanceFeet;
         if(spell.Control&&(!directTargetPlayer||directBothTargets)&&!spell.AllowsCreatureType(monsterProfile.TypeIndex))return "目标类型不合法：木桩不是类人生物。";
         if(distance>spell.EffectiveRange(classes.TotalLevel))return "超出射程：目标 "+distance+" 尺。";
+        if(!LocationKnown(0,directTargetPlayer?0:-1))return "目标位置未知，不能直接指定；仍可施放范围法术。";
         if(directTargetPlayer?combat.PlayerDead:combat.Hp==0)return "死亡目标不能接受此法术。";
         if(spell.Stable&&(!directTargetPlayer||combat.PlayerHp!=0))return "维生术需要生命为0且未死亡的目标。";
         return "";
@@ -427,13 +428,13 @@ public sealed partial class TrainingGame
         if(spell.Control){yield return ResolveHoldPerson(spell,targetPlayer,caster,directBothTargets);if(!embedded)rolling=false;yield break;}
         if(spell.Stable){combat.StabilizePlayer();history.Insert(0,"维生术："+target+"稳定。");if(!embedded)rolling=false;yield break;}
         if(spell.Attack){
-            NoteSanctuaryAttack(0,targetPlayer?0:-1);bonus+=PlayerAquaticD20Penalty;
+            bonus+=PlayerAquaticD20Penalty;
             // A hostile creature within 5 feet imposes ranged-attack disadvantage.
             bool disadvantage=EvilGoodAttackPenalty(0,targetPlayer?0:-1)||(!targetPlayer&&MonsterDodgeAgainst(0))||BlurDisadvantage(true,targetPlayer)||Visibility(true,targetPlayer)==2||!spell.Melee&&combat.MonsterCanAct&&MonsterSeesPlayer&&map.DistanceFeet<=5;
             bool advantage=fighter.ConsumeAdvantage(classes[0])||FaerieAdvantage(targetPlayer?0:-1,Visibility(true,targetPlayer)<2)||Visibility(targetPlayer,true)==2||(!targetPlayer&&(combat.MonsterHelpless||(combat.MonsterProne&&map.DistanceFeet<=5)));
             advantage=Entangled(targetPlayer)|combat.ConsumeGuidingLight(targetPlayer)||advantage;
             disadvantage=ResurrectionD20Disadvantage(true)|FearDisadvantage(true)|Entangled(true)|RayAttackDisadvantage(true,SpellAbilityIndex(caster))||combat.PlayerPoisoned||combat.PlayerProne||disadvantage||(!targetPlayer&&combat.MonsterProne&&map.DistanceFeet>5);
-            advantage|=Foresight(0);bool rollHigh=advantage&&!disadvantage,rollLow=disadvantage&&!advantage;
+            NoteSanctuaryAttack(0,targetPlayer?0:-1);advantage|=Foresight(0);bool rollHigh=advantage&&!disadvantage,rollLow=disadvantage&&!advantage;
             int first=UnityEngine.Random.Range(1,21),second=rollHigh||rollLow?UnityEngine.Random.Range(1,21):0;
             int value=rollHigh?Math.Max(first,second):rollLow?Math.Min(first,second):first,armor=AttackArmor(true,targetPlayer);
             LogAttackCover(true,targetPlayer);

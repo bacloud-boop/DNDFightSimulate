@@ -13,6 +13,8 @@ public static class BattleMap {public const int RescueId=int.MinValue;public sta
 public static class AcidSplash {public static int Modifier(int v)=>(int)Math.Floor((v-10)/2.0);}
 public sealed partial class TrainingGame
 {
+    bool MonsterAvoidsTarget(int actor)=>false;
+    bool MonsterLocatedEnemy(int actor)=>actor!=-1;
     sealed class MapStub {public int Size=20,MonsterSpaces=1;public UnityEngine.Vector2Int Player=new UnityEngine.Vector2Int(),Monster=new UnityEngine.Vector2Int();public bool Contained=false;public bool IsContained(bool p)=>Contained;public int DistanceToCell(bool player,UnityEngine.Vector2Int p)=>p.x*5;}
     sealed class ClassStub {public int ProficiencyBonus=2;}sealed class RayDamage {public int Amount;}
     readonly MapStub map=new MapStub();readonly ClassStub classes=new ClassStub();readonly int[] attributes={10,10,10,10,10,10};readonly AcidArrowResidue acidArrows=new AcidArrowResidue();

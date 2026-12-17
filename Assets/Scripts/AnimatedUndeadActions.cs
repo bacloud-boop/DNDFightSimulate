@@ -61,19 +61,19 @@ public sealed partial class TrainingGame
         if(!opportunity&&!bonusAttack&&definition!=null&&definition.HasLight){f.LastLightKey=definition.InventoryKey;f.LightRound=combat.Round;}
         bool busy=summonActing;summonActing=true;
         try{
-            var sanctuary=new SanctuaryPlan(target,"本次亡灵攻击");yield return CheckSanctuary(unit.Id,sanctuary,(id,index)=>id!=unit.Id&&(opportunity?id==target:SanctuaryLegal(unit.Id,id,reach)),redirect:!opportunity);if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];if(!SummonTarget(target,out cell,out spaces,out name))yield break;distance=targetAt.HasValue?distance:BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces);NoteSanctuaryAttack(unit.Id,target);
+            var sanctuary=new SanctuaryPlan(target,"本次亡灵攻击");yield return CheckSanctuary(unit.Id,sanctuary,(id,index)=>id!=unit.Id&&(opportunity?id==target:SanctuaryLegal(unit.Id,id,reach)),redirect:!opportunity);if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];if(!SummonTarget(target,out cell,out spaces,out name))yield break;distance=targetAt.HasValue?distance:BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces);
             bool sees=targetAt.HasValue?SpiritSeesAt(unit,target,unit.X,unit.Y,targetAt.Value.X,targetAt.Value.Y,spaces):SpiritSees(unit,target,cell,spaces),targetSees=TargetSeesSpirit(target,unit);
-            if(targetAt.HasValue&&target==-1)targetSees=VisibilityBetween(false,targetAt.Value.X,targetAt.Value.Y,spaces,unit.X,unit.Y,unit.Spaces)<2;
+            if(targetAt.HasValue&&target==-1)targetSees=VisibilityBetween(false,targetAt.Value.X,targetAt.Value.Y,spaces,unit.X,unit.Y,unit.Spaces,ActorInvisible(unit.Id))<2;
             var other=FindSummon(target);bool helpless=target==0?combat.PlayerHp==0||combat.PlayerParalyzed:target==-1?combat.MonsterHelpless:other!=null&&other.SleepStage==2;
             bool prone=target==0?combat.PlayerProne:target==-1?combat.MonsterProne:other!=null&&other.Prone;
             bool restrained=target==0||target==-1?Entangled(target==0):other!=null&&other.Restrained;
             bool advantage=FaerieAdvantage(target,sees)||!targetSees||helpless||restrained||prone&&distance<=5;
             bool disadvantage=EvilGoodAttackPenalty(unit.Id,target)||(target==-1&&MonsterDodgeAgainst(unit.Id))||unit.Poisoned!=null&&unit.Poisoned()||HeatDisadvantage(unit.Id)||!sees||unit.Prone||unit.Restrained||FearDisadvantage(unit.Id)||prone&&distance>5||f.ArmorIndex>0;
-            if(!melee){disadvantage|=definition!=null&&definition.HasRangeDisadvantage(distance);disadvantage|=combat.MonsterCanAct&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),1,map.Monster,map.MonsterSpaces)<=5&&VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,unit.X,unit.Y,1)<2;}
+            if(!melee){disadvantage|=definition!=null&&definition.HasRangeDisadvantage(distance);disadvantage|=combat.MonsterCanAct&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),1,map.Monster,map.MonsterSpaces)<=5&&VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,unit.X,unit.Y,1,ActorInvisible(unit.Id))<2;}
             int type=weapon==null?0:weapon.Type,normal=definition==null?reach:definition.ReachFeet;
             disadvantage|=UnderwaterCombatRules.Disadvantage(unit.Aquatic.Submerged,true,melee,SummonSwimSpeed(unit),type==1);
             if(target==0)disadvantage|=senses.Blurred(worldRounds);if(other!=null)disadvantage|=other.Dodging&&other.EffectiveSpeed>0&&targetSees;
-            advantage|=Foresight(unit.Id);int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
+            NoteSanctuaryAttack(unit.Id,target);advantage|=Foresight(unit.Id);int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
             int modifier=weapon==null?AcidSplash.Modifier(f.Rules.Ability(0)):UndeadWeaponModifier(f),bonus=2+modifier+unit.Breathing.D20Penalty+EnchantedWeaponAttack(weapon==null?0:weapon.Object.Id);
             int cover=targetAt.HasValue?map.CreatureCoverAt(unit.Id,target,new CreatureCover.Body(unit.X,unit.Y,1),targetAt.Value):map.CreatureCoverBonus(unit.Id,target),armor=(target==0?combat.PlayerArmorClass:target==-1?combat.MonsterArmorClass:other.Armor)+cover;
             mirrorIntercepted=false;if(target==0&&value!=1&&(value==20||(long)value+bonus>=armor)){yield return ResolvePlayerHitDefense(value,(long)value+bonus,sees,false,cover);armor=combat.PlayerArmorClass+cover;}

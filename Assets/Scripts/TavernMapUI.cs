@@ -51,7 +51,7 @@ public sealed partial class TrainingGame
         var playerRect=BodyRect(board,map.Player,map.PlayerSpaces);var monsterRect=BodyRect(board,map.Monster,map.MonsterSpaces);
         if(monsterMoving)monsterRect=new Rect(board.x+monsterVisualCell.x*size,board.y+monsterVisualCell.y*size,size*map.MonsterSpaces,size*map.MonsterSpaces);
         if(map.OnScene(0)&&draggingToken!=0&&!map.IsContained(true)&&!map.IsCarried(true))Token(playerRect,true);
-        if(map.OnScene(-1)&&draggingToken!=1&&!map.IsContained(false)&&!map.IsCarried(false))Token(monsterRect,false);
+        if(LocationKnown(0,-1)&&map.OnScene(-1)&&draggingToken!=1&&!map.IsContained(false)&&!map.IsCarried(false))Token(monsterRect,false);
         if(map.HasContainedCreature)GUI.Label(new Rect(board.x,board.y+board.height+4,board.width,30),map.IsContained(true)?"玩家被吞咽 · 随木桩移动":"木桩被吞咽 · 随玩家移动",centered);
         DrawHypnoticArea(board);DrawBlackTentaclesArea(board);DrawCalmArea(board);DrawHadarArea(board);DrawCordonMap(board);DrawSummonBeastPreview(board);DrawAnimationPreview(board);DrawMoonbeamArea(board);DrawGustArea(board);DrawStinkingCloudArea(board);DrawGuardianArea(board);DrawSleetStormArea(board);DrawCallLightningMap(board);DrawAnimalPackMap(board);DrawSpiritualWeaponMap(board);DrawFlamingSphereMap(board);DrawCloudDaggersArea(board);DrawWebArea(board);DrawSpeciesSenseMap(board);DrawFaerieFireMap(board);
         DrawRetainedRemains(board);DrawGroundWeapons(board);DrawRescueMarker(board);

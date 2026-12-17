@@ -14,7 +14,7 @@ public sealed partial class TrainingGame
     string DivineTargetError(int actor,int source)
     {
         Vector2Int cell,origin;int spaces,n;string name;
-        if(!BanishLiving(actor)||!map.SameScene(source,actor)||!HealingHandsTarget(actor,out cell,out spaces,out name)||!map.SceneBody(source,out origin,out n))return "请选择同一场景内尚未死亡的生物。";
+        if(!LocationKnown(source,actor)||!BanishLiving(actor)||!map.SameScene(source,actor)||!HealingHandsTarget(actor,out cell,out spaces,out name)||!map.SceneBody(source,out origin,out n))return "请选择同一场景内尚未死亡的生物。";
         if(AcidArrowIsolated(source,actor))return "吞咽内外隔离，不能选择该目标。";
         return BattleMap.BodyDistance(origin,n,cell,spaces)<=30?"":"目标超出30尺。";
     }
@@ -27,7 +27,7 @@ public sealed partial class TrainingGame
     }
     List<int> MonsterDivineTargets()
     {
-        var result=new List<int>();foreach(int id in BreathActors())if(id!=-1&&MonsterHostileTo(id)&&DivineTargetError(id,-1)==""&&!CharmBlocksHarm(-1,id))result.Add(id);return result;
+        var result=new List<int>();foreach(int id in BreathActors())if(id!=-1&&MonsterLocatedEnemy(id)&&DivineTargetError(id,-1)==""&&!CharmBlocksHarm(-1,id))result.Add(id);return result;
     }
     void DrawDivineWordChoices()
     {

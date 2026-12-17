@@ -11,7 +11,7 @@ public sealed partial class TrainingGame
     long MonsterSpellDc=>MonsterSpellSequence.SaveDc(combat.MonsterProficiencyBonus,EffectiveMonsterAbility(monsterSpells.Ability));
     IEnumerator TryInterruptSpell(bool casterPlayer,string name,SpellInterruption result)
     {
-        var metadata=SpellInfo(name);if(metadata!=null)EndSanctuary(casterPlayer?0:-1,"施放法术");
+        HiddenVoice(casterPlayer?0:-1,name);var metadata=SpellInfo(name);if(metadata!=null)EndSanctuary(casterPlayer?0:-1,"施放法术");
         bool hasComponents=metadata!=null&&metadata.components!=null&&metadata.components.Length>0;
         bool sees=casterPlayer?MonsterSeesPlayer:PlayerSeesMonster;
         bool eligible=casterPlayer?MonsterSpellReady&&monsterSpells.Counterspell&&!combat.MonsterReactionsBlocked&&combat.MonsterReactionAvailable:CanPlayerCounterspell;

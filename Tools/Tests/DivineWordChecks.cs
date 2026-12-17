@@ -10,6 +10,8 @@ namespace UnityEngine {
 }
 public sealed partial class TrainingGame
 {
+ bool MonsterLocatedEnemy(int actor)=>MonsterHostileTo(actor);
+ bool LocationKnown(int viewer,int target)=>true;
  sealed class Classes {public int ProficiencyBonus=2;}
  sealed class Bestial {public bool Active;public SummonedUnit Unit;}
  readonly BattleMap map=new BattleMap();readonly CombatState combat=new CombatState();readonly Classes classes=new Classes();readonly Bestial bestialSpirit=new Bestial();

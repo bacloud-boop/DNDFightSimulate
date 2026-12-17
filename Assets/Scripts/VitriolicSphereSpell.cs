@@ -11,7 +11,7 @@ public sealed partial class TrainingGame
         for(int y=0;y<map.Size;y++)for(int x=0;x<map.Size;x++){
             var p=new Vector2Int(x,y);int distance=map.DistanceToCell(false,p);if(distance>150)continue;
             var targets=IceStormTargets(-1,p);if(targets.Contains(-1)||targets.Any(id=>MonsterAvoidsTarget(id))||!acidArrows.CanAddMany(targets))continue;
-            int count=targets.Count(id=>id!=BattleMap.RescueId&&MonsterHostileTo(id));
+            int count=targets.Count(id=>id!=BattleMap.RescueId&&MonsterLocatedEnemy(id));
             if(count>best||count==best&&count>0&&distance<nearest){best=count;nearest=distance;center=p;}
         }
         return best>0;

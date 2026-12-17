@@ -8,6 +8,7 @@ namespace UnityEngine {
 }
 public sealed partial class TrainingGame
 {
+ bool MonsterLocatedEnemy(int actor)=>MonsterHostileTo(actor);
  readonly BattleMap map=new BattleMap();readonly CombatState combat=new CombatState();readonly CreatureProfile monsterProfile=new CreatureProfile();readonly RescueCarrier rescueCarrier=new RescueCarrier();
  readonly List<string> history=new List<string>();long worldRounds,concentrationExpiresWorld;int concentrationExpiresRound;string concentrationSpell="";bool MonsterInBeastForm;
  int MonsterAttackReach=>combat.MonsterAttackRange;bool MonsterMeleeAttack=>combat.MonsterAttackIsMelee;

@@ -8,8 +8,8 @@ public sealed partial class TrainingGame
         if(unit!=null&&MonsterAvoidsTarget(unit.Id))yield break;
         if(unit==null||!unit.Alive||!combat.MonsterCanAct||!MonsterCanCastAttack||!MonsterShellAttackAllowed(unit.Id,targetAt))yield break;
         if(!sanctuaryChecked){var sanctuary=new SanctuaryPlan(unit.Id,"本次攻击");yield return PrepareSanctuary(-1,sanctuary,int.MaxValue,redirect:false);if(!sanctuary.Accepted)yield break;}
-        NoteSanctuaryAttack(-1,unit.Id);double x=targetAt.HasValue?targetAt.Value.X:unit.X,y=targetAt.HasValue?targetAt.Value.Y:unit.Y;
-        bool sees=VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,x,y,unit.Spaces)<2;
+        double x=targetAt.HasValue?targetAt.Value.X:unit.X,y=targetAt.HasValue?targetAt.Value.Y:unit.Y;
+        bool sees=VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,x,y,unit.Spaces,ActorInvisible(unit.Id))<2;
         bool targetSees=SpiritSeesAt(unit,-1,x,y,map.Monster.x,map.Monster.y,map.MonsterSpaces);
         int attackDistance=targetAt.HasValue?SummonGeometry.Distance(new CreatureCover.Body(map.Monster.x,map.Monster.y,map.MonsterSpaces),targetAt.Value):BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces);
         bool advantage=FaerieAdvantage(unit.Id,sees)||unit.SleepStage==2||unit.Prone&&attackDistance<=5||unit.Restrained||!targetSees,disadvantage=EvilGoodAttackPenalty(-1,unit.Id)||FearDisadvantage(false)||Entangled(false)|RayAttackDisadvantage(false,MonsterCustomAttackAbility)||unit.Prone&&attackDistance>5||MonsterArmorAttackDisadvantage||!sees||MonsterUnderwaterDisadvantage()||combat.MonsterPoisoned||combat.MonsterProne||(unit.Dodging&&targetSees&&unit.Speed>unit.Breathing.SpeedPenalty);
@@ -18,7 +18,7 @@ public sealed partial class TrainingGame
             foreach(var ally in map.SceneSummons)if(ally.Alive&&BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(ally.X,ally.Y),ally.Spaces)<=5&&SpiritSees(ally,-1,map.Monster,map.MonsterSpaces))disadvantage=true;
         }
         advantage|=MonsterInBeastForm&&CurrentMonsterNaturalAttack.HasWoundedPreyAdvantage(unit.Hp,unit.MaxHp);
-        advantage|=Foresight(-1);int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0,value=second==0?first:advantage?Mathf.Max(first,second):Mathf.Min(first,second);
+        NoteSanctuaryAttack(-1,unit.Id);advantage|=Foresight(-1);int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0,value=second==0?first:advantage?Mathf.Max(first,second):Mathf.Min(first,second);
         long bonus=(MonsterInBeastForm?CurrentMonsterNaturalAttack.HitBonus+combat.MonsterRevivalPenalty:MonsterCustomHitBonus)+monsterBreathing.D20Penalty;
         int bless=combat.MonsterBlessed?Random.Range(1,5):0,bane=combat.MonsterBaned?Random.Range(1,5):0;
         bonus+=bless-bane;int cover=targetAt.HasValue?map.CreatureCoverAt(-1,unit.Id,new CreatureCover.Body(map.Monster.x,map.Monster.y,map.MonsterSpaces),targetAt.Value):map.CreatureCoverBonus(-1,unit.Id),armor=unit.Armor+cover;
