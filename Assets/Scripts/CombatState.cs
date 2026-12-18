@@ -195,9 +195,11 @@ public sealed class CombatState
     public void SetSpeciesHpBonus(bool player,int bonus,bool refill){if(bonus<0)throw new ArgumentOutOfRangeException(nameof(bonus));int old=player?PlayerMaxHp:MaxHp;if(player)PlayerSpeciesHpBonus=bonus;else MonsterSpeciesHpBonus=bonus;int current=player?PlayerMaxHp:MaxHp;if(old!=current){if(player)PlayerHp=refill?current:Math.Min(PlayerHp,current);else Hp=refill?current:Math.Min(Hp,current);}}
     public int MaxHp => (int)Math.Max(1,Math.Min(int.MaxValue,(long)monsterBaseMaxHp+MonsterAidBonus+MonsterSpeciesHpBonus)-MonsterMaxHpReduction);
     public int PlayerMaxHp => (int)Math.Max(1,Math.Min(int.MaxValue,(long)playerBaseMaxHp+PlayerAidBonus+PlayerSpeciesHpBonus)-PlayerMaxHpReduction);
+    public Func<bool,bool> MaxHpProtected;
     public int ReduceMaxHp(bool player,int amount)
     {
         if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));
+        if(MaxHpProtected?.Invoke(player)==true)return 0;
         int reduction=Math.Min(amount,(player?PlayerMaxHp:MaxHp)-1);
         if(player){PlayerMaxHpReduction=(int)Math.Min(int.MaxValue,(long)PlayerMaxHpReduction+reduction);PlayerHp=Math.Min(PlayerHp,PlayerMaxHp);}
         else{MonsterMaxHpReduction=(int)Math.Min(int.MaxValue,(long)MonsterMaxHpReduction+reduction);Hp=Math.Min(Hp,MaxHp);}

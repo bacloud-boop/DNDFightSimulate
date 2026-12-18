@@ -116,9 +116,9 @@ public sealed partial class RescueCarrier
     {
         return ConfigureProfile(new[]{strength,dexterity,10,10,10,10},new SpeciesProfile(),0,size,speed,bodyPounds,equipmentPounds,maxHp);
     }
-    public bool BeginTurn(long sequence)
+    public bool BeginTurn(long sequence,bool notify=true)
     {
-        if(!MovementReady||TurnActive||sequence<=lastTurn)return false;lastTurn=sequence;TurnActive=true;ActionsRemaining=1;BonusActionAvailable=true;ReactionAvailable=true;MovementSpent=0;Dashes=0;TurnStarted?.Invoke();return true;
+        if(!MovementReady||TurnActive||sequence<=lastTurn)return false;lastTurn=sequence;TurnActive=true;ActionsRemaining=1;BonusActionAvailable=true;ReactionAvailable=true;MovementSpent=0;Dashes=0;if(notify)TurnStarted?.Invoke();return true;
     }
     public Action TurnEnded,TurnStarted,FireExposure;
     public void EndTurn(bool notify=true){bool active=TurnActive;TurnActive=false;ActionsRemaining=0;if(active&&notify)TurnEnded?.Invoke();}

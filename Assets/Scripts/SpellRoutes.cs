@@ -215,6 +215,8 @@ public sealed partial class TrainingGame
             q => CastFlameBlade(q.Caster, q.Slot), aftermath: true, startFocus: true);
         routes.Instant("Produce Flame", DrawProduceFlameChoices, q => ProduceFlameError(),
             q => CastProduceFlame(q.Caster), aftermath: true);
+        routes.Instant("Aura of Life", DrawLifeAuraChoices, q => LifeAuraError(),
+            q => CastLifeAura(), aftermath: true, startFocus: true);
         routes.Coroutine("Aura of Vitality", DrawAuraVitalityChoices, q => AuraVitalityError(),
             q => CastAuraVitality(), aftermath: true, startFocus: true);
         routes.Instant("Silence", DrawSilenceChoices, q => SilenceError(),

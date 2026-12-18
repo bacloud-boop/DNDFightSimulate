@@ -69,6 +69,7 @@ public sealed partial class TrainingGame
     }
     void RegenerationTurnStarts(int actor,long stamp)
     {
+        QueueLifeAuraStart(actor,stamp);
         if(!regeneration.StartTurn(actor,stamp,worldRounds))return;
         startStatuses.Add(new StartStatus{Actor=actor,Kind=0});
     }

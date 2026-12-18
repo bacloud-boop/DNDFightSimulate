@@ -91,7 +91,7 @@ public sealed partial class TrainingGame
     }
     void DrawAuraVitalityArea(Rect board)
     {
-        if(!(panel=="spells"&&selectedSpellName=="Aura of Vitality")&&!auraChoicePending)return;
+        if(!(panel=="spells"&&(selectedSpellName=="Aura of Vitality"||selectedSpellName=="Aura of Life"))&&!auraChoicePending)return;
         if(map.IsContained(true))return;
         for(int y=0;y<map.Size;y++)for(int x=0;x<map.Size;x++)if(BattleMap.BodyDistance(map.Player,map.PlayerSpaces,new Vector2Int(x,y),1)<=30)Fill(CellRect(board,new Vector2Int(x,y)),new Color(.3f,.8f,.45f,.18f));
     }

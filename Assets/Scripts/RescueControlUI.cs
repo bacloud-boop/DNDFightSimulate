@@ -45,6 +45,7 @@ public sealed partial class TrainingGame
             DrawAnimalExitControl(BattleMap.RescueId,rescueCarrier.Conscious&&rescueCarrier.TurnActive&&rescueCarrier.BonusActionAvailable,rescueCarrier.TryUseBonusAction);
             DrawNativeLeapControl(BattleMap.RescueId);
             DrawEnsnaringHelpButton(BattleMap.RescueId);DrawDragonBreathActionButton(BattleMap.RescueId,"rescue");DrawRescueLifeControls();DrawRescueCargoControls();DrawRescueSpeciesActions();DrawRescueWaterLayer();
+            if(LifeAuraBenefits(BattleMap.RescueId))GUILayout.Label("生命灵光 · 死灵抗性／保护生命上限",small);
             DrawAuxiliaryHiding(BattleMap.RescueId);
             DrawActorRestDice(BattleMap.RescueId);GUILayout.Label("HP "+rescueCarrier.Hp+" / "+rescueCarrier.MaxHp, label);
             GUILayout.Label("动作 "+rescueCarrier.ActionsRemaining+" · 剩余移动 "+rescueCarrier.MovementRemaining+"尺 · 当前速度 "+rescueCarrier.EffectiveSpeed+"尺",label);

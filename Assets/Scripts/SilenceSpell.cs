@@ -63,6 +63,7 @@ public sealed partial class TrainingGame
         if(MovementFreedom(player?0:-1))text+=(text==""?"":" · ")+"行动自如";
         if(waterWalk.Active(player?0:-1,worldRounds))text+=(text==""?"":" · ")+"水面行走";
         if(BondBonus(player?0:-1)>0)text+=(text==""?"":" · ")+"守护之链";
+        if(player&&LifeAuraActive)text+=" · 生命灵光／死灵抗性／保护生命上限";
         if(KillerPenalty(player?0:-1))text+=" · 魅影杀手／攻击和属性检定劣势";
         if(HeatDisadvantage(player?0:-1))text+=(text==""?"":" · ")+"灼热劣势";
         if(poisonProtection.Active(player,worldRounds))text+=(text==""?"":" · ")+"抗毒";
