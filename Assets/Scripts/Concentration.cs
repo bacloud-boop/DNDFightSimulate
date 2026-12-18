@@ -23,6 +23,7 @@ public sealed partial class TrainingGame
         EndNightmare();
         EndHaste();
         EndSlow();
+        vision.ClearLightGroup(SunbeamGroup);
     }
     void RefreshConcentration()
     {

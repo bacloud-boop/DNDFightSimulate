@@ -5,13 +5,13 @@ public sealed partial class TrainingGame
 {
     readonly BreathChoice lightningChoice=new BreathChoice();
     Vector2 lightningScroll;int lightningDirection=-1;bool lightningAimInitialized;
-    bool PlayerLightningTemplate(out BreathTemplate template)
+    bool PlayerLightningTemplate(out BreathTemplate template, int length = LightningBoltRules.LengthFeet)
     {
         int spaces=map.PlayerSpaces;
         if(lightningChoice.Offset<0)lightningChoice.Offset=spaces;
         lightningChoice.Offset=Mathf.Clamp(lightningChoice.Offset,0,spaces*2);
         if(!lightningAimInitialized){lightningAimInitialized=true;lightningChoice.AimX=map.Player.x+spaces+20;lightningChoice.AimY=map.Player.y+spaces*.5;}
-        return BreathTemplate.TryCreate(map.Player.x,map.Player.y,spaces,lightningChoice.Edge,lightningChoice.Offset,lightningChoice.AimX,lightningChoice.AimY,true,out template,lightningChoice.IncludeOrigin,LightningBoltRules.LengthFeet);
+        return BreathTemplate.TryCreate(map.Player.x,map.Player.y,spaces,lightningChoice.Edge,lightningChoice.Offset,lightningChoice.AimX,lightningChoice.AimY,true,out template,lightningChoice.IncludeOrigin,length);
     }
     string LightningBoltError(){BreathTemplate template;return PlayerLightningTemplate(out template)?"":"请选择有效的线形源点和朝向；边缘源点必须向外。";}
     bool TryPlanMonsterLightningBolt(out BreathTemplate template)

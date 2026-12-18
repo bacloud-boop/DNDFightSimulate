@@ -40,6 +40,7 @@ public sealed partial class TrainingGame
     void StartWebTurn(int actor)=>StartTerrainTurn(actor,false);
     void StartTerrainTurn(int actor,bool independent)
     {
+        if(actor==0)sunbeamBlind.Clear();
         haste.StartTurn(actor);
         powerWordStun.StartTurn(actor);if(actor==-1)combat.EndMonsterDodge();map.ViewActorScene(actor);acidArrows.StartTurn(actor);if(actor==0){StartFingerCasterTurn();heatMetal.CasterTurnStarts();}
         bool shared=!independent&&actor>0&&IsSteed(FindSummon(actor))&&ControlledSteed;

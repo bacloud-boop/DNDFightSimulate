@@ -66,6 +66,7 @@ public sealed partial class TrainingGame
         if(flameBlade.Active(worldRounds)&&GUILayout.Button("使用／重召焰刃",button))selectedSpellName="Flame Blade";
         if(flamingSphere.Active(worldRounds)&&GUILayout.Button("滚动炽焰法球（附赠动作）",button))OpenFlamingSphereControl();
         if(heatMetal.Active(worldRounds)&&GUILayout.Button("再次加热灼热金属（附赠动作）",button))panel="heatMetal";
+        if(SunbeamActive&&GUILayout.Button("再次发射阳炎射线（魔法动作）",button))selectedSpellName="Sunbeam";
         if(callLightning.Active(worldRounds)&&GUILayout.Button("控制现存召雷术（魔法动作）",button))selectedSpellName="Call Lightning";
         if(animalPack.Active(worldRounds)&&GUILayout.Button("控制现存兽群（本回合共30尺）",button))OpenAnimalPackControl();
         if(cloudDaggers.Active(worldRounds)&&GUILayout.Button("传送现存匕首之云（魔法动作）",button))OpenCloudDaggersControl();
@@ -102,7 +103,7 @@ public sealed partial class TrainingGame
         if(selectedSpellName=="Dancing Lights"){DrawDancingLightsPanel(false);return;}
         if(selectedSpellName=="Gust of Wind"){DrawGustWindPanel();return;}
         if(selectedSpellName=="Conjure Barrage"){DrawBarragePanel();return;}
-        if(selectedSpellName=="Lightning Bolt"){DrawLightningBoltPanel();return;}
+        if(selectedSpellName=="Lightning Bolt"||selectedSpellName=="Sunbeam"){DrawLineSpellPanel();return;}
         if(selectedSpellName=="Fear"||selectedSpellName=="Cone of Cold"||selectedSpellName=="Burning Hands"||selectedSpellName=="Color Spray"){DrawBurningHandsPanel();return;}
         if(selectedSpellName=="Light"){DrawLightSpellPanel();return;}
         var definition=DirectSpell.Find(selectedSpellName);var metadata=SelectedSpellMetadata();

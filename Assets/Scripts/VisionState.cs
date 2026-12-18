@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 public sealed class VisionZone
 {
-    public double X,Y;public int Level;public bool Dark,Fog;public int FogRadius;public long End;
+    public double X,Y;public int Level;public bool Dark,Fog,Sunlight;public int FogRadius;public long End;
     public int LightGroup,BrightRadius=60,DimRadius=120;
     public double Radius=>Fog?FogRadius:Dark?15:DimRadius;
     // Cleared regions belong to this particular casting, never to the map.
@@ -71,7 +71,7 @@ public sealed class VisionState
     public bool ConsumeDispelledLightGroup(int group)=>dispelledLightGroups.Remove(group);
     public bool SetDimLightGroup(int group,IEnumerable<double[]> points,int radius,int slot,long end,long now)
         =>SetLightGroup(group,points,0,radius,slot,end,now);
-    public bool SetLightGroup(int group,IEnumerable<double[]> points,int brightRadius,int radius,int slot,long end,long now)
+    public bool SetLightGroup(int group,IEnumerable<double[]> points,int brightRadius,int radius,int slot,long end,long now,bool sunlight=false)
     {
         Refresh(now);Zones.RemoveAll(z=>z.LightGroup==group);
         // -1 is an ongoing spell with no timed expiry, rather than a large
@@ -80,7 +80,7 @@ public sealed class VisionState
         var added=new List<VisionZone>();
         foreach(var point in points){
             if(slot<=2&&Zones.Exists(z=>z.Dark&&z.Overlaps(point[0],point[1],radius)))return false;
-            added.Add(new VisionZone{X=point[0],Y=point[1],Level=slot,End=end,LightGroup=group,BrightRadius=brightRadius,DimRadius=radius});
+            added.Add(new VisionZone{X=point[0],Y=point[1],Level=slot,End=end,LightGroup=group,Sunlight=sunlight,BrightRadius=brightRadius,DimRadius=radius});
         }
         Zones.AddRange(added);return true;
     }
@@ -101,7 +101,7 @@ public sealed class VisionState
     public void EndDarkness(){Zones.RemoveAll(z=>z.Dark);}
     public bool HasDarkness(long now){Refresh(now);return Zones.Exists(z=>z.Dark);}
     public void AddZone(bool dark,double x,double y,int slot,long now){
-        Refresh(now);var added=new VisionZone{Dark=dark,X=x,Y=y,Level=slot,End=now+(dark?100:600)};
+        Refresh(now);var added=new VisionZone{Dark=dark,Sunlight=!dark,X=x,Y=y,Level=slot,End=now+(dark?100:600)};
         // Only Daylight dispels Darkness; another light-producing spell does not.
         if(dark&&slot<=3&&Zones.Exists(z=>!z.Fog&&!z.Dark&&z.LightGroup==0&&Distance(z.X,z.Y,x,y)<=z.Radius+added.Radius))return;
         // The outer dim-light region is part of the light spell's area.

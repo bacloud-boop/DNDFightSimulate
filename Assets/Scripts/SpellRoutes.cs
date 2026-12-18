@@ -35,6 +35,8 @@ public sealed partial class TrainingGame
 
     void RegisterAreas(SpellRouteTable routes)
     {
+        routes.Coroutine("Sunbeam", DrawLineSpellPanel, q => SunbeamError(), SunbeamTemplate,
+            (q, choice) => CastSunbeam(choice, q.Caster, q.Slot), startFocus: true);
         routes.Coroutine("Meteor Swarm", DrawMeteorChoices, q => MeteorError(),
             () => new List<UnityEngine.Vector2Int>(meteorPoints),
             (q, choice) => ResolveMeteors(true, q.Caster, choice));
