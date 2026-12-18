@@ -63,7 +63,7 @@ public sealed partial class TrainingGame
         if(MovementFreedom(player?0:-1))text+=(text==""?"":" · ")+"行动自如";
         if(waterWalk.Active(player?0:-1,worldRounds))text+=(text==""?"":" · ")+"水面行走";
         if(BondBonus(player?0:-1)>0)text+=(text==""?"":" · ")+"守护之链";
-        if(NightmareActive(player?0:-1))text+=" · 魅影杀手／攻击和属性检定劣势";
+        if(KillerPenalty(player?0:-1))text+=" · 魅影杀手／攻击和属性检定劣势";
         if(HeatDisadvantage(player?0:-1))text+=(text==""?"":" · ")+"灼热劣势";
         if(poisonProtection.Active(player,worldRounds))text+=(text==""?"":" · ")+"抗毒";
         if(text!="")GUI.Label(new Rect(x+20,823,230,22),text,PlaqueText(player,14,TextAnchor.MiddleCenter));

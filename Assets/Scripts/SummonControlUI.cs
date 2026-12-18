@@ -34,7 +34,7 @@ public sealed partial class TrainingGame
                 if(Laughing(unit.Id))GUILayout.Label("狂笑：倒地／失能，仍可爬行；回合末及受伤重复感知豁免。",small);
                 var hitPool=ActorHitDice(unit.Id);GUILayout.Label("生命骰："+hitPool.Remaining+" / "+hitPool.Count+" d"+hitPool.Sides,small);
                 if(ResistanceStatus(unit.Id)!="")GUILayout.Label(ResistanceStatus(unit.Id),small);
-                if(NightmareActive(unit.Id))GUILayout.Label("魅影杀手 · 攻击及属性检定劣势",small);
+                if(KillerPenalty(unit.Id))GUILayout.Label("魅影杀手 · 攻击及属性检定劣势",small);
                 if(Nauseated(unit.Id))GUILayout.Label("臭云中毒：本回合不能动作或附赠动作，仍可移动和反应。",small);
                 if(unit.Stunned)GUILayout.Label(StunStatusText(unit.Id),small);else if(PowerStunSpeedZero(unit.Id))GUILayout.Label("律令震慑 · 速度0至施法者下回合",small);
                 GUILayout.Label("移动剩余 "+unit.MovementRemaining+"尺 · 动作 "+(unit.ActionAvailable?1:0)+" · 连击剩余 "+unit.AttacksRemaining,small);

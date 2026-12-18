@@ -31,6 +31,7 @@ public sealed partial class TrainingGame
   else if(name=="Cloud of Daggers")safe=CharmSafeArea(0,(x,y,n)=>BattleMap.Overlap(center,1,new Vector2Int(x,y),n));
   else if(name=="Conjure Animals")safe=CharmSafeCircle(0,center,2,10);
   else if(name=="Flaming Sphere")safe=CharmSafeCircle(0,center,1,5);
+  else if(name=="Weird")safe=CharmSafeTargets(0,weirdTargets);
   else if(spell.BurstRadius>0&&!spell.Healing)safe=CharmSafeCircle(0,center,1,spell.BurstRadius);
   else if(spell.EmanationRadius>0)safe=CharmSafeTargets(0,emanationSelf?new[]{0,-1}:new[]{-1});
   else if(name=="Spiritual Weapon")safe=!spiritualAttack||!CharmBlocksHarm(0,spiritualTarget);

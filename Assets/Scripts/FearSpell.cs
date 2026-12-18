@@ -16,9 +16,9 @@ public sealed partial class TrainingGame
   var from=map.RescuePosition.Value;for(int y=0;y<map.RescueSpaces;y++)for(int x=0;x<map.RescueSpaces;x++)for(int j=0;j<map.PlayerSpaces;j++)for(int i=0;i<map.PlayerSpaces;i++)if((map.SceneOf(actor)>0?0:vision.Quality((from.x+x)*5,(from.y+y)*5,(map.Player.x+i)*5,(map.Player.y+j)*5,rescueCarrier.Species.Darkvision,worldRounds))<2)return true;return false;
  }
  bool FearSpellVisible(int actor)=>FearSpellActive(actor)&&FearSourceSeen(actor);
- bool FearSpellMovementAllowed(int actor,Vector2Int cell)
+ bool FearSpellMovementAllowed(int actor,Vector2Int cell,bool additionalFear=false)
  {
-  if(!FearSpellActive(actor)||!map.SameScene(0,actor))return true;Vector2Int from;int n;if(!CommandBody(actor,out from,out n))return true;
+  if(!additionalFear&&!FearSpellActive(actor)||!map.SameScene(0,actor))return true;Vector2Int from;int n;if(!CommandBody(actor,out from,out n))return true;
   int before=BattleMap.BodyDistance(from,n,map.Player,map.PlayerSpaces);foreach(var step in BattleMap.MovementAnchors(from,cell))if(BattleMap.BodyDistance(step,n,map.Player,map.PlayerSpaces)<before)return false;return true;
  }
  IEnumerator CastFear(BreathTemplate template,int caster)

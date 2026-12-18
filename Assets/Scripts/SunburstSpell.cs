@@ -34,18 +34,7 @@ public sealed partial class TrainingGame
             history.Insert(0,TransitActorName(effect.Target)+"通过体质豁免，解除阳炎爆 #"+id+"造成的目盲。");
         }
     }
-    List<int> SunburstTargets(int source,Vector2Int center)
-    {
-        var targets=new List<int>();
-        bool inside=map.IsContained(source==0);
-        foreach(int actor in BreathActors()){
-            if(!map.SameScene(source,actor)||!HealingHandsTarget(actor,out var cell,out var spaces,out _))continue;
-            if(inside){if(actor==0||actor==-1)targets.Add(actor);continue;}
-            if((actor==0||actor==-1)&&map.IsContained(actor==0))continue;
-            if(BattleMap.BodyDistance(center,1,cell,spaces)<=60)targets.Add(actor);
-        }
-        return targets;
-    }
+    List<int> SunburstTargets(int source,Vector2Int center)=>SphereActors(source,center,60);
     string SunburstError()
     {
         if(!VisionPoint(out var center))return "请选择地图内的中心格。";

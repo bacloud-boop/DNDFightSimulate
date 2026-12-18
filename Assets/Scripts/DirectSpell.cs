@@ -14,11 +14,12 @@ public sealed class DirectSpell
             (duration ?? (control ? "专注，至多1分钟。" : "非专注，即时。"));
     }
     public int EmanationRadius=>Name=="Arms of Hadar"?10:Name=="Thunderclap"||Name=="Word of Radiance"?5:0;
-    public int BurstRadius=>Name=="Vitriolic Sphere"?20:Name=="Flame Strike"?10:Name=="Conjure Volley"?40:Name=="Ice Storm"?20:Name=="Mass Cure Wounds"?30:Name=="Fireball"?20:Name=="Shatter"?10:Name=="Circle of Death"||Name=="Sunburst"?60:0;
+    public int BurstRadius=>Name=="Vitriolic Sphere"?20:Name=="Flame Strike"?10:Name=="Conjure Volley"?40:Name=="Ice Storm"?20:Name=="Mass Cure Wounds"||Name=="Weird"?30:Name=="Fireball"?20:Name=="Shatter"?10:Name=="Circle of Death"||Name=="Sunburst"?60:0;
     public bool AllowsCreatureType(int type)=>Name!="Hold Person"||type==9;
     public int DiceCount(int totalLevel,int slotLevel) => Name=="Scorching Ray"?1+Math.Max(2,slotLevel):Name=="Magic Missile"?2+Math.Max(1,slotLevel):Healing?(BaseDice>0?BaseDice+Math.Max(0,slotLevel-Level)*UpcastDice:2*Math.Max(1,slotLevel)):Stable?0:BaseDice>0?BaseDice+Math.Max(0,slotLevel-Level)*UpcastDice:AcidSplash.DiceCount(totalLevel);
     public int EffectiveRange(int totalLevel) => Stable?Range*(1<<(AcidSplash.DiceCount(totalLevel)-1)):Range;
     public static readonly DirectSpell[] Available={
+        new DirectSpell("Weird","怪影杀手","1动作 · 120尺 · 声音、姿势。选择指定点30尺半径内的生物，感知豁免失败受到10d10心灵伤害并恐慌，成功只受半伤。恐慌者每回合末重新豁免，失败受5d10心灵伤害，成功解除自身效果。",9,120,10,save:3,damageType:"心灵",baseDice:10,halfSave:true,duration:"专注，至多1分钟。"),
         new DirectSpell("Phantasmal Killer","魅影杀手","1动作 · 120尺 · 声音、姿势。可见生物感知豁免，成功仅受半伤，失败受4d10心灵伤害，攻击与属性检定具有劣势。每回合末重试，失败再次受伤，成功结束。每升环增加1d10。",4,120,10,save:3,damageType:"心灵",baseDice:4,upcastDice:1,halfSave:true,duration:"专注，至多1分钟。"),
         new DirectSpell("Haste","加速术","1动作、30尺、声音与姿势。一名可见的自愿生物速度翻倍，护甲等级+2，敏捷豁免具有优势。每回合可额外攻击一次、疾走、撤离、躲藏或使用物件。结束时失能且速度为0，直到其下回合结束。",3,30,0,duration:"专注，至多1分钟。"),
         new DirectSpell("Alter Self","变身术","1动作、自身、声音与姿势。选择水生适应、改变外观或天生武器，专注1小时；魔法动作切换模式，不延长持续时间。",2,0,0,duration:"专注，至多1小时。"),

@@ -2,8 +2,50 @@ using System;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
+    static void CheckWeird()
+    {
+        var g=new TrainingGame();
+        g.page="battle";
+        g.map.Select(2);
+        AssertHide(g.map.Place(false,new Vector2Int(6,0))&&g.map.Lock(),"Weird placement");
+        g.combat.GrantPlayerTemporaryHp(50);
+        g.weirdTargets.Add(-1);g.weirdTargets.Add(0);
+        AssertHide(g.WeirdError()==""&&g.WeirdCovered(Vector2Int.zero).Count==2,"30 foot boundary");
+        g.visionColumn="20";g.visionRow="20";
+        AssertHide(g.WeirdError()!="","out of range");
+        g.visionColumn="1";g.visionRow="1";
+        AssertHide(!SanctuaryPrimaryDamage(DirectSpell.Find("Weird")),"area spell bypasses sanctuary");
+        g.results.Enqueue(1);g.results.Enqueue(1);
+        for(int i=0;i<10;i++)g.results.Enqueue(1);
+        g.results.Enqueue(20); // concentration after self damage
+        int before=g.combat.Hp;
+        g.RunHide(g.CastWeird(Vector2Int.zero,new System.Collections.Generic.List<int>{0,-1},1));
+        AssertHide(g.combat.Hp==before-10 && g.WeirdFear(-1) && g.WeirdFear(0) && !g.KillerPenalty(-1),"shared dice, separate fear");
+        AssertHide(!g.FearAllowsMovement(-1,new Vector2Int(5,0))&&g.FearAllowsMovement(-1,new Vector2Int(7,0)),"fear source is caster");
+        AssertHide(g.MentalDisadvantage(-1) && !g.FearSpellActive(-1),"visible fear without forced flight");
+        g.vision.BaseLight=2;
+        AssertHide(!g.MentalDisadvantage(-1) && !g.FearAllowsMovement(-1,new Vector2Int(5,0)),"unseen source retains movement limit");
+        g.vision.BaseLight=0;
+        g.results.Enqueue(20);g.QueueKillerSave(0);g.RunHide(g.ResolveStartStatus());
+        AssertHide(!g.ActorFrightened(0)&&g.ActorFrightened(-1)&&g.IsConcentrating,"individual end");
+        g.results.Enqueue(1);for(int i=0;i<5;i++)g.results.Enqueue(3);
+        g.QueueKillerSave(-1);g.RunHide(g.ResolveStartStatus());
+        AssertHide(g.combat.Hp==before-25&&g.results.Count==0,"recurring 5d10");
+        g.QueueKillerSave(-1);
+        g.ClearPowerHealConditions(-1);
+        AssertHide(!g.IsConcentrating && !g.ActorFrightened(-1) && g.startStatuses.Count==0,"heal removes last fear");
+        g.steedRules=new OtherworldlySteedRules(5,SteedKind.Fey);
+        var unit=g.steed=g.steedRules.CreateUnit(58);unit.FearImmune=true;int initial=unit.Hp;
+        AssertHide(g.map.AddSummon(unit,new Vector2Int(3,1)),"immune summon placement");
+        g.results.Enqueue(20);g.results.Enqueue(1);
+        for(int i=0;i<10;i++)g.results.Enqueue(2);
+        g.RunHide(g.CastWeird(Vector2Int.zero,new System.Collections.Generic.List<int>{-1,unit.Id},1));
+        AssertHide(g.combat.Hp==before-35 && unit.Hp==initial-20 && !g.IsConcentrating && !g.WeirdFear(unit.Id),"initial half and immune full damage");
+        Console.WriteLine("PASS: Weird area, caster fear, light, concentration, per-target saves, immunity and removal");
+    }
     static void CheckKiller()
     {
+        CheckWeird();
         var g=new TrainingGame();
         g.page="battle";
         g.map.Select(2);
