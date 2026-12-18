@@ -158,9 +158,9 @@ public sealed partial class TrainingGame
     void DrawPlayerHidingControls()
     {
         GUILayout.Label("躲藏与搜寻",heading);string error=HideError(0);bool old=GUI.enabled;
-        GUI.enabled=old&&!rolling&&PlayerTurnAllowed&&(SkillProfileReady||PlayerFormReplacesStatistics)&&(combat.Aftermath?combat.AftermathMagicActionAvailable:combat.ActionAvailable)&&error=="";
+        GUI.enabled=old&&!rolling&&PlayerTurnAllowed&&(SkillProfileReady||PlayerFormReplacesStatistics)&&(combat.Aftermath?combat.AftermathActionAvailable:combat.ActionAvailable)&&error=="";
         if(GUILayout.Button("躲藏（1动作，敏捷／隐匿DC15）",button)){panel="";StartCoroutine(RollSkillCheck(15,hidingCheck:true));}
-        GUI.enabled=old&&!rolling&&PlayerTurnAllowed&&(SkillProfileReady||PlayerFormReplacesStatistics)&&(combat.Aftermath?combat.AftermathMagicActionAvailable:combat.ActionAvailable);
+        GUI.enabled=old&&!rolling&&PlayerTurnAllowed&&(SkillProfileReady||PlayerFormReplacesStatistics)&&(combat.Aftermath?combat.AftermathActionAvailable:combat.ActionAvailable);
         if(GUILayout.Button("搜寻（1动作，感知／察觉）",button)){panel="";StartCoroutine(SearchForHidden(0,combat.TryUseObjectAction));}
         GUI.enabled=old&&!rolling&&hiding.Hidden(0);if(GUILayout.Button("主动显露位置（免费）",button))RevealHiding(0,"主动显露");GUI.enabled=old;
         GUILayout.Label(error!=""?error:"躲藏需要重度遮蔽且不在敌人视线内；成功后总值为发现DC。离开遮蔽暴露，被动察觉达标可自动发现。",small);

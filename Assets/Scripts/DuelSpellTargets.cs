@@ -32,6 +32,8 @@ public sealed partial class TrainingGame
   if(name=="Melf’s Acid Arrow")return acidArrowTarget==actor;
   if(name=="Dissonant Whispers")return whispersTarget==actor;
   if(name=="Weird")return weirdTargets.Contains(actor);
+  if(name=="Greater Restoration")return actor==greaterTarget;
+  if(name=="Befuddlement")return actor==befuddlementTarget;
   if(name=="Phantasmal Killer")return actor==killerChoice;
   if(name=="Starry Wisp")return starryTarget==actor;
   if(name=="Feign Death")return feignTarget==actor;

@@ -101,6 +101,8 @@ public sealed partial class TrainingGame
 
     void RegisterTargets(SpellRouteTable routes)
     {
+        routes.Coroutine("Befuddlement", DrawBefuddlementChoices, q => BefuddlementError(), () => befuddlementTarget,
+            (q, target) => ResolveBefuddlement(0, target, q.Caster));
         routes.Coroutine("Phantasmal Killer", DrawKillerChoices, q => KillerError(), () => killerChoice,
             (q, actor) => CastKiller(actor, q.Caster, q.Slot), startFocus: true);
         routes.Instant("Haste", DrawHasteChoices, q => HasteError(), () => hasteTarget,
@@ -227,6 +229,9 @@ public sealed partial class TrainingGame
             q => ResolveChainLightning(q.Caster, q.Slot));
         routes.Instant("Mass Heal", DrawMassHealChoices, q => MassHealError(),
             q => ApplyMassHeal());
+        routes.Instant("Greater Restoration", DrawGreaterChoices, q => GreaterError(greaterTarget),
+            () => (actor: greaterTarget, effect: greaterChoice),
+            (q, choice) => ApplyGreaterRestoration(choice.actor, choice.effect), aftermath: true);
         routes.Instant("Heal", DrawHealChoices, q => HealSpellError(),
             q => ApplyHealSpell(q.Slot));
         routes.Instant(ShellName, () => DrawSelfSpell("10尺外壳，非构装／非亡灵不能穿越边界。已有生物留在原位；远程与触及武器、非接触法术可穿过，接触法术不能伸手穿壳。施法者移动迫使生物穿壳时结束，专注至多1小时。"), q => ShellError(q.Self),

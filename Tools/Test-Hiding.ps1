@@ -13,11 +13,11 @@ try {
     Get-ChildItem $engine,"$UnityData/NetStandard/ref/2.1.0" -Filter '*.dll' | ForEach-Object {$options+='-r:"'+$_.FullName+'"'}
     foreach($file in Get-ChildItem Assets/Scripts -Filter '*.cs'){
         $path=$file.FullName
-        if($file.BaseName -in @('TrainingGame','HidingRuntime','SkillUI','HidingAuxiliaryActions','ResurrectionRuntime','SunburstSpell','PhantasmalKillerSpell','RescueLifeRuntime','SavingThrowEffects','EnfeeblementSpell')){
+        if($file.BaseName -in @('TrainingGame','HidingRuntime','SkillUI','HidingAuxiliaryActions','ResurrectionRuntime','SunburstSpell','PhantasmalKillerSpell','BefuddlementSpell','RescueLifeRuntime','SavingThrowEffects','EnfeeblementSpell')){
             # Keep real field initializers and rules, bypass the native scene constructor and feed deterministic dice.
             $source=Get-Content $path -Raw -Encoding utf8
             if($file.BaseName -eq 'TrainingGame'){$source=$source.Replace('TrainingGame : MonoBehaviour','TrainingGame : UnityEngine.Object')}
-            elseif($file.BaseName -in @('ResurrectionRuntime','SunburstSpell','PhantasmalKillerSpell','RescueLifeRuntime','SavingThrowEffects','EnfeeblementSpell')){$source=$source.Replace('Random.Range(', 'TestDie(')}
+            elseif($file.BaseName -in @('ResurrectionRuntime','SunburstSpell','PhantasmalKillerSpell','BefuddlementSpell','RescueLifeRuntime','SavingThrowEffects','EnfeeblementSpell')){$source=$source.Replace('Random.Range(', 'TestDie(')}
             else {$source=$source.Replace('UnityEngine.Random.Range(', 'TestDie(')}
             $path=Join-Path $dir $file.Name
             [IO.File]::WriteAllText($path,$source)
@@ -26,7 +26,7 @@ try {
     }
     $response=Join-Path $dir 'compile.rsp'
     [IO.File]::WriteAllLines($response,[string[]]$options,[Text.UTF8Encoding]::new($true))
-    & $mono $csc -noconfig "@$response" Tools/Tests/HidingChecks.cs Tools/Tests/HasteChecks.cs Tools/Tests/SunburstChecks.cs Tools/Tests/KillerChecks.cs Tools/Tests/LifeAuraChecks.cs
+    & $mono $csc -noconfig "@$response" Tools/Tests/HidingChecks.cs Tools/Tests/HasteChecks.cs Tools/Tests/SunburstChecks.cs Tools/Tests/KillerChecks.cs Tools/Tests/LifeAuraChecks.cs Tools/Tests/BefuddlementChecks.cs
     if($LASTEXITCODE -ne 0){throw 'Hiding compilation failed'}
     $env:MONO_PATH=$engine
     & $mono $out

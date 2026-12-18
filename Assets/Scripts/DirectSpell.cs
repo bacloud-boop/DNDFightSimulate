@@ -20,6 +20,8 @@ public sealed class DirectSpell
     public int EffectiveRange(int totalLevel) => Stable?Range*(1<<(AcidSplash.DiceCount(totalLevel)-1)):Range;
     public static readonly DirectSpell[] Available={
         new DirectSpell("Aura of Life","生命灵光","1动作 · 自身 · 声音。30尺内自己和盟友获得死灵抗性，生命上限不能被削减。存活的盟友以0HP开始回合时恢复1HP。",4,0,0,duration:"专注，至多10分钟。"),
+        new DirectSpell("Greater Restoration","高等复原术","1动作 · 接触 · 声音、姿势。任选一项：力竭减少1级、解除魅惑或石化、解除一项诅咒、恢复属性值或生命上限削减。也能解除摧心术。",5,5,0),
+        new DirectSpell("Befuddlement","摧心术","1动作 · 150尺 · 声音、姿势。可见生物智力豁免失败受到10d12心灵伤害，不能施法或使用魔法动作，每30天重试。医疗术、高等复原术或祈愿术可解除。豁免成功只受半伤。",8,150,12,save:4,damageType:"心灵",baseDice:10,halfSave:true),
         new DirectSpell("Weird","怪影杀手","1动作 · 120尺 · 声音、姿势。选择指定点30尺半径内的生物，感知豁免失败受到10d10心灵伤害并恐慌，成功只受半伤。恐慌者每回合末重新豁免，失败受5d10心灵伤害，成功解除自身效果。",9,120,10,save:3,damageType:"心灵",baseDice:10,halfSave:true,duration:"专注，至多1分钟。"),
         new DirectSpell("Phantasmal Killer","魅影杀手","1动作 · 120尺 · 声音、姿势。可见生物感知豁免，成功仅受半伤，失败受4d10心灵伤害，攻击与属性检定具有劣势。每回合末重试，失败再次受伤，成功结束。每升环增加1d10。",4,120,10,save:3,damageType:"心灵",baseDice:4,upcastDice:1,halfSave:true,duration:"专注，至多1分钟。"),
         new DirectSpell("Haste","加速术","1动作、30尺、声音与姿势。一名可见的自愿生物速度翻倍，护甲等级+2，敏捷豁免具有优势。每回合可额外攻击一次、疾走、撤离、躲藏或使用物件。结束时失能且速度为0，直到其下回合结束。",3,30,0,duration:"专注，至多1分钟。"),
@@ -105,7 +107,7 @@ public sealed class DirectSpell
         new DirectSpell("Glibness","花言巧语","1动作 · 自身 · 声音。1小时内每次魅力检定可选择将采用的骰值替换为15，其他调整值照常相加；魔法测谎均判定为诚实。不是攻击或豁免加成，无需专注。",8,0,0,duration:"非专注，持续1小时。"),
         new DirectSpell("Divine Word","圣言","附赠动作 · 30尺自选生物 · 声音。魅力豁免失败后，按当前HP造成直接死亡或固定时长的目盲、耳聋、震慑；非原生位面的天界、元素、妖精、邪魔另被驱逐至原生位面，并被禁止返回24小时。无需视线或听觉，无重复豁免。",7,30,0,bonus:true,save:5),
         new DirectSpell("Power Word Heal","律令医疗","1动作 · 60尺可见生物 · 声音。恢复全部HP，解除魅惑、恐慌、麻痹、中毒与震慑；即使满血或治疗受阻仍解除状态。倒地目标可消耗反应免费起身，但速度为0时不能起身。",9,60,0),
-        new DirectSpell("Heal","医疗术","1动作 · 60尺 · 声音、姿势。一个可见生物恢复70生命，同时解除目盲、耳聋与中毒；每升一环治疗增加10。不加属性调整值，不复活死者。",6,60,0),
+        new DirectSpell("Heal","医疗术","1动作 · 60尺 · 声音、姿势。一个可见生物恢复70生命，同时解除目盲、耳聋、中毒与摧心术；每升一环治疗增加10。不加属性调整值，不复活死者。",6,60,0),
         new DirectSpell("Find Steed","寻获坐骑","1动作 · 30尺 · 声音、姿势。召唤大型天界／妖精／邪魔坐骑，AC=10+环阶、HP=5+10×环阶、步行60尺。无需专注，重施替换旧坐骑，归零或施法者死亡时消失。上／下马消耗半速移动；骑乘时双方按完整坐骑占地判定，体型不再合法时正常变化并强制下马。",2,30,8,duration:"非专注，即时召唤；坐骑无固定持续时间。"),
         new DirectSpell("Stoneskin","石肤术","动作 · 接触 · 声音、姿势 · 专注1小时。一个自愿生物获得钝击、穿刺和挥砍抗性。",4,5,0,duration:"专注，至多1小时。"),
         new DirectSpell("Water Breathing","水下呼吸","动作 · 30尺 · 声音、姿势 · 24小时。自愿目标获得水下呼吸能力，保留原呼吸方式。",3,30,0,duration:"非专注，持续24小时。"),

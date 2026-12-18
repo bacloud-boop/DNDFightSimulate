@@ -30,6 +30,7 @@ public sealed partial class TrainingGame
     }
     bool DragonBreathReady(int actor)
     {
+        if(Befuddled(actor))return false;
         if(page!="battle"||!map.Locked||!dragonBreath.Active(worldRounds)||dragonBreath.Target!=actor||concentrationSpell!="龙息术")return false;
         if(actor==0)return PlayerTurnAllowed&&!summonTurns.Active&&combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerParalyzed&&!combat.PlayerFeignDeath&&(combat.Aftermath?combat.AftermathMagicActionAvailable:combat.MagicActionAvailable);
         if(actor==-1)return combat.MonsterCanAct&&combat.MonsterActionAvailable;

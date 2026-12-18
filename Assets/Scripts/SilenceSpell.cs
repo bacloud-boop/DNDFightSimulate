@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
     bool SilenceCentre(bool player){var cell=player?map.Player:map.Monster;return silence.CentreInside(cell.x,cell.y,player?map.PlayerSpaces:map.MonsterSpaces,worldRounds);}
     bool SpellVoiceAllowed(bool player,string name)
     {
-        if(combat.ConditionIncapacitated(player))return false;
+        if(Befuddled(player?0:-1)||combat.ConditionIncapacitated(player))return false;
         if(!SilenceCentre(player))return true;
         var spell=SpellInfo(name);return spell==null||System.Array.IndexOf(spell.components,"声音")<0;
     }
@@ -63,6 +63,7 @@ public sealed partial class TrainingGame
         if(MovementFreedom(player?0:-1))text+=(text==""?"":" · ")+"行动自如";
         if(waterWalk.Active(player?0:-1,worldRounds))text+=(text==""?"":" · ")+"水面行走";
         if(BondBonus(player?0:-1)>0)text+=(text==""?"":" · ")+"守护之链";
+        if(Befuddled(player?0:-1))text+=" · 摧心术／无法施法和使用魔法动作";
         if(player&&LifeAuraActive)text+=" · 生命灵光／死灵抗性／保护生命上限";
         if(KillerPenalty(player?0:-1))text+=" · 魅影杀手／攻击和属性检定劣势";
         if(HeatDisadvantage(player?0:-1))text+=(text==""?"":" · ")+"灼热劣势";

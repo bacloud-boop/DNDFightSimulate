@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
             if(kind==(int)MonsterActionKind.CustomAttack)return MonsterAttackReach;
         }return MonsterAttackReach;}
     }
-    bool MonsterSpellNeedsSight(DirectSpell spell)=>spell.Name=="Power Word Stun"||spell.Name=="Dissonant Whispers"||spell.Name=="Command"||spell.Name=="Sacred Flame"||spell.Name=="Toll the Dead"||spell.Name=="Magic Missile"||spell.Name=="Blight"||spell.Name=="Power Word Kill";
+    bool MonsterSpellNeedsSight(DirectSpell spell)=>spell.Name=="Befuddlement"||spell.Name=="Power Word Stun"||spell.Name=="Dissonant Whispers"||spell.Name=="Command"||spell.Name=="Sacred Flame"||spell.Name=="Toll the Dead"||spell.Name=="Magic Missile"||spell.Name=="Blight"||spell.Name=="Power Word Kill";
     bool MonsterCanSeeTarget(int id)
     {
         if(id==0)return MonsterSeesPlayer;var unit=FindSummon(id);
@@ -38,7 +38,7 @@ public sealed partial class TrainingGame
         var divineVictims=spell!=null&&spell.Name=="Divine Word"?MonsterDivineTargets():null;
         var commandVictims=spell!=null&&spell.Name=="Command"?MonsterCommandTargets(entry.Slot):null;
         int target=spell==null?-2:divineVictims!=null?(divineVictims.Count>0?divineVictims[0]:-2):storm?(TryPlanMonsterFireStorm(out stormPlan)?-5:-2):commandVictims!=null?(commandVictims.Count>0?commandVictims[0]:-2):cone?((MonsterSpellCatalog.IsLine(spell)?TryPlanMonsterLightningBolt(out conePlan):spell.Name=="Conjure Barrage"?TryPlanMonsterBarrage(out conePlan):spell.Name=="Cone of Cold"?TryPlanMonsterConeOfCold(out conePlan):TryPlanMonsterBurningHands(out conePlan))?-4:-2):area?(TryPlanMonsterArea(spell,out areaCenter)?-3:-2):MonsterSpellTarget(spell);
-        if(!MonsterSpellReady||spell==null||target==-2||spell.Name=="Power Word Stun"&&!powerWordStun.CanAdd(-1)||spell.Bonus&&!combat.MonsterBonusActionAvailable||!SpellVoiceAllowed(false,spell.Name)){history.Insert(0,"木桩本轮法术无法施放，改用自定义攻击；循环已移至下一项。");yield break;}
+        if(!MonsterSpellReady||spell==null||spell.Name=="Befuddlement"&&worldRounds>long.MaxValue-BefuddlementInterval||target==-2||spell.Name=="Power Word Stun"&&!powerWordStun.CanAdd(-1)||spell.Bonus&&!combat.MonsterBonusActionAvailable||!SpellVoiceAllowed(false,spell.Name)){history.Insert(0,"木桩本轮法术无法施放，改用自定义攻击；循环已移至下一项。");yield break;}
         if(!(spell.Bonus?combat.TryUseMonsterBonusAction():combat.TryUseMonsterAction()))yield break;
         result.Cast=true;result.Bonus=spell.Bonus;
         combat.MarkBattleStarted();
@@ -55,7 +55,8 @@ public sealed partial class TrainingGame
         if(!stopped.Cancelled){
             var sanctuaryTargets=new SanctuaryPlan(new System.Collections.Generic.List<int>{target},"整次木桩法术");if(spell.Name=="Scorching Ray")for(int i=1;i<spell.DiceCount(monsterSpells.CasterLevel,entry.Slot);i++)sanctuaryTargets.Targets.Add(target);bool guarded=spell.Name!="Melf’s Acid Arrow"&&spell.Name!="Dissonant Whispers"&&!area&&!cone&&!storm&&!spell.Healing&&(spell.Attack||!string.IsNullOrEmpty(spell.DamageType));if(guarded){yield return CheckSanctuary(-1,sanctuaryTargets,(id,index)=>MonsterHostileTo(id)&&ShellSpellError(-1,id,spell.Name)==""&&SanctuaryLegal(-1,id,spell.Range,MonsterSpellNeedsSight(spell)),true,separateAttacks:spell.Name=="Scorching Ray");if(!sanctuaryTargets.Accepted)stopped.Cancelled=true;else target=sanctuaryTargets.Targets[0];}
             if(!stopped.Cancelled){
-            if(storm)yield return ResolveFireStorm(false,0,stormPlan);
+            if(spell.Name=="Befuddlement")yield return ResolveBefuddlement(-1,target,0);
+            else if(storm)yield return ResolveFireStorm(false,0,stormPlan);
             else if(spell.Name=="Melf’s Acid Arrow")yield return ResolveAcidArrow(-1,0,entry.Slot,target);
             else if(spell.Name=="Dissonant Whispers")yield return ResolveDissonantWhispers(-1,0,entry.Slot,target);
             else if(spell.Name=="Glibness")ApplyGlibness(-1);

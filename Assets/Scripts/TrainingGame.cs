@@ -49,6 +49,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         combat.ExtraConditionRemoval=(player,condition,now)=>EndAuxiliaryCondition(player?0:-1,condition,now);
         InitializeHaste();
         InitializeLifeAura();
+        combat.MagicBlocked=()=>Befuddled(0);
         Application.targetFrameRate = 60;
         font = Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei", "SimHei", "Arial"}, 24);
         musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat("MusicVolume", .35f));
@@ -217,9 +218,9 @@ public sealed partial class TrainingGame : MonoBehaviour
     {
         rolling=true;
         if(combat.PlayerDead){rolling=false;yield break;}
-        if(combat.Hp==0){if(endTurn){worldRounds++;RefreshAidEffects();RefreshConcentration();RefreshWildShape();SyncTimedBuffs();FinishWaterBreathingTurn(false);yield return RepeatSensorySaves(false);combat.FinishMonsterTurnEffects();combat.EndRound();fighter.EndRound();lightAttacksThisTurn.Clear();map.RefreshMovement();RefreshConcentration();yield return PlayerDeathSave();}rolling=false;yield break;}
+        if(combat.Hp==0){if(endTurn){worldRounds++;yield return RepeatBefuddlementSaves();RefreshAidEffects();RefreshConcentration();RefreshWildShape();SyncTimedBuffs();FinishWaterBreathingTurn(false);yield return RepeatSensorySaves(false);combat.FinishMonsterTurnEffects();combat.EndRound();fighter.EndRound();lightAttacksThisTurn.Clear();map.RefreshMovement();RefreshConcentration();yield return PlayerDeathSave();}rolling=false;yield break;}
         if(endTurn) {
-            worldRounds++;RefreshAidEffects();RefreshConcentration();RefreshWildShape();SyncTimedBuffs();yield return FinishPendingRegenerate();yield return FinishPendingForesight();yield return FinishPendingPrayer();if(combat.MonsterDeparted){CheckBattleOutcome();rolling=false;yield break;}shortRestReady=false;combat.StartMonsterTurn();map.StartMonsterMovementTurn(combat.MonsterSpeed);if(PendingTerrainCount>0)yield return DrainGreaseEntries();
+            worldRounds++;yield return RepeatBefuddlementSaves();RefreshAidEffects();RefreshConcentration();RefreshWildShape();SyncTimedBuffs();yield return FinishPendingRegenerate();yield return FinishPendingForesight();yield return FinishPendingPrayer();if(combat.MonsterDeparted){CheckBattleOutcome();rolling=false;yield break;}shortRestReady=false;combat.StartMonsterTurn();map.StartMonsterMovementTurn(combat.MonsterSpeed);if(PendingTerrainCount>0)yield return DrainGreaseEntries();
             var commandTurn=new CommandResolution();yield return FollowCommand(-1,commandTurn);if(commandTurn.Consumed){yield return FinishMonsterSpellTurn();yield break;}
             RefreshHiding();
             if(map.NearestEnemyInReach(!combat.PlayerDead,int.MaxValue)<0){if(HasHiddenMonsterEnemy()){yield return MonsterSearchHidden();yield return RunHasteMonster();}else {CalmMonsterDodge();history.Insert(0,"木桩没有可攻击的敌对目标，结束主动行动。");}yield return FinishMonsterSpellTurn();yield break;}

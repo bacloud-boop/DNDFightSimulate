@@ -44,6 +44,13 @@ public sealed class BreathingState
         SuffocationExhaustion=Math.Min(6,SuffocationExhaustion+1);if(SuffocationExhaustion==6)fatal=true;
         return true;
     }
+    public bool ReduceExhaustion()
+    {
+        if(Fatal||SuffocationExhaustion==0)return false;
+        SuffocationExhaustion--;
+        // Removing a level cannot start a fresh breath underwater.
+        return true;
+    }
     public void Reset(){CanBreathe=true;BreathEndsAt=0;BreathStartedAt=-1;SuffocationExhaustion=0;fatal=holdEnded=false;lastTurn=-1;}
     public bool ReconcileRevival(bool canBreathe)
     {

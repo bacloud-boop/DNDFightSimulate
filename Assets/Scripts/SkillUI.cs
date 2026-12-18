@@ -90,7 +90,7 @@ public sealed partial class TrainingGame
     {
         bool formal=hidingCheck||searchingCheck,special=webEscape||formal;
         if(hidingCheck&&HideError(0)!="")yield break;
-        if((!SkillProfileReady&&!PlayerFormReplacesStatistics&&!webEscape)||!(payment!=null?payment():webEscape&&resolved==null||formal?combat.TryUseObjectAction():combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseAction()))yield break;
+        if((!SkillProfileReady&&!PlayerFormReplacesStatistics&&!webEscape)||!(payment!=null?payment():combat.TryUseObjectAction()))yield break;
         rolling=true;
         if(!special&&checkHearing&&!SilenceHearMonster()){history.Insert(0,"听觉检定自动失败：耳聋或沉默术使玩家无法听见声源，消耗1动作。");dice="听觉检定 · 自动失败";rolling=false;yield break;}
         if(!special&&checkKind==1&&checkSkill==12&&checkVisual&&!PlayerSeesMonster){history.Insert(0,"视觉察觉自动失败：无法看见木桩，消耗1动作。");dice="视觉察觉 · 自动失败";rolling=false;yield break;}

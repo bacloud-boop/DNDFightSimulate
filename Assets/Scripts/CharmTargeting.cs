@@ -35,6 +35,7 @@ public sealed partial class TrainingGame
   else if(spell.BurstRadius>0&&!spell.Healing)safe=CharmSafeCircle(0,center,1,spell.BurstRadius);
   else if(spell.EmanationRadius>0)safe=CharmSafeTargets(0,emanationSelf?new[]{0,-1}:new[]{-1});
   else if(name=="Spiritual Weapon")safe=!spiritualAttack||!CharmBlocksHarm(0,spiritualTarget);
+  else if(name=="Befuddlement")safe=!CharmBlocksHarm(0,befuddlementTarget);
   else if(name=="Phantasmal Killer")safe=!CharmBlocksHarm(0,killerChoice);
   else if(name=="Starry Wisp")safe=!CharmBlocksHarm(0,starryTarget);
   else if(name=="Magic Missile"||name=="Scorching Ray"||name=="Eldritch Blast"){int count=name=="Magic Missile"?2+slot:name=="Scorching Ray"?1+slot:AcidSplash.DiceCount(classes.TotalLevel);for(int i=0;i<count;i++)if(CharmBlocksHarm(0,missileTargetsPlayer[i]?0:-1))safe=false;}

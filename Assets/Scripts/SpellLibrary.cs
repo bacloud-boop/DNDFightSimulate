@@ -187,6 +187,7 @@ public sealed partial class TrainingGame
     }
     string DirectSpellInvalidReason(DirectSpell spell,bool eligible)
     {
+        if(Befuddled(0))return "摧心术阻止施法与魔法动作。";
         if(!eligible)return "当前职业与种族不可施放。";
         string charmDamageError=CharmDamageSpellError(spell,directTargetPlayer);if(charmDamageError!="")return charmDamageError;
         if(spell.Name==LightningArrowName)return "仅在自身回合远程武器命中或失手后立即触发。";
@@ -211,7 +212,7 @@ public sealed partial class TrainingGame
         var route = SpellRoutes.Find(spell.Name);
         if (route != null)
         {
-            string touch = ShellSpellError(0, directTargetPlayer ? 0 : -1, spell.Name);
+            string touch = ShellSpellError(0, spell.Name=="Greater Restoration" ? greaterTarget : directTargetPlayer ? 0 : -1, spell.Name);
             if (touch != "") return touch;
             return route.Error(new SpellInput(directTargetPlayer, directCastingClass, directSlotLevel));
         }
@@ -308,7 +309,7 @@ public sealed partial class TrainingGame
         int sizeDelta=sizeEnlarge?1:-1;bool sizeConsent=sizeWilling;var chosenSizeAnchor=sizeAnchor;
         bool blindnessBoth=directBothTargets,blindnessPlayer=blindnessPlayerMode==0,blindnessMonster=blindnessMonsterMode==0;
         int restorationCondition=lesserRestorationCondition;bool jumpBoth=directBothTargets;
-        if(ShellSpellError(0,targetPlayer?0:-1,spell.Name)!="")yield break;
+        if(ShellSpellError(0,spell.Name=="Greater Restoration"?greaterTarget:targetPlayer?0:-1,spell.Name)!="")yield break;
         if(!SpellVoiceAllowed(true,spell.Name))yield break;
         if(MockeryTargetError(spell,targetPlayer)!="")yield break;
         if(!ArmorSpellAllowed(spell.Name))yield break;

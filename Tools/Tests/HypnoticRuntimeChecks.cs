@@ -4,6 +4,7 @@ using UnityEngine;
 public static class BestialSpiritRules {public const int Darkvision=60;}
 public sealed partial class TrainingGame
 {
+ bool ActorStunned(int actor)=>false;
  sealed class AnimationStub{}AnimationStub Animated(Unit u)=>null;bool IsSteed(Unit u)=>false;bool ActorDiving(int actor)=>false;bool ActorOtherBlinded(int actor)=>calmBlind;
  readonly HadarEffect hadar=new HadarEffect();readonly SleetStormEffect sleetStorm=new SleetStormEffect();bool cloudBlocked,freedom,shapeEnded;
  bool StinkingBlocksActor(int actor,double a,double b,double x,double y)=>cloudBlocked;bool MovementFreedom(int actor)=>freedom;bool Laughing(int actor)=>false;
@@ -11,7 +12,7 @@ public sealed partial class TrainingGame
  void RefreshConcentration(){if(combat.ConditionIncapacitated(true)||worldRounds>=concentrationExpiresWorld)EndConcentration("test host existing concentration rule");}
  void SyncTimedBuffs(){combat.MonsterSpeedTransform=s=>HypnoticSpeedZero(-1)?0:s;}
  void DrawHypnoticWakeChoices(int actor){}
- bool HypnoticWakerReady(int actor)=>actor==0&&combat.PlayerHp>0&&!combat.ConditionIncapacitated(true)&&(combat.Aftermath?combat.AftermathMagicActionAvailable:combat.ActionAvailable);
+ bool HypnoticWakerReady(int actor)=>actor==0&&combat.PlayerHp>0&&!combat.ConditionIncapacitated(true)&&(combat.Aftermath?combat.AftermathActionAvailable:combat.ActionAvailable);
  bool HealingHandsCanTouch(int actor,int target){Vector2Int a,b;int n,m;string name;return HealingHandsTarget(actor,out a,out n,out name)&&HealingHandsTarget(target,out b,out m,out name)&&BattleMap.BodyDistance(a,n,b,m)<=5;}
  sealed partial class Rescue{public bool UseAction()=>true;}
  sealed partial class Unit{public bool TryUseAction()=>true;}

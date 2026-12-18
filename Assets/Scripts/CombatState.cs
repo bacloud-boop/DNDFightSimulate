@@ -196,6 +196,12 @@ public sealed class CombatState
     public int MaxHp => (int)Math.Max(1,Math.Min(int.MaxValue,(long)monsterBaseMaxHp+MonsterAidBonus+MonsterSpeciesHpBonus)-MonsterMaxHpReduction);
     public int PlayerMaxHp => (int)Math.Max(1,Math.Min(int.MaxValue,(long)playerBaseMaxHp+PlayerAidBonus+PlayerSpeciesHpBonus)-PlayerMaxHpReduction);
     public Func<bool,bool> MaxHpProtected;
+    public int RestoreMaxHp(bool player)
+    {
+        int reduction=player?PlayerMaxHpReduction:MonsterMaxHpReduction;
+        if(player)PlayerMaxHpReduction=0;else MonsterMaxHpReduction=0;
+        return reduction;
+    }
     public int ReduceMaxHp(bool player,int amount)
     {
         if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));
@@ -236,9 +242,11 @@ public sealed class CombatState
     public int ActionsRemaining { get; private set; } = 1;
     public int ActionsThisRound { get; private set; } = 1;
     public int RestrictedActionsRemaining {get;private set;}
-    public bool MagicActionAvailable => !ActionsBlocked(true)&&PlayerCanAct&&ActionsRemaining>RestrictedActionsRemaining;
+    public Func<bool> MagicBlocked;
+    public bool MagicActionAvailable => MagicBlocked?.Invoke()!=true&&!ActionsBlocked(true)&&PlayerCanAct&&ActionsRemaining>RestrictedActionsRemaining;
     public bool TryUseMagicAction(){if(!MagicActionAvailable)return false;BattleStarted=true;ActionsRemaining--;return true;}
-    public bool AftermathMagicActionAvailable=>!ActionsBlocked(true)&&Aftermath&&AftermathPlayerTurn&&PlayerHp>0&&!PlayerDead&&!PlayerParalyzed&&!PlayerFeignDeath&&ActionsRemaining>RestrictedActionsRemaining;
+    public bool AftermathMagicActionAvailable=>MagicBlocked?.Invoke()!=true&&AftermathActionAvailable;
+    public bool AftermathActionAvailable=>!ActionsBlocked(true)&&Aftermath&&AftermathPlayerTurn&&PlayerHp>0&&!PlayerDead&&!PlayerParalyzed&&!PlayerFeignDeath&&ActionsRemaining>RestrictedActionsRemaining;
     public bool TryUseAftermathMagicAction(){if(!Aftermath)return TryUseMagicAction();if(!AftermathMagicActionAvailable)return false;ActionsRemaining--;BattleStarted=true;return true;}
     public bool ActionAvailable => !ActionsBlocked(true)&&PlayerCanAct&&ActionsRemaining>0;
     bool bonusAvailable=true;public bool BonusActionAvailable {get=>bonusAvailable&&!ActionsBlocked(true);private set=>bonusAvailable=value;}

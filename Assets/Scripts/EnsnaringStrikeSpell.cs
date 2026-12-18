@@ -60,7 +60,7 @@ public sealed partial class TrainingGame
     bool CanHelpEnsnaring(int actor)
     {
         if(!ensnare.Active(worldRounds)||!ensnare.Bound||!HitDiceActorAlive(ensnare.Target)||!HealingHandsCanTouch(actor,ensnare.Target))return false;
-        if(actor==0)return !rolling&&PlayerTurnAllowed&&(combat.Aftermath?combat.AftermathMagicActionAvailable:combat.ActionAvailable);
+        if(actor==0)return !rolling&&PlayerTurnAllowed&&(combat.Aftermath?combat.AftermathActionAvailable:combat.ActionAvailable);
         if(actor==BattleMap.RescueId)return !rolling&&RescueTurnAllowed&&rescueCarrier.Conscious&&rescueCarrier.TurnActive&&rescueCarrier.ActionsRemaining>0;
         var unit=FindSummon(actor);return unit!=null&&unit.TurnActive&&unit.ActionAvailable&&!summonActing&&(summonTurns.Active&&summonTurns.Current==unit||unit==steed&&ControlledSteed);
     }
