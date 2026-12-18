@@ -81,6 +81,7 @@ public sealed class DirectSpell
         new DirectSpell("Dissonant Whispers","不谐低语","1动作 · 60尺可见生物 · 声音。感知豁免失败3d6心灵，并立即用可用反应沿安全路线尽量远离；成功半伤且不移动。每升环+1d6。反应移动使用独立额度，借机照常，不疾走、不消耗动作和本回合移动。非专注即时。",1,60,6,save:3,damageType:"心灵",baseDice:3,upcastDice:1,halfSave:true),
         new DirectSpell("Cone of Cold","寒冰锥","1动作 · 自身60尺锥形 · 声音、姿势。范围内所有生物体质豁免，失败8d8寒冷，成功减半；每升环+1d8。被杀死的生物遗体冻结，可免费手动解冻，重量、搬运和复活照常。非专注即时。",5,60,8,save:2,damageType:"寒冷",baseDice:8,upcastDice:1,halfSave:true),
         new DirectSpell("Finger of Death","死亡一指","1动作 · 60尺 · 声音、姿势。可见生物体质豁免，失败7d8＋30死灵，成功减半。被本法术杀死的类人生物在施法者下回合开始变为服从口头指令的僵尸。升环不增强，不需要专注；仅倒地未死不触发起尸。",7,60,8,save:2,damageType:"死灵",baseDice:7,halfSave:true),
+        new DirectSpell("Meteor Swarm","流星爆","1动作 · 1500尺 · 声音、姿势。选择4个不同的可见落点，各自半径40尺。范围内生物敏捷豁免失败受到20d6火焰和20d6钝击，成功两类各减半。重叠只结算一次。未穿戴或携带的非魔法物件也会受伤，可燃物起火（环境效果暂缓）。",9,1500,6,save:1,damageType:"火焰",baseDice:20,halfSave:true),
         new DirectSpell("Fire Storm","火焰风暴","1动作 · 150尺 · 声音、姿势。布置至多10块10尺立方区域，各生物敏捷豁免；失败7d10火焰，成功减半。可单块；多块时每块至少与另一块共边，可有分离组。升环不增强，非专注即时。",7,150,10,save:1,damageType:"火焰",baseDice:7,halfSave:true),
         new DirectSpell("Animate Dead","操纵死尸","持续施法1分钟 · 10尺 · 声音、姿势。小型／中型类人生物遗体成为僵尸，骨堆成为骷髅；消耗原遗体、沿用原装备，不生成武器。基础创造1只，每升环+2只；或续控4只，每升环+2只。控制24小时，60尺内附赠动作精神命令。失控后中立停留，可重施恢复控制。",3,10,0,duration:"持续施法期间需要专注；完成后即时生效，亡灵无需专注、不因失控消失。"),
         new DirectSpell("Flame Strike","焰击术","1动作 · 60尺 · 声音、姿势。10尺半径、40尺高圆柱中所有生物敏捷豁免；失败5d6火焰＋5d6光耀，成功每类各减半。每升环两类伤害各增加1d6。即时、无需专注，不产生困难地形。",5,60,6,save:1,damageType:"火焰",baseDice:5,upcastDice:1,halfSave:true),

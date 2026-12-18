@@ -12,6 +12,7 @@ public sealed partial class TrainingGame
   if(name=="Burning Hands"||name=="Color Spray"||name=="Cone of Cold"||name=="Fear")return PlayerBurningTemplate(out shape,name=="Cone of Cold"?60:name=="Fear"?30:15)&&DuelCovers(actor,shape.Intersects);
   if(name=="Lightning Bolt")return PlayerLightningTemplate(out shape)&&DuelCovers(actor,shape.Intersects);
   if(name=="Conjure Barrage"||name=="Conjure Volley"){bool volley=name=="Conjure Volley";shape=default(BreathTemplate);if(!volley)PlayerBarrageTemplate(out shape);return ConjuredTargets(true,volley,shape,center,volley?volleySelected:barrageSelected).Contains(actor);}
+  if(name=="Meteor Swarm")return MeteorTargets(0,meteorPoints).Contains(actor);
   if(name=="Fire Storm")return DuelCovers(actor,(x,y,n)=>FireStormRules.Covers(fireStormBlocks,x,y,n));
   if(name=="Destructive Wave")return destructiveTargets.Contains(actor);
   if(name=="Chain Lightning")return chainFirst==actor||chainSecondary.Contains(actor);

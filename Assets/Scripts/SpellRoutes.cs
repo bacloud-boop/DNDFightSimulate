@@ -35,6 +35,9 @@ public sealed partial class TrainingGame
 
     void RegisterAreas(SpellRouteTable routes)
     {
+        routes.Coroutine("Meteor Swarm", DrawMeteorChoices, q => MeteorError(),
+            () => new List<UnityEngine.Vector2Int>(meteorPoints),
+            (q, choice) => ResolveMeteors(true, q.Caster, choice));
         routes.Coroutine("Fire Storm", DrawFireStormChoices, q => FireStormError(),
             () => new List<FireStormRules.Block>(fireStormBlocks),
             (q, choice) => ResolveFireStorm(true, q.Caster, choice));

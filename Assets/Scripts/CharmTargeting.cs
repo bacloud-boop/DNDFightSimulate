@@ -21,6 +21,7 @@ public sealed partial class TrainingGame
   if(name=="Burning Hands"||name=="Cone of Cold")safe=!PlayerBurningTemplate(out cone,name=="Cone of Cold"?60:15)||CharmSafeArea(0,cone.Intersects);
   else if(name=="Lightning Bolt")safe=!PlayerLightningTemplate(out cone)||CharmSafeArea(0,cone.Intersects);
   else if(name=="Conjure Barrage"||name=="Conjure Volley"){bool volley=name=="Conjure Volley";cone=default(BreathTemplate);if(!volley)PlayerBarrageTemplate(out cone);safe=CharmSafeTargets(0,ConjuredTargets(true,volley,cone,center,volley?volleySelected:barrageSelected));}
+  else if(name=="Meteor Swarm")safe=CharmSafeTargets(0,MeteorTargets(0,meteorPoints));
   else if(name=="Fire Storm")safe=CharmSafeArea(0,(x,y,n)=>FireStormRules.Covers(fireStormBlocks,x,y,n));
   else if(name=="Ice Knife")safe=CharmSafeCircle(0,targetPlayer?map.Player:map.Monster,targetPlayer?map.PlayerSpaces:map.MonsterSpaces,5);
   else if(name=="Chain Lightning")safe=!CharmBlocksHarm(0,chainFirst)&&CharmSafeTargets(0,chainSecondary);
