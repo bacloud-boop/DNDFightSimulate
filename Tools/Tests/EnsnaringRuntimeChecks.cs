@@ -19,7 +19,7 @@ public sealed partial class TrainingGame
  sealed class Buff {public bool Advantage(bool p,int a,long now)=>false;}readonly Buff checkBuff=new Buff();
  sealed class Mark {public bool CheckDisadvantage(bool p,int a)=>false;}readonly Mark mark=new Mark();
  sealed class Bindings {public long Dc=12;public bool Restrained(int actor,long now)=>false;public void Release(int actor){}}readonly Bindings entangle=new Bindings(),web=new Bindings();
- bool MovementFreedom(int actor)=>freedom;bool HeatDisadvantage(int actor)=>false;bool FearDisadvantage(bool player)=>false;bool FearDisadvantage(int actor)=>false;
+ bool MovementFreedom(int actor)=>freedom;bool HeatDisadvantage(int actor)=>false;bool MentalDisadvantage(bool player)=>false;bool MentalDisadvantage(int actor)=>false;
  bool SizeStrengthAdvantage(bool p,int a)=>false;bool SizeStrengthDisadvantage(bool p,int a)=>false;bool RayStrengthDisadvantage(bool p,int a)=>false;bool ArmorD20Disadvantage(bool p,int a)=>false;
  bool ArmorSpellAllowed(string name)=>true;bool SpellVoiceAllowed(bool p,string name)=>true;void PlayerCastWhileSubmerged(string name){}
  sealed class SpellInterruption {public bool Cancelled;}IEnumerator TryInterruptSpell(bool p,string name,SpellInterruption result){ensnaringOrder.Add("cast");result.Cancelled=interrupted;yield break;}

@@ -31,7 +31,7 @@ public sealed partial class TrainingGame {
  bool CharmBlocksHarm(int a,int b)=>false;const string CharmTargetError="charm";int EffectivePlayerAbility(int i)=>scores[i];readonly int[] scores={6,8,10,12,18,16};
  bool MovementFreedom(int id)=>false;bool WaterBreathingActive(bool p)=>false;
  bool Entangled(bool p)=>false;bool FaerieAdvantage(int id,bool seen)=>(id==0||id==-1)&&combat.IsStunned(id==0);bool PlayerSeesMonster=>true;bool MonsterSeesPlayer=>true;
- bool EvilGoodAttackPenalty(int a,int b)=>false;bool MonsterDodgeAgainst(int a)=>false;bool ResurrectionD20Disadvantage(bool p)=>false;bool FearDisadvantage(bool p)=>false;int lastAttackAbility;bool RayAttackDisadvantage(bool p,int a){lastAttackAbility=a;return false;}bool ArmorD20Disadvantage(bool p,int a)=>false;
+ bool EvilGoodAttackPenalty(int a,int b)=>false;bool MonsterDodgeAgainst(int a)=>false;bool ResurrectionD20Disadvantage(bool p)=>false;bool MentalDisadvantage(bool p)=>false;int lastAttackAbility;bool RayAttackDisadvantage(bool p,int a){lastAttackAbility=a;return false;}bool ArmorD20Disadvantage(bool p,int a)=>false;
  bool packSupport;bool BeastPackTactics(int a,int b)=>packSupport;bool Foresight(int id)=>false;int PlayerAquaticD20Penalty=>0;
  sealed class SanctuaryPlan {public bool Accepted;public SanctuaryPlan(int target,string title){}}IEnumerator PrepareSanctuary(int source,SanctuaryPlan result,int range,bool primary=false,bool redirect=false){result.Accepted=!wardBlocked;yield break;}
  int attacks;void NoteSanctuaryAttack(int source,int target){attacks++;}void BreakOrdinaryInvisibility(bool p,string why){}void LogAttackCover(bool a,bool b){}int AttackArmor(bool a,bool b)=>combat.MonsterArmorClass;

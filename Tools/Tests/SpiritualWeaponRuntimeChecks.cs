@@ -54,7 +54,7 @@ public sealed partial class TrainingGame {
  int SpellAbilityIndex(int caster)=>3;int EffectiveMonsterAbility(int ability)=>10;
  bool MonsterSeesPlayer=>visible;bool PlayerSeesMonster=>visible;
  int Visibility(bool viewer,bool player)=>visible?0:2;int VisibilityAt(bool viewer,Vector2Int p,int n)=>visible?0:2;const string CharmTargetError="Charm blocked";bool CharmBlocksHarm(int source,int target)=>false;bool MonsterDodgeAgainst(int source)=>false;bool MonsterCanSeeTarget(int target)=>visible;bool SpiritSees(Unit u,int source,Vector2Int p,int n)=>visible;
- bool FaerieAdvantage(int target,bool sees)=>false;bool Entangled(bool player)=>false;bool FearDisadvantage(bool player)=>false;bool RayAttackDisadvantage(bool player,int ability)=>false;bool ResurrectionD20Disadvantage(bool player)=>false;bool BlurDisadvantage(bool viewer,bool target)=>false;
+ bool FaerieAdvantage(int target,bool sees)=>false;bool Entangled(bool player)=>false;bool MentalDisadvantage(bool player)=>false;bool RayAttackDisadvantage(bool player,int ability)=>false;bool ResurrectionD20Disadvantage(bool player)=>false;bool BlurDisadvantage(bool viewer,bool target)=>false;
  bool PerceivesWithSpecialSense(bool viewer,bool target)=>false;
  void BreakOrdinaryInvisibility(bool player,string context){invisibilityBreaks++;}
  IEnumerator ResolvePlayerHitDefense(int value,long total,bool sees,bool special,int cover){mirrorIntercepted=intercept;yield break;}

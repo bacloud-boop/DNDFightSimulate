@@ -38,6 +38,8 @@ public sealed partial class TrainingGame
  bool DivineBlind(int actor)=>divineWord.Has(actor,0,worldRounds);
  bool SunburstBlind(int actor)=>false;
  int ClearSunburstBlindness(int actor,long now)=>0;
+ const int KillerSaveKind=16;
+ IEnumerator RepeatKillerSave(long revision){yield break;}
  IEnumerator RepeatSunburstSave(long id){yield break;}
  IEnumerator RepeatPowerStunSave(long id){yield break;}void RefreshConcentration(){}void RefreshWildShape(){}
  readonly TurnBoundConditions turnConditions=new TurnBoundConditions();readonly FeignDeathEffect feignDeath=new FeignDeathEffect();

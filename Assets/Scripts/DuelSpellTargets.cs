@@ -31,6 +31,7 @@ public sealed partial class TrainingGame
   if(name=="Chromatic Orb")return orbTarget==actor;
   if(name=="Melf’s Acid Arrow")return acidArrowTarget==actor;
   if(name=="Dissonant Whispers")return whispersTarget==actor;
+  if(name=="Phantasmal Killer")return actor==killerChoice;
   if(name=="Starry Wisp")return starryTarget==actor;
   if(name=="Feign Death")return feignTarget==actor;
   if(name=="Heal")return healTarget==actor;

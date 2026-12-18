@@ -53,7 +53,7 @@ if($Ensnaring){
  $adapter+=$entangle.Substring($a,$b-$a)
  $weapon=Get-Content Assets/Scripts/TrainingGame.cs -Raw -Encoding utf8
  $a=$weapon.IndexOf('        if(ensnaringHit.Before)yield return ResolveEnsnaringHit(ensnaringHit);');$b=$weapon.IndexOf('        dice=hitLabel+', $a)
- $adapter+='IEnumerator ProductionEnsnaringOrder(EnsnaringHit ensnaringHit,int damage){var hailHit=new HailHit();long[] weaponTypes=null;var reduced=new RayDamage{Raw=new long[13]};reduced.Raw[0]=damage;'+$weapon.Substring($a,$b-$a)+'yield break;}'
+ $adapter+='IEnumerator ProductionEnsnaringOrder(EnsnaringHit ensnaringHit,int damage){(int HpBefore,int HpAfter) searingHit=(0,0);var hailHit=new HailHit();long[] weaponTypes=null;var reduced=new RayDamage{Raw=new long[13]};reduced.Raw[0]=damage;'+$weapon.Substring($a,$b-$a)+'yield break;}'
 }
 if($LightningArrow){
  $weapon=Get-Content Assets/Scripts/TrainingGame.cs -Raw -Encoding utf8

@@ -78,7 +78,7 @@ public sealed partial class TrainingGame
         if(actor==BattleMap.RescueId?!rescueCarrier.UseAction():unit==null||!unit.TryUseAction())yield break;
         bool busy=rolling,wasSummonActing=summonActing;rolling=true;summonActing=unit!=null;
         try{
-            bool disadvantage=HeatDisadvantage(actor)||FearDisadvantage(actor)||(unit!=null&&unit.Poisoned!=null&&unit.Poisoned());
+            bool disadvantage=HeatDisadvantage(actor)||MentalDisadvantage(actor)||(unit!=null&&unit.Poisoned!=null&&unit.Poisoned());
             bool advantage=Foresight(actor);int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
             long modifier=actor==BattleMap.RescueId?rescueCarrier.SkillCheckModifier(0,0):AcidSplash.Modifier(SummonAbility(unit,0))+unit.Breathing.D20Penalty;
             yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},TransitActorName(actor)+"解除诱捕藤蔓 · 力量（运动） "+value+" + "+modifier+" / DC "+ensnare.Dc);

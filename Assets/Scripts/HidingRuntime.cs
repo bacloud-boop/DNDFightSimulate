@@ -98,7 +98,7 @@ public sealed partial class TrainingGame
         hiding.Begin(actor,total);history.Insert(0,TransitActorName(actor)+"成功躲藏；发现难度为本次隐匿总值 "+total+"。");RefreshHiding();
     }
     bool HidePerceptionAdvantage(int actor,int target)=>Foresight(actor)||(actor==0||actor==-1)&&checkBuff.Advantage(actor==0,3,worldRounds)||actor==0&&mark.Active&&!mark.Hex&&!mark.TargetPlayer&&target==-1;
-    bool HidePerceptionDisadvantage(int actor)=>HeatDisadvantage(actor)||FearDisadvantage(actor)||((actor==0||actor==-1)&&(ResurrectionD20Disadvantage(actor==0)||(actor==0?combat.PlayerPoisoned:combat.MonsterPoisoned)||mark.CheckDisadvantage(actor==0,3)))||actor==BattleMap.RescueId&&rescueCarrier.RevivalPenalty<0||FindSummon(actor)?.Poisoned?.Invoke()==true;
+    bool HidePerceptionDisadvantage(int actor)=>HeatDisadvantage(actor)||MentalDisadvantage(actor)||((actor==0||actor==-1)&&(ResurrectionD20Disadvantage(actor==0)||(actor==0?combat.PlayerPoisoned:combat.MonsterPoisoned)||mark.CheckDisadvantage(actor==0,3)))||actor==BattleMap.RescueId&&rescueCarrier.RevivalPenalty<0||FindSummon(actor)?.Poisoned?.Invoke()==true;
     void RefreshHiding()
     {
         if(!hiding.Any||refreshingHiding||!map.Locked)return;refreshingHiding=true;

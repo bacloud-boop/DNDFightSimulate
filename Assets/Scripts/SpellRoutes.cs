@@ -98,6 +98,8 @@ public sealed partial class TrainingGame
 
     void RegisterTargets(SpellRouteTable routes)
     {
+        routes.Coroutine("Phantasmal Killer", DrawKillerChoices, q => KillerError(), () => killerChoice,
+            (q, actor) => CastKiller(actor, q.Caster, q.Slot), startFocus: true);
         routes.Instant("Haste", DrawHasteChoices, q => HasteError(), () => hasteTarget,
             (q, actor) => ApplyHaste(actor), aftermath: true, startFocus: true);
         routes.Instant("Summon Beast", DrawSummonBeastChoices, q => SummonBeastError(q.Caster, q.Slot),

@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
   if(actor==0){yield return RollSkillCheck((int)dc,true,success=>{if(success&&revision==blackTentacles.Revision){blackTentacles.Release(actor);SyncEntangleActors();SyncTimedBuffs();}});yield break;}
   var unit=actor>0?FindSummon(actor):null;if(actor==-1?!combat.TryUseMonsterAction():actor==BattleMap.RescueId?!rescueCarrier.UseAction():unit==null||!unit.TryUseAction())yield break;
   bool busy=rolling,acting=summonActing;rolling=true;summonActing=unit!=null;try{
-   long modifier;bool advantage=false,disadvantage=HeatDisadvantage(actor)||FearDisadvantage(actor)||Nauseated(actor);
+   long modifier;bool advantage=false,disadvantage=HeatDisadvantage(actor)||MentalDisadvantage(actor)||Nauseated(actor);
    if(actor==-1){modifier=MonsterPolymorphed?polymorph.Skill(0,0):(long)AcidSplash.Modifier(EffectiveMonsterAbility(0))+(long)EffectiveMonsterSkillTier(0)*combat.MonsterProficiencyBonus;modifier+=combat.MonsterRevivalPenalty+monsterBreathing.D20Penalty;advantage=SizeStrengthAdvantage(false,0)||checkBuff.Advantage(false,0,worldRounds);disadvantage|=SizeStrengthDisadvantage(false,0)||RayStrengthDisadvantage(false,0)||ArmorD20Disadvantage(false,0)||combat.MonsterPoisoned||mark.CheckDisadvantage(false,0);}
    else if(actor==BattleMap.RescueId)modifier=rescueCarrier.SkillCheckModifier(0,0);
    else {modifier=AcidSplash.Modifier(SummonAbility(unit,0))+unit.Breathing.D20Penalty;disadvantage|=unit.Poisoned!=null&&unit.Poisoned();}

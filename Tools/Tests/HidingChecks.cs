@@ -24,6 +24,7 @@ public sealed partial class TrainingGame
     {
         CheckHaste();
         CheckSunburst();
+        CheckKiller();
         var g=new TrainingGame();
         g.map.EnemyEligible=g.MonsterLocatedEnemy;
         AssertHide(g.map.Lock(),"lock");
