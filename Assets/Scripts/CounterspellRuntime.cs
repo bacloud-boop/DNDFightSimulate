@@ -9,9 +9,11 @@ public sealed partial class TrainingGame
     bool MonsterSpellReady=>!Befuddled(-1)&&combat.MonsterCanAct&&!MonsterInBeastForm&&!monsterArmor.Untrained(monsterArmorTraining);
     bool CanPlayerCounterspell=>combat.PlayerCanAct&&!combat.PlayerReactionsBlocked&&combat.PlayerReactionAvailable&&CanCastInCurrentForm&&ArmorSpellAllowed("Counterspell")&&(classes[1]>0||classes[3]>0||classes[4]>0);
     long MonsterSpellDc=>MonsterSpellSequence.SaveDc(combat.MonsterProficiencyBonus,EffectiveMonsterAbility(monsterSpells.Ability));
-    IEnumerator TryInterruptSpell(bool casterPlayer,string name,SpellInterruption result)
+    IEnumerator TryInterruptSpell(bool casterPlayer,string name,SpellInterruption result,bool? slowAtCast=null)
     {
         HiddenVoice(casterPlayer?0:-1,name);var metadata=SpellInfo(name);if(metadata!=null)EndSanctuary(casterPlayer?0:-1,"施放法术");
+        yield return CheckSlowCasting(slowAtCast??Slowed(casterPlayer?0:-1),metadata?.components,result);
+        if(result.Cancelled)yield break;
         bool hasComponents=metadata!=null&&metadata.components!=null&&metadata.components.Length>0;
         bool sees=casterPlayer?MonsterSeesPlayer:PlayerSeesMonster;
         bool eligible=casterPlayer?MonsterSpellReady&&monsterSpells.Counterspell&&!combat.MonsterReactionsBlocked&&combat.MonsterReactionAvailable:CanPlayerCounterspell;

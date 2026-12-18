@@ -215,8 +215,10 @@ public sealed class CombatState
     public int PlayerHp { get; private set; } = 10;
     public int Round { get; private set; } = 1;
     public bool BattleStarted { get; private set; }
-    bool playerReactionAvailable=true;public bool PlayerReactionAvailable {get=>playerReactionAvailable&&!ConditionIncapacitated(true);private set=>playerReactionAvailable=value;}
-    bool monsterReactionAvailable=true;public bool MonsterReactionAvailable {get=>monsterReactionAvailable&&!ConditionIncapacitated(false);private set=>monsterReactionAvailable=value;}
+    public Func<bool,bool> SpellSlow;
+    public bool Slowed(bool player)=>SpellSlow?.Invoke(player)==true;
+    bool playerReactionAvailable=true;public bool PlayerReactionAvailable {get=>playerReactionAvailable&&!Slowed(true)&&!ConditionIncapacitated(true);private set=>playerReactionAvailable=value;}
+    bool monsterReactionAvailable=true;public bool MonsterReactionAvailable {get=>monsterReactionAvailable&&!Slowed(false)&&!ConditionIncapacitated(false);private set=>monsterReactionAvailable=value;}
     public bool TryUseReaction(bool player) {
         if(player) {if(!PlayerCanAct||PlayerReactionsBlocked||!PlayerReactionAvailable)return false;PlayerReactionAvailable=false;}
         else {if(!MonsterCanAct||MonsterReactionsBlocked||!MonsterReactionAvailable)return false;MonsterReactionAvailable=false;}
@@ -228,9 +230,9 @@ public sealed class CombatState
     }
     public bool CanPlayerDamageReact=>PlayerHp>0&&!PlayerDead&&!PlayerParalyzed&&!PlayerFeignDeath&&!PlayerReactionsBlocked&&PlayerReactionAvailable;
     public bool TryUseDamageReaction(){if(!CanPlayerDamageReact)return false;PlayerReactionAvailable=false;BattleStarted=true;return true;}
-    bool monsterActionAvailable=true;public bool MonsterActionAvailable {get=>monsterActionAvailable&&!ActionsBlocked(false);private set=>monsterActionAvailable=value;}
+    bool monsterActionAvailable=true;public bool MonsterActionAvailable {get=>monsterActionAvailable&&(!Slowed(false)||monsterBonusAvailable)&&!ActionsBlocked(false);private set=>monsterActionAvailable=value;}
     public bool TryUseMonsterAction(){if(!MonsterCanAct||!MonsterActionAvailable)return false;MonsterActionAvailable=false;BattleStarted=true;return true;}
-    bool monsterBonusAvailable=true;public bool MonsterBonusActionAvailable {get=>monsterBonusAvailable&&!ActionsBlocked(false);private set=>monsterBonusAvailable=value;}
+    bool monsterBonusAvailable=true;public bool MonsterBonusActionAvailable {get=>monsterBonusAvailable&&(!Slowed(false)||monsterActionAvailable)&&!ActionsBlocked(false);private set=>monsterBonusAvailable=value;}
     public bool TryUseMonsterBonusAction(){if(!MonsterCanAct||!MonsterBonusActionAvailable)return false;MonsterBonusActionAvailable=false;BattleStarted=true;return true;}
     public bool MonsterDodging{get;private set;}
     public bool MonsterDodgeActive=>MonsterDodging&&Hp>0&&!MonsterBanished&&!MonsterDeparted&&!MonsterParalyzed&&!MonsterFeignDeath&&MonsterSleepStage==0&&!ConditionIncapacitated(false)&&MonsterSpeed>0;
@@ -239,28 +241,33 @@ public sealed class CombatState
     public bool TryUseCompelledMonsterAction(){if(!Aftermath)return TryUseMonsterAction();if(!MonsterActionAvailable||Hp<=0||MonsterBanished||MonsterDeparted||MonsterParalyzed||MonsterFeignDeath||MonsterSleepStage>0||ConditionIncapacitated(false))return false;MonsterActionAvailable=false;BattleStarted=true;return true;}
     public void StartMonsterTurn(bool notify=true) {MonsterDodging=false;MonsterActionAvailable=true;MonsterBonusActionAvailable=true;MonsterReactionsBlocked=false;MonsterOpportunityBlocked=false;MonsterReactionAvailable=true;if(notify)TurnStarted?.Invoke(-1);}
     public void MarkBattleStarted() { BattleStarted=true; }
-    public int ActionsRemaining { get; private set; } = 1;
+    int actionsRemaining=1;
+    // Keep actual spending separate from temporary restrictions when concentration ends mid-turn.
+    public int ActionsRemaining {
+        get=>Slowed(true)?(bonusAvailable&&actionsRemaining==ActionsThisRound?1:0):actionsRemaining;
+        private set=>actionsRemaining=value;
+    }
     public int ActionsThisRound { get; private set; } = 1;
     public int RestrictedActionsRemaining {get;private set;}
     public Func<bool> MagicBlocked;
     public bool MagicActionAvailable => MagicBlocked?.Invoke()!=true&&!ActionsBlocked(true)&&PlayerCanAct&&ActionsRemaining>RestrictedActionsRemaining;
-    public bool TryUseMagicAction(){if(!MagicActionAvailable)return false;BattleStarted=true;ActionsRemaining--;return true;}
+    public bool TryUseMagicAction(){if(!MagicActionAvailable)return false;BattleStarted=true;actionsRemaining--;return true;}
     public bool AftermathMagicActionAvailable=>MagicBlocked?.Invoke()!=true&&AftermathActionAvailable;
     public bool AftermathActionAvailable=>!ActionsBlocked(true)&&Aftermath&&AftermathPlayerTurn&&PlayerHp>0&&!PlayerDead&&!PlayerParalyzed&&!PlayerFeignDeath&&ActionsRemaining>RestrictedActionsRemaining;
-    public bool TryUseAftermathMagicAction(){if(!Aftermath)return TryUseMagicAction();if(!AftermathMagicActionAvailable)return false;ActionsRemaining--;BattleStarted=true;return true;}
+    public bool TryUseAftermathMagicAction(){if(!Aftermath)return TryUseMagicAction();if(!AftermathMagicActionAvailable)return false;actionsRemaining--;BattleStarted=true;return true;}
     public bool ActionAvailable => !ActionsBlocked(true)&&PlayerCanAct&&ActionsRemaining>0;
-    bool bonusAvailable=true;public bool BonusActionAvailable {get=>bonusAvailable&&!ActionsBlocked(true);private set=>bonusAvailable=value;}
+    bool bonusAvailable=true;public bool BonusActionAvailable {get=>bonusAvailable&&(!Slowed(true)||actionsRemaining==ActionsThisRound)&&!ActionsBlocked(true);private set=>bonusAvailable=value;}
     public bool TryUseAction() {
         if(!ActionAvailable) return false;
-        BattleStarted=true;ActionsRemaining--;if(RestrictedActionsRemaining>0)RestrictedActionsRemaining--;return true;
+        BattleStarted=true;actionsRemaining--;if(RestrictedActionsRemaining>0)RestrictedActionsRemaining--;return true;
     }
-    public bool TryUseObjectAction(){if(!Aftermath)return TryUseAction();if(ActionsBlocked(true)||!AftermathPlayerTurn||PlayerHp<=0||PlayerDead||PlayerParalyzed||PlayerFeignDeath||ActionsRemaining<1)return false;ActionsRemaining--;if(RestrictedActionsRemaining>0)RestrictedActionsRemaining--;BattleStarted=true;return true;}
+    public bool TryUseObjectAction(){if(!Aftermath)return TryUseAction();if(ActionsBlocked(true)||!AftermathPlayerTurn||PlayerHp<=0||PlayerDead||PlayerParalyzed||PlayerFeignDeath||ActionsRemaining<1)return false;actionsRemaining--;if(RestrictedActionsRemaining>0)RestrictedActionsRemaining--;BattleStarted=true;return true;}
     public bool TryUseBonusAction() {
         if(!PlayerCanAct||!BonusActionAvailable) return false;
         BattleStarted=true;BonusActionAvailable=false;return true;
     }
     public bool TryUseAftermathBonusAction(){if(!Aftermath)return TryUseBonusAction();if(!AftermathPlayerTurn||PlayerHp<=0||PlayerDead||PlayerParalyzed||PlayerFeignDeath||!BonusActionAvailable)return false;BonusActionAvailable=false;BattleStarted=true;return true;}
-    public void AddSurgeAction() {if(!PlayerCanAct)return; BattleStarted=true;ActionsRemaining++;ActionsThisRound++;RestrictedActionsRemaining++; }
+    public void AddSurgeAction() {if(!PlayerCanAct||Slowed(true))return; BattleStarted=true;ActionsRemaining++;ActionsThisRound++;RestrictedActionsRemaining++; }
     public int HealPlayer(int amount) {if(PlayerDead||PlayerHealingBlocked)return 0;int before=PlayerHp;PlayerHp=(int)Math.Min(PlayerMaxHp,(long)PlayerHp+Math.Max(0,amount));if(PlayerHp>0){PlayerStable=false;DeathSuccesses=0;DeathFailures=0;}return PlayerHp-before;}
     public void KillMonster(){if(Hp>0&&PreventDeath(false))return;Hp=0;MonsterTemporaryHp=0;}
     // Existing lethal exhaustion is a persistent condition, not a new increment

@@ -60,9 +60,22 @@ public sealed partial class TrainingGame
         if(minutes<1||!combat.Aftermath||rolling)yield break;panel="";yield return AdvanceAftermathRounds((long)minutes*10);aftermathMessage=aftermathAdvanceCompleted?"等待完成：已按双方回合逐轮结算。":"等待未完成。";
     }
     bool PlayerCanSustainCast=>!Befuddled(0)&&combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerParalyzed&&!combat.PlayerFeignDeath&&!combat.ConditionIncapacitated(true)&&CanCastInCurrentForm;
+    bool revivalFailedGesture;
     IEnumerator AdvanceRevivalTime(string name,bool external)
     {
-        aftermathAdvanceCompleted=false;if(!external&&!combat.TryUseAftermathMagicAction())yield break;
+        aftermathAdvanceCompleted=false;
+        revivalFailedGesture=false;
+        if(!external){
+            if(!combat.TryUseAftermathMagicAction())yield break;
+            bool affected=Slowed(0);
+            PlayerCastWhileSubmerged(name);
+            if(RevivalRules.Duration(name)>1)EndConcentration("开始长时间施法");
+            if(affected){
+                var interruption=new SpellInterruption();
+                yield return CheckSlowCasting(true,SpellInfo(name)?.components,interruption);
+                if(interruption.Cancelled){revivalFailedGesture=true;yield break;}
+            }
+        }
         revivalCastInterrupted=false;advancingPlayerCast=!external;try{yield return AdvanceAftermathRounds(RevivalRules.Duration(name),external?(Func<bool>)null:()=>PlayerCanSustainCast&&!revivalCastInterrupted);aftermathAdvanceCompleted&=!revivalCastInterrupted;}finally{advancingPlayerCast=false;}
     }
 }

@@ -47,12 +47,11 @@ public sealed partial class TrainingGame {
   if(name=="Reincarnate"){yield return CastReincarnation(player?0:-1,external);yield break;}
   if(RevivalError(name,player,external)!="")yield break;long invisibilityToken=senses.Token(true,worldRounds);rolling=true;string chinese=DirectSpell.Find(name).Chinese;dice=chinese+" · 施法中";
   // Longer casting requires concentration; no interruptions exist in the paused aftermath scene.
-  if(!external)PlayerCastWhileSubmerged(name);
-  if(!external&&RevivalRules.Duration(name)>1)EndConcentration("开始长时间施法");
   yield return AdvanceRevivalTime(name,external);
   string error=RevivalRules.CompletionError(name,player?playerCorpse:monsterCorpse,worldRounds);if(error=="")error=MissingBodyError(name,player?0:-1,external);
   if(name=="True Resurrection"&&!player&&monsterCorpse.Type==13&&!CanRestoreOriginalMonster)error="原位置无法容纳生前形态，复生失败。";
-  if(!external&&(!aftermathAdvanceCompleted||!PlayerCanSustainCast))error="施法者在施法期间失能，施法失败。";
+  if(revivalFailedGesture)error="缓慢术导致姿势施法失败。";
+  else if(!external&&(!aftermathAdvanceCompleted||!PlayerCanSustainCast))error="施法者在施法期间失能，施法失败。";
   bool survivedRevival=true;bool taxesCaster=ResurrectionCasterState.RequiresExertion(name,player?playerCorpse:monsterCorpse,worldRounds);
   if(error==""){
    if(name=="Gentle Repose")(player?playerCorpse:monsterCorpse).Preserve(worldRounds);

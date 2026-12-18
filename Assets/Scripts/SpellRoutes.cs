@@ -74,6 +74,9 @@ public sealed partial class TrainingGame
         routes.Coroutine("Spiritual Weapon", DrawSpiritualWeaponChoices, q => SpiritualWeaponError(),
             () => { SpiritualInput(out var point); return (point: point, target: spiritualTarget, attack: spiritualAttack, host: SpiritualCreationHost(point)); },
             (q, choice) => CastSpiritualWeapon(choice.point, q.Caster, q.Slot, choice.target, choice.attack, choice.host), startFocus: true);
+        routes.Coroutine("Slow", DrawSlowChoices, q => SlowError(),
+            () => (point: SelectedSpellPoint(), targets: new List<int>(slowTargets)),
+            (q, choice) => CastSlow(choice.point, choice.targets, q.Caster), startFocus: true);
         routes.Coroutine("Weird", DrawWeirdChoices, q => WeirdError(),
             () => (point: SelectedSpellPoint(), targets: new List<int>(weirdTargets)),
             (q, choice) => CastWeird(choice.point, choice.targets, q.Caster), startFocus: true);

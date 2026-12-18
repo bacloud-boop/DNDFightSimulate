@@ -44,7 +44,9 @@ public sealed class SummonedUnit
     bool banished;public bool Banished {get=>banished;set{banished=value;if(value){Dodging=false;AttacksRemaining=0;}}}
     public bool Alive=>Hp>0;
     public bool TurnActive {get;private set;}
-    bool reactionAvailable;public bool ReactionAvailable {get=>reactionAvailable&&!ConditionIncapacitated;private set=>reactionAvailable=value;}
+    public System.Func<bool> SpellSlow;
+    public bool Slowed=>SpellSlow?.Invoke()==true;
+    bool reactionAvailable;public bool ReactionAvailable {get=>reactionAvailable&&!Slowed&&!ConditionIncapacitated;private set=>reactionAvailable=value;}
     long movementSpent;
     int dashes;
     public bool FeignDeath,FeignBlind;
@@ -75,14 +77,14 @@ public sealed class SummonedUnit
     public int UnmodifiedEffectiveSpeed=>!ControllerReady||FeignDeath&&!HasMovementFreedom||Restrained||SleepStage==2?0:Math.Max(0,Math.Min(Speed,LoadSpeedLimit)-Breathing.SpeedPenalty);
     public int MovementRemaining=>Alive&&TurnActive?(int)Math.Max(0,Math.Min(int.MaxValue,(long)EffectiveSpeed*(1+dashes)-movementSpent)):0;
     public int AttacksRemaining {get;private set;}
-    readonly int baseAttacksPerAction;public int BaseAttacksPerAction=>baseAttacksPerAction;public int AttacksPerAction=>FormAttacksPerActionOverride?.Invoke()??baseAttacksPerAction;
+    readonly int baseAttacksPerAction;public int BaseAttacksPerAction=>baseAttacksPerAction;public int AttacksPerAction=>Slowed?1:FormAttacksPerActionOverride?.Invoke()??baseAttacksPerAction;
     bool actionAvailable;
     public Func<bool> ActionBlock,Poisoned;bool ActionsBlocked=>ConditionIncapacitated||ActionBlock!=null&&ActionBlock();
-    public bool ActionAvailable=>!ActionsBlocked&&!Banished&&ControllerReady&&actionAvailable&&!FeignDeath&&SleepStage==0;
+    public bool ActionAvailable=>(!Slowed||bonusAvailable)&&!ActionsBlocked&&!Banished&&ControllerReady&&actionAvailable&&!FeignDeath&&SleepStage==0;
     public bool Dodging {get;private set;}
     public void CancelDodge(){Dodging=false;}
     public bool Disengaged {get;private set;}
-    bool bonusAvailable;public bool BonusAvailable {get=>bonusAvailable&&!ActionsBlocked;private set=>bonusAvailable=value;}
+    bool bonusAvailable;public bool BonusAvailable {get=>bonusAvailable&&(!Slowed||actionAvailable)&&!ActionsBlocked;private set=>bonusAvailable=value;}
     public bool TryUseBonus(){if(Banished||!ControllerReady||!Alive||!TurnActive||FeignDeath||SleepStage>0||!BonusAvailable)return false;BonusAvailable=false;return true;}
     public bool Disengage(){if(!TryUseAction())return false;GrantDisengage();return true;}
     public void GrantDisengage(){Disengaged=true;}

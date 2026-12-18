@@ -23,6 +23,7 @@ public sealed partial class TrainingGame
     public static void Main()
     {
         CheckHaste();
+        CheckSlow();
         CheckSunburst();
         CheckKiller();
         CheckLifeAura();

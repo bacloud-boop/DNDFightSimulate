@@ -19,7 +19,8 @@ public sealed partial class TrainingGame
         if(sizeChange.Applies(true))mass=sizeChange.Delta>0?mass*8:System.Math.Max(1,mass/8);
         return mass+PlayerEquipmentWeight+(playerCorpseLoad.Loaded?playerCorpseLoad.WeightOunces:0);
     }
-    int SummonSaveModifier(SummonedUnit u,int ability)
+    int SummonSaveModifier(SummonedUnit u,int ability) => BaseSummonSaveModifier(u,ability)-(ability==1&&u.Slowed?2:0);
+    int BaseSummonSaveModifier(SummonedUnit u,int ability)
     {
         var animal=CurrentAnimalShapeStats(u.Id);
         return animal!=null?animal.Save(ability):Undead(u)!=null?Undead(u).Rules.Save(ability):AcidSplash.Modifier(SummonAbility(u,ability));

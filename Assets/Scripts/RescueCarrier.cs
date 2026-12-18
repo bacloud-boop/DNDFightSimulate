@@ -92,7 +92,7 @@ public sealed partial class RescueCarrier
     public Func<int?> FormSizeOverride;
     public Func<long?> FormEquipmentOuncesOverride;
     public int EffectiveAbility(int ability)=>FormAbilityOverride?.Invoke(ability)??Ability(ability);
-    public int SavingThrowModifier(int ability)=>(FormSaveOverride?.Invoke(ability)??(int)Math.Floor((EffectiveAbility(ability)-10)/2.0))+RevivalPenalty+Breathing.D20Penalty;
+    public int SavingThrowModifier(int ability)=>(FormSaveOverride?.Invoke(ability)??(int)Math.Floor((EffectiveAbility(ability)-10)/2.0))+RevivalPenalty+Breathing.D20Penalty-(ability==1&&Slowed?2:0);
     public Func<int,int,int?> FormSkillOverride;
     public long SkillCheckModifier(int skill,int ability)=>(FormSkillOverride?.Invoke(skill,ability)??((long)(int)Math.Floor((EffectiveAbility(ability)-10)/2.0)+(skill<0?0L:(long)SkillTier(skill)*ProficiencyBonus)))+RevivalPenalty+Breathing.D20Penalty;
     public int DexteritySaveModifier=>SavingThrowModifier(1);
@@ -104,7 +104,7 @@ public sealed partial class RescueCarrier
     public readonly BodyWeight Weight=new BodyWeight();
     public readonly CorpseCarryingState Load=new CorpseCarryingState();
     public bool TurnActive {get;private set;}
-    public Func<bool> ActionBlock;int actionBudget;public int ActionsRemaining {get=>ConditionIncapacitated||ActionBlock!=null&&ActionBlock()?0:actionBudget;private set=>actionBudget=value;}
+    public Func<bool> ActionBlock;int actionBudget;public int ActionsRemaining {get=>Slowed&&!bonusAvailable||ConditionIncapacitated||ActionBlock!=null&&ActionBlock()?0:actionBudget;private set=>actionBudget=value;}
     public int MovementSpent {get;private set;}
     public int Dashes {get;private set;}
     long lastTurn=-1;

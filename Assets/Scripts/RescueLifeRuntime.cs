@@ -57,11 +57,10 @@ public sealed partial class TrainingGame
         if(RescueRevivalError(name,external)!="")yield break;
         bool busy=rolling;rolling=true;long invisibilityToken=senses.Token(true,worldRounds);
         try{
-            if(!external)PlayerCastWhileSubmerged(name);
-            if(!external&&RevivalRules.Duration(name)>1)EndConcentration("开始长时间施法");
             yield return AdvanceRevivalTime(name,external);
             string error=RevivalRules.CompletionError(name,rescueCarrier.Corpse,worldRounds);if(error=="")error=MissingBodyError(name,BattleMap.RescueId,external);
-            if(!external&&(!aftermathAdvanceCompleted||!CanPlayerAftermathCast))error="施法者失能，复活失败。";
+            if(revivalFailedGesture)error="缓慢术导致姿势施法失败。";
+            else if(!external&&(!aftermathAdvanceCompleted||!CanPlayerAftermathCast))error="施法者失能，复活失败。";
             if(error==""){
                 if(name=="Gentle Repose")rescueCarrier.Corpse.Preserve(worldRounds);
                 else {bool taxed=ResurrectionCasterState.RequiresExertion(name,rescueCarrier.Corpse,worldRounds);if((name!="True Resurrection"||RestoreMissingBody(BattleMap.RescueId,external))&&rescueCarrier.Revive(RevivalRules.FullHp(name)?rescueCarrier.MaxHp:1,RevivalRules.Ordeal(name))){if(name=="Resurrection"||name=="True Resurrection")regeneration.RestoreBody(BattleMap.RescueId);RecordResurrectionExertion(external,taxed);RestoreRescueBreathingAfterRevival();}}

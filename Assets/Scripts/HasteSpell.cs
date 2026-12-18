@@ -10,6 +10,9 @@ public sealed partial class TrainingGame
 
     void InitializeHaste()
     {
+        combat.SpellSlow = player => Slowed(player ? 0 : -1);
+        fighter.SpellSlow = () => Slowed(0);
+        rescueCarrier.SpellSlow = () => Slowed(BattleMap.RescueId);
         var condition = combat.ExtraIncapacitated;
         var rescueCondition = rescueCarrier.ExtraIncapacitated;
         var transit = map.CreatureIncapacitated;
@@ -18,21 +21,23 @@ public sealed partial class TrainingGame
         combat.ExtraIncapacitated = player => haste.Exhausted(player ? 0 : -1) || condition?.Invoke(player) == true;
         rescueCarrier.ExtraIncapacitated = () => haste.Exhausted(BattleMap.RescueId) || rescueCondition?.Invoke() == true;
         map.CreatureIncapacitated = actor => haste.Exhausted(actor) || transit?.Invoke(actor) == true;
-        combat.MonsterSpeedTransform = speed => haste.Speed(-1, monsterSpeed?.Invoke(speed) ?? speed);
-        rescueCarrier.SpeedTransform = speed => haste.Speed(BattleMap.RescueId, rescueSpeed?.Invoke(speed) ?? speed);
-        combat.ExtraArmor = player => HasteArmor(player ? 0 : -1);
-        rescueCarrier.ExtraArmor = () => HasteArmor(BattleMap.RescueId);
+        combat.MonsterSpeedTransform = speed => TimeSpellSpeed(-1, monsterSpeed?.Invoke(speed) ?? speed);
+        rescueCarrier.SpeedTransform = speed => TimeSpellSpeed(BattleMap.RescueId, rescueSpeed?.Invoke(speed) ?? speed);
+        combat.ExtraArmor = player => TimeSpellArmor(player ? 0 : -1);
+        rescueCarrier.ExtraArmor = () => TimeSpellArmor(BattleMap.RescueId);
         map.SummonAdded += unit =>
         {
+            unit.SpellSlow = () => Slowed(unit.Id);
             var prior = unit.ExtraIncapacitated;
             var speedRule = unit.SpeedTransform;
             unit.ExtraIncapacitated = () => haste.Exhausted(unit.Id) || prior?.Invoke() == true;
-            unit.ExtraArmor = () => HasteArmor(unit.Id);
-            unit.SpeedTransform = speed => haste.Speed(unit.Id, speedRule?.Invoke(speed) ?? speed);
+            unit.ExtraArmor = () => TimeSpellArmor(unit.Id);
+            unit.SpeedTransform = speed => TimeSpellSpeed(unit.Id, speedRule?.Invoke(speed) ?? speed);
         };
     }
-    int HasteArmor(int actor) => haste.Active(actor) ? 2 : 0;
+    int TimeSpellArmor(int actor) => haste.Active(actor) ? 2 : Slowed(actor) ? -2 : 0;
     string HasteStatus(int actor) =>
+        (Slowed(actor) ? " · 缓慢／AC与敏捷豁免−2／无反应" : "") +
         (haste.Active(actor) ? " · 加速／AC+2／动作" + (haste.Available(actor) ? "1" : "0") : "") +
         (haste.Exhausted(actor) ? " · 加速后失能／速度0" : "");
 

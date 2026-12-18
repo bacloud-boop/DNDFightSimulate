@@ -38,6 +38,8 @@ public sealed partial class TrainingGame
  bool DivineBlind(int actor)=>divineWord.Has(actor,0,worldRounds);
  bool SunburstBlind(int actor)=>false;
  int ClearSunburstBlindness(int actor,long now)=>0;
+ const int SlowSaveKind=18;
+ IEnumerator RepeatSlowSave(int actor,long revision){yield break;}
  const int LifeAuraHealKind=17;
  void HealLifeAuraAlly(int actor){}
  const int KillerSaveKind=16;

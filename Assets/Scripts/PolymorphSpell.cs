@@ -13,7 +13,8 @@ public sealed partial class TrainingGame
     bool polymorphAnchorChosen,polymorphTargetDraft,polymorphFailSave;
     BeastRecord PolymorphBeast=>polymorph.Active?FindBeast(polymorph.Form):null;
     int EffectiveMonsterAbility(int ability)=>TransformationAbility(-1,ability);
-    int MonsterSavingThrowModifier(int ability)
+    int MonsterSavingThrowModifier(int ability) => BaseMonsterSavingThrowModifier(ability)-(ability==1&&Slowed(-1)?2:0);
+    int BaseMonsterSavingThrowModifier(int ability)
     {
         var animal=CurrentAnimalShapeStats(-1);
         return animal!=null?animal.Save(ability):MonsterPolymorphed?polymorph.Save(ability):AcidSplash.Modifier(monsterAttributes[ability]);

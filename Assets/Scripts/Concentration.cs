@@ -22,11 +22,13 @@ public sealed partial class TrainingGame
         ResetLifeAura();
         EndNightmare();
         EndHaste();
+        EndSlow();
     }
     void RefreshConcentration()
     {
         RefreshNightmare();RefreshEnsnaring();RefreshLaughter();RefreshBestialSpirit();RefreshSleepConcentration();
         if(!IsConcentrating||resolvingHoldPerson)return;
+        if(concentrationSpell=="缓慢术"&&!System.Linq.Enumerable.Any(slowedActors.Keys,Slowed)){EndConcentration("所有目标均已摆脱缓慢术");return;}
         if(haste.Target.HasValue && !ReferenceEquals(hasteIdentity,FriendsIdentity(haste.Target.Value))){EndConcentration("加速目标离场");return;}
         if(combat.Hp==0)combat.MonsterParalyzed=false;
         if(combat.PlayerHp==0||combat.PlayerDead||combat.PlayerBanished||combat.PlayerParalyzed||combat.PlayerFeignDeath||combat.ConditionIncapacitated(true))EndConcentration("施法者失能或死亡");
@@ -34,7 +36,8 @@ public sealed partial class TrainingGame
         else if(concentrationSpell=="衰弱射线"&&!enfeeblement.Active(true,worldRounds,combat.Round)&&!enfeeblement.Active(false,worldRounds,combat.Round))EndConcentration("衰弱射线效果已结束");
         else if((concentrationSpell=="人类定身术"||concentrationSpell=="怪物定身术")&&!combat.PlayerParalysisEffect&&!combat.MonsterParalysisEffect)EndConcentration("所有目标均已摆脱效果");
     }
-    int PlayerSavingThrowModifier(int ability)
+    int PlayerSavingThrowModifier(int ability) => BasePlayerSavingThrowModifier(ability)-(ability==1&&Slowed(0)?2:0);
+    int BasePlayerSavingThrowModifier(int ability)
     {
         var animal=CurrentAnimalShapeStats(0);if(animal!=null)return animal.Save(ability);
         if(PlayerPolymorphed)return polymorph.Save(ability);

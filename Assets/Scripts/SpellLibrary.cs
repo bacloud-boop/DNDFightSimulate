@@ -351,12 +351,13 @@ public sealed partial class TrainingGame
         rolling=true;logScroll=Vector2.zero;
         if(spell.Name=="Produce Flame")EndProduceFlame();
         if(spell.Name=="Light")EndLightSpell("再次施放光亮术");
+        bool slowAtCast=Slowed(0);
         if (route?.StartFocus == true || spell.Name == AlterSelfName || spell.Name == ForesightName ||
             spell.Name == FriendsName || spell.Name == "Calm Emotions" || spell.Name == "Fear" ||
             spell.Name == "Gust of Wind" || spell.Name == "Dancing Lights" || spell.Name == "Spike Growth" ||
             spell.Name == "Entangle" || spell.Name == "Enlarge/Reduce" || spell.Name == "Ray of Enfeeblement")
             EndConcentration("开始新的专注法术");
-        var interruption=new SpellInterruption();yield return TryInterruptSpell(true,spell.Name,interruption);
+        var interruption=new SpellInterruption();yield return TryInterruptSpell(true,spell.Name,interruption,slowAtCast);
         if(interruption.Cancelled){if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mind Spike")EndConcentration("开始新的专注法术");
         if(!sanctuaryChecked&&SanctuaryPrimaryDamage(spell)){var sanctuary=new SanctuaryPlan(targetPlayer?0:-1,"整次法术");yield return PrepareSanctuary(0,sanctuary,spell.EffectiveRange(classes.TotalLevel),SanctuarySpellSight(spell.Name),true);if(!sanctuary.Accepted){if(!embedded)rolling=false;yield break;}targetPlayer=sanctuary.Targets[0]==0;NoteDuelSpellTarget(sanctuary.Targets[0]);}
