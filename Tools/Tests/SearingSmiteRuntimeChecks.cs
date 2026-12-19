@@ -40,6 +40,8 @@ public sealed partial class TrainingGame
  bool SunburstBlind(int actor)=>false;
  int ClearSunbeamBlindness(int actor)=>0;
     int ClearSunburstBlindness(int actor,long now)=>0;
+ const int WoodlandKind=21;
+ IEnumerator ResolveWoodland(int actor,long revision){yield break;}
  const int CloudDriftKind=20;
  string SurfaceSaveLabel=>"save";
  IEnumerator DriftCloud(long revision){yield break;}

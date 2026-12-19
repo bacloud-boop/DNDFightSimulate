@@ -16,11 +16,12 @@ public sealed class HasteEffect
     public int Speed(int actor, int speed) => Exhausted(actor) ? 0 :
         Active(actor) ? (int)Math.Min(int.MaxValue, 2L * speed) : speed;
 
+    public void GrantDisengage() => Disengaged=true;
     public bool Spend(int actor, bool disengage = false)
     {
         if (!Available(actor)) return false;
         action = false;
-        if (actor == 0 && disengage) Disengaged = true;
+        if (actor == 0 && disengage) GrantDisengage();
         return true;
     }
     public void Begin(int actor)

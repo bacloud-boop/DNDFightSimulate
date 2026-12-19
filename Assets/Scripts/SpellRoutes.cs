@@ -70,6 +70,8 @@ public sealed partial class TrainingGame
         routes.Instant("Stinking Cloud", DrawStinkingCloudChoices, q => StinkingCloudError(),
             SelectedSpellPoint,
             (q, choice) => CastStinkingCloud(choice, q.Caster), startFocus: true);
+        routes.Instant("Conjure Woodland Beings", DrawWoodlandChoices, q => GuardianError(),
+            q => CastWoodland(q.Caster,q.Slot), startFocus: true);
         routes.Instant("Spirit Guardians", DrawGuardianChoices, q => GuardianError(),
             () => (excluded: new HashSet<int>(guardianExclusions), appearance: guardianAppearance),
             (q, choice) => CastGuardians(q.Caster, q.Slot, choice.excluded, choice.appearance), startFocus: true);

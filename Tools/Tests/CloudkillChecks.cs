@@ -12,6 +12,7 @@ public sealed partial class TrainingGame
         var cell=new Vector2Int(11,0);
         AssertHide(g.map.Place(false,cell) && g.map.SetWater(cell,true) && g.map.Lock(),"cloud map");
         g.RunHide(g.CastSurfaceHazard(new Vector2Int(6,0),1,5,SurfaceKind.Cloudkill));
+        AssertHide(!g.WhispersSafeCell(-1,new Vector2Int(6,0),1),"forced escape avoids clouds");
         AssertHide(g.CloudActive && g.Visibility(true,false)==2 && !g.InSurfaceHazard(-1),"poison fog blocks sight");
         AssertHide(g.map.DifficultTerrainCost(new Vector2Int(4,0),new Vector2Int(5,0),1,0)==0,"no difficult terrain");
         int before=g.combat.Hp;

@@ -25,6 +25,8 @@ public sealed partial class TrainingGame
         if(flamingSphere.Active(worldRounds)&&BattleMap.BodyDistance(p,n,SphereCell,1)<=5)return false;
         int water=map.WaterCells(p,n);var unit=actor>0?FindSummon(actor):null;
         bool underwater=(actor==0?map.PlayerAquatic.Submerged:actor==-1?map.MonsterAquatic.Submerged:actor==BattleMap.RescueId?map.RescueAquatic.Submerged:unit!=null&&unit.Aquatic.Submerged)&&water==n*n;
+        if(!underwater && SurfaceActive && surfaceHazard.Scene==map.SceneOf(actor) && surfaceHazard.Covers(p,n))return false;
+        if(WoodlandEligible(actor) && BattleMap.BodyDistance(p,n,map.Player,map.PlayerSpaces)<=10)return false;
         BeastRecord form=actor==0?(PlayerInBeastForm?PlayerBeast:null):actor==-1&&MonsterPolymorphed?PolymorphBeast:null;
         bool amphibious=form!=null&&form.actionNames!=null&&Array.IndexOf(form.actionNames,"Amphibious")>=0;
         bool onlyWater=form!=null&&form.actionNames!=null&&Array.IndexOf(form.actionNames,"Water Breathing")>=0;

@@ -107,6 +107,7 @@ public sealed partial class TrainingGame
         if(prayerChoicePending){DrawPrayerPrompt();return;}
         if(objectOverflowPrompt!=null){DrawObjectOverflowPrompt();return;}
         if(damageOrderPending){DrawDamageEffectOrder();return;}
+        if(woodlandPrompt){DrawWoodlandPrompt();return;}
         if(cloudDirectionPending){DrawCloudDirection();return;}
         if(startStatusOrderPending){DrawStartStatusOrder();return;}
         if(auraOrderPending){DrawAuraVitalityOrder();return;}
