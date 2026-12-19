@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 public sealed partial class BattleMap
 {
-    public Func<int,int,int,bool> DifficultTerrain;
+    public Func<int,int,int,bool> DifficultTerrain,EnemyTerrain;
     public Func<int,bool> MovementFreedom;
     bool HasMovementFreedom(int actor)=>MovementFreedom!=null&&MovementFreedom(actor);
     public Func<bool,bool> RestrainedActor;
@@ -10,7 +10,7 @@ public sealed partial class BattleMap
     public int DifficultTerrainCost(Vector2Int from,Vector2Int to,int spaces,int actor=int.MaxValue)
     {
         bool ignoreRough=HasMovementFreedom(actor);
-        if(QuadrupleStep==null && (ignoreRough || DifficultTerrain==null && SurfaceTerrain==null && CreatureSizeIndex==null))return 0;
+        if(QuadrupleStep==null && (ignoreRough || DifficultTerrain==null && EnemyTerrain==null && SurfaceTerrain==null && CreatureSizeIndex==null))return 0;
         bool diving=SurfaceTerrain!=null && ActorAquatic(actor)?.Submerged==true;
         int distance=FeetBetween(from,to),steps=Math.Max(Math.Abs(to.x-from.x),Math.Abs(to.y-from.y)),total=0,rough=0,quad=0;var previous=from;
         for(int i=1;i<=steps;i++){

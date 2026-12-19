@@ -3,8 +3,64 @@ using Spirit=SpiritualWeaponEffect;
 
 public sealed partial class TrainingGame
 {
+    static void CheckElementSpirits()
+    {
+        var g=MindGame();
+        g.CastMinor(5);
+        AssertHide(g.MinorCanHit(-1)&&g.MinorTerrain(-1,1,0)&&!g.MinorTerrain(0,1,0),"enemy terrain");
+        AssertHide(g.map.DifficultTerrainCost(new Vector2Int(1,0),new Vector2Int(2,0),1,-1)==5,"rough terrain cost");
+        var raw=new long[13];
+        raw[1]=5;
+        foreach(int type in MinorTypes)
+        {
+            var flow=g.AddMinorDamage(-1,true,raw);
+            AssertHide(flow.MoveNext()&&g.minorPrompt&&g.minorChoice==-1,"choose type for each hit");
+            g.minorChoice=type;
+            for(int i=0;i<6;i++)g.results.Enqueue(2);
+            g.RunHide(flow);
+            AssertHide(raw[type]==12&&raw[1]==5&&g.results.Count==0,"critical 5th level bonus, combined packet");
+        }
+        g.EndConcentration("end minor");
+        AssertHide(!g.MinorCanHit(-1)&&!g.MinorTerrain(-1,1,0),"ends bonus and terrain");
+        g=WallGame();
+        var p=new Vector2Int(6,0);
+        AssertHide(g.ElementError(p)=="","unoccupied 60ft");
+        g.CastElement(p,0,6,1);
+        g.ElementStart(-1);
+        AssertHide(g.startStatuses.Count==1,"optional effect at five feet");
+        var flow2=g.ResolveElement(g.startStatuses[0]);
+        AssertHide(flow2.MoveNext()&&g.elementPrompt,"offered save");
+        g.elementAccept=false;
+        g.RunHide(flow2);
+        g.startStatuses.Clear();
+        AssertHide(!g.ElementHeld(-1),"declined, no dice required");
+        AssertHide(g.map.MoveMonster(new Vector2Int(7,0))&&g.startStatuses.Count==1,"intangible, entry trigger");
+        flow2=g.ResolveElement(g.startStatuses[0]);
+        AssertHide(flow2.MoveNext()&&g.elementPrompt,"entry offer");
+        g.elementAccept=true;
+        int before=g.combat.Hp;
+        for(int i=0;i<10;i++)g.results.Enqueue(1);
+        g.RunHide(flow2);
+        g.startStatuses.Clear();
+        AssertHide(g.ElementHeld(-1)&&!g.CanEscapeRestraint(-1)&&g.combat.MonsterRestrained&&g.combat.Hp==before-9,"9d8 and no escape action");
+        g.ElementStart(-1);
+        for(int i=0;i<7;i++)g.results.Enqueue(1);
+        g.RunHide(g.DrainGreaseEntries());
+        AssertHide(g.combat.Hp==before-14&&g.results.Count==0,"repeat at disadvantage, 5d8 no prompt");
+        g.ElementStart(-1);
+        g.results.Enqueue(20);g.results.Enqueue(20);
+        g.RunHide(g.DrainGreaseEntries());
+        AssertHide(!g.ElementHeld(-1)&&!g.combat.MonsterRestrained&&g.IsConcentrating,"success frees spirit for later entries");
+        g.EndConcentration("test");
+        AssertHide(g.element==null,"cleanup");
+        var fey=new Spirit();
+        fey.Begin(p,9,11,0,1,0,Spirit.Fey);
+        AssertHide(fey.AttackDice(false)==6&&fey.AttackDice(true)==12,"2024 corrected Fey upcast");
+        System.Console.WriteLine("PASS: both elemental spells, enemy terrain, independent crit types, entry, repeat saves, escape, and Fey errata");
+    }
     static void CheckSpiritEffects()
     {
+        CheckElementSpirits();
         var g=WallGame();
         var p=new Vector2Int(9,0);
         AssertHide(g.SpiritPositionError(Spirit.Fey,g.map.Monster,false)!=""&&g.SpiritPositionError(Spirit.Fey,p,false)=="","fey requires empty space");

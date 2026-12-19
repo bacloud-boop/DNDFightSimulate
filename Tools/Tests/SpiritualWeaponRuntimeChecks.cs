@@ -99,7 +99,7 @@ public sealed partial class TrainingGame {
   C(g.damage==50&&g.lastRaw[6]==50&&g.spiritualWeapon.CanMove(new Vector2Int(10,0),20)&&!g.spiritualWeapon.CanMove(new Vector2Int(11,0),20),"sword 4d12 + modifier, 30 ft");
   g=new TrainingGame();UnityEngine.Random.D20=20;
   Run(g.CastSpiritualWeapon(new Vector2Int(4,0),11,7,-1,true,int.MaxValue,SpiritualWeaponEffect.Fey));
-  C(g.damage==122&&g.lastRaw[10]==122&&g.feyFearTarget==-1&&g.spiritualWeapon.Expires==100,"fey 5d12 crit, psychic, fear, ten minutes");
+  C(g.damage==98&&g.lastRaw[10]==98&&g.feyFearTarget==-1&&g.spiritualWeapon.Expires==100,"fey 4d12 crit, psychic, fear, ten minutes");
   UnityEngine.Random.D20=10;
   Console.WriteLine("PASS: production Spiritual Weapon initial/repeated attacks, optional attack, bonus timing, range, remote cover, caster proximity, critical dice, mirror, planar pause/resume, expiry, reset and containment");
  }

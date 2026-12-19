@@ -43,6 +43,8 @@ public sealed partial class TrainingGame
  const int PrismGlare=23,PrismPass=24,PrismIndigo=25,PrismViolet=26;
  bool PrismBlind(int actor)=>false;
  int ClearPrismBlind(int actor)=>0;
+ const int ElementTrigger=28;
+ IEnumerator ResolveElement(StartStatus entry){yield break;}
  const int FaithTrigger=27;
  IEnumerator ResolveGuard(StartStatus entry){yield break;}
  IEnumerator ResolvePrism(StartStatus entry){yield break;}

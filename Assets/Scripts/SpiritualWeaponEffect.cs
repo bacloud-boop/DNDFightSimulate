@@ -10,7 +10,7 @@ public sealed class SpiritualWeaponEffect
     public static bool ValidSpell(string name)=>name==Weapon||name==Sword||name==Fey;
     public int Sides=>Name==Weapon?8:12;
     public int DamageType=>Name==Fey?10:6;
-    public int AttackDice(bool crit)=>Name==Weapon?Dice(Slot,crit):(Name==Sword?4:3+2*(Slot-6))*(crit?2:1);
+    public int AttackDice(bool crit)=>Name==Weapon?Dice(Slot,crit):(Name==Sword?4:3+(Slot-6))*(crit?2:1);
     public Vector2Int Cell {get;private set;}
     public int Slot {get;private set;}
     public int Caster {get;private set;}

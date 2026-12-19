@@ -53,7 +53,7 @@ public sealed partial class TrainingGame
                 GUI.enabled=attackLegal&&(unit.ActionAvailable||unit.AttacksRemaining>0);
                 if(GUILayout.Button(legal?(natural!=null?natural.Chinese+natural.AttackName+" · 逐次结算":IsSteed(unit)?"异界猛击 · 逐次结算":Undead(unit)!=null?"亡灵攻击 · 逐次结算":Animated(unit)!=null?"活化猛击 · 逐次结算":"撕裂攻击 · 逐次结算"):"无法攻击 · 目标不合法或超出触及距离",button))StartCoroutine(ResolveSpiritAttack(unit,summonTarget));
                 GUI.enabled=!summonActing&&unit.Prone;if(GUILayout.Button("起身（半速移动）",button))unit.Stand();
-                GUI.enabled=!summonActing&&unit.ActionAvailable;if(unit.Restrained&&(!IsSteed(unit)||!ControlledSteed)&&GUILayout.Button("挣脱束缚（动作）",button))StartCoroutine(EscapeSpiritEntangle(unit));
+                GUI.enabled=!summonActing&&unit.ActionAvailable;if(CanEscapeRestraint(unit.Id)&&(!IsSteed(unit)||!ControlledSteed)&&GUILayout.Button("挣脱束缚（动作）",button))StartCoroutine(EscapeSpiritEntangle(unit));
                 if(GUILayout.Button("疾走（动作）",button))unit.Dash();
                 if(GUILayout.Button("闪避（动作）",button))unit.Dodge();
                 if(GUILayout.Button("撤离（动作）",button))unit.Disengage();

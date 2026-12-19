@@ -258,6 +258,12 @@ public sealed partial class TrainingGame
         routes.Instant("Guardian of Faith",DrawGuardChoices,
             q=>VisionPoint(out var p)?GuardError(p):"请填写地图内的列与行。",SelectedSpellPoint,
             (q,p)=>CastFaithGuard(p,q.Caster),aftermath:true);
+        routes.Instant("Conjure Elemental",DrawElementChoices,
+            q=>VisionPoint(out var p)?ElementError(p):"请填写地图内的列与行。",
+            ()=>(point:SelectedSpellPoint(),kind:elementChoice),
+            (q,plan)=>CastElement(plan.point,plan.kind,q.Slot,q.Caster),startFocus:true);
+        routes.Instant("Conjure Minor Elementals",()=>DrawSelfSpell("15尺光环随你移动，敌人经过光环内陆地时额外消耗移动力。"),
+            q=>worldRounds>long.MaxValue-100?"世界时间超出范围。":"",q=>CastMinor(q.Slot),startFocus:true);
         routes.Instant("Holy Aura", DrawHolyChoices, q=>HolyError(), ()=>new List<int>(holyChoices),
             (q,targets)=>CastHolyAura(targets,q.Caster), aftermath:true, startFocus:true);
         routes.Instant("Aura of Life", DrawLifeAuraChoices, q => LifeAuraError(),

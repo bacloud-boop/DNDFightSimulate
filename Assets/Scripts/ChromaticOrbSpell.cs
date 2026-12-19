@@ -46,6 +46,7 @@ public sealed partial class TrainingGame
             bool duplicate=ChromaticOrbRules.Duplicates(rolls);
             yield return PresentRoll(8,rolls,"繁彩球："+count+"d8 = "+sum+" "+DamageTypes.Names[type]+(duplicate?"；出现重复骰值":"；没有重复骰值"));
             var raw=new long[13];raw[type]=sum;
+            yield return AddMinorDamage(target,hit.Critical,raw);
             if(target==0||target==-1){var extra=new ExtraMarkDamage();yield return RollMarkDamage(target==0,hit.Critical,extra);if(extra.Raw>0)raw[mark.DamageType]+=extra.Raw;}
             var reduced=new RayDamage();yield return ReduceRayPacket(true,raw,true,"繁彩球",reduced);
             int amount=ApplyMappedDamagePacket(target,0,reduced.Raw,hit.Critical);history.Insert(0,"繁彩球对"+name+"造成 "+amount+" 点结算伤害。");

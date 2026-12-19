@@ -96,7 +96,7 @@ public sealed partial class BattleMap
         for(int y=cell.y;y<cell.y+spaces;y++)
         for(int x=cell.x;x<cell.x+spaces;x++)
         {
-            if(DifficultTerrain?.Invoke(x,y,1)==true)continue;
+            if(DifficultTerrain?.Invoke(x,y,1)==true||EnemyTerrain?.Invoke(actor,x,y)==true)continue;
             if(surface && SurfaceTerrain(actor,x,y))continue;
             if(actor==int.MaxValue || !CreatureCellRough(actor,x,y))return false;
         }

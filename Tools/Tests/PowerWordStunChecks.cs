@@ -36,6 +36,7 @@ public sealed partial class TrainingGame
     void QueueCloudDrift(int actor){}
     bool FleshStopped(int actor)=>false;
     bool Petrified(int actor)=>false;
+    void ElementStart(int actor){}
     void GuardTurnStart(int actor){}
     void QueuePrismStart(int actor){}
     int ClearPrismBlind(int actor)=>0;

@@ -187,7 +187,8 @@ public sealed partial class TrainingGame : MonoBehaviour
         var rawPacket=new long[DamageTypes.Names.Length];for(int i=0;i<rawPacket.Length;i++)rawPacket[i]=weaponDamageByType[i];if(markDamage.Raw>0)rawPacket[mark.DamageType]+=markDamage.Raw;
         yield return AddEnchantedWeaponDamage(attackObject,-1,critical,rawPacket,false);
         yield return AddCrusaderMantleDamage(0,critical,rawPacket);
-        var reduced=new RayDamage();yield return ReduceRayPacket(true,rawPacket,elementalBonus>0||CrusaderMantleBenefits(0)||damageRolls.Length>0||searingHit.Fire>0||searingHit.Radiant>0||searingHit.Thunder>0||searingHit.Necrotic>0||searingHit.Psychic>0||searingHit.Force>0||sizeChange.Applies(true)&&sizeChange.Delta>0||trueStrike&&classes.TotalLevel>=5||timedBuffs.DivineActive(worldRounds)||markDamage.Rolled,attackWeapon.Name,reduced);
+        yield return AddMinorDamage(-1,critical,rawPacket);
+        var reduced=new RayDamage();yield return ReduceRayPacket(true,rawPacket,elementalBonus>0||CrusaderMantleBenefits(0)||damageRolls.Length>0||searingHit.Fire>0||searingHit.Radiant>0||searingHit.Thunder>0||searingHit.Necrotic>0||searingHit.Psychic>0||searingHit.Force>0||sizeChange.Applies(true)&&sizeChange.Delta>0||trueStrike&&classes.TotalLevel>=5||timedBuffs.DivineActive(worldRounds)||MinorCanHit(-1)||markDamage.Rolled,attackWeapon.Name,reduced);
         int damage=0;
         long[] weaponTypes=null;
         string modifierText=(damageModifier>=0?"+":"")+damageModifier;
@@ -236,7 +237,7 @@ public sealed partial class TrainingGame : MonoBehaviour
             }
             RefreshHiding();
             if(map.NearestEnemyInReach(!combat.PlayerDead,int.MaxValue)<0){if(HasHiddenMonsterEnemy()){yield return MonsterSearchHidden();yield return RunHasteMonster();}else {CalmMonsterDodge();history.Insert(0,"木桩没有可攻击的敌对目标，结束主动行动。");}yield return FinishMonsterSpellTurn();yield break;}
-            if(Entangled(false)&&combat.MonsterCanAct&&combat.MonsterActionAvailable){
+            if(CanEscapeRestraint(-1)&&combat.MonsterCanAct&&combat.MonsterActionAvailable){
                 yield return EscapeMonsterEntangle();
                 if(!Entangled(false)){yield return FollowFear(-1);if(combat.MonsterProne&&combat.MonsterSpeed>0){combat.MonsterProne=false;map.SpendMonsterMovement(combat.MonsterSpeed/2);}yield return ChasePlayer();}
                 yield return FinishMonsterSpellTurn();yield break;

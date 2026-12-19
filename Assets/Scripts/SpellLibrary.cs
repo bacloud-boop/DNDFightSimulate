@@ -495,6 +495,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Mind Sliver"){combat.ApplySliver(targetPlayer);history.Insert(0,target+"下一次豁免减1d4，至玩家下一回合结束失效。");}
         if(!spell.Healing){
             var raw=new long[DamageTypes.Names.Length];raw[DamageTypes.Index(damageType)]=amount;
+            if(spell.Attack)yield return AddMinorDamage(targetPlayer?0:-1,critical,raw);
             if(spell.Attack){var extra=new ExtraMarkDamage();yield return RollMarkDamage(targetPlayer,critical,extra);if(extra.Raw>0)raw[mark.DamageType]+=extra.Raw;}
             var reduced=new RayDamage();yield return ReduceRayPacket(true,raw,true,spell.Chinese,reduced);
             if(saveSucceeded&&spell.HalfSave)for(int i=0;i<reduced.Raw.Length;i++)reduced.Raw[i]/=2;

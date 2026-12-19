@@ -79,6 +79,7 @@ public sealed partial class TrainingGame
         for(int i=0;i<rolls.Length;i++){rolls[i]=UnityEngine.Random.Range(1,9);raw+=rolls[i];}
         yield return PresentRoll(8,rolls,rolls.Length+"d8="+raw+" "+damageType+(critical?"（暴击）":""));
         var packet=new long[DamageTypes.Names.Length];packet[DamageTypes.Index(damageType)]=raw;
+        yield return AddMinorDamage(target,critical,packet);
         if(primary){var extra=new ExtraMarkDamage();yield return RollMarkDamage(player,critical,extra);if(extra.Raw>0)packet[mark.DamageType]+=extra.Raw;}
         var reduced=new RayDamage();yield return ReduceRayPacket(true,packet,true,attackName+"",reduced);
         if(bindGlow)BindStarryWisp(0,target);

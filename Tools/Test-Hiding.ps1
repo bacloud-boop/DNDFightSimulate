@@ -11,7 +11,7 @@ try {
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $options=@('-nologo','-nostdlib+','-main:TrainingGame',('-out:"'+$out+'"'))
     Get-ChildItem $engine,"$UnityData/NetStandard/ref/2.1.0" -Filter '*.dll' | ForEach-Object {$options+='-r:"'+$_.FullName+'"'}
-    $diceSources=@('PrismaticSpraySpell','PrismaticWallSpell','DisintegrateSpell','DimensionDoorSpell','WallRuntime','WallAttacks','ResurrectionRuntime','WoodlandBeingsSpell','SurfaceHazardSpell','SunbeamSpell','MeteorSwarmSpell','SlowSpell','SunburstSpell','PhantasmalKillerSpell','BefuddlementSpell','RescueLifeRuntime','SavingThrowEffects','EnfeeblementSpell')
+    $diceSources=@('MinorElementalsSpell','ConjureElementalSpell','PrismaticSpraySpell','PrismaticWallSpell','DisintegrateSpell','DimensionDoorSpell','WallRuntime','WallAttacks','ResurrectionRuntime','WoodlandBeingsSpell','SurfaceHazardSpell','SunbeamSpell','MeteorSwarmSpell','SlowSpell','SunburstSpell','PhantasmalKillerSpell','BefuddlementSpell','RescueLifeRuntime','SavingThrowEffects','EnfeeblementSpell')
     foreach($file in Get-ChildItem Assets/Scripts -Filter '*.cs'){
         $path=$file.FullName
         if($file.BaseName -in @('TrainingGame','HidingRuntime','SkillUI','HidingAuxiliaryActions') -or $file.BaseName -in $diceSources){
