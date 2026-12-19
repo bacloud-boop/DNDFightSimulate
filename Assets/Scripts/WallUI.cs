@@ -58,6 +58,11 @@ public sealed partial class TrainingGame
     void DrawWalls(Rect board)
     {
         foreach(var w in walls)if(LiveWall(w))DrawWallShape(board,w,false);
+        if(panel=="spells"&&selectedSpellName=="Forcecage")
+        {
+            var preview=PlanCage();
+            if(preview.Wall!=null)DrawWallShape(board,preview.Wall,true);
+        }
         if(panel=="spells" && wallDraftName!="" && selectedSpellName==wallDraftName && wallVertices.Count>0)
         {
             var plan=PlanWall(wallDraftName);

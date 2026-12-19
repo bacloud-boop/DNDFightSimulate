@@ -24,6 +24,7 @@ public sealed partial class BattleMap
         }
         SyncRescueCargo();
         SyncContainedPosition();
+        SyncWaterPositions();
         foreach(var pair in old)
             if(MovementBody(pair.Key,out var p,out int n))MovementObserved?.Invoke(pair.Key,pair.Value,p,n,n,true);
     }

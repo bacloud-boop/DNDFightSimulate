@@ -10,6 +10,7 @@ namespace UnityEngine {
 }
 public sealed partial class TrainingGame
 {
+    readonly System.Collections.Generic.HashSet<int> dustBodies=new System.Collections.Generic.HashSet<int>();
  bool MonsterLocatedEnemy(int actor)=>MonsterHostileTo(actor);
  bool LocationKnown(int viewer,int target)=>true;
  sealed class Classes {public int ProficiencyBonus=2;}

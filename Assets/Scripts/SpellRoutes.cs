@@ -49,6 +49,10 @@ public sealed partial class TrainingGame
         routes.Instant("Cordon of Arrows", DrawCordonChoices, q => CordonError(q.Slot),
             () => (plants: new List<Vector2Int>(cordonPlanting), excluded: new HashSet<int>(cordonIgnored), bolts: cordonBolts),
             (q, choice) => CastCordon(choice.plants, q.Slot, q.Caster, choice.excluded, choice.bolts), aftermath: true);
+        routes.Coroutine("Disintegrate", DrawDisintegration, q=>DisintegrationError(dustChoice),
+            ()=>dustChoice, (q,choice)=>CastDisintegration(choice,q.Caster,q.Slot));
+        routes.Instant("Forcecage", DrawCageChoices, q=>PlanCage().Error, PlanCage, (q, plan)=>CastCage(plan,q.Caster), startFocus:true);
+        routes.Coroutine("Dimension Door", DrawDoorChoices, q=>PlanDoor().Error, PlanDoor, (q, plan)=>CastDoor(plan));
         foreach (string wall in WallNames)
             routes.Coroutine(wall, () => DrawWallChoices(wall), q => PlanWall(wall).Error,
                 () => PlanWall(wall), (q, plan) => CastWall(plan,q.Caster,q.Slot), startFocus:true);

@@ -39,7 +39,11 @@ public sealed partial class TrainingGame
         Vector2Int cell;int spaces;string target;
         if(steedRules.Kind==SteedKind.Fey){int x,y;if(!int.TryParse(steedTeleportColumn,out x)||!int.TryParse(steedTeleportRow,out y)||!map.CanTeleportSummon(unit.Id,new Vector2Int(x-1,y-1),60)){dice="妖精步：目标须为60尺内可容纳完整占地的空位。";yield break;}
             if(!steedRules.TryUseSpecial(()=>unit.TryUseBonus()))yield break;
-            map.TeleportSummon(unit.Id,new Vector2Int(x-1,y-1),60);history.Insert(0,"妖精步：坐骑与骑手共同传送，不引发借机攻击。");if(PendingTerrainCount>0)yield return DrainGreaseEntries();yield break;}
+            var escapeFailed=new HashSet<int>();var dest=new Vector2Int(x-1,y-1);
+            yield return CageEscape(unit.Id,dest,unit.Spaces,escapeFailed);
+            if(map.Riding&&map.RiderMountId==unit.Id)yield return CageEscape(0,dest,unit.Spaces,escapeFailed);
+            if(escapeFailed.Count>0)yield break;
+            map.TeleportSummon(unit.Id,dest,60);history.Insert(0,"妖精步：坐骑与骑手共同传送，不引发借机攻击。");if(PendingTerrainCount>0)yield return DrainGreaseEntries();yield break;}
         int targetId=summonTarget;
         if(!SummonTarget(targetId,out cell,out spaces,out target)||BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces)>(steedRules.Kind==SteedKind.Celestial?5:60)){dice="坐骑能力：目标不合法或超出距离。";yield break;}
         if(steedRules.Kind==SteedKind.Fiend&&!SpiritSees(unit,targetId,cell,spaces)){dice="凶恶凝视必须能看见目标。";yield break;}

@@ -26,13 +26,13 @@ public sealed partial class TrainingGame
         if(!HasSolidWalls || name=="Misty Step" || name=="Dimension Door" || name=="Thunder Step")return false;
         var spell=DirectSpell.Find(name);
         if(actor==0){
-            if(WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
+            if(name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
             if(spell!=null&&spell.BurstRadius>0||wallPointSpells.Contains(name))
                 return VisionPoint(out var center)&&WallBetween(map.Player,map.PlayerSpaces,center,1);
             if(name=="True Strike")return WallAttackBlocked(0,-1);
             if(spell==null||spell.Range<=0||spell.EmanationRadius>0)return false;
         }
-        return WallAttackBlocked(actor,target);
+        return WallAttackBlocked(actor,target,spell:true);
     }
     static readonly HashSet<string> wallPointSpells=new HashSet<string>{
         "Fog Cloud","Silence","Darkness","Daylight","Web","Slow","Hypnotic Pattern","Evard’s Black Tentacles",
@@ -43,20 +43,22 @@ public sealed partial class TrainingGame
         w.Cross(P.Center(a,n),P.Center(b,n),n*.5));
     bool WallSight(double ax,double ay,double bx,double by)=>walls.Exists(w=>LiveWall(w)&&w.Opaque&&
         w.Cross(new P(ax/5+.5,ay/5+.5),new P(bx/5+.5,by/5+.5)));
-    bool WallBlocks(P a,P b)=>walls.Exists(w=>LiveWall(w)&&w.Solid&&w.Cross(a,b));
+    bool WallBlocks(P a,P b)=>walls.Exists(w=>LiveWall(w)&&w.Solid&&!w.Bars&&w.Cross(a,b));
     static P BodyPoint(CreatureCover.Body b)=>new P(b.X+b.Size*.5,b.Y+b.Size*.5);
-    bool WallAttackBlocked(int actor,int target,CreatureCover.Body? projected=null,CreatureCover.Body? source=null,bool wind=false)
+    bool WallAttackBlocked(int actor,int target,CreatureCover.Body? projected=null,CreatureCover.Body? source=null,bool wind=false,bool spell=false)
     {
         if(walls.Count==0 || actor==target || !map.SameScene(actor,target))return false;
         if(!map.SceneBody(actor,out var a,out int m)||!map.SceneBody(target,out var b,out int n))return false;
         var start=source.HasValue?BodyPoint(source.Value):P.Center(a,m);
         var end=projected.HasValue?BodyPoint(projected.Value):P.Center(b,n);
-        return walls.Exists(w=>LiveWall(w)&&(wind?w.Name=="Wind Wall":w.Solid)&&w.Cross(start,end));
+        bool passBars=spell||actor==-1&&!MonsterInBeastForm&&!MonsterMeleeAttack&&
+            (!combat.MonsterAttackIsWeapon||!combat.OrdinaryProjectile);
+        return walls.Exists(w=>LiveWall(w)&&(wind?w.Name=="Wind Wall":w.Solid&&(!w.Bars||!passBars))&&w.Cross(start,end));
     }
     bool MonsterWindMiss(int target,CreatureCover.Body? at)=>!MonsterInBeastForm && !MonsterMeleeAttack &&
         combat.MonsterAttackIsWeapon && combat.OrdinaryProjectile && WallAttackBlocked(-1,target,at,wind:true);
     bool WallBladeCover(CreatureCover.Body source,CreatureCover.Body target)=>
-        walls.Exists(w=>LiveWall(w)&&w.Name=="Blade Barrier"&&w.BladeCover(source,target));
+        walls.Exists(w=>LiveWall(w)&&(w.Bars&&w.Cross(BodyPoint(source),BodyPoint(target))||w.Name=="Blade Barrier"&&w.BladeCover(source,target)));
     bool BladeTerrain(int x,int y)=>walls.Exists(w=>LiveWall(w)&&w.Name=="Blade Barrier"&&w.Cuts(new Vector2Int(x,y),1));
     bool QuadStep(Vector2Int from,Vector2Int to,int n)
     {

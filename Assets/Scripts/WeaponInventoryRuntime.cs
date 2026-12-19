@@ -16,7 +16,7 @@ public sealed partial class TrainingGame
   if(combat.PlayerHp==0&&!PlayerInBeastForm&&!weaponGrip.Stowed){carriedWeapons.BeginBattle();if(carriedWeapons.Drop(selectedWeapon.Name,map.Player.x,map.Player.y,map.PlayerSpaces,WeaponFallsInWater(map.Player,map.PlayerSpaces),WeaponContainer(true))){weaponGrip.DropHeld();RefreshShillelagh();}}
   if(map.BodyPresent(-1)&&!UndeadClaimsCustomWeapon()&&combat.Hp==0&&!MonsterInBeastForm&&combat.MonsterWeaponIsHeld)monsterGroundWeapon.Drop(map.Monster.x,map.Monster.y,map.MonsterSpaces,WeaponFallsInWater(map.Monster,map.MonsterSpaces),WeaponContainer(false));
   playerWeight.Weight.SetWeaponWeight(checked((int)carriedWeapons.CarriedOunces));
-  monsterWeight.Weight.SetWeaponWeight(combat.MonsterWeaponIsHeld&&!monsterGroundWeapon.Dropped?combat.MonsterWeaponOunces:0);
+  monsterWeight.Weight.SetWeaponWeight(combat.MonsterWeaponIsHeld&&!monsterGroundWeapon.Dropped&&!ObjectWeaponDestroyed(-1,"custom")?combat.MonsterWeaponOunces:0);
   if(objectLight.ObjectId>0||continualFlame.All.Length>0)RefreshLightSpell();
  }
  void DrawCarriedWeapons()

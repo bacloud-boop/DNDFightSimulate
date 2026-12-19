@@ -14,6 +14,7 @@ public sealed partial class TrainingGame
     {
         if(map.SceneOf(actor)<0||!external&&!map.SameScene(0,actor))return "目标身体不在当前可接触的位面，不能在训练场复活或复制该身体。";
         if(map.BodyPresent(actor))return "";
+        if(spell!="True Resurrection"&&dustBodies.Contains(actor))return "目标已化为灰尘，须使用完全复生术或祈愿术。";
         if(spell!="True Resurrection")return "原遗体已转化为独立亡灵；此法术需要原遗体，不能重复使用同一身体。";
         Vector2Int cell;if(!ReplacementPoint(actor,out cell))return "请为完全复生术选择地图内的新身体落点。";
         int n=actor==0?map.PlayerSpaces:actor==-1?map.MonsterSpaces:map.RescueSpaces;
@@ -41,6 +42,7 @@ public sealed partial class TrainingGame
         if(MissingBodyError("True Resurrection",actor,external)!="")return false;
         Vector2Int cell;ReplacementPoint(actor,out cell);int n=actor==0?map.PlayerSpaces:actor==-1?map.MonsterSpaces:map.RescueSpaces;
         if(!map.RestoreBodyAt(actor,cell,n))return false;
+        if(dustBodies.Remove(actor))return true;
         var weight=CurrentBodyWeight(actor);weight.SetStoredGear(0);weight.SetWeaponWeight(0);weight.SetArmorWeight(0);weight.TryApply(weight.BodyPounds.Value.ToString(),"0");
         if(actor==0){playerArmor.Apply(0,false,false);weaponGrip.DropHeld();}else if(actor==-1)monsterArmor.Apply(0,false,false);
         return true;

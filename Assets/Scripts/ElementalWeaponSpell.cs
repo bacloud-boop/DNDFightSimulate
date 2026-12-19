@@ -6,7 +6,7 @@ public sealed partial class TrainingGame
     int PlayerWeaponObject(Weapon weapon)=>equipmentObjects.Weapon(0,weapon.InventoryKey,weapon.InventoryKey,NaturalPlayerSize,!combat.BattleStarted).Id;
     int MonsterWeaponObject=>!MonsterInBeastForm&&combat.MonsterAttackIsWeapon&&combat.MonsterWeaponIsHeld&&!monsterGroundWeapon.Dropped?equipmentObjects.Weapon(-1,"custom","木桩手持武器",monsterProfile.SizeIndex,!combat.BattleStarted).Id:0;
     int EnchantedWeaponAttack(int id)=>timedBuffs.MagicObjectBonus(id,worldRounds)+elementalWeapon.AttackBonus(id,worldRounds);
-    bool WeaponObjectMagical(int id)=>EnchantedWeaponAttack(id)>0;
+    bool WeaponObjectMagical(int id)=>EnchantedWeaponAttack(id)>0||equipmentObjects.Find(id)?.PermanentMagic==true;
     string ElementalWeaponError(int id)
     {
         SyncEquipmentObjects();var item=equipmentObjects.Find(id);EquipmentPose pose;

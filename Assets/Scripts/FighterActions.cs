@@ -31,6 +31,7 @@ public sealed partial class TrainingGame
     void ResetCombat()
     {
         if(rolling || panel!="" || draggingToken>=0)return;
+        dustBodies.Clear();dustChoice=null;
         ResetWalls();
         EndWoodland();
         EndSurfaceHazard();

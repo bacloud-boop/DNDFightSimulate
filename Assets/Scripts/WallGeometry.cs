@@ -68,8 +68,20 @@ public sealed class WallGeometry
     public bool Ring {get;private set;}
     public Point Center {get;private set;}
     public double Radius {get;private set;}
-    public bool Solid=>Name=="Wall of Ice"||Name=="Wall of Stone"||Name=="Wall of Force";
-    public bool Opaque=>Name!="Wall of Force"&&(Solid||Name=="Wall of Fire"||Name=="Wall of Thorns");
+    public bool Cage=>Name=="Forcecage";
+    public bool Bars {get;private set;}
+    public Vector2Int Corner {get;private set;}
+    public int Span {get;private set;}
+    public void Prison(Vector2Int corner,int span,bool bars)
+    {
+        Corner=corner;Span=span;Bars=bars;
+        var a=new Point(corner.x,corner.y);var b=new Point(a.X+span,a.Y);
+        var c=new Point(b.X,b.Y+span);var d=new Point(a.X,c.Y);
+        Line(a,b);Line(b,c);Line(c,d);Line(d,a);
+    }
+    public bool Encloses(Vector2Int p,int n)=>p.x>=Corner.x&&p.y>=Corner.y&&p.x+n<=Corner.x+Span&&p.y+n<=Corner.y+Span;
+    public bool Solid=>Cage||Name=="Wall of Ice"||Name=="Wall of Stone"||Name=="Wall of Force";
+    public bool Opaque=>!Cage&&Name!="Wall of Force"&&(Solid||Name=="Wall of Fire"||Name=="Wall of Thorns");
     public bool Breakable=>Name=="Wall of Ice"||Name=="Wall of Stone";
     public int Armor=>Name=="Wall of Ice"?12:15;
     public int PanelHp=>Name=="Wall of Ice"?30:Name=="Wall of Stone"?(ThinStone?90:180):0;
@@ -78,7 +90,7 @@ public sealed class WallGeometry
     public WallGeometry(string name,bool thin=false)
     {
         Name=name;ThinStone=thin;
-        Half=name=="Wall of Force"?1.0/480:name=="Wall of Stone"?(thin?.025:.05):
+        Half=Cage?1.0/240:name=="Wall of Force"?1.0/480:name=="Wall of Stone"?(thin?.025:.05):
             name=="Blade Barrier"||name=="Wall of Thorns"?.5:.1;
     }
     void Add(Point a,Point b,Panel panel)
@@ -113,13 +125,15 @@ public sealed class WallGeometry
     }
     public bool Cuts(Vector2Int p,int n,bool broken=false)
     {
+        // The bars sit on the boundary. Adjacent cells on either side are usable.
+        if(Cage&&!Panels.Exists(part=>part.Broken))return BattleMap.Overlap(p,n,Corner,Span)&&!Encloses(p,n);
         var center=Point.Center(p,n);
-        foreach(var e in Edges)if(e.Panel.Broken==broken && e.CutsBody(center,n*.5,Half))return true;
+        foreach(var e in Edges)if(e.Panel.Broken==broken && e.CutsBody(center,n*.5,Cage?0:Half))return true;
         return false;
     }
     public bool Cross(Point from,Point to,double half=0,bool broken=false)
     {
-        foreach(var e in Edges)if(e.Panel.Broken==broken && e.Crosses(from,to,half,Half))return true;
+        foreach(var e in Edges)if(e.Panel.Broken==broken && e.Crosses(from,to,half,Cage&&half>0?0:Half))return true;
         return false;
     }
     public int Side(Point p)

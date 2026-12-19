@@ -22,6 +22,7 @@ public sealed partial class TrainingGame
     }
     public static void Main()
     {
+        CheckDoors();
         CheckSpiritEffects();
         CheckWalls();
         CheckHaste();

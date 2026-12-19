@@ -299,6 +299,7 @@ public sealed partial class TrainingGame
         if(SpeciesSpellCastError(spell.Name,caster,slotLevel)!="")yield break;
         var route = SpellRoutes.Find(spell.Name);
         if (System.Array.IndexOf(WallNames,spell.Name)>=0 && PlanWall(spell.Name).Error!="") yield break;
+        if(spell.Name=="Forcecage"&&PlanCage().Error!=""||spell.Name=="Dimension Door"&&PlanDoor().Error!="")yield break;
         var prepared = route?.Prepare(new SpellInput(targetPlayer, caster, slotLevel));
         if (route != null && prepared == null) yield break;
         bool charmEngagedBeforeCast=combat.BattleStarted&&!combat.Aftermath;
@@ -416,7 +417,10 @@ public sealed partial class TrainingGame
         if(IsPointBurst(spell)){yield return ResolvePointBurst(spell,caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mirror Image"){mirrorImage.Cast(worldRounds);history.Insert(0,"镜像术：三个替身，持续1分钟，无需专注。");if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Death Ward"){ApplyDeathWard(targetPlayer);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Misty Step"||spell.Name=="Expeditious Retreat"){ApplyMobilitySpell(spell);if(!embedded)rolling=false;yield break;}
+        if(spell.Name=="Misty Step"||spell.Name=="Expeditious Retreat"){
+            var failedEscape=new System.Collections.Generic.HashSet<int>();
+            if(spell.Name=="Misty Step"&&TeleportDestination(out var landing))yield return CageEscape(0,landing,map.RiderBodySpaces,failedEscape);
+            if(failedEscape.Count==0)ApplyMobilitySpell(spell);if(!embedded)rolling=false;yield break;}
         if(IsVisionSpell(spell.Name)){ApplyVisionSpell(spell,targetPlayer,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="True Strike"){yield return Roll(selectedWeapon,modifier,classes.ProficiencyBonus,"施法属性修正",false,"克敌机先",trueStrike:true,radiantWeapon:trueStrikeRadiant);if(!embedded)rolling=false;yield break;}
         if(IsSimpleEmanation(spell.Name)){yield return ResolveSimpleEmanation(spell,caster,slotLevel);if(!embedded)rolling=false;yield break;}
