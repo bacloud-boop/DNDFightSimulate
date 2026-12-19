@@ -3,6 +3,64 @@ using Spirit=SpiritualWeaponEffect;
 
 public sealed partial class TrainingGame
 {
+    static void CheckMaze()
+    {
+        var g=WallGame();
+        var previous=g.map.Monster;
+        g.monsterProfile.TryApply(7,2);
+        g.RunHide(g.CastMaze(-1,1,8));
+        AssertHide(g.InMaze(-1)&&!g.map.SameScene(-1,0)&&g.combat.MonsterCanAct&&g.banishment.Expires==100,"maze no initial save or incapacitation");
+        g.map.ViewActorScene(-1);
+        g.results.Enqueue(1);
+        g.RunHide(g.StudyMaze(-1));
+        AssertHide(g.InMaze(-1)&&!g.combat.MonsterActionAvailable,"failed investigation uses action");
+        g.combat.StartMonsterTurn();
+        g.results.Enqueue(20);
+        g.RunHide(g.StudyMaze(-1));
+        AssertHide(!g.IsConcentrating&&g.map.SameScene(-1,0)&&g.map.Monster==previous,"successful investigation restores original position");
+        g.RunHide(g.CastMaze(-1,1,9));
+        g.worldRounds=99;
+        g.RefreshConcentration();
+        AssertHide(g.InMaze(-1),"maze not limited to ten rounds");
+        g.worldRounds=100;
+        g.RefreshConcentration();
+        AssertHide(!g.InMaze(-1)&&!g.combat.MonsterDeparted&&g.map.SceneOf(-1)==0,"fiends also return at full duration");
+        g=MindGame();
+        g.RunHide(g.CastMaze(0,1,8));
+        AssertHide(g.InMaze(0)&&g.combat.PlayerCanAct,"self maze preserves study action");
+        g.results.Enqueue(20);
+        g.RunHide(g.StudyMaze(0));
+        AssertHide(!g.IsConcentrating&&!g.combat.ActionAvailable&&g.map.SceneOf(0)==0,"player study DC20");
+        System.Console.WriteLine("PASS: Maze study action, player and monster escape, no incapacitation or permanent departure");
+    }
+    static void CheckSteelWind()
+    {
+        var g=WallGame();
+        AssertHide(!g.SteelLegal(-1),"outside Steel Wind range");
+        foreach(bool hit in new[]{true,false})
+        {
+            g=MindGame();
+            g.steelTargets.Add(-1);
+            AssertHide(g.SteelError()=="","adjacent visible target");
+            int hp=g.combat.Hp,move=g.map.MovementRemaining;
+            g.results.Enqueue(hit?20:1);
+            if(hit)for(int i=0;i<12;i++)g.results.Enqueue(2);
+            var flow=g.CastSteelWind(g.steelTargets,1);
+            while(flow.MoveNext())
+            {
+                if(flow.Current is System.Collections.IEnumerator sub)g.RunHide(sub);
+                else
+                {
+                    AssertHide(g.steelChoosing&&g.steelLandings.Count>0,"choice after attacks");
+                    var landing=new Vector2Int(2,0);
+                    AssertHide(g.steelLandings.Contains(landing)&&!g.steelLandings.Contains(g.map.Monster)&&!g.steelLandings.Contains(g.map.Player),"only empty landings");
+                    g.steelLanding=landing;
+                }
+            }
+            AssertHide(g.map.Player==new Vector2Int(2,0)&&g.map.MovementRemaining==move&&g.combat.Hp==hp-(hit?24:0)&&g.results.Count==0,"teleport on hit or miss without movement, critical damage");
+        }
+        System.Console.WriteLine("PASS: Steel Wind Strike reach, crit, miss, target-adjacent teleport and movement");
+    }
     static void CheckPillar()
     {
         var g=WallGame();
@@ -100,6 +158,8 @@ public sealed partial class TrainingGame
     }
     static void CheckSpiritEffects()
     {
+        CheckMaze();
+        CheckSteelWind();
         CheckPillar();
         CheckElementSpirits();
         var g=WallGame();

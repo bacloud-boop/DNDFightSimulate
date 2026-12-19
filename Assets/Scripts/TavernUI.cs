@@ -97,6 +97,7 @@ public sealed partial class TrainingGame
         if(temporaryHpPending){DrawTemporaryHpChoice();return;}
         if(packPromptPending||packOrderPending){DrawPackPrompt();return;}
         if(retaliationOrderPending){DrawRetaliationOrder();return;}
+        if(steelChoosing){DrawSteelLanding();return;}
         if(pillarPrompt){DrawPillarPrompt();return;}
         if(elementPrompt){DrawElementPrompt();return;}
         if(minorPrompt){DrawMinorPrompt();return;}

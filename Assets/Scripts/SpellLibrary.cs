@@ -203,7 +203,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Ensnaring Strike")return "仅在自身回合武器命中后立即触发，不能直接施放。";
         if(spell.Name=="Hail of Thorns")return "仅在自己的回合远程武器命中后立即触发。";
         if(spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite"||spell.Name=="Staggering Smite"||spell.Name=="Banishing Smite")return "仅在自身回合的近战命中后立即触发，不能直接施放。";
-        if(banishment.Concentrating&&map.SceneOf(0)>0&&(SelectedSpellMetadata()?.concentration==true||spell.Name=="Prayer of Healing")&&spell.Name!="Banishment")return "请先结束放逐术专注，再选择返回场景中的新法术目标。";
+        if(banishment.Concentrating&&map.SceneOf(0)>0&&(SelectedSpellMetadata()?.concentration==true||spell.Name=="Prayer of Healing")&&spell.Name!="Banishment")return "请先结束当前半位面法术的专注，再选择返回场景中的新法术目标。";
         string speciesError=SpeciesSpellCastError(spell.Name,directCastingClass,directSlotLevel);if(speciesError!="")return speciesError;
         if(page!="battle"||!map.Locked)return "部署完成后可施法。";
         if(rolling||spellTargeting||draggingToken>=0)return "请等待当前操作结束。";

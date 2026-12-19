@@ -11,10 +11,10 @@ try {
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $options=@('-nologo','-nostdlib+','-main:TrainingGame',('-out:"'+$out+'"'))
     Get-ChildItem $engine,"$UnityData/NetStandard/ref/2.1.0" -Filter '*.dll' | ForEach-Object {$options+='-r:"'+$_.FullName+'"'}
-    $diceSources=@('ConjureCelestialSpell','MinorElementalsSpell','ConjureElementalSpell','PrismaticSpraySpell','PrismaticWallSpell','DisintegrateSpell','DimensionDoorSpell','WallRuntime','WallAttacks','ResurrectionRuntime','WoodlandBeingsSpell','SurfaceHazardSpell','SunbeamSpell','MeteorSwarmSpell','SlowSpell','SunburstSpell','PhantasmalKillerSpell','BefuddlementSpell','RescueLifeRuntime','SavingThrowEffects','EnfeeblementSpell')
+    $diceSources=@('MazeSpell','SteelWindStrikeSpell','ConjureCelestialSpell','MinorElementalsSpell','ConjureElementalSpell','PrismaticSpraySpell','PrismaticWallSpell','DisintegrateSpell','DimensionDoorSpell','WallRuntime','WallAttacks','ResurrectionRuntime','WoodlandBeingsSpell','SurfaceHazardSpell','SunbeamSpell','MeteorSwarmSpell','SlowSpell','SunburstSpell','PhantasmalKillerSpell','BefuddlementSpell','RescueLifeRuntime','SavingThrowEffects','EnfeeblementSpell')
     foreach($file in Get-ChildItem Assets/Scripts -Filter '*.cs'){
         $path=$file.FullName
-        if($file.BaseName -in @('TrainingGame','HidingRuntime','SkillUI','HidingAuxiliaryActions') -or $file.BaseName -in $diceSources){
+        if($file.BaseName -in @('TrainingGame','RangedSpellAttack','HidingRuntime','SkillUI','HidingAuxiliaryActions') -or $file.BaseName -in $diceSources){
             # Keep real field initializers and rules, bypass the native scene constructor and feed deterministic dice.
             $source=Get-Content $path -Raw -Encoding utf8
             if($file.BaseName -eq 'TrainingGame'){$source=$source.Replace('TrainingGame : MonoBehaviour','TrainingGame : UnityEngine.Object')}

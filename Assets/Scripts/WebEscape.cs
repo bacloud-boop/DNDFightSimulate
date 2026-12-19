@@ -4,6 +4,7 @@ public sealed partial class TrainingGame
 {
     void DrawPlayerWebEscape()
     {
+        DrawMazeEscape(0);
         DrawDanceEscape(0);
         DrawTentaclesEscape(0);
         if(MovementFreedom(0)||!web.Restrained(0,worldRounds))return;bool old=GUI.enabled;

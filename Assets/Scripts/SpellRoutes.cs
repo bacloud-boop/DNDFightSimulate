@@ -258,6 +258,10 @@ public sealed partial class TrainingGame
         routes.Instant("Guardian of Faith",DrawGuardChoices,
             q=>VisionPoint(out var p)?GuardError(p):"请填写地图内的列与行。",SelectedSpellPoint,
             (q,p)=>CastFaithGuard(p,q.Caster),aftermath:true);
+        routes.Coroutine("Maze",DrawMazeChoices,q=>MazeError(mazeTarget),()=>mazeTarget,
+            (q,id)=>CastMaze(id,q.Caster,q.Slot),startFocus:true);
+        routes.Coroutine("Steel Wind Strike",DrawSteelChoices,q=>SteelError(),()=>new List<int>(steelTargets),
+            (q,targets)=>CastSteelWind(targets,q.Caster));
         routes.Coroutine("Conjure Celestial",DrawPillarChoices,q=>PillarError(),SelectedSpellPoint,
             (q,p)=>CastPillar(p,q.Caster,q.Slot),aftermath:true,startFocus:true);
         routes.Instant("Conjure Elemental",DrawElementChoices,
