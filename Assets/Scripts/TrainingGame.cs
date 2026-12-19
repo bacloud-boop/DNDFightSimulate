@@ -227,6 +227,13 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(endTurn) {
             worldRounds++;yield return RepeatBefuddlementSaves();RefreshAidEffects();RefreshConcentration();RefreshWildShape();SyncTimedBuffs();yield return FinishPendingRegenerate();yield return FinishPendingForesight();yield return FinishPendingPrayer();if(combat.MonsterDeparted){CheckBattleOutcome();rolling=false;yield break;}shortRestReady=false;combat.StartMonsterTurn();map.StartMonsterMovementTurn(combat.MonsterSpeed);if(PendingTerrainCount>0)yield return DrainGreaseEntries();
             var commandTurn=new CommandResolution();yield return FollowCommand(-1,commandTurn);if(commandTurn.Consumed){yield return FinishMonsterSpellTurn();yield break;}
+            if(DancePenalty(-1)&&combat.MonsterCanAct&&combat.MonsterActionAvailable)
+            {
+                yield return EscapeDance(-1);
+                if(!DanceActive(-1)) yield return ChasePlayer();
+                yield return FinishMonsterSpellTurn();
+                yield break;
+            }
             RefreshHiding();
             if(map.NearestEnemyInReach(!combat.PlayerDead,int.MaxValue)<0){if(HasHiddenMonsterEnemy()){yield return MonsterSearchHidden();yield return RunHasteMonster();}else {CalmMonsterDodge();history.Insert(0,"木桩没有可攻击的敌对目标，结束主动行动。");}yield return FinishMonsterSpellTurn();yield break;}
             if(Entangled(false)&&combat.MonsterCanAct&&combat.MonsterActionAvailable){
@@ -246,7 +253,7 @@ public sealed partial class TrainingGame : MonoBehaviour
             if(!combat.MonsterCanAct){if(endTurn)yield return FinishMonsterSpellTurn();else rolling=false;yield break;}
         }
         mirrorIntercepted=false;int attackDistance=opportunitySenseDistance??map.DistanceFeet;int firstHit=Random.Range(1,21);
-        bool monsterAdvantage=Entangled(true)|combat.ConsumeGuidingLight(true)|(MonsterInBeastForm&&CurrentMonsterNaturalAttack.HasWoundedPreyAdvantage(combat.PlayerHp,combat.PlayerMaxHp))||FaerieAdvantage(0,MonsterSeesPlayer)||!PlayerSeesMonster||combat.PlayerHp==0||combat.PlayerParalyzed||(combat.PlayerProne&&attackDistance<=5),monsterDisadvantage=EvilGoodAttackPenalty(-1,0)||MentalDisadvantage(false)||Entangled(false)|RayAttackDisadvantage(false,MonsterCustomAttackAbility)||MonsterArmorAttackDisadvantage||MonsterUnderwaterDisadvantage()||combat.MonsterPoisoned||BlurDisadvantage(false,true)||!MonsterSeesPlayer||combat.MonsterProne||(combat.PlayerProne&&attackDistance>5)||(!MonsterMeleeAttack&&combat.PlayerCanAct&&PlayerSeesMonster&&attackDistance<=5);
+        bool monsterAdvantage=Entangled(true)|combat.ConsumeGuidingLight(true)|(MonsterInBeastForm&&CurrentMonsterNaturalAttack.HasWoundedPreyAdvantage(combat.PlayerHp,combat.PlayerMaxHp))||FaerieAdvantage(0,MonsterSeesPlayer,-1)||!PlayerSeesMonster||combat.PlayerHp==0||combat.PlayerParalyzed||(combat.PlayerProne&&attackDistance<=5),monsterDisadvantage=EvilGoodAttackPenalty(-1,0)||MentalDisadvantage(false)||Entangled(false)|RayAttackDisadvantage(false,MonsterCustomAttackAbility)||MonsterArmorAttackDisadvantage||MonsterUnderwaterDisadvantage()||combat.MonsterPoisoned||BlurDisadvantage(false,true)||!MonsterSeesPlayer||combat.MonsterProne||(combat.PlayerProne&&attackDistance>5)||(!MonsterMeleeAttack&&combat.PlayerCanAct&&PlayerSeesMonster&&attackDistance<=5);
         NoteSanctuaryAttack(-1,0);monsterAdvantage|=Foresight(-1);int secondHit=monsterAdvantage!=monsterDisadvantage?Random.Range(1,21):0;
         int hitRoll=secondHit>0?(monsterAdvantage?Mathf.Max(firstHit,secondHit):Mathf.Min(firstHit,secondHit)):firstHit;
         BreakOrdinaryInvisibility(false,"进行攻击检定");

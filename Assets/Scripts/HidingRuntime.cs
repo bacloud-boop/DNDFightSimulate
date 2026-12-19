@@ -11,7 +11,7 @@ public sealed partial class TrainingGame
     bool IntrinsicInvisible(int actor)=>(actor==0||actor==-1)&&senses.Invisible(actor==0,worldRounds)&&!FaerieOutlined(actor)&&!starryWisp.Suppresses(actor,worldRounds)&&!ShiningOutlined(actor);
     bool ActorInvisible(int actor)=>IntrinsicInvisible(actor)||HideInvisible(actor);
     bool HidingAllies(int a,int b)=>a==b||a!=-1&&b!=-1&&!NeutralUndead(a)&&!NeutralUndead(b);
-    bool LocationKnown(int viewer,int target)=>hiding.Known(target,HidingAllies(viewer,target),viewer==0&&(target==0||target==-1)&&mindSpike.Tracks(target==0,worldRounds)&&map.SameScene(viewer,target));
+    bool LocationKnown(int viewer,int target)=>hiding.Known(target,HidingAllies(viewer,target),viewer==0&&(target==0||target==-1)&&!MindBlank(target)&&mindSpike.Tracks(target==0,worldRounds)&&map.SameScene(viewer,target));
     bool MonsterLocatedEnemy(int target)=>MonsterHostileTo(target)&&LocationKnown(-1,target);
     int? hidingMover;
     Vector2Int hidingStep;
@@ -97,7 +97,7 @@ public sealed partial class TrainingGame
         string error=HideError(actor);if(!success||error!=""){history.Insert(0,TransitActorName(actor)+"躲藏失败"+(error!=""?"："+error:"（未达到DC15）")+"。");return;}
         hiding.Begin(actor,total);history.Insert(0,TransitActorName(actor)+"成功躲藏；发现难度为本次隐匿总值 "+total+"。");RefreshHiding();
     }
-    bool HidePerceptionAdvantage(int actor,int target)=>Foresight(actor)||(actor==0||actor==-1)&&checkBuff.Advantage(actor==0,3,worldRounds)||actor==0&&mark.Active&&!mark.Hex&&!mark.TargetPlayer&&target==-1;
+    bool HidePerceptionAdvantage(int actor,int target)=>Foresight(actor)||(actor==0||actor==-1)&&checkBuff.Advantage(actor==0,3,worldRounds)||actor==0&&!MindBlank(-1)&&mark.Active&&!mark.Hex&&!mark.TargetPlayer&&target==-1;
     bool HidePerceptionDisadvantage(int actor)=>HeatDisadvantage(actor)||MentalDisadvantage(actor)||((actor==0||actor==-1)&&(ResurrectionD20Disadvantage(actor==0)||(actor==0?combat.PlayerPoisoned:combat.MonsterPoisoned)||mark.CheckDisadvantage(actor==0,3)))||actor==BattleMap.RescueId&&rescueCarrier.RevivalPenalty<0||FindSummon(actor)?.Poisoned?.Invoke()==true;
     void RefreshHiding()
     {

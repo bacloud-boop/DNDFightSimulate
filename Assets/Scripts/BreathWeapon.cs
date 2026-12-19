@@ -23,7 +23,7 @@ public sealed partial class TrainingGame
     {
         var ids=new List<int>();if(!combat.PlayerDead&&map.OnScene(0))ids.Add(0);if(combat.Hp>0&&map.OnScene(-1))ids.Add(-1);if(map.OnScene(BattleMap.RescueId)&&map.RescuePosition.HasValue&&!rescueCarrier.Dead)ids.Add(BattleMap.RescueId);foreach(var unit in map.SceneSummons)if(unit.Alive)ids.Add(unit.Id);return ids;
     }
-    List<int> BreathTargets(int caster,BreathTemplate template)
+    List<int> BreathTargets(int caster,BreathTemplate template,bool spell=false)
     {
         var ids=new List<int>();
         foreach(int id in BreathActors()){
@@ -31,7 +31,7 @@ public sealed partial class TrainingGame
             // A swallowed creature has total cover from outside the container.
             if((id==0||id==-1)&&map.IsContained(id==0))continue;
             if((caster==0||caster==-1)&&map.IsContained(caster==0)){if(id==(caster==0?-1:0))ids.Add(id);continue;}
-            Vector2Int cell;int spaces;string name;if(HealingHandsTarget(id,out cell,out spaces,out name)&&template.Intersects(cell.x,cell.y,spaces)&&!WallAttackBlocked(caster,id))ids.Add(id);
+            Vector2Int cell;int spaces;string name;if(HealingHandsTarget(id,out cell,out spaces,out name)&&template.Intersects(cell.x,cell.y,spaces)&&!WallAttackBlocked(caster,id,spell:spell))ids.Add(id);
         }return ids;
     }
     IEnumerator RollMappedDexteritySave(int target,int caster,long dc,HashSet<int> failed,string context)

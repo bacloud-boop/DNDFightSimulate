@@ -67,7 +67,7 @@ public sealed partial class TrainingGame
             var other=FindSummon(target);bool helpless=target==0?combat.PlayerHp==0||combat.PlayerParalyzed:target==-1?combat.MonsterHelpless:other!=null&&other.SleepStage==2;
             bool prone=target==0?combat.PlayerProne:target==-1?combat.MonsterProne:other!=null&&other.Prone;
             bool restrained=target==0||target==-1?Entangled(target==0):other!=null&&other.Restrained;
-            bool advantage=FaerieAdvantage(target,sees)||!targetSees||helpless||restrained||prone&&distance<=5;
+            bool advantage=FaerieAdvantage(target,sees,unit.Id)||!targetSees||helpless||restrained||prone&&distance<=5;
             bool disadvantage=EvilGoodAttackPenalty(unit.Id,target)||(target==-1&&MonsterDodgeAgainst(unit.Id))||unit.Poisoned!=null&&unit.Poisoned()||HeatDisadvantage(unit.Id)||!sees||unit.Prone||unit.Restrained||MentalDisadvantage(unit.Id)||prone&&distance>5||f.ArmorIndex>0;
             if(!melee){disadvantage|=definition!=null&&definition.HasRangeDisadvantage(distance);disadvantage|=combat.MonsterCanAct&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),1,map.Monster,map.MonsterSpaces)<=5&&VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,unit.X,unit.Y,1,ActorInvisible(unit.Id))<2;}
             int type=weapon==null?0:weapon.Type,normal=definition==null?reach:definition.ReachFeet;

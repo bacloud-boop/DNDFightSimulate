@@ -53,6 +53,13 @@ public sealed partial class TrainingGame
             ()=>dustChoice, (q,choice)=>CastDisintegration(choice,q.Caster,q.Slot));
         routes.Instant("Prismatic Wall", ()=>DrawWallChoices("Prismatic Wall"), q=>PlanWall("Prismatic Wall").Error,
             ()=>PlanWall("Prismatic Wall"), (q,plan)=>CastPrism(plan,q.Caster));
+        routes.Coroutine("Prismatic Spray",DrawBurningHandsPanel,q=>ConeOfColdError(),
+            ()=>{PlayerBurningTemplate(out var cone,60);return cone;},
+            (q,cone)=>CastPrismaticSpray(cone,q.Caster));
+        routes.Coroutine("Otto’s Irresistible Dance",DrawDance,q=>DanceError(danceTarget),
+            ()=>danceTarget,(q,id)=>CastDance(id,q.Caster),startFocus:true);
+        routes.Instant("Mind Blank",DrawMindBlank,q=>MindBlankError(mindTarget),
+            ()=>mindTarget,(q,id)=>CastMindBlank(id),aftermath:true);
         routes.Coroutine("Flesh to Stone",DrawFleshTargets,q=>FleshError(fleshTarget),
             ()=>fleshTarget,(q,id)=>CastStoneCurse(id,q.Caster),startFocus:true);
         routes.Instant("Forcecage", DrawCageChoices, q=>PlanCage().Error, PlanCage, (q, plan)=>CastCage(plan,q.Caster), startFocus:true);

@@ -26,7 +26,7 @@ public sealed partial class RescueCarrier
     public Func<bool> FormStatisticsReplaced;
     public bool SpeciesTraitsAvailable=>FormStatisticsReplaced?.Invoke()!=true;
     public int LongRestRounds=>SpeciesTraitsAvailable?Species.LongRestRounds:4800;
-    public Func<bool> StoneBody;
+    public Func<bool> StoneBody,MindWard;
     public Func<int,bool> FormDamageResistance;
     public Func<int,bool> ExtraResistance;public Action<int,int> DamageApplied;
     public bool ResistsType(int type)=>StoneBody?.Invoke()==true||(ExtraResistance!=null&&ExtraResistance(type))||SpeciesTraitsAvailable&&Species.Resist(type)||FormDamageResistance?.Invoke(type)==true||FeignDeath&&type>=0&&type!=10;
@@ -37,6 +37,7 @@ public sealed partial class RescueCarrier
     public Func<long[],long[]> IncomingDamage;
     public long[] PrepareIncomingDamage(long[] raw)
     {
+        if(MindWard?.Invoke()==true&&raw.Length>10){raw=(long[])raw.Clone();raw[10]=0;}
         if(StoneBody?.Invoke()==true&&raw.Length>9){raw=(long[])raw.Clone();raw[9]=0;}
         return Dead||IncomingDamage==null?raw:IncomingDamage(raw);
     }

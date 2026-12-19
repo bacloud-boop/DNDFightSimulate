@@ -27,9 +27,9 @@ public sealed class SummonedUnit
     public bool ControllerReady=>ControllerAllows==null||ControllerAllows();
     public Func<bool> FormStatisticsReplaced;
     bool ReplacedStatistics=>FormStatisticsReplaced?.Invoke()==true;
-    public Func<bool> StoneBody;
+    public Func<bool> StoneBody,MindWard;
     public Func<int,bool> FormDamageResistance;
-    public bool IsDamageImmune(int type)=>type==9&&StoneBody?.Invoke()==true||!ReplacedStatistics&&IntrinsicImmunity?.Invoke(type)==true;
+    public bool IsDamageImmune(int type)=>type==10&&MindWard?.Invoke()==true||type==9&&StoneBody?.Invoke()==true||!ReplacedStatistics&&IntrinsicImmunity?.Invoke(type)==true;
     public bool IsDamageVulnerable(int type)=>!ReplacedStatistics&&IntrinsicVulnerability?.Invoke(type)==true;
     public Func<int,bool> IntrinsicImmunity,IntrinsicVulnerability;public Func<int,long[],bool,bool> LethalGuard;
     readonly int baseArmor;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride,FormAttacksPerActionOverride;

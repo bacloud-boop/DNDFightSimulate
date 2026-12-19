@@ -18,7 +18,7 @@ public sealed partial class TrainingGame
   // new casts and explicit subsequent targeting/movement before payment.
   bool affected=false;foreach(var e in charms.Entries)if(e.Target==0&&CharmedBy(0,e.Source)){affected=true;break;}if(!affected||spell.Healing||IsCharmSpell(spell.Name))return "";
   slot=slot<0?directSlotLevel:slot;string name=spell.Name;Vector2Int center;VisionPoint(out center);bool safe=true;BreathTemplate cone;
-  if(name=="Burning Hands"||name=="Cone of Cold")safe=!PlayerBurningTemplate(out cone,name=="Cone of Cold"?60:15)||CharmSafeArea(0,cone.Intersects);
+  if(name=="Burning Hands"||(name=="Cone of Cold"||name=="Prismatic Spray"))safe=!PlayerBurningTemplate(out cone,(name=="Cone of Cold"||name=="Prismatic Spray")?60:15)||CharmSafeArea(0,cone.Intersects);
   else if(name=="Incendiary Cloud"||name=="Cloudkill"||name=="Insect Plague")safe=CharmSafeTargets(0,SurfaceTargets(center));
   else if(name=="Sunbeam")safe=!PlayerLightningTemplate(out cone,60)||CharmSafeTargets(0,BreathTargets(0,cone));
   else if(name=="Lightning Bolt")safe=!PlayerLightningTemplate(out cone)||CharmSafeArea(0,cone.Intersects);

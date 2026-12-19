@@ -18,7 +18,7 @@ public sealed partial class TrainingGame
         return VisibilityBetween(viewerPlayer,from.x,from.y,viewerPlayer?map.PlayerSpaces:map.MonsterSpaces,target.x,target.y,targetSize);
     }
     int VisibilityBetween(bool viewerPlayer,double fromX,double fromY,int fromSize,double targetX,double targetY,int targetSize,bool invisible=false,bool targetDiving=false){
-        if(mindSpike.IgnoresInvisibility(viewerPlayer,!viewerPlayer,worldRounds))invisible=false;
+        if(!MindBlank(viewerPlayer?-1:0)&&mindSpike.IgnoresInvisibility(viewerPlayer,!viewerPlayer,worldRounds))invisible=false;
         int range=viewerPlayer?PlayerDarkvision:BodyDarkvision(-1,Mathf.Max(vision.Range(false,worldRounds),monsterSpecies.Darkvision),vision.SpellRange(false,worldRounds)),best=2,blind=viewerPlayer?PlayerBlindsight:BodyBlindsight(-1);
         if(!viewerPlayer&&combat.MonsterSleepStage==2)return 2;
         bool viewerBlinded=ActorOtherBlinded(viewerPlayer?0:-1)||HadarBlindAt(map.SceneOf(viewerPlayer?0:-1),fromX,fromY,fromSize);

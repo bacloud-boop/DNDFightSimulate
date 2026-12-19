@@ -14,7 +14,7 @@ public sealed partial class TrainingGame
     {
         advantage|=Foresight(BattleMap.RescueId)||ability==1&&haste.Active(BattleMap.RescueId);
         advantage|=ability==3&&BeaconHope(BattleMap.RescueId);
-        disadvantage|=ability==1&&rescueCarrier.Restrained;
+        disadvantage|=ability==1&&(rescueCarrier.Restrained||DancePenalty(BattleMap.RescueId));
         return RollSavingThrowDice(advantage,disadvantage);
     }
     void InitializeWeb()

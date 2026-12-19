@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
+ string DanceStatus(int actor)=>"";
  sealed class ForesightSpirit {public bool Active;public Unit Unit;}readonly ForesightSpirit bestialSpirit=new ForesightSpirit();
  sealed class CasterGate {public bool CanCast=true;}readonly CasterGate playerResurrectionCaster=new CasterGate();bool CanCastInCurrentForm=true,foresightVoice=true,foresightHands=true,foresightCountered;int foresightVoices;
  sealed class UndeadHost {public int ArmorIndex;}UndeadHost Undead(Unit unit)=>null;

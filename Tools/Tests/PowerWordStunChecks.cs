@@ -5,6 +5,8 @@ using UnityEngine;
 namespace UnityEngine {public static class GUILayout {public static bool Button(string s,object style)=>false;public static void Label(string s,object style){}}}
 public sealed partial class TrainingGame
 {
+    bool DancePenalty(int actor)=>false;
+
     readonly BattleMap map=new BattleMap();readonly CombatState combat=new CombatState();readonly RescueCarrier rescueCarrier=new RescueCarrier();
     readonly DivineWordEffects divineWord=new DivineWordEffects();bool DivineStunned(int actor)=>divineWord.Has(actor,4,worldRounds);
     readonly TurnBoundConditions turnConditions=new TurnBoundConditions();readonly FeignDeathEffect feignDeath=new FeignDeathEffect();

@@ -22,6 +22,7 @@ public sealed partial class TrainingGame
         ResetLifeAura();
         EndNightmare();
         EndHaste();
+        StopDance();
         StopStoneCurse();
         EndWall();
         EndWoodland();
@@ -33,6 +34,7 @@ public sealed partial class TrainingGame
     {
         RefreshNightmare();RefreshEnsnaring();RefreshLaughter();RefreshBestialSpirit();RefreshSleepConcentration();
         if(!IsConcentrating||resolvingHoldPerson)return;
+        if(dance!=null&&!DanceActive(dance.Actor)){EndConcentration("迷舞失效");return;}
         if(concentrationSpell=="缓慢术"&&!System.Linq.Enumerable.Any(slowedActors.Keys,Slowed)){EndConcentration("所有目标均已摆脱缓慢术");return;}
         if(haste.Target.HasValue && !ReferenceEquals(hasteIdentity,FriendsIdentity(haste.Target.Value))){EndConcentration("加速目标离场");return;}
         if(combat.Hp==0)combat.MonsterParalyzed=false;

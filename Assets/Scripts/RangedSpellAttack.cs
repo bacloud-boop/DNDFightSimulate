@@ -16,7 +16,7 @@ public sealed partial class TrainingGame
         int distance=BattleMap.BodyDistance(origin,n,p,m);
         bool helpless=primary?(player?combat.PlayerHp==0||combat.PlayerParalyzed:combat.MonsterHelpless):unit.SleepStage==2;
         bool prone=primary?(player?combat.PlayerProne:combat.MonsterProne):unit.Prone,restrained=primary?Entangled(player):unit.Restrained;
-        bool advantage=FaerieAdvantage(target,sees)|!targetSees|helpless|(prone&&distance<=5)|restrained;
+        bool advantage=FaerieAdvantage(target,sees,source)|!targetSees|helpless|(prone&&distance<=5)|restrained;
         if(playerSource)advantage|=fighter.ConsumeAdvantage(classes[0]);if(primary)advantage|=combat.ConsumeGuidingLight(player);
         bool disadvantage=EvilGoodAttackPenalty(source,target)||(target==-1&&MonsterDodgeAgainst(source))||(!sees||prone&&distance>5)|MentalDisadvantage(playerSource)|Entangled(playerSource)|RayAttackDisadvantage(playerSource,playerSource?SpellAbilityIndex(caster):monsterSpells.Ability);
         disadvantage|=playerSource?combat.PlayerPoisoned||combat.PlayerProne||ResurrectionD20Disadvantage(true):combat.MonsterPoisoned||combat.MonsterProne;

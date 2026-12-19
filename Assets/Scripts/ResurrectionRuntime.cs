@@ -10,7 +10,7 @@ public sealed partial class TrainingGame
         advantage|=!player&&ability==1&&combat.MonsterDodgeActive;
         advantage|=player&&ability==0&&PackStrengthAdvantage;
         advantage|=SpeciesSaveAdvantage(player,ability)||ability==3&&BeaconHope(player?0:-1);
-        disadvantage|=ResurrectionD20Disadvantage(player);
+        disadvantage|=ResurrectionD20Disadvantage(player)||ability==1&&DancePenalty(player?0:-1);
         return RollSavingThrowDice(advantage,disadvantage);
     }
     ArmorSaveRoll RollSavingThrowDice(bool advantage,bool disadvantage)

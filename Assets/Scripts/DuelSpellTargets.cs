@@ -9,7 +9,7 @@ public sealed partial class TrainingGame
  void NoteDuelCast(DirectSpell spell,bool player,int slot){if(!DuelActive)return;foreach(int actor in BreathActors())if(DuelOtherEnemy(actor)&&DuelCastTouches(spell,player,slot,actor)){EndConcentration("施法者对其他敌人施法");return;}}
  bool DuelCastTouches(DirectSpell spell,bool player,int slot,int actor){
   string name=spell.Name;Vector2Int center;VisionPoint(out center);BreathTemplate shape;
-  if(name=="Burning Hands"||name=="Color Spray"||name=="Cone of Cold"||name=="Fear")return PlayerBurningTemplate(out shape,name=="Cone of Cold"?60:name=="Fear"?30:15)&&DuelCovers(actor,shape.Intersects);
+  if(name=="Burning Hands"||name=="Color Spray"||(name=="Cone of Cold"||name=="Prismatic Spray")||name=="Fear")return PlayerBurningTemplate(out shape,(name=="Cone of Cold"||name=="Prismatic Spray")?60:name=="Fear"?30:15)&&DuelCovers(actor,shape.Intersects);
   if(name=="Incendiary Cloud"||name=="Cloudkill"||name=="Insect Plague")return SurfaceTargets(SelectedSpellPoint()).Contains(actor);
   if(name=="Sunbeam")return PlayerLightningTemplate(out shape,60)&&DuelCovers(actor,shape.Intersects);
   if(name=="Lightning Bolt")return PlayerLightningTemplate(out shape)&&DuelCovers(actor,shape.Intersects);

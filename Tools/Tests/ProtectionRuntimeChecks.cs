@@ -13,7 +13,7 @@ public sealed partial class TrainingGame
  readonly ProtectionFighter fighter=new ProtectionFighter();sealed class ProtectionMonsterSpells {public int Ability=4;}readonly ProtectionMonsterSpells monsterSpells=new ProtectionMonsterSpells();readonly Breath monsterBreathing=new Breath();int PlayerAquaticD20Penalty=>0;bool mirrorIntercepted;
  bool SummonTarget(int id,out Vector2Int p,out int n,out string name)=>HealingHandsTarget(id,out p,out n,out name);
  int Visibility(bool a,bool b)=>visible?0:2;bool SpiritSees(Unit u,int id,Vector2Int p,int n)=>visible;
- bool Entangled(bool p)=>false;bool FaerieAdvantage(int actor,bool seen)=>false;bool MentalDisadvantage(bool p)=>false;bool RayAttackDisadvantage(bool p,int a)=>false;bool BlurDisadvantage(bool source,bool target)=>false;
+ bool Entangled(bool p)=>false;bool FaerieAdvantage(int actor,bool seen,int source=0)=>false;bool MentalDisadvantage(bool p)=>false;bool RayAttackDisadvantage(bool p,int a)=>false;bool BlurDisadvantage(bool source,bool target)=>false;
  int EffectiveMonsterAbility(int a)=>10;void BreakOrdinaryInvisibility(bool p,string reason){}bool PerceivesWithSpecialSense(bool a,bool b)=>false;IEnumerator ResolvePlayerHitDefense(int value,long total,bool sees,bool special,int cover){yield break;}
  bool HealingHandsCanTouch(int a,int b){Vector2Int x,y;int n,m;string label;return map.SameScene(a,b)&&HealingHandsTarget(a,out x,out n,out label)&&HealingHandsTarget(b,out y,out m,out label)&&BattleMap.BodyDistance(x,n,y,m)<=5;}
  static TrainingGame Protected(){var g=Charmer();g.evilGoodWilling=true;return g;}

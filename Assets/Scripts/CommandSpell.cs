@@ -55,7 +55,7 @@ public sealed partial class TrainingGame
     {
         var targets=new List<int>(selected);var failed=new HashSet<int>();
         long dc=caster==0?8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(castingClass)]):MonsterSpellDc;
-        foreach(int target in targets)if(CommandTargetAllowed(caster,target))yield return RollMappedAbilitySave(target,caster,dc,failed,"命令术 · "+CommandEffect.Names[(int)word],3);
+        foreach(int target in targets)if(!MindBlank(target)&&CommandTargetAllowed(caster,target))yield return RollMappedAbilitySave(target,caster,dc,failed,"命令术 · "+CommandEffect.Names[(int)word],3);
         foreach(int target in targets){if(failed.Contains(target))commandEffect.Add(caster,target,dc,word);history.Insert(0,"命令术："+TransitActorName(target)+(failed.Contains(target)?"将在下个回合执行“"+CommandEffect.Names[(int)word]+"”。":"未受命令影响。"));}
     }
     bool CommandCanMove(int actor)
@@ -89,7 +89,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator FollowCommandOnly(int actor,CommandResolution result)
     {
-        var order=commandEffect.Take(actor);if(order==null)yield break;result.Consumed=true;
+        var order=commandEffect.Take(actor);if(order==null||MindBlank(actor))yield break;result.Consumed=true;
         history.Insert(0,TransitActorName(actor)+"回合开始：执行命令术“"+CommandEffect.Names[(int)order.Word]+"”。");
         int previousActor=commandActor;bool busy=rolling;commandActor=actor;rolling=true;
         try{

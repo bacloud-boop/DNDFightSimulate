@@ -26,7 +26,7 @@ public sealed partial class TrainingGame
         if(!HasSolidWalls&&!PrismBlocksSpells || name=="Misty Step" || name=="Dimension Door" || name=="Thunder Step")return false;
         var spell=DirectSpell.Find(name);
         if(actor==0){
-            if(name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
+            if(name=="Mind Blank"||name=="Otto’s Irresistible Dance"||name=="Prismatic Spray"||name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
             if(spell!=null&&spell.BurstRadius>0||wallPointSpells.Contains(name))
                 return VisionPoint(out var center)&&WallBetween(map.Player,map.PlayerSpaces,center,1);
             if(name=="True Strike")return WallAttackBlocked(0,-1);
@@ -74,7 +74,7 @@ public sealed partial class TrainingGame
         combat.StoneBody=player=>Petrified(player?0:-1);
         var resist=combat.DamageResistance;var immune=combat.DamageImmunity;
         combat.DamageResistance=(player,type)=>Petrified(player?0:-1)||resist?.Invoke(player,type)==true;
-        combat.DamageImmunity=(player,type)=>type==9&&Petrified(player?0:-1)||immune?.Invoke(player,type)==true;
+        combat.DamageImmunity=(player,type)=>type==9&&Petrified(player?0:-1)||type==10&&MindBlank(player?0:-1)||immune?.Invoke(player,type)==true;
         map.WallPathBlocked=PhysicalWall;
         map.WallSpaceBlocked=WallAt;
         map.QuadrupleStep=QuadStep;

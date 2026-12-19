@@ -111,7 +111,7 @@ public sealed partial class TrainingGame
         if(selectedSpellName=="Gust of Wind"){DrawGustWindPanel();return;}
         if(selectedSpellName=="Conjure Barrage"){DrawBarragePanel();return;}
         if(selectedSpellName=="Lightning Bolt"||selectedSpellName=="Sunbeam"){DrawLineSpellPanel();return;}
-        if(selectedSpellName=="Fear"||selectedSpellName=="Cone of Cold"||selectedSpellName=="Burning Hands"||selectedSpellName=="Color Spray"){DrawBurningHandsPanel();return;}
+        if(selectedSpellName=="Prismatic Spray"||selectedSpellName=="Fear"||selectedSpellName=="Cone of Cold"||selectedSpellName=="Burning Hands"||selectedSpellName=="Color Spray"){DrawBurningHandsPanel();return;}
         if(selectedSpellName=="Light"){DrawLightSpellPanel();return;}
         var definition=DirectSpell.Find(selectedSpellName);var metadata=SelectedSpellMetadata();
         if(definition==null||metadata==null){selectedSpellName="";return;}
@@ -220,7 +220,7 @@ public sealed partial class TrainingGame
         var route = SpellRoutes.Find(spell.Name);
         if (route != null)
         {
-            string touch = ShellSpellError(0, spell.Name=="Greater Restoration" ? greaterTarget : directTargetPlayer ? 0 : -1, spell.Name);
+            string touch = ShellSpellError(0, spell.Name=="Mind Blank" ? mindTarget : spell.Name=="Greater Restoration" ? greaterTarget : directTargetPlayer ? 0 : -1, spell.Name);
             if (touch != "") return touch;
             return route.Error(new SpellInput(directTargetPlayer, directCastingClass, directSlotLevel));
         }
@@ -319,7 +319,7 @@ public sealed partial class TrainingGame
         int sizeDelta=sizeEnlarge?1:-1;bool sizeConsent=sizeWilling;var chosenSizeAnchor=sizeAnchor;
         bool blindnessBoth=directBothTargets,blindnessPlayer=blindnessPlayerMode==0,blindnessMonster=blindnessMonsterMode==0;
         int restorationCondition=lesserRestorationCondition;bool jumpBoth=directBothTargets;
-        if(ShellSpellError(0,spell.Name=="Greater Restoration"?greaterTarget:targetPlayer?0:-1,spell.Name)!="")yield break;
+        if(ShellSpellError(0,spell.Name=="Mind Blank"?mindTarget:spell.Name=="Greater Restoration"?greaterTarget:targetPlayer?0:-1,spell.Name)!="")yield break;
         if(!SpellVoiceAllowed(true,spell.Name))yield break;
         if(MockeryTargetError(spell,targetPlayer)!="")yield break;
         if(!ArmorSpellAllowed(spell.Name))yield break;

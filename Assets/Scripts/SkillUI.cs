@@ -55,7 +55,7 @@ public sealed partial class TrainingGame
         bool tool=checkKind==2||checkKind==1&&checkAuxTool>=0;
         if(tool)checkToolAvailable=GUILayout.Toggle(checkToolAvailable,"确认此处有可用工具、形态可操作且工具适用",label);
         checkCircumstance=GUILayout.SelectionGrid(checkCircumstance,new[]{"正常","情境优势","情境劣势"},3,new GUIStyle(button){fontSize=15,fixedHeight=34});
-        bool canTrack=checkKind==1&&(checkSkill==12||checkSkill==13)&&mark.Active&&!mark.Hex;
+        bool canTrack=checkKind==1&&(checkSkill==12||checkSkill==13)&&mark.Active&&!mark.Hex&&!MindBlank(mark.TargetPlayer?0:-1);
         GUI.enabled=canTrack;checkTracking=GUILayout.Toggle(canTrack&&checkTracking,canTrack?"此次检定用于寻找标记目标（"+(mark.TargetPlayer?"玩家自身":"木桩")+"）":"当前没有适用的猎人印记寻找检定",label);GUI.enabled=previous;
         if(checkKind==1&&checkSkill==12)checkVisual=GUILayout.Toggle(checkVisual,"此察觉检定依赖视觉，观察木桩",label);
         DrawCharmSocialChoices();
@@ -112,7 +112,7 @@ public sealed partial class TrainingGame
         modifier+=enthrall.CheckPenalty(0,ability,skill,worldRounds);
         int traceBonus=passTrace.CheckBonus(0,ability,skill,BeaconHopeTarget(0),worldRounds);modifier+=traceBonus;
         if(traceBonus>0)history.Insert(0,"无踪步：本次敏捷（隐匿）检定 +10。");
-        bool advantage=searchingCheck&&HidePerceptionAdvantage(0,-1)||Foresight(0)||(!special&&checkSocial&&CharmSocialAdvantage(checkSocialTarget))||SizeStrengthAdvantage(true,ability)||checkBuff.Advantage(true,ability,worldRounds)||!special&&checkCircumstance==1||(skill>=0&&tier>0&&toolProf)||(!special&&checkTracking&&skill>=0&&(skill==12||skill==13)&&mark.Active&&!mark.Hex);
+        bool advantage=searchingCheck&&HidePerceptionAdvantage(0,-1)||Foresight(0)||(!special&&checkSocial&&CharmSocialAdvantage(checkSocialTarget))||SizeStrengthAdvantage(true,ability)||checkBuff.Advantage(true,ability,worldRounds)||!special&&checkCircumstance==1||(skill>=0&&tier>0&&toolProf)||(!special&&checkTracking&&skill>=0&&(skill==12||skill==13)&&mark.Active&&!mark.Hex&&!MindBlank(mark.TargetPlayer?0:-1));
         bool disadvantage=HeatDisadvantage(0)||ResurrectionD20Disadvantage(true)||MentalDisadvantage(true)||SizeStrengthDisadvantage(true,ability)||RayStrengthDisadvantage(true,ability)||ArmorD20Disadvantage(true,ability)||(skill==3&&playerArmor.StealthPenalty(PlayerArmorMelded))||combat.PlayerPoisoned||(!special&&skill==12&&checkVisual&&Visibility(true,false)==1)||!special&&checkCircumstance==2||mark.CheckDisadvantage(true,ability),two=advantage!=disadvantage;
         int first=UnityEngine.Random.Range(1,21),second=two?UnityEngine.Random.Range(1,21):0;
         int raw=SkillCheckRules.SelectDie(first,second,advantage,disadvantage),effective=SkillCheckRules.EffectiveDie(raw,!PlayerFormReplacesStatistics&&classes[7]>=7,effectiveTier>0||beastProficient?1:0);

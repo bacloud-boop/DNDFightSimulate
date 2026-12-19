@@ -4,6 +4,7 @@ using System.Collections.Generic;
 // Run the production TrainingGame selector against native effect and combat models.
 public sealed partial class TrainingGame
 {
+    bool MindBlank(int actor)=>false;
     bool Petrified(int actor)=>false;
     bool Slowed(int actor)=>false;
     sealed class BeastRecord { public string name;public string[] actionNames;public bool noSleep,exhaustionImmune; public float challenge; public int hp;public int Size=2;public int fly=0,armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int[] abilities={13,11,17,10,2,5},saves={1,0,3,2,-2,-3},skillModifiers=Skills(); }
@@ -49,10 +50,10 @@ public sealed partial class TrainingGame
     AnimalShapesLifetime lifetime;
     AnimalShapesLifetime AnimalShapesLifetimeState=>lifetime??(lifetime=new AnimalShapesLifetime(AnimalShapeLayers,FriendsIdentity,(actor,at)=>CurrentTransformation(actor),(a,b,c)=>{},actor=>actor==0?!combat.PlayerDead:actor==-1?combat.Hp>0:true));
     sealed class Breath {public int D20Penalty=0;}
-    sealed class RescueScores {public Func<bool> StoneBody;public readonly BodyWeight Weight=new BodyWeight();public readonly CarrySpecies Species=new CarrySpecies();public Func<bool> FormStatisticsReplaced;public Func<int,bool> FormDamageResistance;public Func<int,int,int?> FormSkillOverride;public int BaseSize=>Size;public Func<int,int?> FormAbilityOverride,FormSaveOverride;public Func<int?> FormSizeOverride;public Func<long?> FormEquipmentOuncesOverride;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;public int Size=2;public int fly=0,armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int ProficiencyBonus=>0;public int RevivalPenalty=0;public readonly Breath Breathing=new Breath();public int SkillTier(int skill)=>0;public int[] Scores={10,10,10,14,16,18};public int Ability(int ability)=>Scores[ability];}
+    sealed class RescueScores {public Func<bool> StoneBody,MindWard;public readonly BodyWeight Weight=new BodyWeight();public readonly CarrySpecies Species=new CarrySpecies();public Func<bool> FormStatisticsReplaced;public Func<int,bool> FormDamageResistance;public Func<int,int,int?> FormSkillOverride;public int BaseSize=>Size;public Func<int,int?> FormAbilityOverride,FormSaveOverride;public Func<int?> FormSizeOverride;public Func<long?> FormEquipmentOuncesOverride;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;public int Size=2;public int fly=0,armor=13,walk=40,swim=0,darkvision=0,blindsight=0;public int ProficiencyBonus=>0;public int RevivalPenalty=0;public readonly Breath Breathing=new Breath();public int SkillTier(int skill)=>0;public int[] Scores={10,10,10,14,16,18};public int Ability(int ability)=>Scores[ability];}
     readonly RescueScores rescueCarrier=new RescueScores();
     readonly int[] attributes={12,14,16,18,20,10},monsterAttributes={10,10,10,8,12,6};
-    sealed class SummonedUnit {public bool Slowed=false;public Func<bool> StoneBody;public Func<bool> FormStatisticsReplaced;public Func<int,bool> FormDamageResistance;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride,FormAttacksPerActionOverride;public int Id;public int BaseSize=2;public readonly Breath Breathing=new Breath();public int[] Scores={10,10,10,6,8,12};}
+    sealed class SummonedUnit {public bool Slowed=false;public Func<bool> StoneBody,MindWard;public Func<bool> FormStatisticsReplaced;public Func<int,bool> FormDamageResistance;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride,FormAttacksPerActionOverride;public int Id;public int BaseSize=2;public readonly Breath Breathing=new Breath();public int[] Scores={10,10,10,6,8,12};}
     readonly SummonedUnit follower=new SummonedUnit{Id=8};
     SummonedUnit FindSummon(int actor)=>actor==follower.Id?follower:null;
     int SummonBaseAbility(SummonedUnit unit,int ability)=>unit.Scores[ability];

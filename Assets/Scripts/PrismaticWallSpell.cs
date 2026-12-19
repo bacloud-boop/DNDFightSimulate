@@ -17,6 +17,7 @@ public sealed partial class TrainingGame
     {
         public int Actor,Success,Failure;
         public long Revision,Dc;
+        public bool Spray;
     }
     readonly HashSet<int> prismFriends=new HashSet<int>(),petrified=new HashSet<int>();
     readonly List<PrismCondition> indigo=new List<PrismCondition>(),violet=new List<PrismCondition>();
@@ -101,7 +102,7 @@ public sealed partial class TrainingGame
         if(FleshRestrained(actor))startStatuses.Add(new StartStatus{Kind=PrismIndigo,Actor=actor,Revision=fleshProgress.Revision});
         foreach(var c in indigo)if(c.Actor==actor)startStatuses.Add(new StartStatus{Kind=PrismIndigo,Actor=actor,Revision=c.Revision});
     }
-    void PrismDepart(int id)
+    void PrismDepart(int id,bool spray=false)
     {
         if(map.SceneOf(id)<0)return;
         if(map.HasContainedCreature&&(id==0||id==-1))
@@ -114,7 +115,7 @@ public sealed partial class TrainingGame
         {map.ForceReleaseRescueCargo();rescueCarrier.Load.Clear();rescueDropMode=false;}
         banishment.Displace(id);planarHomes.RemoveAll(h=>h.Actor==id);acidArrows.RemoveTarget(id);
         map.SetActorScene(id,-1);SyncBanishmentFlags();ObserveWaterBreathing();
-        history.Insert(0,TransitActorName(id)+"因虹光法墙紫层离场，不生成遗体，重置战斗后恢复。");
+        history.Insert(0,TransitActorName(id)+(spray?"因虹光喷射紫光":"因虹光法墙紫层")+"离场，不生成遗体，重置战斗后恢复。");
         CheckBattleOutcome();
     }
 
@@ -130,11 +131,11 @@ public sealed partial class TrainingGame
             var states=purple?violet:indigo;
             var state=states.Find(s=>s.Actor==id&&s.Revision==entry.Revision);
             if(state==null)yield break;
-            yield return RollMappedAbilitySave(id,0,state.Dc,failed,purple?"虹光法墙 · 紫层":"虹光法墙 · 靛层",purple?3:2);
+            yield return RollMappedAbilitySave(id,0,state.Dc,failed,(state.Spray?"虹光喷射":"虹光法墙")+(purple?" · 紫光":" · 靛光"),purple?3:2);
             if(purple)
             {
                 states.Remove(state);
-                if(failed.Contains(id))PrismDepart(id);
+                if(failed.Contains(id))PrismDepart(id,state.Spray);
             }
             else
             {

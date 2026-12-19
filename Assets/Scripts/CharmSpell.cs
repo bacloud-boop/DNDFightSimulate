@@ -7,7 +7,7 @@ public sealed partial class TrainingGame
  readonly CharmEffects charms=new CharmEffects();readonly HashSet<int> charmTargets=new HashSet<int>{-1};
  bool checkSocial;int checkSocialTarget=-1;
  static bool IsCharmSpell(string name)=>name=="Charm Person"||name=="Charm Monster"||name=="Animal Friendship";
- bool CharmConditionImmune(int actor)=>CalmConditionImmune(actor)||FindSummon(actor)?.CharmImmune==true;
+ bool CharmConditionImmune(int actor)=>MindBlank(actor)||CalmConditionImmune(actor)||FindSummon(actor)?.CharmImmune==true;
  bool CharmedBy(int target,int source)=>!CharmConditionImmune(target)&&charms.Active(target,source,worldRounds);
  bool CharmFriendly(int target,int source)=>!CharmConditionImmune(target)&&charms.Friendly(target,source,worldRounds);
  bool CharmBeast(int actor)=>actor==0?PlayerPolymorphed:actor==-1?MonsterPolymorphed||monsterProfile.IsBeast:FindSummon(actor)?.CreatureType==1;
@@ -15,7 +15,7 @@ public sealed partial class TrainingGame
  bool MonsterAvoidsTarget(int target)=>CalmIndifferent(-1,target)||CharmedBy(-1,target);
  void EndCharm(CharmEffects.Entry entry,string reason){if(charms.End(entry)){history.Insert(0,TransitActorName(entry.Target)+"的"+entry.Spell+"结束（"+reason+"）"+(entry.RevealsCharm?"，知道自己曾被魅惑。":"。"));if(entry.Hypnotic&&entry.Source==0)RefreshHypnotic();if(FriendsEntry(entry))RefreshFriends();}}
  void RefreshCharms(){foreach(var entry in new List<CharmEffects.Entry>(charms.Entries))if(worldRounds>=entry.Expires||!LaughterAlive(entry.Target))EndCharm(entry,worldRounds>=entry.Expires?"持续时间结束":"目标死亡");}
- void NoteCharmDamage(int target,int? source,int amount){if(amount<1)return;foreach(var entry in new List<CharmEffects.Entry>(charms.Entries))if(entry.Target==target&&(entry.Hypnotic||FriendsEntry(entry)||source.HasValue&&(source.Value==entry.Source||CalmAllies(source.Value,entry.Source))))EndCharm(entry,entry.Hypnotic||FriendsEntry(entry)?"受到伤害":"施法者或其盟友造成伤害");}
+ void NoteCharmDamage(int target,int? source,int amount){if(amount<1)return;foreach(var entry in new List<CharmEffects.Entry>(charms.Entries))if(entry.Target==target&&entry.Spell!="奥图迷舞"&&(entry.Hypnotic||FriendsEntry(entry)||source.HasValue&&(source.Value==entry.Source||CalmAllies(source.Value,entry.Source))))EndCharm(entry,entry.Hypnotic||FriendsEntry(entry)?"受到伤害":"施法者或其盟友造成伤害");}
  bool CharmEngagementTarget(int target){if(target!=-1)return false;if(!combat.PlayerDead&&!CalmIndifferent(-1,0)&&!CharmFriendly(-1,0))return true;foreach(var unit in map.SceneSummons)if(unit.Alive&&!NeutralUndead(unit.Id)&&!MonsterAvoidsTarget(unit.Id))return true;return false;}
  bool CharmCanSelect(int actor,string spell,int range=30){Vector2Int p;int n;string name;if(!LaughterAlive(actor)||!HealingHandsTarget(actor,out p,out n,out name)||!map.SameScene(0,actor)||BattleMap.BodyDistance(map.Player,map.PlayerSpaces,p,n)>range)return false;if(spell=="Charm Person"&&!CalmHumanoid(actor)||spell=="Animal Friendship"&&!CharmBeast(actor))return false;if(map.IsContained(true)&&actor!=0&&actor!=-1)return false;if((actor==0||actor==-1)&&map.IsContained(actor==0)&&!map.IsContained(true)&&actor!=0)return false;return actor==0?CanSeeOwnBody():actor==-1?PlayerSeesMonster:VisibilityAt(true,p,n)<2;}
  int CharmLimit(string name,int slot)=>Math.Max(0,slot-(name=="Charm Monster"?4:1)+1);
@@ -31,5 +31,5 @@ public sealed partial class TrainingGame
  }
  bool CharmSocialAdvantage(int target)=>target!=0&&CharmedBy(target,0);
  void DrawCharmSocialChoices(){checkSocial=GUILayout.Toggle(checkSocial,"此次检定属于与目标的社交互动",label);if(!checkSocial)return;foreach(int actor in BreathActors())if(actor!=0&&GUILayout.Button((checkSocialTarget==actor?"✓ ":"")+TransitActorName(actor)+(CharmSocialAdvantage(actor)?" · 魅惑社交优势":""),button))checkSocialTarget=actor;GUILayout.Label("仍使用手填DC并消耗1动作；魅惑仅给与该目标的社交互动检定优势，不给所有技能检定优势。",small);}
- string CharmStatus(int actor)=>(CharmedBy(actor,0)?CharmFriendly(actor,0)?" · 魅惑／对玩家友善":" · 魅惑":"")+(charms.Knows(actor,0)?" · 已知曾受玩家魅惑":"");
+ string CharmStatus(int actor)=>(MindBlank(actor)?" · 心灵屏障":"")+(CharmedBy(actor,0)?CharmFriendly(actor,0)?" · 魅惑／对玩家友善":" · 魅惑":"")+(charms.Knows(actor,0)?" · 已知曾受玩家魅惑":"");
 }

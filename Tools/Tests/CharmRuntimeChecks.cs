@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
+    bool MindBlank(int actor)=>false;
  readonly List<bool> charmTraitFlags=new List<bool>();bool charmTrait;int oldHellishEvents;
  bool PlayerSeesMonster=>visible&&!calmBlind;bool CanSeeOwnBody()=>visible&&!calmBlind;
  bool RescueCharmSaveAdvantage(int ability,bool charm)=>charm&&charmTrait;

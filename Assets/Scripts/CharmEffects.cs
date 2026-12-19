@@ -13,6 +13,7 @@ public sealed class CharmEffects
  public bool Friendly(int target,int source,long now)=>entries.Exists(e=>e.Target==target&&e.Source==source&&e.Friendly&&now>=e.Started&&now<e.Expires);
  public bool Pattern(int target,long now)=>entries.Exists(e=>e.Hypnotic&&e.Target==target&&now>=e.Started&&now<e.Expires);
  public bool Knows(int target,int source)=>awareness.Contains(Pair(target,source));
+ public bool Contains(Entry entry)=>entries.Contains(entry);
  public bool End(Entry entry){if(!entries.Remove(entry))return false;if(entry.RevealsCharm)awareness.Add(Pair(entry.Target,entry.Source));return true;}
  public void Clear(){entries.Clear();awareness.Clear();sequence=0;}
 }
