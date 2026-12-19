@@ -22,8 +22,8 @@ public sealed partial class TrainingGame
     }
     static bool SupportsRing(string name)=>name!="Wind Wall" && name!="Wall of Stone";
     static bool FlexibleWall(string name)=>name=="Wind Wall" || name=="Wall of Stone";
-    static int WallRadiusLimit(string name)=>name=="Blade Barrier"?6:2;
-    static int WallLength(string name,bool thin)=>name=="Wind Wall"?50:name=="Wall of Fire"||name=="Wall of Thorns"?60:
+    static int WallRadiusLimit(string name)=>name=="Blade Barrier"?6:name=="Prismatic Wall"?3:2;
+    static int WallLength(string name,bool thin)=>name=="Prismatic Wall"?90:name=="Wind Wall"?50:name=="Wall of Fire"||name=="Wall of Thorns"?60:
         name=="Wall of Stone"&&thin?200:100;
     static int WallRange(string name)=>name=="Blade Barrier"?90:120;
     bool WallWater(WallGeometry w)
@@ -73,6 +73,15 @@ public sealed partial class TrainingGame
         }
         if(w.Edges.Count==0)return Fail("墙段长度必须大于0。");
         if(!w.Ring && (w.Edges.Sum(e=>e.Length)*5>WallLength(name,w.ThinStone)+1e-6||w.Solid&&w.Panels.Count>10))return Fail("长度或面板数超过限制。");
+        if(w.Prism)
+        {
+            var middle=w.Ring?w.Center:w.Panels[0].Mid;
+            var origin=P.Center(map.Player,map.PlayerSpaces);
+            if(origin.Distance(middle)>12||WallBlocks(origin,middle))return Fail("中心须在60尺内且施法路径畅通。");
+            foreach(int id in BreathActors())if(WallBody(id,out var q,out int size)&&w.Cuts(q,size))plan.Hits.Add(id);
+            foreach(var id in prismFriends)w.Protected.Add(id);
+            return plan;
+        }
         foreach(var edge in w.Edges)foreach(var p in new[]{edge.A,edge.B})
         {
             if(p.X<0||p.Y<0||p.X>map.Size||p.Y>map.Size)return Fail("墙面须位于地图内。");
@@ -117,7 +126,7 @@ public sealed partial class TrainingGame
         concentrationSpell=DirectSpell.Find(w.Name).Chinese;
         concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=w.Expires;
         if(w.Name=="Wall of Fire")IgniteWebArea((x,y)=>w.Cuts(new Vector2Int(x,y),1));
-        if(w.Name=="Wind Wall")DisperseWindWall(w);
+        if(w.Name=="Wind Wall"){DisperseWindWall(w);CheckAllPrismElements();}
         history.Insert(0,concentrationSpell+"已形成，覆盖"+plan.Hits.Count+"名生物。");
         yield return WallDamage(w,plan.Hits,true);
         SyncTimedBuffs();

@@ -17,7 +17,7 @@ public sealed partial class TrainingGame
     // Measure to the nearest exposed part of a section, not its midpoint.
     WallTarget ReachPanel(Vector2Int cell,int n,WallGeometry wall,WallGeometry.Panel panel,int reach)
     {
-        if(panel.Broken||!wall.Breakable||!LiveWall(wall))return null;
+        if(panel.Broken||!wall.Breakable&&!wall.Prism||!LiveWall(wall))return null;
         var origin=P.Center(cell,n);
         double best=double.MaxValue;
         foreach(var edge in wall.Edges)

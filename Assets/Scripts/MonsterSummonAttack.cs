@@ -8,6 +8,7 @@ public sealed partial class TrainingGame
         if(unit!=null&&MonsterAvoidsTarget(unit.Id))yield break;
         if(unit==null||!unit.Alive||!combat.MonsterCanAct||!MonsterCanCastAttack||!MonsterShellAttackAllowed(unit.Id,targetAt))yield break;
         if(!sanctuaryChecked){var sanctuary=new SanctuaryPlan(unit.Id,"本次攻击");yield return PrepareSanctuary(-1,sanctuary,int.MaxValue,redirect:false);if(!sanctuary.Accepted)yield break;}
+        if(MonsterMeleeAttack){yield return PrismReach(-1,unit.Id);if(!combat.MonsterCanAct)yield break;}
         double x=targetAt.HasValue?targetAt.Value.X:unit.X,y=targetAt.HasValue?targetAt.Value.Y:unit.Y;
         bool sees=VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,x,y,unit.Spaces,ActorInvisible(unit.Id))<2;
         bool targetSees=SpiritSeesAt(unit,-1,x,y,map.Monster.x,map.Monster.y,map.MonsterSpaces);

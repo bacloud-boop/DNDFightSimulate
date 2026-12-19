@@ -9,11 +9,13 @@ public sealed partial class TrainingGame
     int wallTargetIndex;
     void DrawWallTargets()
     {
-        if(!HasSolidWalls||PlayerInBeastForm||combat.Aftermath||!combat.PlayerCanAct||map.IsContained(true))return;
+        if(combat.Aftermath||!combat.PlayerCanAct||map.IsContained(true)||walls.Count==0)return;
+        DrawPrismCounters();
+        if(PlayerInBeastForm)return;
         var weapon=fighter.AttacksRemaining>0?actionWeapon:selectedWeapon;
         if(weapon==null||alterAttackAction&&fighter.AttacksRemaining>0)return;
         var choices=new List<WallTarget>();
-        foreach(var w in walls)if(w.Breakable&&LiveWall(w))
+        foreach(var w in walls)if((w.Breakable||w.Prism)&&LiveWall(w))
             foreach(var section in w.Panels)
             {
                 var choice=ReachPanel(map.Player,map.PlayerSpaces,w,section,weapon.MaxRangeFeet);
@@ -24,7 +26,7 @@ public sealed partial class TrainingGame
         var target=choices[wallTargetIndex];
         var p=target.Panel.Mid;
         GUILayout.Label(DirectSpell.Find(target.Wall.Name).Chinese+" · 第"+(target.Wall.Panels.IndexOf(target.Panel)+1)+
-            "段（列"+(int)(p.X+1)+" 行"+(int)(p.Y+1)+"） AC "+target.Wall.Armor+"  HP "+target.Panel.Hp,small);
+            "段（列"+(int)(p.X+1)+" 行"+(int)(p.Y+1)+"） AC "+target.Wall.Armor+(target.Wall.Prism?" · "+PrismNames[target.Wall.Layer]+"层":"  HP "+target.Panel.Hp),small);
         GUILayout.BeginHorizontal();
         if(choices.Count>1&&GUILayout.Button("换段",button))wallTargetIndex=(wallTargetIndex+1)%choices.Count;
         if(GUILayout.Button("用"+weapon.Name+"攻击墙段",button)&&!rolling)
@@ -108,6 +110,7 @@ public sealed partial class TrainingGame
                 raw=new long[DamageTypes.Names.Length];
                 raw[DamageTypes.Index(enchanted&&shillelaghForce?"力场":weapon.DamageType)]=rolls.Sum()+weapon.FixedDamage+magic+(count>0?mod:0);
                 if(count>0)yield return PresentRoll(sides,rolls,title+" · 伤害骰 "+rolls.Sum());
+                yield return AddEnchantedWeaponDamage(PlayerWeaponObject(weapon),DamageTypes.Index(weapon.DamageType),critical,raw,false);
             }
             else
             {
@@ -119,6 +122,12 @@ public sealed partial class TrainingGame
             }
             var reduced=new RayDamage();
             yield return ReduceRayPacket(player,raw,player?weapon.DiceCount>0:true,title,reduced);
+            if(wall.Prism)
+            {
+                if(PrismThreshold(wall.Layer,reduced.Raw))BreakLayer(wall,wall.Layer);
+                else history.Insert(0,title+"未达到当前层要求，伤害不累积。");
+                yield break;
+            }
             int amount=DamagePanel(target,reduced.Raw);
             dice=title+"，造成"+amount+"点伤害，"+(target.Panel.Broken?wall.Name=="Wall of Ice"?"墙段破裂，留下一片寒气。":"墙段破裂。":"剩余"+target.Panel.Hp+" HP。");
             history.Insert(0,dice);

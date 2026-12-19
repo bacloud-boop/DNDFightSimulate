@@ -3,8 +3,8 @@ using UnityEngine;
 
 public sealed partial class TrainingGame
 {
-    enum RestorationChoice { Exhaustion, Charm, Curse, MaximumHp, Befuddlement }
-    static readonly string[] greaterRestorationLabels={"力竭降低1级","解除魅惑","解除诅咒","恢复生命上限","解除摧心术"};
+    enum RestorationChoice { Exhaustion, Charm, Curse, MaximumHp, Befuddlement, Petrification }
+    static readonly string[] greaterRestorationLabels={"力竭降低1级","解除魅惑","解除诅咒","恢复生命上限","解除摧心术","解除石化"};
     int greaterTarget;
     RestorationChoice greaterChoice;
     string GreaterError(int actor)=>HealingHandsCanTouch(0,actor)?"":"须接触同一场景中尚未死亡的目标（5尺内）。";
@@ -15,7 +15,7 @@ public sealed partial class TrainingGame
             if(GUILayout.Toggle(greaterTarget==actor,TransitActorName(actor)+(near?"":" · 无法接触"),label))greaterTarget=actor;
         }
         greaterChoice=(RestorationChoice)GUILayout.SelectionGrid((int)greaterChoice,greaterRestorationLabels,2,button);
-        GUILayout.Label("每次只解除一项，恢复上限不会恢复当前生命。无匹配效果仍会消耗动作。当前训练场尚无石化、属性值削减和诅咒物件同调来源。",small);
+        GUILayout.Label("每次只解除一项，恢复上限不会恢复当前生命。无匹配效果仍会消耗动作。当前训练场尚无属性值削减和诅咒物件同调来源。",small);
     }
     int EndTargetCharms(int actor,string reason)
     {
@@ -31,6 +31,8 @@ public sealed partial class TrainingGame
         bool changed=false;
         switch(choice)
         {
+            case RestorationChoice.Petrification:
+                changed=RestoreStone(actor);SyncTimedBuffs();break;
             case RestorationChoice.Exhaustion:
                 var breath=actor==0?playerBreathing:actor==-1?monsterBreathing:
                     actor==BattleMap.RescueId?rescueCarrier.Breathing:FindSummon(actor)?.Breathing;

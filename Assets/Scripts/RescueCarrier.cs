@@ -26,15 +26,20 @@ public sealed partial class RescueCarrier
     public Func<bool> FormStatisticsReplaced;
     public bool SpeciesTraitsAvailable=>FormStatisticsReplaced?.Invoke()!=true;
     public int LongRestRounds=>SpeciesTraitsAvailable?Species.LongRestRounds:4800;
+    public Func<bool> StoneBody;
     public Func<int,bool> FormDamageResistance;
     public Func<int,bool> ExtraResistance;public Action<int,int> DamageApplied;
-    public bool ResistsType(int type)=>(ExtraResistance!=null&&ExtraResistance(type))||SpeciesTraitsAvailable&&Species.Resist(type)||FormDamageResistance?.Invoke(type)==true||FeignDeath&&type>=0&&type!=10;
+    public bool ResistsType(int type)=>StoneBody?.Invoke()==true||(ExtraResistance!=null&&ExtraResistance(type))||SpeciesTraitsAvailable&&Species.Resist(type)||FormDamageResistance?.Invoke(type)==true||FeignDeath&&type>=0&&type!=10;
     public bool Conscious=>Hp>0&&!Dead&&!FeignDeath;
     public bool CanDepart=>Conscious&&!Load.Loaded;
     public bool NeedsDeathSave=>Hp==0&&!Dead&&!Stable;
     public string LifeLabel=>Dead?"死亡":Hp>0?(FeignDeath?"假死 / 失能":"清醒"):Stable?"稳定 / 昏迷":"倒地 / 昏迷";
     public Func<long[],long[]> IncomingDamage;
-    public long[] PrepareIncomingDamage(long[] raw)=>Dead||IncomingDamage==null?raw:IncomingDamage(raw);
+    public long[] PrepareIncomingDamage(long[] raw)
+    {
+        if(StoneBody?.Invoke()==true&&raw.Length>9){raw=(long[])raw.Clone();raw[9]=0;}
+        return Dead||IncomingDamage==null?raw:IncomingDamage(raw);
+    }
     public Action<int?,int> SourceDamageReceived;
     public int TakeDamage(long amount,bool critical=false,int damageType=-1,int? sourceActor=null){
         if(amount<=0||Dead)return 0;if(damageType==5)FireExposure?.Invoke();

@@ -27,8 +27,9 @@ public sealed class SummonedUnit
     public bool ControllerReady=>ControllerAllows==null||ControllerAllows();
     public Func<bool> FormStatisticsReplaced;
     bool ReplacedStatistics=>FormStatisticsReplaced?.Invoke()==true;
+    public Func<bool> StoneBody;
     public Func<int,bool> FormDamageResistance;
-    public bool IsDamageImmune(int type)=>!ReplacedStatistics&&IntrinsicImmunity?.Invoke(type)==true;
+    public bool IsDamageImmune(int type)=>type==9&&StoneBody?.Invoke()==true||!ReplacedStatistics&&IntrinsicImmunity?.Invoke(type)==true;
     public bool IsDamageVulnerable(int type)=>!ReplacedStatistics&&IntrinsicVulnerability?.Invoke(type)==true;
     public Func<int,bool> IntrinsicImmunity,IntrinsicVulnerability;public Func<int,long[],bool,bool> LethalGuard;
     readonly int baseArmor;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride,FormAttacksPerActionOverride;
@@ -53,7 +54,7 @@ public sealed class SummonedUnit
     public Func<bool> MovementFreedom;
     bool HasMovementFreedom=>MovementFreedom!=null&&MovementFreedom();
     public void SetFeignDeath(bool active,bool blind){FeignDeath=active;FeignBlind=blind;if(active){Dodging=false;AttacksRemaining=0;}}
-    public bool ResistsType(int type)=>type>=0&&((FormDamageResistance?.Invoke(type)==true)||(WardBonus!=null&&WardBonus()>0)||FeignDeath&&type!=10||Stoneskin&&type<=2);
+    public bool ResistsType(int type)=>StoneBody?.Invoke()==true||type>=0&&((FormDamageResistance?.Invoke(type)==true)||(WardBonus!=null&&WardBonus()>0)||FeignDeath&&type!=10||Stoneskin&&type<=2);
     public int SleepStage {get;set;}
     public int SleepRepeatRound {get;set;}
     public bool Stoneskin {get;set;}
@@ -61,7 +62,7 @@ public sealed class SummonedUnit
     public bool CharmImmune {get=>!ReplacedStatistics&&charmImmune;set=>charmImmune=value;}
     public bool FearImmune {get=>!ReplacedStatistics&&fearImmune;set=>fearImmune=value;}
     public bool ParalysisImmune {get=>!ReplacedStatistics&&paralysisImmune;set=>paralysisImmune=value;}
-    public bool PoisonImmune {get=>!ReplacedStatistics&&poisonImmune;set=>poisonImmune=value;}
+    public bool PoisonImmune {get=>StoneBody?.Invoke()==true||!ReplacedStatistics&&poisonImmune;set=>poisonImmune=value;}
     public bool NoSleep {get;set;}
     public bool ExhaustionImmune {get;set;}
     public Func<bool> ExtraIncapacitated,ExtraProne,ExtraStunned;

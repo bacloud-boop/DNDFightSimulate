@@ -68,6 +68,9 @@ public sealed class WallGeometry
     public bool Ring {get;private set;}
     public Point Center {get;private set;}
     public double Radius {get;private set;}
+    public bool Prism=>Name=="Prismatic Wall";
+    public int Layer;
+    public readonly HashSet<int> Protected=new HashSet<int>{0};
     public bool Cage=>Name=="Forcecage";
     public bool Bars {get;private set;}
     public Vector2Int Corner {get;private set;}
@@ -81,16 +84,16 @@ public sealed class WallGeometry
     }
     public bool Encloses(Vector2Int p,int n)=>p.x>=Corner.x&&p.y>=Corner.y&&p.x+n<=Corner.x+Span&&p.y+n<=Corner.y+Span;
     public bool Solid=>Cage||Name=="Wall of Ice"||Name=="Wall of Stone"||Name=="Wall of Force";
-    public bool Opaque=>!Cage&&Name!="Wall of Force"&&(Solid||Name=="Wall of Fire"||Name=="Wall of Thorns");
+    public bool Opaque=>Prism||!Cage&&Name!="Wall of Force"&&(Solid||Name=="Wall of Fire"||Name=="Wall of Thorns");
     public bool Breakable=>Name=="Wall of Ice"||Name=="Wall of Stone";
-    public int Armor=>Name=="Wall of Ice"?12:15;
+    public int Armor=>Prism?10:Name=="Wall of Ice"?12:15;
     public int PanelHp=>Name=="Wall of Ice"?30:Name=="Wall of Stone"?(ThinStone?90:180):0;
     public readonly Dictionary<int,long> Entries=new Dictionary<int,long>();
     public readonly Dictionary<int,long> EndTurns=new Dictionary<int,long>();
     public WallGeometry(string name,bool thin=false)
     {
         Name=name;ThinStone=thin;
-        Half=Cage?1.0/240:name=="Wall of Force"?1.0/480:name=="Wall of Stone"?(thin?.025:.05):
+        Half=Prism?1.0/120:Cage?1.0/240:name=="Wall of Force"?1.0/480:name=="Wall of Stone"?(thin?.025:.05):
             name=="Blade Barrier"||name=="Wall of Thorns"?.5:.1;
     }
     void Add(Point a,Point b,Panel panel)
@@ -106,9 +109,14 @@ public sealed class WallGeometry
     }
     public void Line(Point a,Point b)
     {
-        int count=Solid?(int)Math.Ceiling(a.Distance(b)/(ThinStone?4:2)-1e-8):1;
-        for(int i=0;i<count;i++)
-            Add(Point.Lerp(a,b,(double)i/count),Point.Lerp(a,b,(i+1.0)/count),Section(Point.Lerp(a,b,(i+.5)/count)));
+        double length=a.Distance(b);
+        if(length<1e-7)return;
+        double section=Solid?(ThinStone?4:2):length;
+        for(double start=0;start<length-1e-7;start+=section)
+        {
+            double end=Math.Min(length,start+section);
+            Add(Point.Lerp(a,b,start/length),Point.Lerp(a,b,end/length),Section(Point.Lerp(a,b,(start+end)/(2*length))));
+        }
     }
     public void Circle(Point center,double radius)
     {

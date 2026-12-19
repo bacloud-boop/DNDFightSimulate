@@ -11,7 +11,7 @@ public sealed partial class TrainingGame
     readonly List<WallGeometry> walls=new List<WallGeometry>();
     WallGeometry focusWall;
     long wallRevision;
-    bool LiveWall(WallGeometry w)=>w.Scene==map.Scene && (w.Permanent || worldRounds<w.Expires);
+    bool LiveWall(WallGeometry w)=>w.Scene==map.Scene&&(!w.Prism||w.Layer<7) && (w.Permanent || worldRounds<w.Expires);
     bool HasSolidWalls=>walls.Exists(w=>w.Solid&&LiveWall(w)&&w.Panels.Exists(p=>!p.Broken));
     bool WallBetween(Vector2Int a,int m,Vector2Int b,int n)=>WallBlocks(P.Center(a,m),P.Center(b,n));
     bool BurstReaches(Vector2Int center,bool player,int radius)=>map.DistanceToCell(player,center)<=radius&&
@@ -23,10 +23,10 @@ public sealed partial class TrainingGame
     }
     bool WallSpellBlocked(int actor,int target,string name)
     {
-        if(!HasSolidWalls || name=="Misty Step" || name=="Dimension Door" || name=="Thunder Step")return false;
+        if(!HasSolidWalls&&!PrismBlocksSpells || name=="Misty Step" || name=="Dimension Door" || name=="Thunder Step")return false;
         var spell=DirectSpell.Find(name);
         if(actor==0){
-            if(name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
+            if(name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
             if(spell!=null&&spell.BurstRadius>0||wallPointSpells.Contains(name))
                 return VisionPoint(out var center)&&WallBetween(map.Player,map.PlayerSpaces,center,1);
             if(name=="True Strike")return WallAttackBlocked(0,-1);
@@ -43,7 +43,7 @@ public sealed partial class TrainingGame
         w.Cross(P.Center(a,n),P.Center(b,n),n*.5));
     bool WallSight(double ax,double ay,double bx,double by)=>walls.Exists(w=>LiveWall(w)&&w.Opaque&&
         w.Cross(new P(ax/5+.5,ay/5+.5),new P(bx/5+.5,by/5+.5)));
-    bool WallBlocks(P a,P b)=>walls.Exists(w=>LiveWall(w)&&w.Solid&&!w.Bars&&w.Cross(a,b));
+    bool WallBlocks(P a,P b)=>walls.Exists(w=>LiveWall(w)&&(w.Solid&&!w.Bars||w.Prism&&w.Layer<=5)&&w.Cross(a,b));
     static P BodyPoint(CreatureCover.Body b)=>new P(b.X+b.Size*.5,b.Y+b.Size*.5);
     bool WallAttackBlocked(int actor,int target,CreatureCover.Body? projected=null,CreatureCover.Body? source=null,bool wind=false,bool spell=false)
     {
@@ -53,7 +53,7 @@ public sealed partial class TrainingGame
         var end=projected.HasValue?BodyPoint(projected.Value):P.Center(b,n);
         bool passBars=spell||actor==-1&&!MonsterInBeastForm&&!MonsterMeleeAttack&&
             (!combat.MonsterAttackIsWeapon||!combat.OrdinaryProjectile);
-        return walls.Exists(w=>LiveWall(w)&&(wind?w.Name=="Wind Wall":w.Solid&&(!w.Bars||!passBars))&&w.Cross(start,end));
+        return walls.Exists(w=>LiveWall(w)&&(wind?w.Name=="Wind Wall":w.Solid&&(!w.Bars||!passBars)||w.Prism&&(spell?w.Layer<=5:PrismDeflects(w,actor)))&&w.Cross(start,end));
     }
     bool MonsterWindMiss(int target,CreatureCover.Body? at)=>!MonsterInBeastForm && !MonsterMeleeAttack &&
         combat.MonsterAttackIsWeapon && combat.OrdinaryProjectile && WallAttackBlocked(-1,target,at,wind:true);
@@ -68,15 +68,24 @@ public sealed partial class TrainingGame
     }
     void InitializeWalls()
     {
+        playerWeight.Weight.StoneBody=()=>Petrified(0);
+        monsterWeight.Weight.StoneBody=()=>Petrified(-1);
+        rescueCarrier.Weight.StoneBody=()=>Petrified(BattleMap.RescueId);
+        combat.StoneBody=player=>Petrified(player?0:-1);
+        var resist=combat.DamageResistance;var immune=combat.DamageImmunity;
+        combat.DamageResistance=(player,type)=>Petrified(player?0:-1)||resist?.Invoke(player,type)==true;
+        combat.DamageImmunity=(player,type)=>type==9&&Petrified(player?0:-1)||immune?.Invoke(player,type)==true;
         map.WallPathBlocked=PhysicalWall;
         map.WallSpaceBlocked=WallAt;
         map.QuadrupleStep=QuadStep;
         map.BladeCover=WallBladeCover;
+        map.MovementObserved+=ObservePrismMove;
         map.MovementObserved+=ObserveWallMovement;
         map.SummonAdded+=u=>ObserveWallMovement(u.Id,new Vector2Int(-1,-1),new Vector2Int(u.X,u.Y),0,u.Spaces,true);
     }
     void ResetWalls()
     {
+        ResetPrisms();
         walls.Clear();focusWall=null;monsterWallTarget=null;wallTargetIndex=0;wallDraftName="";wallVertices.Clear();wallSides.Clear();plantAreas.Clear();plantExcluded.Clear();
         startStatuses.RemoveAll(e=>e.Kind==WallTrigger);
     }

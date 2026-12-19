@@ -51,6 +51,10 @@ public sealed partial class TrainingGame
             (q, choice) => CastCordon(choice.plants, q.Slot, q.Caster, choice.excluded, choice.bolts), aftermath: true);
         routes.Coroutine("Disintegrate", DrawDisintegration, q=>DisintegrationError(dustChoice),
             ()=>dustChoice, (q,choice)=>CastDisintegration(choice,q.Caster,q.Slot));
+        routes.Instant("Prismatic Wall", ()=>DrawWallChoices("Prismatic Wall"), q=>PlanWall("Prismatic Wall").Error,
+            ()=>PlanWall("Prismatic Wall"), (q,plan)=>CastPrism(plan,q.Caster));
+        routes.Coroutine("Flesh to Stone",DrawFleshTargets,q=>FleshError(fleshTarget),
+            ()=>fleshTarget,(q,id)=>CastStoneCurse(id,q.Caster),startFocus:true);
         routes.Instant("Forcecage", DrawCageChoices, q=>PlanCage().Error, PlanCage, (q, plan)=>CastCage(plan,q.Caster), startFocus:true);
         routes.Coroutine("Dimension Door", DrawDoorChoices, q=>PlanDoor().Error, PlanDoor, (q, plan)=>CastDoor(plan));
         foreach (string wall in WallNames)

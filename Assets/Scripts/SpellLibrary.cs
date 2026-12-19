@@ -59,7 +59,7 @@ public sealed partial class TrainingGame
         Surface(new Rect(350,110,480,745),paperTexture);
         if(Btn(new Rect(720,125,90,46),"关闭")){panel="";return;}
         GUILayout.BeginArea(new Rect(375,185,430,635));
-        GUILayout.Label("2024法术集 · "+SpellBook.count+"项",heading);DrawWallTargets();DrawForesightChannel();DrawAnimateChannelControls();DrawRegenerateChannel();DrawPrayerChannel();DrawEnsnaringControls();
+        GUILayout.Label("2024法术集 · "+SpellBook.count+"项",heading);DrawForesightChannel();DrawAnimateChannelControls();DrawRegenerateChannel();DrawPrayerChannel();DrawEnsnaringControls();
         if(spiritualWeapon.Active(worldRounds)&&GUILayout.Button("操控"+SpiritualWeaponEffect.Title(spiritualWeapon.Name)+"（附赠动作）",button))OpenSpiritualWeaponControl();
         if(witchBolt.Active(worldRounds)&&concentrationSpell=="巫术箭"&&GUILayout.Button("巫术箭放电（附赠动作）",button))selectedSpellName="Witch Bolt";
         if(VampiricTouchActive&&GUILayout.Button("使用现存吸血之触（魔法动作）",button))selectedSpellName="Vampiric Touch";
@@ -81,6 +81,7 @@ public sealed partial class TrainingGame
         spellSearch=GUILayout.TextField(spellSearch,fieldStyle);
         onlyClassSpells=GUILayout.Toggle(onlyClassSpells,"仅显示当前职业与种族的法术",label);
         spellLibraryScroll=GUILayout.BeginScrollView(spellLibraryScroll);
+        DrawWallTargets();
         foreach(var spell in SpellBook.spells){
             bool eligible=System.Linq.Enumerable.Any(EligibleCasters(spell));
             if(onlyClassSpells&&!eligible)continue;
@@ -298,7 +299,7 @@ public sealed partial class TrainingGame
         if(RevivalRules.Supported(spell.Name)){yield return CastRevival(spell.Name,targetPlayer,false);yield break;}
         if(SpeciesSpellCastError(spell.Name,caster,slotLevel)!="")yield break;
         var route = SpellRoutes.Find(spell.Name);
-        if (System.Array.IndexOf(WallNames,spell.Name)>=0 && PlanWall(spell.Name).Error!="") yield break;
+        if ((spell.Name=="Prismatic Wall"||System.Array.IndexOf(WallNames,spell.Name)>=0) && PlanWall(spell.Name).Error!="") yield break;
         if(spell.Name=="Forcecage"&&PlanCage().Error!=""||spell.Name=="Dimension Door"&&PlanDoor().Error!="")yield break;
         var prepared = route?.Prepare(new SpellInput(targetPlayer, caster, slotLevel));
         if (route != null && prepared == null) yield break;

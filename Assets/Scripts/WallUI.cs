@@ -14,6 +14,15 @@ public sealed partial class TrainingGame
             wallDraftName=name;wallVertices.Clear();wallSides.Clear();
             wallRing=wallThin=false;wallRadius=2;
         }
+        if(name=="Prismatic Wall")
+        {
+            GUILayout.Label("玩家自动免受伤害，勾选额外安全通行者。",small);
+            foreach(int id in BreathActors())if(id!=0)
+            {
+                if(GUILayout.Toggle(prismFriends.Contains(id),TransitActorName(id),label))prismFriends.Add(id);
+                else prismFriends.Remove(id);
+            }
+        }
         if(SupportsRing(name))
         {
             bool circle=GUILayout.Toggle(wallRing,"封闭圆环",label);
@@ -49,6 +58,7 @@ public sealed partial class TrainingGame
         }
         var plan=PlanWall(name,true);
         if(plan.Error!=""){GUILayout.Label(plan.Error,small);return;}
+        if(plan.Wall.Prism&&plan.Hits.Count>0)GUILayout.Label("墙面与生物重叠，施法后将立即失效。",small);
         GUILayout.Label("覆盖 · "+string.Join("、",plan.Hits.Select(TransitActorName)),small);
         foreach(var pair in plan.Moves)GUILayout.Label(TransitActorName(pair.Key)+" → 列"+(pair.Value.x+1)+" 行"+(pair.Value.y+1),small);
         var board=GUILayoutUtility.GetRect(320,320,GUILayout.ExpandWidth(false));
@@ -75,7 +85,7 @@ public sealed partial class TrainingGame
     void DrawWallShape(Rect board,WallGeometry wall,bool preview)
     {
         if(wall.Edges.Count==0)return;
-        Color color=wall.Name=="Wall of Stone"?new Color(.66f,.59f,.52f):
+        Color color=wall.Prism?PrismColors[wall.Layer]:wall.Name=="Wall of Stone"?new Color(.66f,.59f,.52f):
             wall.Name=="Wall of Fire"?new Color(1,.28f,.03f):
             wall.Name=="Wall of Thorns"?new Color(.18f,.57f,.16f):
             wall.Name=="Blade Barrier"?new Color(.97f,.79f,.31f):new Color(.45f,.87f,1f);

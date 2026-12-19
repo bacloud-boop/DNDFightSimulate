@@ -73,7 +73,7 @@ public sealed partial class TrainingGame
         else if(spell.Name=="Darkvision"){vision.GrantDarkvision(player,worldRounds);history.Insert(0,(player?"玩家":"木桩")+"获得150尺黑暗视觉，持续8小时，不降低已有更远的视觉距离。");}
         else {Vector2Int cell;if(!VisionPoint(out cell))return;bool dark=spell.Name=="Darkness";
             if(dark)EndConcentration("开始新的专注法术");bool hadDarkness=vision.HasDarkness(worldRounds);
-            vision.AddZone(dark,cell.x*5,cell.y*5,slot,worldRounds);
+            vision.AddZone(dark,cell.x*5,cell.y*5,slot,worldRounds);if(!dark)CheckAllPrismElements();
             if(!dark&&hadDarkness&&!vision.HasDarkness(worldRounds)&&concentrationSpell=="黑暗术")EndConcentration("被昼明术驱散");
             if(dark&&!vision.HasDarkness(worldRounds)){history.Insert(0,"黑暗术被已有昼明术立即驱散，动作已消耗。");dice="黑暗术 · 已被驱散";return;}
             if(dark){concentrationSpell="黑暗术";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+100;}

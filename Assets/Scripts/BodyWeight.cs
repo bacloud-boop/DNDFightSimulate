@@ -13,13 +13,14 @@ public sealed class BodyWeight
     public BodyWeight Copy()=>CopyWithBody(BodyPounds);
     public BodyWeight CopyStored()=>CopyWithBody(baseBodyPounds);
     public BodyWeight CopyWithBody(int? pounds){var result=new BodyWeight(pounds,EquipmentPounds);result.SetArmorWeight(ArmorPounds);result.SetWeaponWeight(WeaponOunces);result.SetStoredGear(StoredGearOunces);return result;}
-    public long TotalOunces=>Known?(long)BodyPounds.Value*16+GearOunces:-1;
+    public Func<bool> StoneBody;
+    public long TotalOunces=>Known?(long)BodyPounds.Value*(StoneBody?.Invoke()==true?160:16)+GearOunces:-1;
     // Legacy whole-pound consumers round up; exact encumbrance uses the ounce properties.
     public long GearPounds=>WeightUnits.WholePoundsCeiling(GearOunces);
     public void SetWeaponWeight(int ounces){if(ounces<0||StoredGearOunces>long.MaxValue-((long)EquipmentPounds+ArmorPounds)*16-ounces)throw new ArgumentOutOfRangeException(nameof(ounces));WeaponOunces=ounces;}
     public void SetArmorWeight(int pounds){if(pounds<0||StoredGearOunces>long.MaxValue-((long)EquipmentPounds+pounds)*16-WeaponOunces)throw new ArgumentOutOfRangeException(nameof(pounds));ArmorPounds=pounds;}
     public bool Known=>BodyPounds.HasValue;
-    public long TotalPounds=>Known?(long)BodyPounds.Value+GearPounds:-1;
+    public long TotalPounds=>Known?WeightUnits.WholePoundsCeiling(TotalOunces):-1;
     public BodyWeight(int? bodyPounds=150,int equipmentPounds=0)
     {
         if(bodyPounds.HasValue&&bodyPounds.Value<1||equipmentPounds<0)throw new ArgumentOutOfRangeException();

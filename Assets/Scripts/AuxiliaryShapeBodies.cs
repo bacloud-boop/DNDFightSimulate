@@ -4,6 +4,7 @@ public sealed partial class TrainingGame
     void InitializeAuxiliaryShapeBodies()
     {
         rescueCarrier.FormStatisticsReplaced=()=>CurrentBeastBody(BattleMap.RescueId)!=null;
+        rescueCarrier.StoneBody=()=>Petrified(BattleMap.RescueId);
         rescueCarrier.FormDamageResistance=type=>BeastBodyResistance(BattleMap.RescueId,type);
         rescueCarrier.FormArmorOverride=()=>CurrentBeastBody(BattleMap.RescueId)?.armor;
         rescueCarrier.FormSpeedOverride=()=>CurrentBeastBody(BattleMap.RescueId)?.walk;
@@ -27,6 +28,7 @@ public sealed partial class TrainingGame
     void HookAuxiliaryShapeBody(SummonedUnit unit)
     {
         unit.FormStatisticsReplaced=()=>CurrentBeastBody(unit.Id)!=null;
+        unit.StoneBody=()=>Petrified(unit.Id);
         unit.FormDamageResistance=type=>BeastBodyResistance(unit.Id,type);
         unit.FormArmorOverride=()=>CurrentBeastBody(unit.Id)?.armor;
         unit.FormSpeedOverride=()=>CurrentBeastBody(unit.Id)?.walk;

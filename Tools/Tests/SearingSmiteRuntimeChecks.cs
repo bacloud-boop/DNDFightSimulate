@@ -40,6 +40,10 @@ public sealed partial class TrainingGame
  bool SunburstBlind(int actor)=>false;
  int ClearSunbeamBlindness(int actor)=>0;
     int ClearSunburstBlindness(int actor,long now)=>0;
+ const int PrismGlare=23,PrismPass=24,PrismIndigo=25,PrismViolet=26;
+ bool PrismBlind(int actor)=>false;
+ int ClearPrismBlind(int actor)=>0;
+ IEnumerator ResolvePrism(StartStatus entry){yield break;}
  const int WallTrigger=22;
  IEnumerator ResolveWallTrigger(int actor,long revision){yield break;}
  const int WoodlandKind=21;

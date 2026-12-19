@@ -61,8 +61,9 @@ public sealed class CombatState
     public bool PlayerBlessed {get;set;}
     public bool MonsterBlessed {get;set;}
     int playerPoisonUntil,monsterPoisonUntil;
-    public bool PlayerPoisoned=>!PlayerFeignDeath&&(playerPoisonUntil>0||ExternalPoisoned!=null&&ExternalPoisoned(true));
-    public bool MonsterPoisoned=>!MonsterFeignDeath&&(monsterPoisonUntil>0||ExternalPoisoned!=null&&ExternalPoisoned(false));
+    public Func<bool,bool> StoneBody;
+    public bool PlayerPoisoned=>StoneBody?.Invoke(true)!=true&&!PlayerFeignDeath&&(playerPoisonUntil>0||ExternalPoisoned!=null&&ExternalPoisoned(true));
+    public bool MonsterPoisoned=>StoneBody?.Invoke(false)!=true&&!MonsterFeignDeath&&(monsterPoisonUntil>0||ExternalPoisoned!=null&&ExternalPoisoned(false));
     public void ApplyPoison(bool player){if(player?PlayerFeignDeath:MonsterFeignDeath)return;if(player)playerPoisonUntil=Round+1;else monsterPoisonUntil=Round+1;}
     int playerSliverUntil,monsterSliverUntil;
     public void ApplySliver(bool player){if(player)playerSliverUntil=Round+1;else monsterSliverUntil=Round+1;}
@@ -111,7 +112,7 @@ public sealed class CombatState
     public int MonsterSleepStage {get;set;}
     public bool MonsterHelpless=>MonsterParalyzed||MonsterSleepStage==2;
     public Action MonsterDamaged {get;set;}
-    public bool MonsterCanMove => !MonsterDeparted&& !Aftermath&&Hp>0&&!MonsterParalyzed&&(!MonsterFeignDeath||HasMovementFreedom(false))&&MonsterSleepStage<2;
+    public bool MonsterCanMove => StoneBody?.Invoke(false)!=true&&!MonsterDeparted&& !Aftermath&&Hp>0&&!MonsterParalyzed&&(!MonsterFeignDeath||HasMovementFreedom(false))&&MonsterSleepStage<2;
     public bool MonsterCanAct => !ConditionIncapacitated(false)&& !MonsterBanished&&!MonsterDeparted&& MonsterSleepStage==0&& !Aftermath&&Hp>0&&!MonsterParalyzed&&!MonsterFeignDeath;
     public bool PlayerDead {get;private set;}
     public bool PlayerStable {get;private set;}
