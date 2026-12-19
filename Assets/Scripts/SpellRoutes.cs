@@ -258,6 +258,8 @@ public sealed partial class TrainingGame
         routes.Instant("Guardian of Faith",DrawGuardChoices,
             q=>VisionPoint(out var p)?GuardError(p):"请填写地图内的列与行。",SelectedSpellPoint,
             (q,p)=>CastFaithGuard(p,q.Caster),aftermath:true);
+        routes.Coroutine("Conjure Celestial",DrawPillarChoices,q=>PillarError(),SelectedSpellPoint,
+            (q,p)=>CastPillar(p,q.Caster,q.Slot),aftermath:true,startFocus:true);
         routes.Instant("Conjure Elemental",DrawElementChoices,
             q=>VisionPoint(out var p)?ElementError(p):"请填写地图内的列与行。",
             ()=>(point:SelectedSpellPoint(),kind:elementChoice),

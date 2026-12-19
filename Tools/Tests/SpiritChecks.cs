@@ -3,6 +3,46 @@ using Spirit=SpiritualWeaponEffect;
 
 public sealed partial class TrainingGame
 {
+    static void CheckPillar()
+    {
+        var g=WallGame();
+        g.RunHide(g.CastPillar(new Vector2Int(4,0),1,8));
+        AssertHide(g.PillarActive&&g.vision.Zones.Exists(z=>z.LightGroup==CelestialGroup&&z.BrightRadius==10),"bright 10 ft column");
+        g.visionColumn="6";g.visionRow="1";
+        AssertHide(g.PillarMoveError(out var target)!="","actual movement required");
+        g.AllowPillarMovement();
+        AssertHide(g.PillarMoveError(out target)=="","first move available");
+        g.RunHide(g.MovePillar());
+        g.AllowPillarMovement();
+        AssertHide(g.pillar.Cell.x==5&&g.pillar.Remaining==25,"shared movement budget");
+        g.terrainTurn++;
+        g.AllowPillarMovement();
+        AssertHide(g.pillar.Remaining==30,"new turn refresh");
+        g.pillar.Cell=new Vector2Int(6,0);
+        g.QueuePillar(-1,true);
+        AssertHide(g.startStatuses.Count==1,"ten foot boundary");
+        var attack=g.ResolvePillar(g.startStatuses[0]);
+        AssertHide(attack.MoveNext()&&g.pillarPrompt&&g.pillarRequired,"required initial choice");
+        g.startStatuses.Clear();
+        g.pillarChoice=2;
+        int hp=g.combat.Hp;
+        g.results.Enqueue(20);
+        for(int i=0;i<7;i++)g.results.Enqueue(2);
+        g.RunHide(attack);
+        AssertHide(g.combat.Hp==hp-7&&!g.PillarEndAvailable(-1),"saved upcast and once per turn");
+        g.terrainTurn++;
+        g.QueuePillar(-1);
+        var heal=g.ResolvePillar(g.startStatuses[0]);
+        AssertHide(heal.MoveNext()&&g.pillarPrompt&&!g.pillarRequired,"optional later choice");
+        g.startStatuses.Clear();
+        g.pillarChoice=1;
+        for(int i=0;i<5;i++)g.results.Enqueue(1);
+        g.RunHide(heal);
+        AssertHide(g.combat.Hp==hp-2&&g.results.Count==0,"upcast healing");
+        g.EndConcentration("test");
+        AssertHide(!g.PillarActive&&!g.vision.Zones.Exists(z=>z.LightGroup==CelestialGroup),"light cleared");
+        System.Console.WriteLine("PASS: Celestial pillar light, movement budget, per-turn limit, save, healing and concentration");
+    }
     static void CheckElementSpirits()
     {
         var g=MindGame();
@@ -60,6 +100,7 @@ public sealed partial class TrainingGame
     }
     static void CheckSpiritEffects()
     {
+        CheckPillar();
         CheckElementSpirits();
         var g=WallGame();
         var p=new Vector2Int(9,0);

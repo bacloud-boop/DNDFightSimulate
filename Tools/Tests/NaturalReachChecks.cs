@@ -5,6 +5,8 @@ using UnityEngine;
 
 public sealed partial class TrainingGame
 {
+    bool WallAttackBlocked(int source,int target,CreatureCover.Body? at)=>false;
+
     bool MonsterShellAttackAllowed(int actor,CreatureCover.Body? targetAt=null)=>true;
     bool ShellAttackAllowed(int actor,int target,int range,bool ranged=false,bool reachWeapon=false,CreatureCover.Body? targetAt=null,CreatureCover.Body? sourceAt=null)=>true;
 

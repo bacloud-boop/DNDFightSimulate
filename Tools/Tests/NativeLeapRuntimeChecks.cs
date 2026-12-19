@@ -7,6 +7,15 @@ namespace UnityEngine {public struct Vector2 {public static Vector2 zero=>defaul
 // Run real player movement and NPC pursuit coroutines with native maps, combat budgets and leap gates.
 public sealed partial class TrainingGame
 {
+    void AllowPillarMovement(){}
+    sealed class HasteHost {public bool Disengaged=>false;}
+    readonly HasteHost haste=new HasteHost();
+    object monsterWallTarget;
+    bool HasSolidWalls=>false;
+    bool HasPursuitObstacles=>false;
+    bool PhysicalWall(Vector2Int a,Vector2Int b,int spaces)=>false;
+    IEnumerator ChaseAroundWalls(int reach,bool weapon){throw new InvalidOperationException("unexpected detour");}
+
     CreatureCover.Body? monsterOpportunityTarget;
     bool MonsterShellAttackAllowed(int actor,CreatureCover.Body? targetAt=null)=>true;
     int NearestMonsterShellVictim(Vector2Int cell,int? reachOverride=null){int value=map.NearestEnemyInReach(!combat.PlayerDead,MonsterAttackReach);return value<0?-2:value;}

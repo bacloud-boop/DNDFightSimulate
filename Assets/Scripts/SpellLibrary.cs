@@ -74,6 +74,7 @@ public sealed partial class TrainingGame
         }
         if(SunbeamActive&&GUILayout.Button("再次发射阳炎射线（魔法动作）",button))selectedSpellName="Sunbeam";
         if(callLightning.Active(worldRounds)&&GUILayout.Button("控制现存召雷术（魔法动作）",button))selectedSpellName="Call Lightning";
+        if(PillarActive&&GUILayout.Button("移动咒唤圣光（每回合共30尺）",button))panel="pillar";
         if(animalPack.Active(worldRounds)&&GUILayout.Button("控制现存兽群（本回合共30尺）",button))OpenAnimalPackControl();
         if(cloudDaggers.Active(worldRounds)&&GUILayout.Button("传送现存匕首之云（魔法动作）",button))OpenCloudDaggersControl();
         if(dancingLights.Active(worldRounds)&&GUILayout.Button("移动现存舞光（附赠动作）",button))OpenDancingLightsControl();

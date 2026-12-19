@@ -68,7 +68,7 @@ public sealed partial class TrainingGame
             var wall=target.Wall;
             string title=(player?"玩家":"木桩")+"攻击"+DirectSpell.Find(wall.Name).Chinese+"第"+(wall.Panels.IndexOf(target.Panel)+1)+"段";
             bool advantage=Foresight(player?0:-1);
-            bool disadvantage=ResurrectionD20Disadvantage(player)||MentalDisadvantage(player)||Entangled(player);
+            bool disadvantage=DancePenalty(player?0:-1)||ResurrectionD20Disadvantage(player)||MentalDisadvantage(player)||Entangled(player);
             long bonus;int mod=0,magic=0;
             bool enchanted=player&&shillelagh.Applies(weapon.Name,worldRounds);
             if(player)

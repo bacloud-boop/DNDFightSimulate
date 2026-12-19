@@ -16,6 +16,7 @@ public sealed partial class TrainingGame
 
     bool PresentGuard(FaithGuard guard) =>
         guard.Scene==map.Scene && guard.Dealt<60 && worldRounds<guard.Expires;
+    bool HasPursuitObstacles=>HasSolidWalls||faithGuards.Exists(PresentGuard);
     bool GuardAt(Vector2Int cell,int size) => faithGuards.Exists(g=>
         PresentGuard(g) && BattleMap.Overlap(cell,size,g.Cell,2));
     bool CrossGuard(Vector2Int from,Vector2Int to,int size) => faithGuards.Exists(g=>
