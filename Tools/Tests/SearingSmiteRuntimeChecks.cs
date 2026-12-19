@@ -36,8 +36,12 @@ public sealed partial class TrainingGame
  readonly HidingState hiding=new HidingState();
  readonly DivineWordEffects divineWord=new DivineWordEffects();
  bool DivineBlind(int actor)=>divineWord.Has(actor,0,worldRounds);
+ bool SunbeamBlind(int actor)=>false;
  bool SunburstBlind(int actor)=>false;
- int ClearSunburstBlindness(int actor,long now)=>0;
+ int ClearSunbeamBlindness(int actor)=>0;
+    int ClearSunburstBlindness(int actor,long now)=>0;
+ const int InsectSaveKind=19;
+ IEnumerator ResolveInsectSave(int actor,long revision){yield break;}
  const int SlowSaveKind=18;
  IEnumerator RepeatSlowSave(int actor,long revision){yield break;}
  const int LifeAuraHealKind=17;

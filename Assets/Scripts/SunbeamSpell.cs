@@ -9,6 +9,7 @@ public sealed partial class TrainingGame
     int sunbeamSlot;
     readonly Dictionary<int,object> sunbeamBlind = new Dictionary<int,object>();
     bool SunbeamActive => concentrationSpell == "阳炎射线" && worldRounds < concentrationExpiresWorld;
+    int ClearSunbeamBlindness(int actor) => sunbeamBlind.Remove(actor) ? 1 : 0;
     bool SunbeamBlind(int actor) => sunbeamBlind.TryGetValue(actor,out var target) &&
         ReferenceEquals(target,FriendsIdentity(actor)) && LaughterAlive(actor);
 

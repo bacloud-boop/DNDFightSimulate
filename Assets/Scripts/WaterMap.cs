@@ -4,6 +4,7 @@ public sealed partial class BattleMap
 {
     readonly bool[,,] water=new bool[3,20,20];
     public readonly AquaticState PlayerAquatic=new AquaticState(),MonsterAquatic=new AquaticState(),RescueAquatic=new AquaticState();
+    public System.Action<int> WaterLayerChanged;
     public System.Func<int,bool> WaterWalking,WaterWalkBonus;
     bool HasWaterWalking(int actor)=>WaterWalking!=null&&WaterWalking(actor);
     AquaticState ActorAquatic(int actor)
@@ -21,7 +22,7 @@ public sealed partial class BattleMap
             if(WaterWalkBonus==null||!WaterWalkBonus(actor))return false;
             changed=state.TrySetSubmerged(submerged,count,area);
         }else changed=state.TrySwitch(submerged,count,area,spendMovement);
-        if(changed)SyncWaterPositions();return changed;
+        if(changed){SyncWaterPositions();WaterLayerChanged?.Invoke(actor);}return changed;
     }
     public bool SwitchSummonWaterState(int id,bool submerged)
     {

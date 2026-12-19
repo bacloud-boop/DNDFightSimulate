@@ -31,6 +31,7 @@ public sealed partial class TrainingGame
     void ResetCombat()
     {
         if(rolling || panel!="" || draggingToken>=0)return;
+        EndInsects();
         sunbeamBlind.Clear();vision.ClearLightGroup(SunbeamGroup);
         meteorPoints.Clear();monsterMeteors=null;
         slowedActors.Clear();slowTargets.Clear();

@@ -85,10 +85,19 @@ public sealed partial class BattleMap
         if(CreatureSizeIndex==null||actor==int.MaxValue)return false;
         foreach(var body in TransitBodies(actor))if(IsLivingCreature(body.Id)&&!TransitAllies(actor,body.Id)&&TransitSize(body.Id,body.Spaces)!=0&&x>=body.Cell.x&&y>=body.Cell.y&&x<body.Cell.x+body.Spaces&&y<body.Cell.y+body.Spaces)return true;return false;
     }
-    bool RoughTerrainAt(int actor,Vector2Int cell,int spaces)
+    public System.Func<int,int,int,bool> SurfaceTerrain;
+    bool RoughTerrainAt(int actor,Vector2Int cell,int spaces,bool surfaced=false)
     {
         if(HasMovementFreedom(actor))return false;
-        if(actor==int.MaxValue)return DifficultTerrain!=null&&DifficultTerrain(cell.x,cell.y,spaces);
-        for(int y=0;y<spaces;y++)for(int x=0;x<spaces;x++)if(!(DifficultTerrain!=null&&DifficultTerrain(cell.x+x,cell.y+y,1))&&!CreatureCellRough(actor,cell.x+x,cell.y+y))return false;return spaces>0;
+        bool surface=SurfaceTerrain!=null && (surfaced || ActorAquatic(actor)?.Submerged!=true ||
+            !AquaticState.FullyInWater(WaterCells(cell,spaces),spaces*spaces));
+        for(int y=cell.y;y<cell.y+spaces;y++)
+        for(int x=cell.x;x<cell.x+spaces;x++)
+        {
+            if(DifficultTerrain?.Invoke(x,y,1)==true)continue;
+            if(surface && SurfaceTerrain(actor,x,y))continue;
+            if(actor==int.MaxValue || !CreatureCellRough(actor,x,y))return false;
+        }
+        return spaces>0;
     }
 }
