@@ -27,7 +27,7 @@ try {
     }
     $response=Join-Path $dir 'compile.rsp'
     [IO.File]::WriteAllLines($response,[string[]]$options,[Text.UTF8Encoding]::new($true))
-    & $mono $csc -noconfig "@$response" Tools/Tests/HidingChecks.cs Tools/Tests/WallChecks.cs Tools/Tests/WoodlandChecks.cs Tools/Tests/CloudkillChecks.cs Tools/Tests/InsectPlagueChecks.cs Tools/Tests/SunbeamChecks.cs Tools/Tests/MeteorSwarmChecks.cs Tools/Tests/HasteChecks.cs Tools/Tests/SlowSpellChecks.cs Tools/Tests/SunburstChecks.cs Tools/Tests/KillerChecks.cs Tools/Tests/LifeAuraChecks.cs Tools/Tests/BefuddlementChecks.cs
+    & $mono $csc -noconfig "@$response" Tools/Tests/HidingChecks.cs Tools/Tests/WallChecks.cs Tools/Tests/SpiritChecks.cs Tools/Tests/WoodlandChecks.cs Tools/Tests/CloudkillChecks.cs Tools/Tests/InsectPlagueChecks.cs Tools/Tests/SunbeamChecks.cs Tools/Tests/MeteorSwarmChecks.cs Tools/Tests/HasteChecks.cs Tools/Tests/SlowSpellChecks.cs Tools/Tests/SunburstChecks.cs Tools/Tests/KillerChecks.cs Tools/Tests/LifeAuraChecks.cs Tools/Tests/BefuddlementChecks.cs
     if($LASTEXITCODE -ne 0){throw 'Hiding compilation failed'}
     $env:MONO_PATH=$engine
     & $mono $out

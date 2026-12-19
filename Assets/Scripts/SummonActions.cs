@@ -15,13 +15,13 @@ public sealed partial class TrainingGame
     }
     bool SpiritSees(SummonedUnit unit,int id,Vector2Int target,int targetSpaces)
         =>SpiritSeesAt(unit,id,unit.X,unit.Y,target.x,target.y,targetSpaces);
-    bool SpiritSeesAt(SummonedUnit unit,int id,double fromX,double fromY,double targetX,double targetY,int targetSpaces,bool ignoreHiding=false)
+    bool SpiritSeesAt(SummonedUnit unit,int id,double fromX,double fromY,double targetX,double targetY,int targetSpaces,bool ignoreHiding=false,bool pointTarget=false)
     {
         int blind=CurrentBeastBody(unit.Id)?.blindsight??(Animated(unit)!=null?30:0);
         int range=BodyDarkvision(unit.Id,IsSteed(unit)?0:BestialSpiritRules.Darkvision,0);
         if(blind>0&&map.SameScene(unit.Id,id)&&unit.SleepStage!=2&&SummonGeometry.Distance(new CreatureCover.Body(fromX,fromY,unit.Spaces),new CreatureCover.Body(targetX,targetY,targetSpaces))<=blind)return true;
         if(!map.SameScene(unit.Id,id)||ActorOtherBlinded(unit.Id)||HadarBlindAt(map.SceneOf(unit.Id),fromX,fromY,unit.Spaces)||unit.SleepStage==2)return false;
-        bool invisible=ignoreHiding?IntrinsicInvisible(id):ActorInvisible(id);
+        bool invisible=!pointTarget&&(ignoreHiding?IntrinsicInvisible(id):ActorInvisible(id));
         if(invisible)return false;
         for(int dy=0;dy<unit.Spaces;dy++)for(int dx=0;dx<unit.Spaces;dx++)
         for(int y=0;y<targetSpaces;y++)for(int x=0;x<targetSpaces;x++)

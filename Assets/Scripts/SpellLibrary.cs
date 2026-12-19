@@ -60,6 +60,7 @@ public sealed partial class TrainingGame
         if(Btn(new Rect(720,125,90,46),"关闭")){panel="";return;}
         GUILayout.BeginArea(new Rect(375,185,430,635));
         GUILayout.Label("2024法术集 · "+SpellBook.count+"项",heading);DrawWallTargets();DrawForesightChannel();DrawAnimateChannelControls();DrawRegenerateChannel();DrawPrayerChannel();DrawEnsnaringControls();
+        if(spiritualWeapon.Active(worldRounds)&&GUILayout.Button("操控"+SpiritualWeaponEffect.Title(spiritualWeapon.Name)+"（附赠动作）",button))OpenSpiritualWeaponControl();
         if(witchBolt.Active(worldRounds)&&concentrationSpell=="巫术箭"&&GUILayout.Button("巫术箭放电（附赠动作）",button))selectedSpellName="Witch Bolt";
         if(VampiricTouchActive&&GUILayout.Button("使用现存吸血之触（魔法动作）",button))selectedSpellName="Vampiric Touch";
         if(IsConcentrating&&GUILayout.Button("结束专注："+concentrationSpell,button))EndConcentration("玩家主动结束");

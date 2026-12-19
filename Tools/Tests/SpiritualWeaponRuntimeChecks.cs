@@ -21,6 +21,10 @@ public static class BattleMap {
 }
 public static class MonsterSpellSequence {public static int AttackBonus(int pb,int score)=>pb+AcidSplash.Modifier(score);}
 public sealed partial class TrainingGame {
+ int feyFearTarget;
+ void InflictFeyFear(int target){feyFearTarget=target;}
+ string SpiritPositionError(string name,Vector2Int p,bool moving)=>"";
+ bool WallBetween(Vector2Int a,int m,Vector2Int b,int n)=>false;
  sealed class Unit {public int Id=0,X=0,Y=0,Spaces=1,Armor=10,EffectiveSpeed=30,SleepStage=0;public bool Prone=false,Restrained=false,Dodging=false,Alive=true,ControllerReady=true,FeignDeath=false;}
  sealed class MapStub {
   public int Size=20,PlayerSpaces=1,MonsterSpaces=1,Scene=0,PlayerScene=0,MonsterScene=0,PointCalls,BodyCalls;public Vector2Int? RescuePosition=null;public int RescueSpaces=1;public bool CarriedPlayer=false;public bool IsCarried(bool player)=>player&&CarriedPlayer;public bool Locked=true,PlayerContained=false,MonsterContained=false;public Vector2Int LastPoint,Player=new Vector2Int(0,0),Monster=new Vector2Int(5,0);
@@ -90,6 +94,13 @@ public sealed partial class TrainingGame {
   g=Cast(2,false);g.map.PlayerContained=true;g.map.Player=g.map.Monster;C(!g.SpiritualTargetAllowed(g.spiritualWeapon.Cell,0,int.MaxValue,0),"external force cannot attack through swallowing total cover");C(g.SpiritualTargetAllowed(g.spiritualWeapon.Cell,0,-1,0),"internal force can target the swallowed creature");
   var e=new SpiritualWeaponEffect();e.Begin(new Vector2Int(4,4),2,8,0,1,0);C(e.CanMove(new Vector2Int(8,4),20)&&!e.CanMove(new Vector2Int(9,4),20)&&!e.CanMove(new Vector2Int(7,7),20)&&!e.CanMove(new Vector2Int(-1,4),20),"twenty-foot movement, diagonal rounding and bounds");C(!e.CanControl(1,0,0)&&e.CanControl(2,1,0)&&!e.CanControl(2,1,1),"later turn and same-plane gates independent of scene display");
   C(SpiritualWeaponEffect.Dice(1)==0&&SpiritualWeaponEffect.Dice(9,true)==16&&!SpiritualWeaponEffect.ValidTime(long.MaxValue-9),"slot and time boundaries");
+  g=new TrainingGame();UnityEngine.Random.D20=10;
+  Run(g.CastSpiritualWeapon(new Vector2Int(4,0),8,7,-1,true,int.MaxValue,SpiritualWeaponEffect.Sword));
+  C(g.damage==50&&g.lastRaw[6]==50&&g.spiritualWeapon.CanMove(new Vector2Int(10,0),20)&&!g.spiritualWeapon.CanMove(new Vector2Int(11,0),20),"sword 4d12 + modifier, 30 ft");
+  g=new TrainingGame();UnityEngine.Random.D20=20;
+  Run(g.CastSpiritualWeapon(new Vector2Int(4,0),11,7,-1,true,int.MaxValue,SpiritualWeaponEffect.Fey));
+  C(g.damage==122&&g.lastRaw[10]==122&&g.feyFearTarget==-1&&g.spiritualWeapon.Expires==100,"fey 5d12 crit, psychic, fear, ten minutes");
+  UnityEngine.Random.D20=10;
   Console.WriteLine("PASS: production Spiritual Weapon initial/repeated attacks, optional attack, bonus timing, range, remote cover, caster proximity, critical dice, mirror, planar pause/resume, expiry, reset and containment");
  }
 }

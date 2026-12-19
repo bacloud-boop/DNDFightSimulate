@@ -54,6 +54,7 @@ public sealed partial class TrainingGame
  const int LifeAuraHealKind=17;
  void HealLifeAuraAlly(int actor){}
  const int KillerSaveKind=16;
+ bool FeyFear(int actor)=>false;
  bool WeirdFear(int actor)=>false;
  IEnumerator RepeatKillerSave(int actor,long revision){yield break;}
  IEnumerator RepeatSunburstSave(long id){yield break;}
