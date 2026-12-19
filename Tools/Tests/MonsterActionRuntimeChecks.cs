@@ -16,6 +16,8 @@ namespace UnityEngine
 // sequence models; only animations, target planning and individual actions are stubbed.
 public sealed partial class TrainingGame
 {
+    bool CanStrikeMonsterWall()=>false;
+    System.Collections.IEnumerator StrikeMonsterWall(){yield break;}
     bool MonsterShellAttackAllowed(int actor)=>true;
     int NearestMonsterShellVictim(object origin){int id=map.NearestEnemyInReach(!combat.PlayerDead,MonsterAttackReach);return id<0?-2:id;}
 

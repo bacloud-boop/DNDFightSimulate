@@ -10,6 +10,7 @@ public sealed partial class BattleMap
     public IReadOnlyList<SummonedUnit> Summons=>summons.ToArray();
     public bool SummonFootprintClear(Vector2Int anchor,int spaces,int exceptId=0,int exceptRemains=0)
     {
+        if(WallSpaceBlocked?.Invoke(anchor,spaces)==true)return false;
         if(exceptId!=RescueId&&OnScene(RescueId)&&RescuePosition.HasValue&&Overlap(anchor,spaces,RescuePosition.Value,RescueSpaces))return false;
         foreach(var unit in summons)if(unit.Alive&&OnScene(unit.Id)&&unit.Id!=exceptId&&Overlap(anchor,spaces,new Vector2Int(unit.X,unit.Y),unit.Spaces))return false;
         return RemainsFootprintClear(anchor,spaces,exceptRemains!=0?exceptRemains:exceptId);

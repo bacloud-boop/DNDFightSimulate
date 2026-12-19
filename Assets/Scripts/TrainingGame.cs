@@ -22,6 +22,7 @@ public sealed partial class TrainingGame : MonoBehaviour
     readonly string[] attributeInputs = {"10","10","10","10","10","10"};
     string attributeError="";
     readonly PlayerAttributes monsterAttributes = new PlayerAttributes();
+    bool projectileDraft=true;
     bool monsterHeldWeaponDraft;string monsterWeaponWeightInput="16";
     readonly CreatureProfile monsterProfile=new CreatureProfile();
     int monsterChallengeDraft;
@@ -48,6 +49,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         map.VoluntaryMovement=(id,cell)=>(!Feigning(id)||MovementFreedom(id))&&(!combat.Aftermath||CommandMoving(id)||(id==0?PlayerTurnAllowed:id==BattleMap.RescueId&&RescueTurnAllowed))&&FearAllowsMovement(id,cell)&&DuelMoveAllowed(id,cell);map.EnemyEligible=MonsterLocatedEnemy;InitializeCreatureTransit();InitializeWeb();InitializeSurfaceHazards();map.MovementObserved+=ObserveWoodlandMovement;map.SummonAdded+=unit=>QueueWoodlandEnd(unit.Id);InitializeWardingBond();combat.DamageReceived=(p,s,n)=>{QueueHellishDamage(p,s,n);NoteSanctuaryDamage(s,n,p?0:-1);NoteCharmDamage(p?0:-1,s,n);};InitializeWaterWalk();InitializeFreedomMovement();map.ContainmentEnded=ReleaseContainedWeapons;
         combat.ExtraConditionRemoval=(player,condition,now)=>EndAuxiliaryCondition(player?0:-1,condition,now);
         InitializeHaste();
+        InitializeWalls();
         InitializeLifeAura();
         combat.MagicBlocked=()=>Befuddled(0);
         Application.targetFrameRate = 60;
@@ -78,6 +80,7 @@ public sealed partial class TrainingGame : MonoBehaviour
     public void Attack()
     {
         if(!combat.PlayerCanAct || spellTargeting || rolling || panel!="" || page!="battle" || draggingToken>=0)return;
+        if(WallAttackBlocked(0,-1)){dice="实体墙阻挡攻击。";return;}
         if(AlterAttackSelected){AlterNaturalAttack();return;}
         if(PlayerInBeastForm){NaturalAttack();return;}
         Weapon weapon=fighter.AttacksRemaining>0?actionWeapon:selectedWeapon;
@@ -107,6 +110,7 @@ public sealed partial class TrainingGame : MonoBehaviour
     bool CheckWeaponRange(Weapon weapon)
     {
         if(CharmBlocksHarm(0,-1)){dice=CharmTargetError;return false;}
+        if(WallAttackBlocked(0,-1)){dice="实体墙阻挡攻击。";return false;}
         if(weapon.CanReach(map.DistanceFeet))return true;
         dice="无法进行攻击：目标距离 "+map.DistanceFeet+" 尺，"+weapon.Name+"射程 "+weapon.RangeText+"。";
         return false;
@@ -122,6 +126,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         proficiencyBonus+=PlayerAquaticD20Penalty;
         int attackObject=PlayerWeaponObject(attackWeapon),elementalBonus=elementalWeapon.AttackBonus(attackObject,worldRounds);
         int magicBonus=timedBuffs.MagicObjectBonus(attackObject,worldRounds),blessing=combat.PlayerBlessed?Random.Range(1,5):0;int bane=combat.PlayerBaned?Random.Range(1,5):0;proficiencyBonus+=magicBonus+elementalBonus+blessing-bane;
+        bool windMiss=!attackWeapon.IsMelee&&WallAttackBlocked(0,-1,wind:true);
         bool underwaterMiss=UnderwaterCombatRules.AutoMiss(map.PlayerAquatic.Submerged,true,attackWeapon.IsMelee,opportunity?(opportunitySenseDistance??map.DistanceFeet):map.DistanceFeet,attackWeapon.ReachFeet);
         int targetArmor=AttackArmor(true,false);
         LogAttackCover(true,false);
@@ -136,20 +141,20 @@ public sealed partial class TrainingGame : MonoBehaviour
         BreakOrdinaryInvisibility(true,"进行攻击检定");
         string rollMode=rollHigh?"优势 2d20 取高":rollLow?"劣势 2d20 取低":advantage&&disadvantage?"优势劣势抵消 · 单骰":"单骰";
         dice="玩家命中判定 · "+rollMode;
-        yield return PresentRoll(20,twoDice?new[]{firstHit,secondHit}:new[]{firstHit},"采用 "+hitRoll+" + 熟练/魔法/复活 "+proficiencyBonus+" + 属性 "+abilityModifier+" = "+(hitRoll+proficiencyBonus+abilityModifier)+" / 护甲 "+targetArmor+(underwaterMiss?"，水下超过通常射程，必定未命中":hitRoll==20?"，暴击":hitRoll==1?"，必失":hitRoll+proficiencyBonus+abilityModifier>=targetArmor?"，命中":"，未命中"));
+        yield return PresentRoll(20,twoDice?new[]{firstHit,secondHit}:new[]{firstHit},"采用 "+hitRoll+" + 熟练/魔法/复活 "+proficiencyBonus+" + 属性 "+abilityModifier+" = "+(hitRoll+proficiencyBonus+abilityModifier)+" / 护甲 "+targetArmor+(windMiss?"，风墙弹开投射物，自动未命中":underwaterMiss?"，水下超过通常射程，必定未命中":hitRoll==20?"，暴击":hitRoll==1?"，必失":hitRoll+proficiencyBonus+abilityModifier>=targetArmor?"，命中":"，未命中"));
         if(blessing>0)yield return PresentRoll(4,new[]{blessing},"祝福术：本次武器攻击 +"+blessing);
         if(bane>0)yield return PresentRoll(4,new[]{bane},"灾祸术：本次武器攻击 -"+bane);
         int hitTotal=hitRoll+proficiencyBonus+abilityModifier;
         string hitDetails=attackKind+" · "+rollMode+(twoDice?" ["+firstHit+", "+secondHit+"]":"")+" D20="+hitRoll+"，熟练/魔法/复活 "+proficiencyBonus+"，"+abilityLabel+" "+abilityModifier+"，命中总值 "+hitTotal+" / 目标护甲 "+targetArmor;
         bool critical=hitRoll==20;
-        bool weaponHit=!underwaterMiss&&hitRoll!=1&&(critical||hitTotal>=targetArmor);
+        bool weaponHit=!windMiss&&!underwaterMiss&&hitRoll!=1&&(critical||hitTotal>=targetArmor);
         if(!weaponHit)fighter.RecordMiss(classes[0]);
         critical=weaponHit&&(critical||((combat.MonsterParalyzed||combat.MonsterSleepStage==2)&&map.DistanceFeet<=5));
         var lightningArrow=new LightningArrowHit();
         if(!attackWeapon.IsMelee)yield return OfferLightningArrow(-1,weaponHit,critical,lightningArrow);
         if(lightningArrow.Replaced){history.Insert(0,hitDetails+"，此次攻击的原伤害与附带效果已由闪电箭矢替换。");rolling=false;yield break;}
         if(!weaponHit) {
-            dice=hitDetails+(underwaterMiss?"，水下超过通常射程，自动未命中":"，未命中")+"，伤害 0";
+            dice=hitDetails+(windMiss?"，风墙弹开投射物，自动未命中":underwaterMiss?"，水下超过通常射程，自动未命中":"，未命中")+"，伤害 0";
             history.Insert(0,attackWeapon.Name+" "+dice);
             rolling=false; yield break;
         }
@@ -247,15 +252,17 @@ public sealed partial class TrainingGame : MonoBehaviour
         int blessing=combat.MonsterBlessed?Random.Range(1,5):0,bane=combat.MonsterBaned?Random.Range(1,5):0;
         int wardPenalty=combat.PlayerBladeWard?Random.Range(1,5):0;
         long hitTotal=(long)hitRoll+proficiency+blessing-wardPenalty-bane;
-        if(hitRoll!=1&&(hitRoll==20||hitTotal>=targetArmor)){yield return ResolvePlayerHitDefense(hitRoll,hitTotal,MonsterSeesPlayer,PerceivesWithSpecialSense(false,true),AttackCover(false,true));targetArmor=AttackArmor(false,true);}
+        bool windMiss=MonsterWindMiss(0,monsterOpportunityTarget);
+        if(!windMiss&&hitRoll!=1&&(hitRoll==20||hitTotal>=targetArmor)){yield return ResolvePlayerHitDefense(hitRoll,hitTotal,MonsterSeesPlayer,PerceivesWithSpecialSense(false,true),AttackCover(false,true));targetArmor=AttackArmor(false,true);}
         dice="木桩反击 · 命中判定 D20";
-        yield return PresentRoll(20,secondHit>0?new[]{firstHit,secondHit}:new[]{firstHit},"采用骰值 "+hitRoll+" + 熟练 "+proficiency+" + 祝福 "+blessing+" - 剑刃防护 "+wardPenalty+" - 灾祸 "+bane+" = "+hitTotal+" / 护甲 "+targetArmor+(hitRoll==20?"，暴击":hitRoll==1?"，必失":hitTotal>=targetArmor?"，命中":"，未命中"));
+        yield return PresentRoll(20,secondHit>0?new[]{firstHit,secondHit}:new[]{firstHit},"采用骰值 "+hitRoll+" + 熟练 "+proficiency+" + 祝福 "+blessing+" - 剑刃防护 "+wardPenalty+" - 灾祸 "+bane+" = "+hitTotal+" / 护甲 "+targetArmor+(windMiss?"，风墙弹开投射物，自动未命中":hitRoll==20?"，暴击":hitRoll==1?"，必失":hitTotal>=targetArmor?"，命中":"，未命中"));
         if(blessing>0)yield return PresentRoll(4,new[]{blessing},"祝福术：本次木桩攻击 +"+blessing);
         if(bane>0)yield return PresentRoll(4,new[]{bane},"灾祸术：本次木桩攻击 -"+bane);
         if(wardPenalty>0)yield return PresentRoll(4,new[]{wardPenalty},"剑刃防护：攻击检定减去 "+wardPenalty+"；命中总值 "+hitTotal);
         string hitDetails=(endTurn||priorityAction?"木桩反击":"木桩借机攻击")+" D20="+hitRoll+"，熟练及复活减值 "+proficiency+"，命中总值 "+hitTotal+" / 玩家护甲 "+targetArmor;
         bool critical=hitRoll==20 || ((combat.PlayerHp==0||combat.PlayerParalyzed)&&attackDistance<=5&&hitRoll!=1&&hitTotal>=targetArmor);
-        if(mirrorIntercepted){dice="镜像术拦截 · 本体伤害0";history.Insert(0,hitDetails+"，攻击转移至镜像，本体伤害0。");}
+        if(windMiss){dice="风墙弹开投射物，自动未命中";history.Insert(0,hitDetails+"，"+dice);}
+        else if(mirrorIntercepted){dice="镜像术拦截 · 本体伤害0";history.Insert(0,hitDetails+"，攻击转移至镜像，本体伤害0。");}
         else if(hitRoll!=1 && (critical || hitTotal>=targetArmor)) {
             var retaliation=CaptureHitRetaliation(-1,MonsterMeleeAttack,opportunitySenseDistance??map.DistanceFeet);
             string details;
@@ -377,6 +384,7 @@ public sealed partial class TrainingGame : MonoBehaviour
             monsterAttackKindDraft=GUILayout.SelectionGrid(monsterAttackKindDraft,new[]{"近战攻击","远程攻击"},2,new GUIStyle(button){fontSize=17,fixedHeight=36});
             GUILayout.Label("攻击性质",label);monsterAttackNatureDraft=GUILayout.SelectionGrid(monsterAttackNatureDraft,new[]{"武器攻击","法术攻击"},2,new GUIStyle(button){fontSize=17,fixedHeight=36});
             GUILayout.Label("自定义武器来源",label);monsterHeldWeaponDraft=GUILayout.SelectionGrid(monsterHeldWeaponDraft?1:0,new[]{"自然武器","手持武器"},2,button)==1;
+            projectileDraft=GUILayout.Toggle(projectileDraft,"普通投射物（仅远程武器攻击，穿越风墙必失）",label);
             monsterReachWeaponDraft=GUILayout.Toggle(monsterReachWeaponDraft,"手持近战武器具有触及词条（攻击距离仍单独填写）",label);
             GUILayout.Label("手持武器重量（非负整数盎司，16盎司＝1磅）",small);monsterWeaponWeightInput=IntegerField(monsterWeaponWeightInput,false);
             GUILayout.Label("生物类型（当前 "+CreatureProfile.TypeNames[monsterProfile.TypeIndex]+"）",label);
@@ -417,7 +425,7 @@ public sealed partial class TrainingGame : MonoBehaviour
                 else if(!int.TryParse(monsterRangeInput,out attackRange) || attackRange<0) monsterAttributeError="攻击距离必须为非负整数（尺）。";
                 else if(!AttributeLoadFits(false,monsterAttributeInputs,monsterSizeDraft,monsterHeldWeaponDraft?weaponWeight:0))monsterAttributeError="拒绝配置：力量／体型不足以携带现有装备，或力量输入无效。";
                 else if(!monsterAttributes.TryApply(monsterAttributeInputs)) monsterAttributeError="六项属性必须为 3～20 的整数。";
-                else {monsterHitDice.Configure(hitCount,HitDicePool.Faces[monsterHitDieFace]);bool resized=map.MonsterSpaces!=CreatureProfile.SpacesForSize(monsterSizeDraft);if(resized){map.Unlock();map.TrySetFootprint(false,CreatureProfile.SpacesForSize(monsterSizeDraft));page="deployment";deploymentMessage="怪物占地已更新，请重新确认双方初始位置。";}combat.UpdateMonsterBaseSpeed(speed);map.StartMonsterMovementTurn(combat.MonsterSpeed);vision.MonsterRange=visionRange;ApplySleepTraitConfiguration(false);monsterProfile.TryApply(monsterTypeDraft,monsterSizeDraft);monsterProfile.TryApplyChallenge(monsterChallengeDraft);combat.UpdateMonsterMaxHp(maxHp); combat.UpdateMonsterArmorClass(armorClass); combat.MonsterProficiencyBonus=proficiency;monsterAttackAbility=monsterAttackAbilityDraft;monsterBaseWeaponType=monsterBaseWeaponTypeDraft; combat.UpdateMonsterAttackRange(attackRange);combat.MonsterAttackIsMelee=monsterAttackKindDraft==0;combat.MonsterAttackIsWeapon=monsterAttackNatureDraft==0;combat.MonsterWeaponIsHeld=monsterHeldWeaponDraft;combat.MonsterWeaponReach=monsterReachWeaponDraft;combat.MonsterWeaponOunces=weaponWeight; monsterAttributeError="已应用；最大 HP 改变时同步回满。";}
+                else {monsterHitDice.Configure(hitCount,HitDicePool.Faces[monsterHitDieFace]);bool resized=map.MonsterSpaces!=CreatureProfile.SpacesForSize(monsterSizeDraft);if(resized){map.Unlock();map.TrySetFootprint(false,CreatureProfile.SpacesForSize(monsterSizeDraft));page="deployment";deploymentMessage="怪物占地已更新，请重新确认双方初始位置。";}combat.UpdateMonsterBaseSpeed(speed);map.StartMonsterMovementTurn(combat.MonsterSpeed);vision.MonsterRange=visionRange;ApplySleepTraitConfiguration(false);monsterProfile.TryApply(monsterTypeDraft,monsterSizeDraft);monsterProfile.TryApplyChallenge(monsterChallengeDraft);combat.UpdateMonsterMaxHp(maxHp); combat.UpdateMonsterArmorClass(armorClass); combat.MonsterProficiencyBonus=proficiency;monsterAttackAbility=monsterAttackAbilityDraft;monsterBaseWeaponType=monsterBaseWeaponTypeDraft; combat.UpdateMonsterAttackRange(attackRange);combat.MonsterAttackIsMelee=monsterAttackKindDraft==0;combat.MonsterAttackIsWeapon=monsterAttackNatureDraft==0;combat.MonsterWeaponIsHeld=monsterHeldWeaponDraft;combat.OrdinaryProjectile=projectileDraft;combat.MonsterWeaponReach=monsterReachWeaponDraft;combat.MonsterWeaponOunces=weaponWeight; monsterAttributeError="已应用；最大 HP 改变时同步回满。";}
             }
             GUILayout.Label(monsterAttributeError,label);
         } else if(panel=="attributes") {

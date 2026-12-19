@@ -24,7 +24,7 @@ public sealed partial class TrainingGame
         bool viewerBlinded=ActorOtherBlinded(viewerPlayer?0:-1)||HadarBlindAt(map.SceneOf(viewerPlayer?0:-1),fromX,fromY,fromSize);
         for(int fy=0;fy<fromSize;fy++)for(int fx=0;fx<fromSize;fx++)for(int ty=0;ty<targetSize;ty++)for(int tx=0;tx<targetSize;tx++){
             double ax=(fromX+fx)*5,ay=(fromY+fy)*5,bx=(targetX+tx)*5,by=(targetY+ty)*5,distance=VisionState.Distance(ax,ay,bx,by);bool trueSight=senses.TrueSight(viewerPlayer,worldRounds)&&System.Math.Round(distance)<=120;int quality=map.SceneOf(viewerPlayer?0:-1)>0?0:vision.Quality(ax,ay,bx,by,range,worldRounds,blind,trueSight);if(!(blind>0&&System.Math.Round(distance)<=blind)&&StinkingBlocks(viewerPlayer,ax,ay,bx,by))quality=2;if(sleetStorm.Scene==map.SceneOf(viewerPlayer?0:-1)&&!(blind>0&&System.Math.Round(distance)<=blind)&&sleetStorm.Blocks(ax,ay,bx,by,worldRounds))quality=2;if(SensoryAfflictions.BlocksSight(viewerBlinded,blind,distance))quality=2;if(hadar.Scene==map.SceneOf(viewerPlayer?0:-1)&&!trueSight&&!(blind>0&&System.Math.Round(distance)<=blind)&&hadar.Blocks(ax,ay,bx,by,worldRounds))quality=2;if(quality==0 && !targetDiving && !(blind>0 && System.Math.Round(distance)<=blind) && InsectObscured(viewerPlayer?0:-1,bx,by))quality=1;
-            if(invisible&&!senses.RevealsInvisible(viewerPlayer,distance,worldRounds,blind))quality=2;best=Mathf.Min(best,quality);if(best==0)return 0;
+            if(invisible&&!senses.RevealsInvisible(viewerPlayer,distance,worldRounds,blind))quality=2;if(WallSight(ax,ay,bx,by))quality=2;best=Mathf.Min(best,quality);if(best==0)return 0;
         }return best;
     }
     bool OpportunitySight(bool movingPlayer,Vector2Int from,Vector2Int to,int reach,out int playerSight,out int monsterSight){
@@ -33,7 +33,7 @@ public sealed partial class TrainingGame
         double x=from.x+(to.x-from.x)*t,y=from.y+(to.y-from.y)*t;
         playerSight=movingPlayer?VisibilityBetween(true,x,y,movingSize,defender.x,defender.y,defenderSize,InvisibleWithFaerie(false)):VisibilityBetween(true,defender.x,defender.y,defenderSize,x,y,movingSize,InvisibleWithFaerie(false));
         monsterSight=movingPlayer?VisibilityBetween(false,defender.x,defender.y,defenderSize,x,y,movingSize,InvisibleWithFaerie(true)):VisibilityBetween(false,x,y,movingSize,defender.x,defender.y,defenderSize,InvisibleWithFaerie(true));
-        return t>=0&&(movingPlayer?monsterSight:playerSight)<2&&(!movingPlayer||MonsterShellAttackAllowed(0,new CreatureCover.Body(x,y,movingSize)));
+        return t>=0&&(movingPlayer?monsterSight:playerSight)<2&&(movingPlayer?MonsterShellAttackAllowed(0,new CreatureCover.Body(x,y,movingSize)):!WallAttackBlocked(0,-1,new CreatureCover.Body(x,y,movingSize)));
     }
     bool PlayerSeesMonster=>Visibility(true,false)<2;
     bool MonsterSeesPlayer=>Visibility(false,true)<2;

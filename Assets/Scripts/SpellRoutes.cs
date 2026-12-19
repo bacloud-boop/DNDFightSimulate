@@ -49,6 +49,12 @@ public sealed partial class TrainingGame
         routes.Instant("Cordon of Arrows", DrawCordonChoices, q => CordonError(q.Slot),
             () => (plants: new List<Vector2Int>(cordonPlanting), excluded: new HashSet<int>(cordonIgnored), bolts: cordonBolts),
             (q, choice) => CastCordon(choice.plants, q.Slot, q.Caster, choice.excluded, choice.bolts), aftermath: true);
+        foreach (string wall in WallNames)
+            routes.Coroutine(wall, () => DrawWallChoices(wall), q => PlanWall(wall).Error,
+                () => PlanWall(wall), (q, plan) => CastWall(plan,q.Caster,q.Slot), startFocus:true);
+        routes.Instant("Plant Growth", DrawPlantChoices, q => PlantError(),
+            () => (center: SelectedSpellPoint(), excluded: new HashSet<Vector2Int>(plantExcluded)),
+            (q, choice) => GrowPlants(choice.center,choice.excluded));
         routes.Coroutine("Incendiary Cloud", () => DrawCloudChoices(true), q => CloudError(true), SelectedSpellPoint,
             (q, point) => CastSurfaceHazard(point, q.Caster, q.Slot, SurfaceKind.Incendiary), startFocus: true);
         routes.Coroutine("Cloudkill", () => DrawCloudChoices(false), q => CloudError(false), SelectedSpellPoint,

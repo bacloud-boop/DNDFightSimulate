@@ -7,12 +7,19 @@ public sealed partial class TrainingGame
     Vector2 monsterVisualCell;
     IEnumerator ChasePlayer(int? reachOverride=null,bool needsWeapon=true)
     {
+        monsterWallTarget=null;
         if(CalmMonsterIdle)yield break;
         int reach=reachOverride??MonsterTurnReach;
         if(!combat.MonsterCanMove)yield break;
         if(needsWeapon&&monsterGroundWeapon.Dropped&&!MonsterInBeastForm&&combat.MonsterCanAct){yield return RecoverMonsterWeapon();if(monsterGroundWeapon.Dropped)yield break;}
         if(combat.MonsterProne&&!combat.ConditionProne(false)){int stand=combat.MonsterSpeed/2;if(combat.MonsterSpeed<=0||map.MonsterMovementRemaining<stand)yield break;map.SpendMonsterMovement(stand);combat.MonsterProne=false;SyncTimedBuffs();}
-        if(!map.HasSharedPosition(-1)&&(needsWeapon?NearestMonsterShellVictim(map.Monster,reach)!=-2:map.NearestEnemyInReach(!combat.PlayerDead,reach)>=0))yield break;
+        if(!map.HasSharedPosition(-1)&&(needsWeapon||HasSolidWalls?NearestMonsterShellVictim(map.Monster,reach)!=-2:map.NearestEnemyInReach(!combat.PlayerDead,reach)>=0))yield break;
+        if(HasSolidWalls)
+        {
+            int id=map.NearestEnemyFrom(map.Monster,map.MonsterSpaces,!combat.PlayerDead,int.MaxValue,out _);
+            if(id>=0&&map.SceneBody(id,out var cell,out int spaces)&&PhysicalWall(map.Monster,cell,map.MonsterSpaces))
+            {yield return ChaseAroundWalls(reach,needsWeapon);yield break;}
+        }
         Vector2Int from=map.Monster,best=from;int initialSpaces=map.MonsterSpaces;
         int bestDistance,bestCost=0;map.NearestEnemyFrom(from,map.MonsterSpaces,!combat.PlayerDead,int.MaxValue,out bestDistance);
         bool foundInRange=false,bestJump=false,bestNativeLeap=false;

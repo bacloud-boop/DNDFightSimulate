@@ -33,6 +33,7 @@ public sealed partial class TrainingGame
                 yield return ChasePlayer(MonsterAttackReach);
                 if(combat.MonsterCanAct&&MonsterCanCastAttack&&combat.MonsterActionAvailable){int victim=NearestMonsterShellVictim(map.Monster);
                     if(victim!=-2&&combat.TryUseMonsterAction())yield return ResolveCustomMonsterAttack(victim);
+                    else if(victim==-2&&CanStrikeMonsterWall()&&combat.TryUseMonsterAction())yield return StrikeMonsterWall();
                 }
             }
             rolling=true;

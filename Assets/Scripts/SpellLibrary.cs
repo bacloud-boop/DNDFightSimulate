@@ -59,7 +59,7 @@ public sealed partial class TrainingGame
         Surface(new Rect(350,110,480,745),paperTexture);
         if(Btn(new Rect(720,125,90,46),"关闭")){panel="";return;}
         GUILayout.BeginArea(new Rect(375,185,430,635));
-        GUILayout.Label("2024法术集 · "+SpellBook.count+"项",heading);DrawForesightChannel();DrawAnimateChannelControls();DrawRegenerateChannel();DrawPrayerChannel();DrawEnsnaringControls();
+        GUILayout.Label("2024法术集 · "+SpellBook.count+"项",heading);DrawWallTargets();DrawForesightChannel();DrawAnimateChannelControls();DrawRegenerateChannel();DrawPrayerChannel();DrawEnsnaringControls();
         if(witchBolt.Active(worldRounds)&&concentrationSpell=="巫术箭"&&GUILayout.Button("巫术箭放电（附赠动作）",button))selectedSpellName="Witch Bolt";
         if(VampiricTouchActive&&GUILayout.Button("使用现存吸血之触（魔法动作）",button))selectedSpellName="Vampiric Touch";
         if(IsConcentrating&&GUILayout.Button("结束专注："+concentrationSpell,button))EndConcentration("玩家主动结束");
@@ -297,6 +297,7 @@ public sealed partial class TrainingGame
         if(RevivalRules.Supported(spell.Name)){yield return CastRevival(spell.Name,targetPlayer,false);yield break;}
         if(SpeciesSpellCastError(spell.Name,caster,slotLevel)!="")yield break;
         var route = SpellRoutes.Find(spell.Name);
+        if (System.Array.IndexOf(WallNames,spell.Name)>=0 && PlanWall(spell.Name).Error!="") yield break;
         var prepared = route?.Prepare(new SpellInput(targetPlayer, caster, slotLevel));
         if (route != null && prepared == null) yield break;
         bool charmEngagedBeforeCast=combat.BattleStarted&&!combat.Aftermath;

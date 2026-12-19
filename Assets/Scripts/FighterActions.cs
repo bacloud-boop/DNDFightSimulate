@@ -31,6 +31,7 @@ public sealed partial class TrainingGame
     void ResetCombat()
     {
         if(rolling || panel!="" || draggingToken>=0)return;
+        ResetWalls();
         EndWoodland();
         EndSurfaceHazard();
         sunbeamBlind.Clear();vision.ClearLightGroup(SunbeamGroup);

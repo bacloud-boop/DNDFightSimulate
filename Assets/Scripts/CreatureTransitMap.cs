@@ -51,8 +51,10 @@ public sealed partial class BattleMap
     }
     public Func<int,Vector2Int,int,bool> PhysicalTouchAllowed;
     public bool PhysicalTouchClear(int actor,Vector2Int target,int spaces)=>PhysicalTouchAllowed==null||PhysicalTouchAllowed(actor,target,spaces);
+    public Func<Vector2Int,int,bool> WallSpaceBlocked;
+    public Func<Vector2Int,Vector2Int,int,bool> WallPathBlocked,QuadrupleStep;
     public Func<int,Vector2Int,Vector2Int,int,bool> PhysicalPathAllowed;
-    public bool PhysicalPathClear(int actor,Vector2Int from,Vector2Int to,int spaces)=>PhysicalPathAllowed==null||PhysicalPathAllowed(actor,from,to,spaces);
+    public bool PhysicalPathClear(int actor,Vector2Int from,Vector2Int to,int spaces)=>WallPathBlocked?.Invoke(from,to,spaces)!=true&&(PhysicalPathAllowed==null||PhysicalPathAllowed(actor,from,to,spaces));
     bool CreaturePathClear(int actor,Vector2Int from,Vector2Int to,int spaces)
     {
         if(!PhysicalPathClear(actor,from,to,spaces))return false;

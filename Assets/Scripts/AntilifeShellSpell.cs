@@ -32,6 +32,7 @@ public sealed partial class TrainingGame
     }
     bool ShellAttackAllowed(int actor,int target,int range,bool ranged=false,bool reachWeapon=false,CreatureCover.Body? targetAt=null,CreatureCover.Body? sourceAt=null)
     {
+        if(WallAttackBlocked(actor,target,targetAt,sourceAt))return false;
         if(!ShellActive||!ShellAffected(actor)||!map.SameScene(0,target))return true;
         AntilifeShellEffect.Body from,to;if(!ShellBody(actor,out from)||!ShellBody(target,out to))return false;
         if(sourceAt.HasValue)from=new AntilifeShellEffect.Body(sourceAt.Value.X,sourceAt.Value.Y,(int)sourceAt.Value.Size);
@@ -46,6 +47,7 @@ public sealed partial class TrainingGame
     }
     bool ShellMovingTargetAttackAllowed(int attacker,int mover,int range,bool ranged,bool reachWeapon,CreatureCover.Body at)
     {
+        if(WallAttackBlocked(attacker,mover,at))return false;
         if(!ShellActive||!ShellAffected(attacker))return true;
         var group=ShellTravelers(mover);if(!group.Contains(0))return ShellAttackAllowed(attacker,mover,range,ranged,reachWeapon,at);
         AntilifeShellEffect.Body old,from;if(!ShellBody(mover,out old)||!ShellBody(attacker,out from))return false;
@@ -60,7 +62,7 @@ public sealed partial class TrainingGame
     int NearestMonsterShellVictim(Vector2Int origin,int? reachOverride=null)
     {
         int reach=reachOverride??MonsterAttackReach;
-        if(!ShellActive){int ignored;int old=map.NearestEnemyFrom(origin,map.MonsterSpaces,!combat.PlayerDead,reach,out ignored);return old<0?-2:old;}
+        if(!ShellActive&&!HasSolidWalls){int ignored;int old=map.NearestEnemyFrom(origin,map.MonsterSpaces,!combat.PlayerDead,reach,out ignored);return old<0?-2:old;}
         int chosen=-2,best=int.MaxValue;foreach(int id in BreathActors()){Vector2Int p;int n;string name;
             if(id==-1||id==BattleMap.RescueId||!MonsterLocatedEnemy(id)||!SummonTarget(id,out p,out n,out name)||!map.SameScene(-1,id))continue;
             int distance=BattleMap.BodyDistance(origin,map.MonsterSpaces,p,n);
@@ -71,6 +73,7 @@ public sealed partial class TrainingGame
     bool ShellMapTouchAllowed(int actor,Vector2Int target,int spaces)=>ShellPointTouchAllowed(actor,new AntilifeShellEffect.Body(target.x,target.y,spaces));
     bool ShellPointTouchAllowed(int actor,AntilifeShellEffect.Body target,Vector2Int? origin=null)
     {
+        if(HasSolidWalls&&WallTouchBlocked(actor,target,origin))return false;
         if(!ShellActive||!ShellAffected(actor))return true;AntilifeShellEffect.Body from;if(!ShellBody(actor,out from))return false;
         if(origin.HasValue)from=new AntilifeShellEffect.Body(origin.Value.x,origin.Value.y,from.Spaces);
         return antilifeShell.AllowsReach(from,target,5);
@@ -79,6 +82,7 @@ public sealed partial class TrainingGame
     bool ShellTouchAllowed(int actor,int target)=>ShellAttackAllowed(actor,target,5);
     string ShellSpellError(int actor,int target,string spell)
     {
+        if(WallSpellBlocked(actor,target,spell))return "实体墙阻挡施法路径。";
         if(!ShellActive)return "";var info=SpellInfo(spell);
         return info!=null&&(info.range=="接触"||info.range=="Touch")&&!ShellTouchAllowed(actor,target)?"生命之壳阻止伸手穿过壳面，不能进行接触施法。":"";
     }

@@ -3,6 +3,9 @@ using UnityEngine;
 
 public sealed partial class BattleMap
 {
+    public System.Func<CreatureCover.Body,CreatureCover.Body,bool> BladeCover;
+    int CombinedCover(CreatureCover.Body source,CreatureCover.Body target,List<CreatureCover.Body> bodies)
+        => BladeCover?.Invoke(source,target)==true?5:CreatureCover.Bonus(source,target,bodies);
     bool CoverBody(int id,out CreatureCover.Body body)
     {
         if(!OnScene(id)){body=default(CreatureCover.Body);return false;}
@@ -29,14 +32,14 @@ public sealed partial class BattleMap
     {
         CreatureCover.Body source,target;
         if(sourceId==targetId||!CoverBody(sourceId,out source)||!CoverBody(targetId,out target))return 0;
-        return CreatureCover.Bonus(source,target,CoverObstacles(sourceId,targetId));
+        return CombinedCover(source,target,CoverObstacles(sourceId,targetId));
     }
     public int CreatureCoverAt(int sourceId,int targetId,CreatureCover.Body source,CreatureCover.Body target)
-        =>sourceId==targetId?0:CreatureCover.Bonus(source,target,CoverObstacles(sourceId,targetId));
+        =>sourceId==targetId?0:CombinedCover(source,target,CoverObstacles(sourceId,targetId));
     public int CreatureCoverFromPoint(Vector2Int point,int targetId,int originSpaces=1)
     {
         CreatureCover.Body target;if(!CoverBody(targetId,out target))return 0;
         // A zero-size body represents the effect's origin, not a creature.
-        return CreatureCover.Bonus(new CreatureCover.Body(point.x+originSpaces*.5,point.y+originSpaces*.5,0),target,CoverObstacles(int.MaxValue,targetId));
+        return CombinedCover(new CreatureCover.Body(point.x+originSpaces*.5,point.y+originSpaces*.5,0),target,CoverObstacles(int.MaxValue,targetId));
     }
 }

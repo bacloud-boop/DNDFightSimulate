@@ -8,6 +8,10 @@ namespace UnityEngine {
 }
 public sealed partial class TrainingGame
 {
+ bool HasSolidWalls=>false;
+ bool WallTouchBlocked(int actor,AntilifeShellEffect.Body target,Vector2Int? origin)=>false;
+ bool WallSpellBlocked(int actor,int target,string spell)=>false;
+ bool WallAttackBlocked(int actor,int target,CreatureCover.Body? at=null,CreatureCover.Body? source=null)=>false;
  bool MonsterLocatedEnemy(int actor)=>MonsterHostileTo(actor);
  readonly BattleMap map=new BattleMap();readonly CombatState combat=new CombatState();readonly CreatureProfile monsterProfile=new CreatureProfile();readonly RescueCarrier rescueCarrier=new RescueCarrier();
  readonly List<string> history=new List<string>();long worldRounds,concentrationExpiresWorld;int concentrationExpiresRound;string concentrationSpell="";bool MonsterInBeastForm;

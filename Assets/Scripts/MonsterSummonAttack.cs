@@ -26,6 +26,7 @@ public sealed partial class TrainingGame
         yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},"木桩 → "+unit.Name+"：采用 "+value+" + "+bonus+" / 护甲 "+armor+(cover>0?"（半掩护+2）":""));
         if(bless>0)yield return PresentRoll(4,new[]{bless},"祝福术 +"+bless);
         if(bane>0)yield return PresentRoll(4,new[]{bane},"灾祸术 -"+bane);
+        if(MonsterWindMiss(unit.Id,targetAt)){history.Insert(0,"风墙弹开木桩的投射物，自动未命中。");yield break;}
         if(value==1||(value!=20&&(long)value+bonus<armor)){history.Insert(0,"木桩攻击"+unit.Name+"未命中，伤害0。");yield break;}
         var packet=CurrentMonsterDamage();var sides=new List<int>();var rolls=new List<int[]>();string details;
         bool critical=value==20||unit.SleepStage==2&&attackDistance<=5;

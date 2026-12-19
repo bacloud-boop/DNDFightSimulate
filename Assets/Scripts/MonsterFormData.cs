@@ -12,7 +12,7 @@ public sealed class MonsterFormData {
  public int BaseWeaponDamageType;
  public int ArmorIndex,ArmorTrainingFlags=15;public bool CustomArmor=true,HasShield;
  public int BodyPounds=150,EquipmentPounds;
- public int Type=9,Size=2,MaxHp=1000,Armor=10,Proficiency,AttackRange=5,Speed=30,Darkvision,Bonus;public bool Melee=true,Weapon=true;
+ public int Type=9,Size=2,MaxHp=1000,Armor=10,Proficiency,AttackRange=5,Speed=30,Darkvision,Bonus;public bool Melee=true,Weapon=true,OrdinaryProjectile=true;
  public int[] Abilities={10,10,10,10,10,10},Skills=new int[18],Dice=new int[5],DamageTypes=new int[6];
  public MonsterFormData Copy(){var copy=(MonsterFormData)MemberwiseClone();copy.ActionPolicy=ActionPolicy==null?null:ActionPolicy.Copy();copy.Species=Species==null?null:Species.Copy();copy.Abilities=(int[])Abilities.Clone();copy.Skills=(int[])Skills.Clone();copy.Dice=(int[])Dice.Clone();copy.DamageTypes=(int[])DamageTypes.Clone();copy.Spells=Spells==null?null:(MonsterSpellEntry[])Spells.Clone();return copy;}
  public bool Valid(out string error){

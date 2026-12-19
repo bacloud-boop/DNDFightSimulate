@@ -31,7 +31,7 @@ public sealed partial class TrainingGame
             // A swallowed creature has total cover from outside the container.
             if((id==0||id==-1)&&map.IsContained(id==0))continue;
             if((caster==0||caster==-1)&&map.IsContained(caster==0)){if(id==(caster==0?-1:0))ids.Add(id);continue;}
-            Vector2Int cell;int spaces;string name;if(HealingHandsTarget(id,out cell,out spaces,out name)&&template.Intersects(cell.x,cell.y,spaces))ids.Add(id);
+            Vector2Int cell;int spaces;string name;if(HealingHandsTarget(id,out cell,out spaces,out name)&&template.Intersects(cell.x,cell.y,spaces)&&!WallAttackBlocked(caster,id))ids.Add(id);
         }return ids;
     }
     IEnumerator RollMappedDexteritySave(int target,int caster,long dc,HashSet<int> failed,string context)

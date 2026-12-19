@@ -10,8 +10,8 @@ public sealed partial class TrainingGame
     List<int> MonsterAreaTargets(Vector2Int center,int radius,int spaces=1,bool sight=false,bool planning=false)
     {
         var targets=new List<int>();
-        if((!planning||MonsterLocatedEnemy(0))&&!combat.PlayerDead&&!map.IsContained(true)&&BattleMap.BodyDistance(center,spaces,map.Player,map.PlayerSpaces)<=radius&&(!sight||MonsterSeesPlayer))targets.Add(0);
-        foreach(var unit in map.SceneSummons)if(unit.Alive&&(!planning||MonsterLocatedEnemy(unit.Id))&&BattleMap.BodyDistance(center,spaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)<=radius&&(!sight||MonsterCanSeeTarget(unit.Id)))targets.Add(unit.Id);
+        if((!planning||MonsterLocatedEnemy(0))&&!combat.PlayerDead&&!map.IsContained(true)&&BattleMap.BodyDistance(center,spaces,map.Player,map.PlayerSpaces)<=radius&&!WallBetween(center,spaces,map.Player,map.PlayerSpaces)&&(!sight||MonsterSeesPlayer))targets.Add(0);
+        foreach(var unit in map.SceneSummons)if(unit.Alive&&(!planning||MonsterLocatedEnemy(unit.Id))&&BattleMap.BodyDistance(center,spaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)<=radius&&!WallBetween(center,spaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)&&(!sight||MonsterCanSeeTarget(unit.Id)))targets.Add(unit.Id);
         return targets;
     }
     bool TryPlanMonsterArea(DirectSpell spell,out Vector2Int center)
@@ -22,7 +22,7 @@ public sealed partial class TrainingGame
         if((spell.Name=="Flame Strike"||spell.Name=="Ice Storm")&&map.IsContained(false)){center=Vector2Int.zero;return false;}
         int x,y,radius=MonsterSpellCatalog.Radius(spell);
         if(spell.EmanationRadius>0){center=map.Monster;return MonsterAreaHostiles(center,radius,map.MonsterSpaces,spell.Name=="Word of Radiance")>0;}
-        bool found=MonsterAreaPlanner.Choose(map.Size,spell.Range,radius,(column,row)=>map.DistanceToCell(false,new Vector2Int(column,row)),(column,row)=>MonsterAreaHostiles(new Vector2Int(column,row),radius),out x,out y);
+        bool found=MonsterAreaPlanner.Choose(map.Size,spell.Range,radius,(column,row)=>WallBetween(map.Monster,map.MonsterSpaces,new Vector2Int(column,row),1)?int.MaxValue:map.DistanceToCell(false,new Vector2Int(column,row)),(column,row)=>MonsterAreaHostiles(new Vector2Int(column,row),radius),out x,out y);
         center=new Vector2Int(x,y);return found;
     }
     void ShowMonsterArea(DirectSpell spell,Vector2Int center)
