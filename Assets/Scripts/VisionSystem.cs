@@ -17,7 +17,7 @@ public sealed partial class TrainingGame
         var from=viewerPlayer?map.Player:map.Monster;
         return VisibilityBetween(viewerPlayer,from.x,from.y,viewerPlayer?map.PlayerSpaces:map.MonsterSpaces,target.x,target.y,targetSize);
     }
-    int VisibilityBetween(bool viewerPlayer,double fromX,double fromY,int fromSize,double targetX,double targetY,int targetSize,bool invisible=false,bool targetDiving=false){
+    int VisibilityBetween(bool viewerPlayer,double fromX,double fromY,int fromSize,double targetX,double targetY,int targetSize,bool invisible=false,bool targetDiving=false,bool remote=true){
         if(!MindBlank(viewerPlayer?-1:0)&&mindSpike.IgnoresInvisibility(viewerPlayer,!viewerPlayer,worldRounds))invisible=false;
         int range=viewerPlayer?PlayerDarkvision:BodyDarkvision(-1,Mathf.Max(vision.Range(false,worldRounds),monsterSpecies.Darkvision),vision.SpellRange(false,worldRounds)),best=2,blind=viewerPlayer?PlayerBlindsight:BodyBlindsight(-1);
         if(!viewerPlayer&&combat.MonsterSleepStage==2)return 2;
@@ -25,7 +25,7 @@ public sealed partial class TrainingGame
         for(int fy=0;fy<fromSize;fy++)for(int fx=0;fx<fromSize;fx++)for(int ty=0;ty<targetSize;ty++)for(int tx=0;tx<targetSize;tx++){
             double ax=(fromX+fx)*5,ay=(fromY+fy)*5,bx=(targetX+tx)*5,by=(targetY+ty)*5,distance=VisionState.Distance(ax,ay,bx,by);bool trueSight=senses.TrueSight(viewerPlayer,worldRounds)&&System.Math.Round(distance)<=120;int quality=map.SceneOf(viewerPlayer?0:-1)>0?0:vision.Quality(ax,ay,bx,by,range,worldRounds,blind,trueSight);if(!(blind>0&&System.Math.Round(distance)<=blind)&&StinkingBlocks(viewerPlayer,ax,ay,bx,by))quality=2;if(sleetStorm.Scene==map.SceneOf(viewerPlayer?0:-1)&&!(blind>0&&System.Math.Round(distance)<=blind)&&sleetStorm.Blocks(ax,ay,bx,by,worldRounds))quality=2;if(SensoryAfflictions.BlocksSight(viewerBlinded,blind,distance))quality=2;if(hadar.Scene==map.SceneOf(viewerPlayer?0:-1)&&!trueSight&&!(blind>0&&System.Math.Round(distance)<=blind)&&hadar.Blocks(ax,ay,bx,by,worldRounds))quality=2;if(quality==0 && !targetDiving && !(blind>0 && System.Math.Round(distance)<=blind) && InsectObscured(viewerPlayer?0:-1,bx,by))quality=1;
             if(invisible&&!senses.RevealsInvisible(viewerPlayer,distance,worldRounds,blind))quality=2;if(WallSight(ax,ay,bx,by))quality=2;best=Mathf.Min(best,quality);if(best==0)return 0;
-        }return best;
+        }return remote&&viewerPlayer&&best>0?Mathf.Min(best,RemoteVisibility(targetX,targetY,targetSize,invisible)):best;
     }
     bool OpportunitySight(bool movingPlayer,Vector2Int from,Vector2Int to,int reach,out int playerSight,out int monsterSight){
         var defender=movingPlayer?map.Monster:map.Player;int movingSize=movingPlayer?map.PlayerSpaces:map.MonsterSpaces,defenderSize=movingPlayer?map.MonsterSpaces:map.PlayerSpaces;

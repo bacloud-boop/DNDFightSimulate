@@ -74,7 +74,6 @@ public sealed partial class TrainingGame
         }
         if(SunbeamActive&&GUILayout.Button("再次发射阳炎射线（魔法动作）",button))selectedSpellName="Sunbeam";
         if(callLightning.Active(worldRounds)&&GUILayout.Button("控制现存召雷术（魔法动作）",button))selectedSpellName="Call Lightning";
-        DrawVineControl();
         if(PillarActive&&GUILayout.Button("移动咒唤圣光（每回合共30尺）",button))panel="pillar";
         if(animalPack.Active(worldRounds)&&GUILayout.Button("控制现存兽群（本回合共30尺）",button))OpenAnimalPackControl();
         if(cloudDaggers.Active(worldRounds)&&GUILayout.Button("传送现存匕首之云（魔法动作）",button))OpenCloudDaggersControl();
@@ -83,6 +82,9 @@ public sealed partial class TrainingGame
         spellSearch=GUILayout.TextField(spellSearch,fieldStyle);
         onlyClassSpells=GUILayout.Toggle(onlyClassSpells,"仅显示当前职业与种族的法术",label);
         spellLibraryScroll=GUILayout.BeginScrollView(spellLibraryScroll);
+        DrawVineControl();
+        DrawSensorControls();
+        DrawSurveyReport();
         DrawWallTargets();
         foreach(var spell in SpellBook.spells){
             bool eligible=System.Linq.Enumerable.Any(EligibleCasters(spell));
@@ -199,6 +201,7 @@ public sealed partial class TrainingGame
     {
         if(Befuddled(0))return "摧心术阻止施法与魔法动作。";
         if(!eligible)return "当前职业与种族不可施放。";
+        if(DivinationTargetError(spell.Name,directTargetPlayer)!="")return DivinationTargetError(spell.Name,directTargetPlayer);
         string charmDamageError=CharmDamageSpellError(spell,directTargetPlayer);if(charmDamageError!="")return charmDamageError;
         if(spell.Name==LightningArrowName)return "仅在自身回合远程武器命中或失手后立即触发。";
         if(spell.Name=="Ensnaring Strike")return "仅在自身回合武器命中后立即触发，不能直接施放。";
@@ -222,7 +225,7 @@ public sealed partial class TrainingGame
         var route = SpellRoutes.Find(spell.Name);
         if (route != null)
         {
-            string touch = ShellSpellError(0, spell.Name=="Contagion"?contagionTarget:spell.Name=="Mind Blank" ? mindTarget : spell.Name=="Greater Restoration" ? greaterTarget : directTargetPlayer ? 0 : -1, spell.Name);
+            string touch = ShellSpellError(0, (spell.Name=="Nondetection"||spell.Name==MaskSpell)?(wardDraft.Mode==0?wardDraft.Actor:0):spell.Name=="Contagion"?contagionTarget:spell.Name=="Mind Blank" ? mindTarget : spell.Name=="Greater Restoration" ? greaterTarget : directTargetPlayer ? 0 : -1, spell.Name);
             if (touch != "") return touch;
             return route.Error(new SpellInput(directTargetPlayer, directCastingClass, directSlotLevel));
         }
@@ -280,7 +283,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="False Life"&&!directTargetPlayer)return "虚假生命只能以自身为目标。";
         int distance=directTargetPlayer?0:map.DistanceFeet;
         if(directBothTargets)distance=map.DistanceFeet;
-        if(spell.Control&&(!directTargetPlayer||directBothTargets)&&!spell.AllowsCreatureType(monsterProfile.TypeIndex))return "目标类型不合法：木桩不是类人生物。";
+        if(spell.Control&&(!directTargetPlayer||directBothTargets)&&!spell.AllowsCreatureType(MagicalType(-1)))return "目标类型不合法：木桩不是类人生物。";
         if(distance>spell.EffectiveRange(classes.TotalLevel))return "超出射程：目标 "+distance+" 尺。";
         if(!LocationKnown(0,directTargetPlayer?0:-1))return "目标位置未知，不能直接指定；仍可施放范围法术。";
         if(directTargetPlayer?combat.PlayerDead:combat.Hp==0)return "死亡目标不能接受此法术。";
@@ -298,6 +301,7 @@ public sealed partial class TrainingGame
     IEnumerator ResolveDirectSpellCore(DirectSpell spell,bool targetPlayer,int caster,int slotLevel,bool embedded,bool sanctuaryChecked)
     {
         if(spell.Name==LightningArrowName||spell.Name=="Ensnaring Strike"||spell.Name=="Hail of Thorns"||spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite"||spell.Name=="Staggering Smite"||spell.Name=="Banishing Smite")yield break;
+        if(DivinationTargetError(spell.Name,targetPlayer)!="")yield break;
         if(RevivalRules.Supported(spell.Name)){yield return CastRevival(spell.Name,targetPlayer,false);yield break;}
         if(SpeciesSpellCastError(spell.Name,caster,slotLevel)!="")yield break;
         var route = SpellRoutes.Find(spell.Name);
@@ -321,7 +325,7 @@ public sealed partial class TrainingGame
         int sizeDelta=sizeEnlarge?1:-1;bool sizeConsent=sizeWilling;var chosenSizeAnchor=sizeAnchor;
         bool blindnessBoth=directBothTargets,blindnessPlayer=blindnessPlayerMode==0,blindnessMonster=blindnessMonsterMode==0;
         int restorationCondition=lesserRestorationCondition;bool jumpBoth=directBothTargets;
-        if(ShellSpellError(0,spell.Name=="Contagion"?contagionTarget:spell.Name=="Mind Blank"?mindTarget:spell.Name=="Greater Restoration"?greaterTarget:targetPlayer?0:-1,spell.Name)!="")yield break;
+        if(ShellSpellError(0,(spell.Name=="Nondetection"||spell.Name==MaskSpell)?(wardDraft.Mode==0?wardDraft.Actor:0):spell.Name=="Contagion"?contagionTarget:spell.Name=="Mind Blank"?mindTarget:spell.Name=="Greater Restoration"?greaterTarget:targetPlayer?0:-1,spell.Name)!="")yield break;
         if(!SpellVoiceAllowed(true,spell.Name))yield break;
         if(MockeryTargetError(spell,targetPlayer)!="")yield break;
         if(!ArmorSpellAllowed(spell.Name))yield break;
@@ -474,7 +478,7 @@ public sealed partial class TrainingGame
             int targetModifier=AcidSplash.Modifier((targetPlayer?attributes:monsterAttributes)[spell.SaveAbility]);
             if(targetPlayer)targetModifier=PlayerSavingThrowModifier(spell.SaveAbility);
             NoteFriendsSave(0);var armorSave=RollArmorSave(targetPlayer,spell.SaveAbility);int value=armorSave.Value,dc=8+bonus;bool automatic=(spell.SaveAbility==0||spell.SaveAbility==1)&&(targetPlayer?(combat.PlayerHp==0||combat.PlayerParalyzed||combat.IsStunned(true)):combat.MonsterHelpless||combat.IsStunned(false));
-            automatic=automatic||(spell.Name=="Blight"&&!targetPlayer&&monsterProfile.TypeIndex==12);
+            automatic=automatic||(spell.Name=="Blight"&&!targetPlayer&&MagicalType(-1)==12);
             dice=spell.Chinese+" · "+target+"豁免";
             var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(targetPlayer,automatic,adjustment,spell.SaveAbility,ignoreCover:spell.Name=="Sacred Flame");targetModifier+=adjustment.Value;
             if(!automatic)yield return PresentRoll(20,armorSave.Dice,value+" + "+targetModifier+" / DC "+dc);

@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
     bool IsConcentrating => concentrationSpell!="";
     void EndConcentration(string reason)
     {
-        if(!IsConcentrating)return;EndVine();EndPillar();EndElement();EndAntilifeShell();EndAlterSelf();foresightChannel=null;EndDuel();EndFriends();EndEvilGoodProtection();EndHypnotic();EndBlackTentacles();EndAnimatedObjects();EndEnthrall();EndCalmEmotions();EndFearSpell();EndHadar();EndEnsnaring();prayerChannel=null;EndLaughter();resistanceSpell.Clear();EndMoonbeam();EndGustWind();EndStinkingCloud();EndGuardians();EndSleetStorm();callLightning.Clear();EndAnimalPack();elementalWeapon.Clear();EndFlameBlade();EndSpiritualWeapon();EndShiningSmite();regenerateChannel=null;witchBolt.Clear();EndBanishment();vampiricTouch.Clear();dragonBreath.Clear();CancelAnimateDead();
+        if(!IsConcentrating)return;tracking=default;sensor=null;EndVine();EndPillar();EndElement();EndAntilifeShell();EndAlterSelf();foresightChannel=null;EndDuel();EndFriends();EndEvilGoodProtection();EndHypnotic();EndBlackTentacles();EndAnimatedObjects();EndEnthrall();EndCalmEmotions();EndFearSpell();EndHadar();EndEnsnaring();prayerChannel=null;EndLaughter();resistanceSpell.Clear();EndMoonbeam();EndGustWind();EndStinkingCloud();EndGuardians();EndSleetStorm();callLightning.Clear();EndAnimalPack();elementalWeapon.Clear();EndFlameBlade();EndSpiritualWeapon();EndShiningSmite();regenerateChannel=null;witchBolt.Clear();EndBanishment();vampiricTouch.Clear();dragonBreath.Clear();CancelAnimateDead();
         EndPassTrace();EndBeaconHope();EndAuraVitality();EndFlamingSphere();heatMetal.Clear();EndHeroism();ClearStoneskin();ClearSleepEffects();EndFaerieFire();EndDancingLights();
         EndCloudDaggers();EndWeb();spikeGrowth.Clear();spikeEntries.Clear();EndEntangle();EndSizeChange();EndPolymorph();mindSpike.Clear();DismissBestialSpirit();
         enfeeblement.Clear();detectEvilGood.Clear();
@@ -83,7 +83,7 @@ public sealed partial class TrainingGame
         bool[] targets={both||!player,both||player};
         for(int i=0;i<2;i++)if(targets[i]){
             bool targetPlayer=i==1;
-            if(!targetPlayer&&(!spell.AllowsCreatureType(monsterProfile.TypeIndex)||combat.Hp==0))continue;
+            if(!targetPlayer&&(!spell.AllowsCreatureType(MagicalType(-1))||combat.Hp==0))continue;
             if(targetPlayer&&combat.PlayerDead)continue;
             string target=targetPlayer?"玩家":"木桩";
             if(MovementFreedom(targetPlayer?0:-1)){history.Insert(0,target+"受到行动自如保护，定身术不能造成麻痹。");continue;}

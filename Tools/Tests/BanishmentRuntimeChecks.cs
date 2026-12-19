@@ -17,6 +17,7 @@ public sealed partial class TrainingGame
  readonly int[] attributes={10,10,10,10,10,10};readonly List<string> history=new List<string>();readonly HashSet<int> saves=new HashSet<int>();
  string concentrationSpell="";long worldRounds,concentrationExpiresWorld;int concentrationExpiresRound,directSlotLevel=4;object small,centered,label;
  int SpellAbilityIndex(int caster)=>4;bool CanSeeOwnBody()=>true;bool PlayerSeesMonster=>true;int VisibilityAt(bool p,Vector2Int at,int n)=>0;
+ int MagicalType(int id)=>id==-1?monsterProfile.TypeIndex:FindSummon(id)?.CreatureType??9;
  SummonedUnit FindSummon(int id)=>map.Summons.FirstOrDefault(u=>u.Id==id&&u.Alive);
  bool HealingHandsTarget(int id,out Vector2Int p,out int n,out string name){name=TransitActorName(id);return map.SceneBody(id,out p,out n)&&map.OnScene(id);}
  bool AcidArrowIsolated(int a,int b)=>AcidArrowResidue.CrossesBoundary(a,b,map.IsContained(true),map.IsContained(false));

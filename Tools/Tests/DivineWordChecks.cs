@@ -22,6 +22,7 @@ public sealed partial class TrainingGame
  readonly CorpseClock playerCorpse=new CorpseClock(),monsterCorpse=new CorpseClock();
  long worldRounds,concentrationExpiresWorld;int concentrationExpiresRound,directSlotLevel=7,outcomeDeferDepth,saveCount,lastAbility;bool rescueDropMode,IsWildShaped,PlayerPolymorphed,MonsterPolymorphed;string concentrationSpell="",dice="";object small,centered,label,button,heading,paperTexture;
  bool ReplacementPoint(int actor,out Vector2Int cell){cell=Vector2Int.zero;return true;}int SpellAbilityIndex(int caster)=>4;bool CanSeeOwnBody()=>true;bool PlayerSeesMonster=>true;int VisibilityAt(bool p,Vector2Int cell,int n)=>0;
+ int MagicalType(int id)=>id==0&&(IsWildShaped||PlayerPolymorphed)||id==-1&&MonsterPolymorphed?1:id==-1?monsterProfile.TypeIndex:FindSummon(id)?.CreatureType??9;
  SummonedUnit FindSummon(int id)=>map.Summons.FirstOrDefault(u=>u.Id==id&&u.Alive);
  bool AcidArrowIsolated(int a,int b)=>AcidArrowResidue.CrossesBoundary(a,b,map.IsContained(true),map.IsContained(false));
  string TransitActorName(int actor)=>actor.ToString();List<int> BreathActors()=>new[]{0,-1,BattleMap.RescueId}.Concat(map.Summons.Select(u=>u.Id)).ToList();

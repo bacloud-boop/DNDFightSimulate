@@ -44,6 +44,8 @@ public sealed partial class TrainingGame
             EquipmentPose pose;bool onMap=EquipmentObjectPose(selected,out pose);GUILayout.Label(selected.Name,heading);GUILayout.Label(onMap?pose.Location:"场外存放",small);
             bool enabled=GUI.enabled;GUI.enabled=enabled&&!combat.BattleStarted&&!rolling;
             int size=GUILayout.SelectionGrid(selected.Size,CreatureProfile.SizeNames,3,new GUIStyle(button){fontSize=16,fixedHeight=36});if(size!=selected.Size)equipmentObjects.Configure(selected.Id,size,selected.Covered);
+            bool familiar=GUILayout.Toggle(knownGear.Contains(selected.Key),"已熟悉该物件（物件定位术）",label);
+            if(familiar)knownGear.Add(selected.Key);else knownGear.Remove(selected.Key);
             bool magic=GUILayout.Toggle(selected.PermanentMagic,"永久魔法物品",label);
             if(magic!=selected.PermanentMagic)equipmentObjects.SetMagic(selected.Id,magic);
             bool metal=GUILayout.Toggle(selected.Metal,"金属物件（灼热金属可选目标）",label);if(metal!=selected.Metal)equipmentObjects.Configure(selected.Id,selected.Size,selected.Covered,metal);

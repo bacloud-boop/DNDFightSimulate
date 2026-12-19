@@ -1,0 +1,132 @@
+using System.Collections;
+using UnityEngine;
+using P=WallGeometry.Point;
+
+public sealed partial class TrainingGame
+{
+    sealed class RemoteSensor
+    {
+        public Vector2Int Cell;
+        public int Scene;
+        public bool Fixed,Hearing;
+        public AnimateDeadCasting Casting;
+    }
+    RemoteSensor sensor;
+    bool chooseHearing;
+    bool SensorReady=>sensor!=null&&sensor.Casting==null&&sensor.Scene==map.SceneOf(0)&&sensor.Scene==map.Scene
+        &&worldRounds<concentrationExpiresWorld;
+    string SensorError(bool fixedPoint,bool moving=false)
+    {
+        if(worldRounds>long.MaxValue-600)return "世界时间超出范围。";
+        if(!VisionPoint(out var p)||!map.OnScene(0)||map.IsContained(true))return "请指定场内的格子。";
+        if(fixedPoint)return WardAt(p)?"该地点受回避侦测保护。":"";
+        if(moving&&(!SensorReady||sensor.Fixed))return "当前没有可移动的秘法眼。";
+        var from=moving?sensor.Cell:map.Player;
+        int size=moving?1:map.PlayerSpaces;
+        if(BattleMap.BodyDistance(from,size,p,1)>30)return "超出30尺。";
+        if(walls.Exists(w=>LiveWall(w)&&w.Solid&&w.Cross(P.Center(from,size),P.Center(p,1))))return "实体屏障阻挡秘法眼。";
+        return "";
+    }
+    void DrawSensor(bool fixedPoint)
+    {
+        DrawSurveyPoint(fixedPoint?"熟悉或显而易见的地点":"秘法眼位置");
+        if(fixedPoint)chooseHearing=GUILayout.SelectionGrid(chooseHearing?1:0,new[]{"视觉","听觉"},2,button)==1;
+    }
+    void StartSensor(Vector2Int p,bool fixedPoint,bool hearing)
+    {
+        sensor=new RemoteSensor{Cell=p,Scene=map.Scene,Fixed=fixedPoint,Hearing=fixedPoint&&hearing};
+        if(fixedPoint)sensor.Casting=new AnimateDeadCasting(combat.Round,worldRounds,100);
+        concentrationSpell=fixedPoint?"鹰眼术（施法中）":"秘法眼";
+        concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+(fixedPoint?101:600);
+        history.Insert(0,concentrationSpell+" · "+GridName(p));
+    }
+    static string GridName(Vector2Int p)=>(p.x+1)+"列"+(p.y+1)+"行";
+    void SensorCastingEnd()
+    {
+        if(sensor?.Casting!=null&&!sensor.Casting.EndTurn(combat.Round))EndConcentration("本回合未继续鹰眼术");
+    }
+    void FinishSensor()
+    {
+        if(sensor?.Casting==null||worldRounds<sensor.Casting.Finish)return;
+        if(!sensor.Casting.Ready(worldRounds)||sensor.Scene!=map.SceneOf(0)||WardAt(sensor.Cell)||!PlayerCanSustainCast){
+            EndConcentration("鹰眼术中断");return;
+        }
+        concentrationExpiresWorld=sensor.Casting.Finish+100;
+        concentrationSpell="鹰眼术";sensor.Casting=null;
+        history.Insert(0,"鹰眼术感官已建立，持续10分钟。");
+    }
+    IEnumerator SustainSensor()
+    {
+        var clock=sensor?.Casting;
+        if(clock==null||rolling||!PlayerTurnAllowed||!PlayerCanSustainCast||!CanCastInCurrentForm||
+            !playerResurrectionCaster.CanCast||!SpellVoiceAllowed(true,"Clairvoyance")||!ArmorSpellAllowed("Clairvoyance")
+            ||!clock.CanContinue(combat.Round,worldRounds))yield break;
+        if(!(combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()))yield break;
+        clock.Continue(combat.Round,worldRounds);
+        rolling=true;
+        try{
+            PlayerCastWhileSubmerged("Clairvoyance");
+            var stopped=new SpellInterruption();
+            yield return TryInterruptSpell(true,"Clairvoyance",stopped);
+            if(stopped.Cancelled)EndConcentration("鹰眼术被反制");
+        }finally{rolling=false;}
+    }
+    void DrawSensorControls()
+    {
+        if(sensor==null)return;
+        if(sensor.Casting!=null){
+            GUILayout.Label("鹰眼术 · 已完成 "+sensor.Casting.Actions+" / 100 次施法动作",small);
+            if(sensor.Casting.CanContinue(combat.Round,worldRounds)&&GUILayout.Button("继续鹰眼术（魔法动作）",button))StartCoroutine(SustainSensor());
+            if(GUILayout.Button("取消鹰眼术",button))EndConcentration("取消施法");
+            return;
+        }
+        if(!SensorReady)return;
+        GUILayout.Label(concentrationSpell+" · "+GridName(sensor.Cell)+(sensor.Hearing?" · 听觉":" · 视觉"),small);
+        if(!sensor.Fixed)DrawSurveyPoint("秘法眼移动至");
+        bool ready=!rolling&&PlayerTurnAllowed&&combat.BonusActionAvailable;
+        string error=sensor.Fixed?"":SensorError(false,true);
+        if(error!="")GUILayout.Label(error,small);
+        else if(ready&&GUILayout.Button((sensor.Fixed?"切换感官":"移动秘法眼")+"（附赠动作）",button)&&combat.TryUseBonusAction()){
+            if(sensor.Fixed)sensor.Hearing=!sensor.Hearing;else sensor.Cell=SelectedSpellPoint();
+        }
+        foreach(int id in BreathActors())if(id!=0&&map.SceneBody(id,out var p,out int n)&&LaughterAlive(id)&&map.OnScene(id)&&
+            (sensor.Hearing?SensorHears(id):SensorSight(p.x,p.y,n,ActorInvisible(id),id)<2))
+            GUILayout.Label((sensor.Hearing?"听见":"看见")+TransitActorName(id)+(sensor.Hearing?"":" · "+GridName(p)),small);
+    }
+    bool SensorHears(int id)=>SensorReady&&sensor.Hearing&&!ConcealedFromSensor(id)&&!ActorDeafened(0)
+        &&map.OnScene(id)&&map.SceneBody(id,out var p,out int n)
+        &&!silence.BlocksSound(sensor.Cell.x,sensor.Cell.y,p.x+(n-1)*.5,p.y+(n-1)*.5,worldRounds);
+    int SensorSight(double x,double y,int size,bool invisible,int? actor=null)
+    {
+        if(!SensorReady||sensor.Hearing||actor.HasValue&&ConcealedFromSensor(actor.Value))return 2;
+        if(sensor.Fixed&&ActorOtherBlinded(0))return 2;
+        int best=2;
+        double ax=sensor.Cell.x*5,ay=sensor.Cell.y*5;
+        for(int i=0;i<size;i++)for(int j=0;j<size;j++){
+            double bx=(x+i)*5,by=(y+j)*5,d=VisionState.Distance(ax,ay,bx,by);
+            bool truesight=sensor.Fixed&&senses.TrueSight(true,worldRounds)&&d<=120;
+            if(!actor.HasValue&&WardAt(new Vector2Int((int)x+i,(int)y+j)))continue;
+            if(invisible&&(!sensor.Fixed||!senses.RevealsInvisible(true,d,worldRounds,0)))continue;
+            if(WallSight(ax,ay,bx,by)||StinkingBlocks(true,ax,ay,bx,by)
+                ||sleetStorm.Scene==map.Scene&&sleetStorm.Blocks(ax,ay,bx,by,worldRounds)
+                ||!truesight&&hadar.Scene==map.Scene&&hadar.Blocks(ax,ay,bx,by,worldRounds))continue;
+            int quality=map.Scene>0?0:vision.Quality(ax,ay,bx,by,sensor.Fixed?PlayerDarkvision:30,worldRounds,0,truesight);
+            if(quality==0&&InsectObscured(0,bx,by))quality=1;
+            best=Mathf.Min(best,quality);
+        }
+        return best;
+    }
+    int RemoteVisibility(double x,double y,int size,bool invisible)
+    {
+        if(!SensorReady||sensor.Hearing)return 2;
+        foreach(int id in BreathActors())if(id!=0&&map.OnScene(id)&&map.SceneBody(id,out var p,out int n)&&p.x==x&&p.y==y&&n==size)
+            return SensorSight(x,y,size,invisible,id);
+        return SensorSight(x,y,size,invisible);
+    }
+    void DrawSensorMap(Rect board)
+    {
+        if(!SensorReady)return;
+        Rect r=BodyRect(board,sensor.Cell,1);
+        Fill(new Rect(r.x+2,r.y+2,r.width-4,5),new Color(.65f,.9f,1,.95f));
+    }
+}

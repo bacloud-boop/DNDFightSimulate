@@ -55,7 +55,7 @@ public sealed partial class TrainingGame
         if(map.HasContainedCreature)GUI.Label(new Rect(board.x,board.y+board.height+4,board.width,30),map.IsContained(true)?"玩家被吞咽 · 随木桩移动":"木桩被吞咽 · 随玩家移动",centered);
         DrawHypnoticArea(board);DrawBlackTentaclesArea(board);DrawCalmArea(board);DrawHadarArea(board);DrawCordonMap(board);DrawSummonBeastPreview(board);DrawAnimationPreview(board);DrawMoonbeamArea(board);if(VineActive&&vine.Scene==map.Scene)GUI.Label(CellRect(board,vine.Cell),"藤",small);DrawPillarMap(board);DrawElementMap(board);DrawMinorAura(board);DrawFaithGuards(board);DrawWalls(board);DrawWoodlandArea(board);DrawInsectArea(board);DrawCloudkillArea(board);DrawGustArea(board);DrawStinkingCloudArea(board);DrawGuardianArea(board);DrawSleetStormArea(board);DrawCallLightningMap(board);DrawAnimalPackMap(board);DrawSpiritualWeaponMap(board);DrawFlamingSphereMap(board);DrawCloudDaggersArea(board);DrawWebArea(board);DrawSpeciesSenseMap(board);DrawFaerieFireMap(board);
         DrawRetainedRemains(board);DrawGroundWeapons(board);DrawRescueMarker(board);
-        DrawSummonMarkers(board);DrawDancingLightsMap(board);DrawObjectLightMap(board);DrawContinualFlames(board);DrawFeignStatus(board);DrawStarryMap(board);DrawSharedPositions(board);DrawFrozenRemainsMap(board);
+        DrawSummonMarkers(board);DrawDancingLightsMap(board);DrawObjectLightMap(board);DrawSensorMap(board);DrawContinualFlames(board);DrawFeignStatus(board);DrawStarryMap(board);DrawSharedPositions(board);DrawFrozenRemainsMap(board);
         if(!allowDrag || (map.Locked&&!moving)||(page=="deployment"&&terrainBrush>0))return;
         int id=GUIUtility.GetControlID(23891,FocusType.Passive);
         var e=Event.current;Vector2 point=BoardPointer();
@@ -102,7 +102,7 @@ public sealed partial class TrainingGame
         if(Btn(new Rect(390,425,140,48),"清空水域",editTerrain))map.ClearWater();
         GUI.Label(new Rect(390,735,820,35),deploymentMessage,centered);
         if(Btn(new Rect(590,787,420,48),"开始战斗 · 锁定位置",!rolling&&panel==""&&draggingToken<0)) {
-            if(map.Lock()){map.StartMonsterMovementTurn(combat.MonsterSpeed);page="battle";history.Insert(0,"部署完成："+BattleMap.Names[map.Selected]+"，玩家占地左上格("+(map.Player.x+1)+","+(map.Player.y+1)+")，木桩占地左上格("+(map.Monster.x+1)+","+(map.Monster.y+1)+")，距离 "+map.DistanceFeet+" 尺。");}
+            if(map.Lock()){PrepareSurvey();map.StartMonsterMovementTurn(combat.MonsterSpeed);page="battle";history.Insert(0,"部署完成："+BattleMap.Names[map.Selected]+"，玩家占地左上格("+(map.Player.x+1)+","+(map.Player.y+1)+")，木桩占地左上格("+(map.Monster.x+1)+","+(map.Monster.y+1)+")，距离 "+map.DistanceFeet+" 尺。");}
         }
         if(panel!="")DrawPanel();
     }

@@ -14,7 +14,7 @@ public sealed partial class TrainingGame
     }
     void DrawDetectionMap(Rect board)
     {
-        if(MindBlank(-1)||!detectEvilGood.Detects(monsterProfile.TypeIndex,map.DistanceFeet,combat.Hp>0,worldRounds))return;
+        if(ConcealedFromSensor(-1)||!detectEvilGood.Detects(MagicalType(-1),map.DistanceFeet,combat.Hp>0,worldRounds))return;
         Rect rect=BodyRect(board,map.Monster,map.MonsterSpaces);Color color=new Color(1,.75f,.15f,.95f);
         Fill(new Rect(rect.x,rect.y,rect.width,3),color);Fill(new Rect(rect.x,rect.yMax-3,rect.width,3),color);Fill(new Rect(rect.x,rect.y,3,rect.height),color);Fill(new Rect(rect.xMax-3,rect.y,3,rect.height),color);
     }

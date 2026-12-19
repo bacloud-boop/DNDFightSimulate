@@ -70,13 +70,14 @@ public sealed class AnimateDeadCasting
     public int Actions {get;private set;}=1;
     public long Finish {get;}
     long lastWorld;
-    public AnimateDeadCasting(int round,long world)
+    readonly int required;
+    public AnimateDeadCasting(int round,long world,int actions=10)
     {
-        if(round<1||world<0||world>long.MaxValue-10)throw new ArgumentOutOfRangeException();
-        PaidRound=round;lastWorld=world;Finish=world+10;
+        if(actions<1||round<1||world<0||world>long.MaxValue-actions)throw new ArgumentOutOfRangeException();
+        PaidRound=round;lastWorld=world;required=actions;Finish=world+required;
     }
-    public bool CanContinue(int round,long world)=>Actions<10&&round==(long)PaidRound+1&&world>=lastWorld&&world<Finish;
+    public bool CanContinue(int round,long world)=>Actions<required&&round==(long)PaidRound+1&&world>=lastWorld&&world<Finish;
     public bool Continue(int round,long world){if(!CanContinue(round,world))return false;PaidRound=round;lastWorld=world;Actions++;return true;}
     public bool EndTurn(int round)=>round==PaidRound;
-    public bool Ready(long world)=>world>=Finish&&Actions==10;
+    public bool Ready(long world)=>world>=Finish&&Actions==required;
 }

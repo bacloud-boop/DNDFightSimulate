@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed partial class TrainingGame
 {
  object label=new object();
+ int MagicalType(int id)=>id==0?(PlayerPolymorphed?1:9):id==-1?(MonsterPolymorphed||monsterProfile.IsBeast?1:!monsterProfile.IsHumanoid&&monsterProfile.TypeIndex==9?0:monsterProfile.TypeIndex):FindSummon(id)?.CreatureType??9;
  sealed class Profile {public bool IsHumanoid=true,IsBeast;public int TypeIndex=9;}
  sealed class CalmSpecies {public int Darkvision;}
  sealed partial class Unit {public int CreatureType=1;}

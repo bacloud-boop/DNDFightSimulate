@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
     int nextDemiplane=1;bool endingBanishment;
     bool BanishLiving(int actor)=>actor==0?!combat.PlayerDead:actor==-1?combat.Hp>0:actor==BattleMap.RescueId?!rescueCarrier.Dead:FindSummon(actor)!=null;
     bool BanishIncapacitated(int actor)=>!banishment.Maze&&map.SceneOf(actor)>0&&banishment.Entries.Any(e=>e.Actor==actor&&e.State==BanishmentEffect.Location.Demiplane);
-    int BanishType(int actor)=>actor==0?9:actor==-1?monsterProfile.TypeIndex:actor==BattleMap.RescueId?9:FindSummon(actor)?.CreatureType??9;
+    int BanishType(int actor)=>MagicalType(actor);
     string BanishTargetError(int actor)
     {
         Vector2Int p;int n;string name;if(!BanishLiving(actor)||!map.SameScene(0,actor)||!HealingHandsTarget(actor,out p,out n,out name))return "目标不在同一场景，或已经死亡／消失。";

@@ -10,7 +10,7 @@ public sealed partial class TrainingGame
  bool CharmConditionImmune(int actor)=>MindBlank(actor)||CalmConditionImmune(actor)||FindSummon(actor)?.CharmImmune==true;
  bool CharmedBy(int target,int source)=>!CharmConditionImmune(target)&&charms.Active(target,source,worldRounds);
  bool CharmFriendly(int target,int source)=>!CharmConditionImmune(target)&&charms.Friendly(target,source,worldRounds);
- bool CharmBeast(int actor)=>actor==0?PlayerPolymorphed:actor==-1?MonsterPolymorphed||monsterProfile.IsBeast:FindSummon(actor)?.CreatureType==1;
+ bool CharmBeast(int actor)=>MagicalType(actor)==1;
  static long CharmDuration(string spell)=>spell=="Animal Friendship"?14400:600;
  bool MonsterAvoidsTarget(int target)=>CalmIndifferent(-1,target)||CharmedBy(-1,target);
  void EndCharm(CharmEffects.Entry entry,string reason){if(charms.End(entry)){history.Insert(0,TransitActorName(entry.Target)+"的"+entry.Spell+"结束（"+reason+"）"+(entry.RevealsCharm?"，知道自己曾被魅惑。":"。"));if(entry.Hypnotic&&entry.Source==0)RefreshHypnotic();if(FriendsEntry(entry))RefreshFriends();}}

@@ -13,6 +13,7 @@ public sealed partial class TrainingGame
             RegisterAreas(routes);
             RegisterTargets(routes);
             RegisterEffects(routes);
+            RegisterSurvey(routes);
             spellRoutes = routes;
             return routes;
         }
@@ -260,6 +261,11 @@ public sealed partial class TrainingGame
             (q,p)=>CastFaithGuard(p,q.Caster),aftermath:true);
         routes.Coroutine("Grasping Vine",DrawVineChoices,q=>VineError(),
             ()=>(p:SelectedSpellPoint(),id:vineTarget),(q,choice)=>CastVine(choice.p,choice.id,q.Caster,q.Slot),startFocus:true);
+        routes.Instant("Arcane Eye",()=>DrawSensor(false),q=>SensorError(false),SelectedSpellPoint,(q,p)=>StartSensor(p,false,false),aftermath:true,startFocus:true);
+        routes.Instant("Clairvoyance",()=>DrawSensor(true),q=>SensorError(true),()=>(p:SelectedSpellPoint(),hearing:chooseHearing),
+            (q,c)=>StartSensor(c.p,true,c.hearing),aftermath:true,startFocus:true);
+        routes.Instant("Nondetection",()=>DrawWard(false),q=>WardError(wardDraft,false),()=>wardDraft,(q,c)=>CastWard(c,false),aftermath:true);
+        routes.Instant("Nystul’s Magic Aura",()=>DrawWard(true),q=>WardError(wardDraft,true),()=>wardDraft,(q,c)=>CastWard(c,true),aftermath:true);
         routes.Coroutine("Contagion",DrawContagion,q=>ContagionError(contagionTarget),
             ()=>(id:contagionTarget,ability:contagionAbility),(q,c)=>CastContagion(c.id,c.ability,q.Caster));
         routes.Coroutine("Maze",DrawMazeChoices,q=>MazeError(mazeTarget),()=>mazeTarget,

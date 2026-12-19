@@ -3,6 +3,75 @@ using Spirit=SpiritualWeaponEffect;
 
 public sealed partial class TrainingGame
 {
+    static void CheckSurveys()
+    {
+        var g=WallGame();
+        g.vision.BaseLight=2;
+        AssertHide(!g.PlayerSeesMonster,"dark without eye");
+        g.StartSensor(new Vector2Int(5,0),false,false);
+        AssertHide(g.PlayerSeesMonster&&g.map.DistanceFeet==40,"eye uses darkvision without changing caster distance");
+        var wall=new WallGeometry("Wall of Ice"){Expires=100};
+        wall.Line(new WallGeometry.Point(4,0),new WallGeometry.Point(4,3));
+        g.walls.Add(wall);
+        AssertHide(g.PlayerSeesMonster&&g.WallAttackBlocked(0,-1,spell:true),"sensor cannot bypass spell path");
+        g.visionColumn="3";g.visionRow="1";
+        AssertHide(g.SensorError(false,true)!="","eye cannot cross solid wall");
+        g.Signature(-1,false,true).ProtectedUntil=10;
+        AssertHide(!g.PlayerSeesMonster,"ward hides subject from eye");
+        g.worldRounds=10;
+        AssertHide(g.PlayerSeesMonster,"sensor sees subject again on expiry");
+        g.EndConcentration("test");
+        AssertHide(!g.PlayerSeesMonster,"sensor ends with focus");
+        g=MindGame();
+        g.StartSensor(g.map.Monster,true,true);
+        var clock=g.sensor.Casting;
+        for(int i=1;i<100;i++)AssertHide(clock.Continue(i+1,i),"Clairvoyance channel action");
+        g.worldRounds=100;g.FinishSensor();
+        AssertHide(g.SensorHears(-1)&&g.concentrationExpiresWorld==200,"Clairvoyance starts after ten minutes");
+        g.EndConcentration("test");
+        var ward=new WardChoice{Mode=2,Width=2,Height=2,Cell=g.map.Player};
+        g.CastWard(ward,false);
+        AssertHide(g.WardAt(g.map.Monster)&&!g.Nondetected(-1),"place does not shield occupant");
+        g.ObserveNearby();
+        var creature=g.observations.Find(t=>!t.Item&&t.Id==-1);
+        AssertHide(creature!=null,"nearby creature recorded");
+        g.StartSurvey("生物定位术",600,new SearchChoice{Target=creature});
+        AssertHide(g.LocateReport().Contains("右"),"locate bearing");
+        ward.Mode=0;ward.Actor=-1;ward.Willing=true;ward.Appearance=13;
+        g.CastWard(ward,false);
+        AssertHide(g.LocateReport().Contains("未感知")&&g.DivinationTargetError("Mind Spike",false)!="","nondetection protects selected creature");
+        g.monsterVenomous=true;
+        AssertHide(!g.PoisonReport().Contains("能注毒"),"ward hides venom");
+        g.worldRounds+=4800;
+        AssertHide(g.PoisonReport().Contains("能注毒"),"venom independent of attack");
+        g.CastWard(ward,true);g.CastWard(ward,true);
+        AssertHide(g.Signature(-1).Streak==1&&g.MagicalType(-1)==13&&g.RealType(-1)==9,"same day and magical mask");
+        g.worldRounds+=2*DayRounds;
+        AssertHide(g.MagicalType(-1)==9,"temporary aura expires");
+        for(int day=0;day<30;day++){g.CastWard(ward,true);g.worldRounds+=DayRounds;}
+        AssertHide(g.Signature(-1).Streak==30&&g.MagicalType(-1)==13,"30 consecutive days");
+        g.PrepareSurvey();
+        var familiarItem=g.observations.Find(t=>t.Item);
+        AssertHide(familiarItem!=null,"record visible inventory");
+        g.StartSurvey("物件定位术",100,new SearchChoice{Target=familiarItem});
+        AssertHide(g.LocateReport().Contains("原位"),"locate carried object");
+        g.Signature(familiarItem.Id,true,true).ProtectedUntil=g.worldRounds+4800;
+        AssertHide(g.LocateReport().Contains("未感知"),"object ward blocks tracking");
+        var item=g.equipmentObjects.Weapon(0,"test","test",1,true);
+        var aura=g.Signature(item.Id,true,true);
+        aura.Cast(g.worldRounds,6);
+        AssertHide(g.ObjectAura(item)=="塑能"&&!item.PermanentMagic,"false aura changes reading only");
+        g.equipmentObjects.SetMagic(item.Id,true);
+        aura.Cast(g.worldRounds,0);
+        AssertHide(g.ObjectAura(item)==""&&item.PermanentMagic,"hide magic without suppressing enchantment");
+        g=MindGame();
+        g.deathWard.Cast(false,0);
+        g.StartSurvey("侦测魔法",100);
+        AssertHide(g.ReadAuras(null),"detect ward");
+        g.InspectAuras();
+        AssertHide(!g.combat.ActionAvailable&&g.history[0].Contains("防护"),"inspect school consumes action");
+        System.Console.WriteLine("PASS: remote perception, channels, wards, tracking, venom and daily aura");
+    }
     static void CheckVineAndDisease()
     {
         var g=WallGame(true);
@@ -201,6 +270,7 @@ public sealed partial class TrainingGame
     }
     static void CheckSpiritEffects()
     {
+        CheckSurveys();
         CheckVineAndDisease();
         CheckMaze();
         CheckSteelWind();

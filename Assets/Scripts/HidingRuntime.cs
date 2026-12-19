@@ -68,7 +68,7 @@ public sealed partial class TrainingGame
     bool HidingCanHear(int viewer,int target)
     {
         Vector2Int from,to;int a,b;if(!map.SameScene(viewer,target)||ActorDeafened(viewer)||!HidingObserverAwake(viewer)||!HidingBody(viewer,out from,out a)||!HidingBody(target,out to,out b))return false;
-        return !silence.BlocksSound(from.x+(a-1)*.5,from.y+(a-1)*.5,to.x+(b-1)*.5,to.y+(b-1)*.5,worldRounds);
+        return viewer==0&&SensorHears(target)||!silence.BlocksSound(from.x+(a-1)*.5,from.y+(a-1)*.5,to.x+(b-1)*.5,to.y+(b-1)*.5,worldRounds);
     }
     bool HidingSenseAvailable(int viewer,int target)=>HidingRawVisibility(viewer,target)<2||HidingCanHear(viewer,target);
     bool HeavyForHiding(int actor)

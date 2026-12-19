@@ -72,11 +72,7 @@ public sealed partial class TrainingGame
             dice="圣言 · 魅力豁免及效果已结算";
         }finally{outcomeDeferDepth--;CheckBattleOutcome();}
     }
-    int DivineCreatureType(int actor)
-    {
-        if(CurrentAnimalShapeStats(actor)!=null||actor==0&&(IsWildShaped||PlayerPolymorphed)||actor==-1&&MonsterPolymorphed)return 1;
-        return BanishType(actor);
-    }
+    int DivineCreatureType(int actor)=>MagicalType(actor);
     void DivineDeath(int actor)
     {
         if(actor==0)combat.KillPlayer();else if(actor==-1)combat.KillMonster();else if(actor==BattleMap.RescueId)rescueCarrier.Kill();else FindSummon(actor)?.Dismiss();
