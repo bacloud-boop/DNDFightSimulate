@@ -9,11 +9,13 @@ public sealed partial class TrainingGame
         public Vector2Int Cell;
         public int Scene;
         public bool Fixed,Hearing;
+        public int? Animal;
+        public object Identity;
         public AnimateDeadCasting Casting;
     }
     RemoteSensor sensor;
     bool chooseHearing;
-    bool SensorReady=>sensor!=null&&sensor.Casting==null&&sensor.Scene==map.SceneOf(0)&&sensor.Scene==map.Scene
+    bool SensorReady=>sensor!=null&&sensor.Casting==null&&(sensor.Animal.HasValue||sensor.Scene==map.SceneOf(0))&&map.Scene==map.SceneOf(0)
         &&worldRounds<concentrationExpiresWorld;
     string SensorError(bool fixedPoint,bool moving=false)
     {
@@ -81,6 +83,15 @@ public sealed partial class TrainingGame
             return;
         }
         if(!SensorReady)return;
+        if(sensor.Animal.HasValue){
+            int animal=sensor.Animal.Value;
+            GUILayout.Label("野兽感官 · "+(AnimalSensing(animal)?TransitActorName(animal):"当前无法感知"),small);
+            foreach(int id in BreathActors())if(id!=animal&&map.SceneBody(id,out var cell,out int size)){
+                bool sees=SensorSight(cell.x,cell.y,size,ActorInvisible(id),id)<2;
+                if(sees||SensorHears(id))GUILayout.Label((sees?"看见":"听见")+TransitActorName(id),small);
+            }
+            return;
+        }
         GUILayout.Label(concentrationSpell+" · "+GridName(sensor.Cell)+(sensor.Hearing?" · 听觉":" · 视觉"),small);
         if(!sensor.Fixed)DrawSurveyPoint("秘法眼移动至");
         bool ready=!rolling&&PlayerTurnAllowed&&combat.BonusActionAvailable;
@@ -93,12 +104,15 @@ public sealed partial class TrainingGame
             (sensor.Hearing?SensorHears(id):SensorSight(p.x,p.y,n,ActorInvisible(id),id)<2))
             GUILayout.Label((sensor.Hearing?"听见":"看见")+TransitActorName(id)+(sensor.Hearing?"":" · "+GridName(p)),small);
     }
-    bool SensorHears(int id)=>SensorReady&&sensor.Hearing&&!ConcealedFromSensor(id)&&!ActorDeafened(0)
+    bool SensorHears(int id)=>SensorReady&&!ConcealedFromSensor(id)&&
+        (sensor.Animal.HasValue?sensor.Animal.Value!=0&&AnimalSensing(sensor.Animal.Value)&&HidingCanHear(sensor.Animal.Value,id):
+        sensor.Hearing&&!ActorDeafened(0)
         &&map.OnScene(id)&&map.SceneBody(id,out var p,out int n)
-        &&!silence.BlocksSound(sensor.Cell.x,sensor.Cell.y,p.x+(n-1)*.5,p.y+(n-1)*.5,worldRounds);
+        &&!silence.BlocksSound(sensor.Cell.x,sensor.Cell.y,p.x+(n-1)*.5,p.y+(n-1)*.5,worldRounds));
     int SensorSight(double x,double y,int size,bool invisible,int? actor=null)
     {
         if(!SensorReady||sensor.Hearing||actor.HasValue&&ConcealedFromSensor(actor.Value))return 2;
+        if(sensor.Animal.HasValue)return AnimalSight(sensor.Animal.Value,x,y,size,invisible,actor);
         if(sensor.Fixed&&ActorOtherBlinded(0))return 2;
         int best=2;
         double ax=sensor.Cell.x*5,ay=sensor.Cell.y*5;
@@ -125,7 +139,7 @@ public sealed partial class TrainingGame
     }
     void DrawSensorMap(Rect board)
     {
-        if(!SensorReady)return;
+        if(!SensorReady||sensor.Animal.HasValue)return;
         Rect r=BodyRect(board,sensor.Cell,1);
         Fill(new Rect(r.x+2,r.y+2,r.width-4,5),new Color(.65f,.9f,1,.95f));
     }

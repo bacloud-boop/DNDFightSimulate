@@ -8,6 +8,18 @@ public sealed partial class TrainingGame
     SpellMetadataSet spellMetadata;
     SpellMetadataSet SpellBook => spellMetadata ?? (spellMetadata =
         JsonUtility.FromJson<SpellMetadataSet>(Resources.Load<TextAsset>("Rules2024/Spells").text));
+    // The cast button and the coroutine must check the same touch target.
+    int DirectTouchTarget(string name,bool self)
+    {
+        switch(name){
+            case "Beast Sense":return sharedBeast;
+            case "Nondetection":case MaskSpell:return wardDraft.Mode==0?wardDraft.Actor:0;
+            case "Contagion":return contagionTarget;
+            case "Mind Blank":return mindTarget;
+            case "Greater Restoration":return greaterTarget;
+            default:return self?0:-1;
+        }
+    }
     SpellMetadata SpellInfo(string name) => SpellBook.Find(name);
     string spellSearch="",selectedSpellName="";
     Vector2 spellLibraryScroll,directSpellScroll;
@@ -225,7 +237,7 @@ public sealed partial class TrainingGame
         var route = SpellRoutes.Find(spell.Name);
         if (route != null)
         {
-            string touch = ShellSpellError(0, (spell.Name=="Nondetection"||spell.Name==MaskSpell)?(wardDraft.Mode==0?wardDraft.Actor:0):spell.Name=="Contagion"?contagionTarget:spell.Name=="Mind Blank" ? mindTarget : spell.Name=="Greater Restoration" ? greaterTarget : directTargetPlayer ? 0 : -1, spell.Name);
+            string touch = ShellSpellError(0,DirectTouchTarget(spell.Name,directTargetPlayer),spell.Name);
             if (touch != "") return touch;
             return route.Error(new SpellInput(directTargetPlayer, directCastingClass, directSlotLevel));
         }
@@ -325,7 +337,7 @@ public sealed partial class TrainingGame
         int sizeDelta=sizeEnlarge?1:-1;bool sizeConsent=sizeWilling;var chosenSizeAnchor=sizeAnchor;
         bool blindnessBoth=directBothTargets,blindnessPlayer=blindnessPlayerMode==0,blindnessMonster=blindnessMonsterMode==0;
         int restorationCondition=lesserRestorationCondition;bool jumpBoth=directBothTargets;
-        if(ShellSpellError(0,(spell.Name=="Nondetection"||spell.Name==MaskSpell)?(wardDraft.Mode==0?wardDraft.Actor:0):spell.Name=="Contagion"?contagionTarget:spell.Name=="Mind Blank"?mindTarget:spell.Name=="Greater Restoration"?greaterTarget:targetPlayer?0:-1,spell.Name)!="")yield break;
+        if(ShellSpellError(0,DirectTouchTarget(spell.Name,targetPlayer),spell.Name)!="")yield break;
         if(!SpellVoiceAllowed(true,spell.Name))yield break;
         if(MockeryTargetError(spell,targetPlayer)!="")yield break;
         if(!ArmorSpellAllowed(spell.Name))yield break;

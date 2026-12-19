@@ -65,6 +65,16 @@ public sealed partial class TrainingGame
         aura.Cast(g.worldRounds,0);
         AssertHide(g.ObjectAura(item)==""&&item.PermanentMagic,"hide magic without suppressing enchantment");
         g=MindGame();
+        g.monsterProfile.TryApply(1,2);
+        AssertHide(g.NatureReport("野兽").Contains("5尺")&&!g.NatureReport("植物").Contains("5尺"),"nature search type and distance");
+        AssertHide(g.BeastSenseError(-1,false)!=""&&g.BeastSenseError(-1,true)=="","willing beast only");
+        g.Signature(-1,false,true).ProtectedUntil=1;
+        AssertHide(g.BeastSenseError(-1,true)!=""&&g.NatureReport("野兽").Contains("未感知"),"beast divination ward");
+        g.worldRounds=1;
+        g.ShareSenses(-1);
+        AssertHide(g.SensorReady&&g.SensorHears(0)&&g.sensor.Animal==-1,"shared animal hearing");
+        g.EndConcentration("test");
+        g=MindGame();
         g.deathWard.Cast(false,0);
         g.StartSurvey("侦测魔法",100);
         AssertHide(g.ReadAuras(null),"detect ward");

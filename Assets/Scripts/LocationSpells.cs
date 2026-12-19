@@ -169,6 +169,10 @@ public sealed partial class TrainingGame
     }
     void RegisterSurvey(SpellRouteTable routes)
     {
+        routes.Instant("Beast Sense",DrawBeastSense,q=>BeastSenseError(sharedBeast,sharedWilling),()=>sharedBeast,
+            (q,id)=>ShareSenses(id),aftermath:true,startFocus:true);
+        routes.Instant("Locate Animals or Plants",DrawNatureSearch,q=>string.IsNullOrWhiteSpace(soughtNature)?"请指定种类。":"",
+            ()=>soughtNature.Trim(),(q,kind)=>history.Insert(0,"动植物定位术 · "+NatureReport(kind)),aftermath:true);
         routes.Instant("Detect Magic",()=>DrawSelfSpell("感知魔法后，可另用魔法动作查看可见目标的灵光。"),
             q=>SurveyError(100),q=>StartSurvey("侦测魔法",100),aftermath:true,startFocus:true);
         routes.Instant("Locate Creature",()=>DrawSearch(false),q=>SearchError(creatureSearch),()=>creatureSearch,
