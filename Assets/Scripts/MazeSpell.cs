@@ -69,7 +69,7 @@ public sealed partial class TrainingGame
             if(actor==0)
             {
                 if(!PlayerTurnAllowed)yield break;
-                yield return RollSkillCheck(20,resolved:result=>success=result,mazeStudy:true);
+                yield return RollSkillCheck(20,resolved:result=>success=result,forcedSkill:Investigation);
             }
             else
             {

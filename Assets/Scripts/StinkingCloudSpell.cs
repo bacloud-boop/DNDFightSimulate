@@ -8,7 +8,8 @@ public sealed partial class TrainingGame
     bool Nauseated(int actor)=>!Petrified(actor)&&FindSummon(actor)?.PoisonImmune!=true&&!Feigning(actor)&&stinkingCloud.Poisoned(actor,terrainTurn,worldRounds);
     void InitializeStinkingCloud()
     {
-        combat.ExternalPoisoned=player=>Nauseated(player?0:-1);combat.ExternalPoisonClear=player=>stinkingCloud.ClearPoison(player?0:-1);combat.ActionBlock=player=>Nauseated(player?0:-1);
+        combat.ExternalPoisoned=player=>Nauseated(player?0:-1)||LeadingInfection(player?0:-1)!=null;
+        combat.ExternalPoisonClear=player=>{int id=player?0:-1;stinkingCloud.ClearPoison(id);QueueInfections(id,true);};combat.ActionBlock=player=>Nauseated(player?0:-1);
         rescueCarrier.ActionBlock=()=>Nauseated(BattleMap.RescueId);
     }
     void EndStinkingCloud(){stinkingCloud.EndCloud();startStatuses.RemoveAll(e=>e.Kind==4);}

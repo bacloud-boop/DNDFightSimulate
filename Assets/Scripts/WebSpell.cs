@@ -14,12 +14,12 @@ public sealed partial class TrainingGame
     {
         advantage|=HolyAura(BattleMap.RescueId)||Foresight(BattleMap.RescueId)||ability==1&&haste.Active(BattleMap.RescueId);
         advantage|=ability==3&&BeaconHope(BattleMap.RescueId);
-        disadvantage|=ability==1&&(rescueCarrier.Restrained||DancePenalty(BattleMap.RescueId));
+        disadvantage|=ContagionPenalty(BattleMap.RescueId,ability)||ability==1&&(rescueCarrier.Restrained||DancePenalty(BattleMap.RescueId));
         return RollSavingThrowDice(advantage,disadvantage);
     }
     void InitializeWeb()
     {
-        combat.TurnStarted=StartWebTurn;map.ActorTurnStarted=StartWebTurn;map.SummonAdded=unit=>{HookAuxiliaryShapeBody(unit);ObserveCordonMovement(unit.Id,new Vector2Int(-100,-100),new Vector2Int(unit.X,unit.Y),0,unit.Spaces,true);HookLaughterSummon(unit);unit.IncomingDamage=raw=>ResistanceAdjusted(unit.Id,raw);unit.FireExposure=()=>IgniteWebActor(unit.Id);HookBondSummon(unit);unit.SpeedTransform=speed=>GuardianSpeed(unit.Id,speed);unit.ActionBlock=()=>Nauseated(unit.Id);unit.Poisoned=()=>Nauseated(unit.Id);};
+        combat.TurnStarted=StartWebTurn;map.ActorTurnStarted=StartWebTurn;map.SummonAdded=unit=>{HookAuxiliaryShapeBody(unit);ObserveCordonMovement(unit.Id,new Vector2Int(-100,-100),new Vector2Int(unit.X,unit.Y),0,unit.Spaces,true);HookLaughterSummon(unit);unit.IncomingDamage=raw=>ResistanceAdjusted(unit.Id,raw);unit.FireExposure=()=>IgniteWebActor(unit.Id);HookBondSummon(unit);unit.SpeedTransform=speed=>GuardianSpeed(unit.Id,speed);unit.ActionBlock=()=>Nauseated(unit.Id);unit.Poisoned=()=>Nauseated(unit.Id)||LeadingInfection(unit.Id)!=null;};
         combat.FireExposure=player=>IgniteWebActor(player?0:-1);rescueCarrier.FireExposure=()=>IgniteWebActor(BattleMap.RescueId);
         rescueCarrier.TurnStarted=()=>StartWebTurn(BattleMap.RescueId);
         InitializeHadar();vision.LightObscuration=(x,y,now)=>web.Cell((int)Math.Floor((x+2.5)/5),(int)Math.Floor((y+2.5)/5),now);

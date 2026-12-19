@@ -4,6 +4,7 @@ public sealed partial class TrainingGame
 {
     void DrawPlayerWebEscape()
     {
+        DrawVineEscape(0);
         DrawMazeEscape(0);
         DrawDanceEscape(0);
         DrawTentaclesEscape(0);

@@ -74,6 +74,7 @@ public sealed partial class TrainingGame
         }
         if(SunbeamActive&&GUILayout.Button("再次发射阳炎射线（魔法动作）",button))selectedSpellName="Sunbeam";
         if(callLightning.Active(worldRounds)&&GUILayout.Button("控制现存召雷术（魔法动作）",button))selectedSpellName="Call Lightning";
+        DrawVineControl();
         if(PillarActive&&GUILayout.Button("移动咒唤圣光（每回合共30尺）",button))panel="pillar";
         if(animalPack.Active(worldRounds)&&GUILayout.Button("控制现存兽群（本回合共30尺）",button))OpenAnimalPackControl();
         if(cloudDaggers.Active(worldRounds)&&GUILayout.Button("传送现存匕首之云（魔法动作）",button))OpenCloudDaggersControl();
@@ -221,7 +222,7 @@ public sealed partial class TrainingGame
         var route = SpellRoutes.Find(spell.Name);
         if (route != null)
         {
-            string touch = ShellSpellError(0, spell.Name=="Mind Blank" ? mindTarget : spell.Name=="Greater Restoration" ? greaterTarget : directTargetPlayer ? 0 : -1, spell.Name);
+            string touch = ShellSpellError(0, spell.Name=="Contagion"?contagionTarget:spell.Name=="Mind Blank" ? mindTarget : spell.Name=="Greater Restoration" ? greaterTarget : directTargetPlayer ? 0 : -1, spell.Name);
             if (touch != "") return touch;
             return route.Error(new SpellInput(directTargetPlayer, directCastingClass, directSlotLevel));
         }
@@ -320,7 +321,7 @@ public sealed partial class TrainingGame
         int sizeDelta=sizeEnlarge?1:-1;bool sizeConsent=sizeWilling;var chosenSizeAnchor=sizeAnchor;
         bool blindnessBoth=directBothTargets,blindnessPlayer=blindnessPlayerMode==0,blindnessMonster=blindnessMonsterMode==0;
         int restorationCondition=lesserRestorationCondition;bool jumpBoth=directBothTargets;
-        if(ShellSpellError(0,spell.Name=="Mind Blank"?mindTarget:spell.Name=="Greater Restoration"?greaterTarget:targetPlayer?0:-1,spell.Name)!="")yield break;
+        if(ShellSpellError(0,spell.Name=="Contagion"?contagionTarget:spell.Name=="Mind Blank"?mindTarget:spell.Name=="Greater Restoration"?greaterTarget:targetPlayer?0:-1,spell.Name)!="")yield break;
         if(!SpellVoiceAllowed(true,spell.Name))yield break;
         if(MockeryTargetError(spell,targetPlayer)!="")yield break;
         if(!ArmorSpellAllowed(spell.Name))yield break;

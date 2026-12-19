@@ -16,7 +16,7 @@ public sealed partial class TrainingGame
 
     int TimeSpellSpeed(int actor, int speed)
     {
-        if (DanceActive(actor)) return 0;
+        if (DanceActive(actor)||VineHeld(actor)) return 0;
         int current = haste.Speed(actor, speed);
         return Slowed(actor) && !MovementFreedom(actor) ? current / 2 : current;
     }

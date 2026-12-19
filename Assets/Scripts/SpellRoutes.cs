@@ -258,6 +258,10 @@ public sealed partial class TrainingGame
         routes.Instant("Guardian of Faith",DrawGuardChoices,
             q=>VisionPoint(out var p)?GuardError(p):"请填写地图内的列与行。",SelectedSpellPoint,
             (q,p)=>CastFaithGuard(p,q.Caster),aftermath:true);
+        routes.Coroutine("Grasping Vine",DrawVineChoices,q=>VineError(),
+            ()=>(p:SelectedSpellPoint(),id:vineTarget),(q,choice)=>CastVine(choice.p,choice.id,q.Caster,q.Slot),startFocus:true);
+        routes.Coroutine("Contagion",DrawContagion,q=>ContagionError(contagionTarget),
+            ()=>(id:contagionTarget,ability:contagionAbility),(q,c)=>CastContagion(c.id,c.ability,q.Caster));
         routes.Coroutine("Maze",DrawMazeChoices,q=>MazeError(mazeTarget),()=>mazeTarget,
             (q,id)=>CastMaze(id,q.Caster,q.Slot),startFocus:true);
         routes.Coroutine("Steel Wind Strike",DrawSteelChoices,q=>SteelError(),()=>new List<int>(steelTargets),

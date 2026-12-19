@@ -7,6 +7,7 @@ public sealed partial class TrainingGame
 {
     IEnumerator AddMinorDamage(int actor,bool crit,long[] raw){yield break;}
     bool MinorCanHit(int actor)=>false;
+    bool ContagionPenalty(int actor,int ability)=>false;
     bool DancePenalty(int actor)=>false;
 
 bool Foresight(int actor)=>false;bool wardHostBlocks;void NoteFriendsSave(int source){}

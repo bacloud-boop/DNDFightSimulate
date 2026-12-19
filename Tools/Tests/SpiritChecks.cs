@@ -3,6 +3,49 @@ using Spirit=SpiritualWeaponEffect;
 
 public sealed partial class TrainingGame
 {
+    static void CheckVineAndDisease()
+    {
+        var g=WallGame(true);
+        g.InitializeHaste();
+        g.visionColumn="5";g.visionRow="2";
+        AssertHide(g.VineError()!="","no water vine");
+        g.visionRow="1";
+        AssertHide(g.VineError()=="","dry land vine");
+        g.results.Enqueue(20);
+        for(int i=0;i<8;i++)g.results.Enqueue(1);
+        g.RunHide(g.CastVine(new Vector2Int(4,0),-1,1,4));
+        AssertHide(g.VineHeld(-1)&&g.map.Monster.x==4&&g.vine.Limit==1,"vine pull and hold");
+        g.results.Enqueue(20);
+        g.RunHide(g.EscapeVine(-1,0));
+        AssertHide(!g.VineHeld(-1)&&!g.combat.MonsterActionAvailable,"vine escape costs action");
+        g=MindGame();
+        g.InitializeStinkingCloud();
+        int hp=g.combat.Hp;
+        for(int j=0;j<2;j++)
+        {
+            g.results.Enqueue(1);
+            for(int i=0;i<11;i++)g.results.Enqueue(1);
+            g.RunHide(g.CastContagion(-1,j,1));
+        }
+        AssertHide(g.infections.Count==2&&g.combat.Hp==hp-22&&g.combat.MonsterPoisoned&&g.ContagionPenalty(-1,1),"latest infection on tie");
+        g.infections[0].Dc++;
+        AssertHide(g.ContagionPenalty(-1,0)&&!g.ContagionPenalty(-1,1),"highest DC wins");
+        for(int j=0;j<3;j++){
+            g.QueueInfections(-1,false);
+            AssertHide(g.startStatuses.Count==2,"suppressed infection still saves");
+            g.results.Enqueue(1);g.results.Enqueue(20);
+            g.RunHide(g.ResolveStartStatus());g.RunHide(g.ResolveStartStatus());
+        }
+        AssertHide(!g.HasRepeatInfection(-1)&&g.infections.Count==1&&g.combat.MonsterPoisoned,"three failures versus three successes");
+        g.stinkingCloud.Poison(-1,g.terrainTurn,g.worldRounds);
+        g.combat.ClearPoison(false);
+        g.results.Enqueue(1);g.RunHide(g.ResolveStartStatus());
+        AssertHide(g.combat.MonsterPoisoned&&!g.Nauseated(-1),"failed cure only keeps infection");
+        g.combat.ClearPoison(false);
+        g.results.Enqueue(20);g.RunHide(g.ResolveStartStatus());
+        AssertHide(!g.combat.MonsterPoisoned,"successful cure");
+        System.Console.WriteLine("PASS: vine terrain, pull, escape, contagion priority, saves and separate cures");
+    }
     static void CheckMaze()
     {
         var g=WallGame();
@@ -158,6 +201,7 @@ public sealed partial class TrainingGame
     }
     static void CheckSpiritEffects()
     {
+        CheckVineAndDisease();
         CheckMaze();
         CheckSteelWind();
         CheckPillar();

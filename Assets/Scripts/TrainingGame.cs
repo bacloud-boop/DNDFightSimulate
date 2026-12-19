@@ -228,6 +228,13 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(endTurn) {
             worldRounds++;yield return RepeatBefuddlementSaves();RefreshAidEffects();RefreshConcentration();RefreshWildShape();SyncTimedBuffs();yield return FinishPendingRegenerate();yield return FinishPendingForesight();yield return FinishPendingPrayer();if(combat.MonsterDeparted){CheckBattleOutcome();rolling=false;yield break;}shortRestReady=false;combat.StartMonsterTurn();map.StartMonsterMovementTurn(combat.MonsterSpeed);if(PendingTerrainCount>0)yield return DrainGreaseEntries();
             var commandTurn=new CommandResolution();yield return FollowCommand(-1,commandTurn);if(commandTurn.Consumed){yield return FinishMonsterSpellTurn();yield break;}
+            if(VineHeld(-1)&&combat.MonsterCanAct&&combat.MonsterActionAvailable)
+            {
+                yield return EscapeVine(-1,VineSkill(-1,0)>=VineSkill(-1,1)?0:1);
+                if(!VineHeld(-1))yield return ChasePlayer();
+                yield return FinishMonsterSpellTurn();
+                yield break;
+            }
             if(InMaze(-1)&&combat.MonsterCanAct&&combat.MonsterActionAvailable)
             {
                 yield return StudyMaze(-1);

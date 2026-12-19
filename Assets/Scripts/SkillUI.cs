@@ -86,15 +86,15 @@ public sealed partial class TrainingGame
         if(Btn(new Rect(495,525,285,55),"使用战术头脑"))tacticalMindDecision=1;
         if(Btn(new Rect(820,525,285,55),"放弃"))tacticalMindDecision=2;
     }
-    IEnumerator RollSkillCheck(long dc,bool webEscape=false,System.Action<bool> resolved=null,bool hidingCheck=false,bool searchingCheck=false,System.Func<bool> payment=null,bool mazeStudy=false)
+    IEnumerator RollSkillCheck(long dc,bool webEscape=false,System.Action<bool> resolved=null,bool hidingCheck=false,bool searchingCheck=false,System.Func<bool> payment=null,int forcedSkill=-1)
     {
-        bool formal=hidingCheck||searchingCheck,special=webEscape||formal||mazeStudy;
+        bool formal=hidingCheck||searchingCheck,special=webEscape||formal||forcedSkill>=0;
         if(hidingCheck&&HideError(0)!="")yield break;
-        if((!SkillProfileReady&&!PlayerFormReplacesStatistics&&!webEscape&&!mazeStudy)||!(payment!=null?payment():combat.TryUseObjectAction()))yield break;
+        if((!SkillProfileReady&&!PlayerFormReplacesStatistics&&!webEscape&&forcedSkill<0)||!(payment!=null?payment():combat.TryUseObjectAction()))yield break;
         rolling=true;
         if(!special&&checkHearing&&!SilenceHearMonster()){history.Insert(0,"听觉检定自动失败：耳聋或沉默术使玩家无法听见声源，消耗1动作。");dice="听觉检定 · 自动失败";rolling=false;yield break;}
         if(!special&&checkKind==1&&checkSkill==12&&checkVisual&&!PlayerSeesMonster){history.Insert(0,"视觉察觉自动失败：无法看见木桩，消耗1动作。");dice="视觉察觉 · 自动失败";rolling=false;yield break;}
-        int kind=special?1:checkKind,skill=mazeStudy?Investigation:webEscape?0:hidingCheck?3:searchingCheck?12:kind==1?checkSkill:-1,tool=special?-1:kind==2?checkTool:kind==1?checkAuxTool:-1;
+        int kind=special?1:checkKind,skill=forcedSkill>=0?forcedSkill:webEscape?0:hidingCheck?3:searchingCheck?12:kind==1?checkSkill:-1,tool=special?-1:kind==2?checkTool:kind==1?checkAuxTool:-1;
         int ability=kind==0?checkAbility:kind==1?SkillCheckRules.Abilities[skill]:SkillSourceTables.ToolAbilities[tool];
         int tier=skill>=0?EffectivePlayerSkillTier(skill):0;bool toolProf=tool>=0&&EffectivePlayerSkillTier(18+tool)>0;
         if(PlayerFormReplacesStatistics){tier=0;toolProf=false;}

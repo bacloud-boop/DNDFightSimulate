@@ -43,6 +43,9 @@ public sealed partial class TrainingGame
  const int PrismGlare=23,PrismPass=24,PrismIndigo=25,PrismViolet=26;
  bool PrismBlind(int actor)=>false;
  int ClearPrismBlind(int actor)=>0;
+ void QueueInfections(int actor,bool cure){}
+ const int ContagionTrigger=30;
+ System.Collections.IEnumerator RepeatInfection(StartStatus entry){yield break;}
  const int CelestialTrigger=29;
  IEnumerator ResolvePillar(StartStatus entry){yield break;}
  const int ElementTrigger=28;
