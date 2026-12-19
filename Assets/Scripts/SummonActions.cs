@@ -62,6 +62,8 @@ public sealed partial class TrainingGame
             NoteSanctuaryAttack(unit.Id,targetId);advantage|=Foresight(unit.Id);int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0;
             int value=second==0?first:advantage?Mathf.Max(first,second):Mathf.Min(first,second);
             int bonus=SummonAttackBonus(unit)+unit.Breathing.D20Penalty;
+            int staticDie=StaticPenalty(unit.Id);
+            if(staticDie>0){bonus-=staticDie;yield return ShowStaticPenalty(unit.Id,staticDie);}
             int cover=targetAt.HasValue?map.CreatureCoverAt(unit.Id,targetId,new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):map.CreatureCoverBonus(unit.Id,targetId),armor=(targetId==0?combat.PlayerArmorClass:targetId==-1?combat.MonsterArmorClass:other.Armor)+cover;
             mirrorIntercepted=false;
             if(targetId==0&&value!=1&&(value==20||(long)value+bonus>=armor)){yield return ResolvePlayerHitDefense(value,(long)value+bonus,sees,false,cover);armor=combat.PlayerArmorClass+cover;}

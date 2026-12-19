@@ -12,6 +12,8 @@ public static class BattleMap {public const int RescueId=int.MinValue;}
 public static class AcidSplash {public static int Modifier(int n)=>(int)Math.Floor((n-10)/2.0);}
 public sealed class BeastRecord {public string name="Wolf";public int swim;public string[] actionNames=new string[0];}
 public sealed partial class TrainingGame {
+ int StaticPenalty(int actor)=>0;
+ IEnumerator ShowStaticPenalty(int actor,int value){yield break;}
  // Turn, damage and effect state are production models. Scene/UI and unrelated enchantments are explicit neutral hosts.
  sealed class MapHost {public int PlayerSpeed=30,PlayerSpaces=1,MonsterSpaces=1,DistanceFeet=5;public Vector2Int Player,Monster;public Vector2Int? RescuePosition;public int RescueSpaces=1;public readonly AquaticState PlayerAquatic=new AquaticState(),MonsterAquatic=new AquaticState(),RescueAquatic=new AquaticState();public bool Released;public int SceneOf(int a)=>0;public bool IsCarried(bool p)=>false;public int ActorWaterCells(int a,Vector2Int p,int n)=>n*n;public bool ForceReleaseRescueCargo(){Released=true;return true;}}
  readonly MapHost map=new MapHost();readonly CombatState combat=new CombatState();readonly FighterFeatures fighter=new FighterFeatures();

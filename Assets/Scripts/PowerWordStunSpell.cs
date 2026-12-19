@@ -37,7 +37,7 @@ public sealed partial class TrainingGame
     IEnumerator RepeatPowerStunSave(long id)
     {
         var effect=powerWordStun.Find(id);if(effect==null||!effect.Stunned||!LaughterAlive(effect.Target))yield break;
-        var failed=new HashSet<int>();yield return RollMappedAbilitySave(effect.Target,effect.Source,effect.Dc,failed,"律令震慑 #"+id+" · 回合末",2);
+        var failed=new HashSet<int>();yield return RollMappedAbilitySave(effect.Target,effect.Source,effect.Dc,failed,"律令震慑 #"+id+" · 回合末",2,otherPurityCondition:true);
         if(!powerWordStun.Contains(effect))yield break;
         if(!failed.Contains(effect.Target)){powerWordStun.End(id);history.Insert(0,TransitActorName(effect.Target)+"通过体质豁免，解除本次律令震慑。");SyncTimedBuffs();}
     }

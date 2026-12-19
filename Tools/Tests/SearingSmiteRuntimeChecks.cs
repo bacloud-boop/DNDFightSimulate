@@ -44,6 +44,10 @@ public sealed partial class TrainingGame
  bool PrismBlind(int actor)=>false;
  int ClearPrismBlind(int actor)=>0;
  void QueueInfections(int actor,bool cure){}
+ const int StaticSaveKind=32;
+ System.Collections.IEnumerator RepeatStatic(StartStatus entry){yield break;}
+ const int TruthSaveKind=31;
+ System.Collections.IEnumerator ResolveTruth(StartStatus entry){yield break;}
  const int ContagionTrigger=30;
  System.Collections.IEnumerator RepeatInfection(StartStatus entry){yield break;}
  const int CelestialTrigger=29;
@@ -80,7 +84,7 @@ public sealed partial class TrainingGame
  GreaseFieldStub ActorGrease(int actor)=>null;bool RayWeakened(bool player)=>false;bool SphereEndAvailable(int actor)=>false;bool DaggersEndAvailable(int actor)=>false;
  IEnumerator ResolveGreaseSave(int actor,GreaseFieldStub field,string context){yield break;}IEnumerator EndFlamingSphereTurn(int actor){yield break;}IEnumerator EndDaggersTurn(int actor){yield break;}IEnumerator RepeatSleepSave(){yield break;}IEnumerator RepeatEnfeeblementSave(bool player){yield break;}
  IEnumerator ResolveAcidArrowResidue(AcidArrowResidue.Entry e){C(acidArrows.Take(e.Id),"residue claimed once");endLog.Add("acid:"+e.Id);yield break;}
- RollStub RollD20Test(bool player,int ability)=>new RollStub();int PlayerSavingThrowModifier(int ability)=>0;int MonsterSavingThrowModifier(int ability)=>0;
+ RollStub RollD20Test(bool player,int ability,bool advantage=false)=>new RollStub();int PlayerSavingThrowModifier(int ability)=>0;int MonsterSavingThrowModifier(int ability)=>0;
  IEnumerator ApplySaveAdjustments(bool player,bool automatic,SaveAdjustment result){yield break;}
  readonly VisionState vision=new VisionState{BaseLight=2};readonly FaerieFireEffect faerieFire=new FaerieFireEffect();readonly StarryWispEffect starryWisp=new StarryWispEffect();
  sealed class SenseStub {public bool Invisible(bool player,long world)=>true;}readonly SenseStub senses=new SenseStub();string concentrationSpell="";int concentrationExpiresRound,endedConcentrations;long concentrationExpiresWorld=-1;
@@ -110,7 +114,7 @@ readonly Queue<int> spikeEntries=new Queue<int>(),webEntries=new Queue<int>(),da
  IEnumerator ReduceRayDamage(bool player,int amount,string type,string title,RayDamage result){result.Amount=amount;yield break;}
  int ApplyMappedDamagePacket(int target,int source,long[] raw){damage+=(int)raw[5];turnHp=Math.Max(0,turnHp-(int)raw[5]);return (int)raw[5];}
  IEnumerator MaintainConcentration(int amount){yield break;}
- IEnumerator RollMappedAbilitySave(int target,int source,long dc,HashSet<int> failed,string title,int ability,bool avoidsFrightened=false){if(title!="放逐斩"&&title!="惊惧斩"&&title!="雷鸣斩"&&!title.StartsWith("激愤斩")&&!title.StartsWith("致盲斩")&&damage==0)throw new Exception("save occurred before ongoing damage");if(title.StartsWith("致盲斩"))endLog.Add("blind:"+dc);if(title.StartsWith("激愤斩")){C(avoidsFrightened,"fear saves must enable halfling Brave advantage");endLog.Add("fear:"+dc);}saveCalls++;if(!saveSuccess)failed.Add(target);yield break;}
+ IEnumerator RollMappedAbilitySave(int target,int source,long dc,HashSet<int> failed,string title,int ability,bool avoidsFrightened=false,bool otherPurityCondition=false){if(title!="放逐斩"&&title!="惊惧斩"&&title!="雷鸣斩"&&!title.StartsWith("激愤斩")&&!title.StartsWith("致盲斩")&&damage==0)throw new Exception("save occurred before ongoing damage");if(title.StartsWith("致盲斩"))endLog.Add("blind:"+dc);if(title.StartsWith("激愤斩")){C(avoidsFrightened,"fear saves must enable halfling Brave advantage");endLog.Add("fear:"+dc);}saveCalls++;if(!saveSuccess)failed.Add(target);yield break;}
  void RefreshBestialSpirit(){}void ReconcileFallenRescue(){}void CheckBattleOutcome(){}
  int HealRegenerationTarget(int actor,int amount){turnHp+=amount;return amount;}void ApplySteedLifeBond(int actual,int level){}
  bool rolling,greaseResolving,auraFirst=true,heroismFirst=true,terrainDaggersFirst=false;

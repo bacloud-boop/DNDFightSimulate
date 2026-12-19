@@ -18,7 +18,7 @@ public sealed partial class TrainingGame
         bool oldPreview=burningPreview;var oldTemplate=burningTemplate;int oldSource=burningSource;
         burningPreview=true;burningTemplate=template;burningSource=source;
         try{
-            foreach(int target in targets)yield return RollMappedAbilitySave(target,source,dc,failed,"七彩喷射",2);
+            foreach(int target in targets)yield return RollMappedAbilitySave(target,source,dc,failed,"七彩喷射",2,otherPurityCondition:true);
             foreach(int target in targets){if(failed.Contains(target))turnConditions.Add(source,target,0,worldRounds);history.Insert(0,"七彩喷射："+TransitActorName(target)+(failed.Contains(target)?"体质豁免失败，目盲至施法者下个回合结束。":"体质豁免成功。"));}
             dice="七彩喷射 · "+failed.Count+" / "+targets.Count+" 名生物目盲";
         }finally{burningPreview=oldPreview;burningTemplate=oldTemplate;burningSource=oldSource;}

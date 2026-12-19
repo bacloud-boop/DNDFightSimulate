@@ -138,6 +138,8 @@ public sealed partial class TrainingGame : MonoBehaviour
         bool twoDice=rollHigh||rollLow;
         NoteSanctuaryAttack(0,-1);int firstHit=Random.Range(1,21),secondHit=twoDice?Random.Range(1,21):0;
         int hitRoll=rollHigh?Mathf.Max(firstHit,secondHit):rollLow?Mathf.Min(firstHit,secondHit):firstHit;
+        int staticDie=StaticPenalty(0);
+        if(staticDie>0){proficiencyBonus-=staticDie;yield return ShowStaticPenalty(0,staticDie);}
         BreakOrdinaryInvisibility(true,"进行攻击检定");
         string rollMode=rollHigh?"优势 2d20 取高":rollLow?"劣势 2d20 取低":advantage&&disadvantage?"优势劣势抵消 · 单骰":"单骰";
         dice="玩家命中判定 · "+rollMode;
@@ -274,6 +276,8 @@ public sealed partial class TrainingGame : MonoBehaviour
         BreakOrdinaryInvisibility(false,"进行攻击检定");
         long proficiency=MonsterInBeastForm?CurrentMonsterNaturalAttack.HitBonus+combat.MonsterRevivalPenalty:MonsterCustomHitBonus;
         proficiency+=monsterBreathing.D20Penalty;
+        int staticDie=StaticPenalty(-1);
+        if(staticDie>0){proficiency-=staticDie;yield return ShowStaticPenalty(-1,staticDie);}
         int targetArmor=AttackArmor(false,true);
         LogAttackCover(false,true);
         int blessing=combat.MonsterBlessed?Random.Range(1,5):0,bane=combat.MonsterBaned?Random.Range(1,5):0;

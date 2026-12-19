@@ -14,13 +14,17 @@ public sealed class DirectSpell
             (duration ?? (control ? "专注，至多1分钟。" : "非专注，即时。"));
     }
     public int EmanationRadius=>Name=="Arms of Hadar"?10:Name=="Thunderclap"||Name=="Word of Radiance"?5:0;
-    public int BurstRadius=>Name=="Vitriolic Sphere"?20:Name=="Flame Strike"?10:Name=="Conjure Volley"?40:Name=="Ice Storm"?20:Name=="Mass Cure Wounds"||Name=="Weird"?30:Name=="Fireball"?20:Name=="Shatter"?10:Name=="Circle of Death"||Name=="Sunburst"?60:0;
+    public int BurstRadius=>Name=="Synaptic Static"||Name=="Vitriolic Sphere"?20:Name=="Flame Strike"?10:Name=="Conjure Volley"?40:Name=="Ice Storm"?20:Name=="Mass Cure Wounds"||Name=="Weird"?30:Name=="Fireball"?20:Name=="Shatter"?10:Name=="Circle of Death"||Name=="Sunburst"?60:0;
     public bool AllowsCreatureType(int type)=>Name!="Hold Person"||type==9;
     public int DiceCount(int totalLevel,int slotLevel) => Name=="Scorching Ray"?1+Math.Max(2,slotLevel):Name=="Magic Missile"?2+Math.Max(1,slotLevel):Healing?(BaseDice>0?BaseDice+Math.Max(0,slotLevel-Level)*UpcastDice:2*Math.Max(1,slotLevel)):Stable?0:BaseDice>0?BaseDice+Math.Max(0,slotLevel-Level)*UpcastDice:AcidSplash.DiceCount(totalLevel);
     public int EffectiveRange(int totalLevel) => Stable?Range*(1<<(AcidSplash.DiceCount(totalLevel)-1)):Range;
     public static readonly DirectSpell[] Available={
         new DirectSpell("Guardian of Faith","信仰守卫","1动作 · 30尺 · 声音。可见空位显现无敌的大型守卫。敌人在其10尺内开始回合或每回合首次移动至该范围时进行敏捷豁免，失败受到20点光耀伤害，成功减半。累计造成至少60点伤害后消失。",4,30,0,duration:"无需专注，持续8小时。"),
         new DirectSpell("Holy Aura","圣洁灵光","1动作 · 自身30尺光环 · 声音、姿势。范围内选定生物的所有豁免具有优势，其他生物对它们的攻击具有劣势。邪魔或亡灵近战命中受保护者时须进行体质豁免，失败目盲至其下回合结束。",8,0,0,duration:"专注，至多1分钟。"),
+        new DirectSpell("Swift Quiver","迅捷箭袋","附赠动作 · 自身 · 声音、姿势。施放时以及之后每次使用附赠动作时，可用弓或弩攻击两次。法术生成一次性箭矢，每次独立判定，仍须满足持握与装填要求。",5,0,0,bonus:true,duration:"专注，至多1分钟。"),
+        new DirectSpell("Synaptic Static","突触静止","1动作 · 120尺 · 声音、姿势。20尺半径球内生物智力豁免，失败受8d6心灵伤害并思绪混乱，成功伤害减半。混乱时攻击、属性检定及维持专注的体质豁免各减1d6，每回合末智力豁免成功解除。",5,120,6,save:4,damageType:"心灵",baseDice:8,halfSave:true,duration:"即时，混乱持续1分钟，无需专注。"),
+        new DirectSpell("Zone of Truth","诚实之域","1动作 · 60尺 · 声音、姿势。半径15尺，每回合首次进入或在其中开始回合时进行魅力豁免。失败者在域内不能故意说谎，可拒答。施法者获知豁免结果。",2,60,0,save:5,duration:"无需专注，持续10分钟。"),
+        new DirectSpell("Aura of Purity","净化灵光","1动作 · 自身 · 声音。30尺内自身和盟友获得毒素抗性，避免或结束目盲、魅惑、耳聋、恐慌、麻痹、中毒或震慑效果的豁免具有优势。",4,0,0,duration:"专注，至多10分钟。"),
         new DirectSpell("Aura of Life","生命灵光","1动作 · 自身 · 声音。30尺内自己和盟友获得死灵抗性，生命上限不能被削减。存活的盟友以0HP开始回合时恢复1HP。",4,0,0,duration:"专注，至多10分钟。"),
         new DirectSpell("Greater Restoration","高等复原术","1动作 · 接触 · 声音、姿势。任选一项：力竭减少1级、解除魅惑或石化、解除一项诅咒、恢复属性值或生命上限削减。也能解除摧心术。",5,5,0),
         new DirectSpell("Befuddlement","摧心术","1动作 · 150尺 · 声音、姿势。可见生物智力豁免失败受到10d12心灵伤害，不能施法或使用魔法动作，每30天重试。医疗术、高等复原术或祈愿术可解除。豁免成功只受半伤。",8,150,12,save:4,damageType:"心灵",baseDice:10,halfSave:true),

@@ -50,7 +50,7 @@ public sealed partial class TrainingGame
             var valid=new List<int>();var hitPoints=new Dictionary<int,int>();var planar=new Dictionary<int,bool>();
             foreach(int id in new HashSet<int>(sanctuary.Targets)){
                 if(DivineTargetError(id,source)!="")continue;
-                yield return RollMappedAbilitySave(id,source,dc,failed,"圣言",5);
+                yield return RollMappedAbilitySave(id,source,dc,failed,"圣言",5,otherPurityCondition:true);
                 if(!failed.Contains(id)||!BanishLiving(id))continue;
                 valid.Add(id);hitPoints[id]=PowerWordTargetHp(id);planar[id]=DivineWordEffects.PlanarType(DivineCreatureType(id))&&!OnNativePlane(id);
             }

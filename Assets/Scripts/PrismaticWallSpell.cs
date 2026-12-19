@@ -131,7 +131,7 @@ public sealed partial class TrainingGame
             var states=purple?violet:indigo;
             var state=states.Find(s=>s.Actor==id&&s.Revision==entry.Revision);
             if(state==null)yield break;
-            yield return RollMappedAbilitySave(id,0,state.Dc,failed,(state.Spray?"虹光喷射":"虹光法墙")+(purple?" · 紫光":" · 靛光"),purple?3:2);
+            yield return RollMappedAbilitySave(id,0,state.Dc,failed,(state.Spray?"虹光喷射":"虹光法墙")+(purple?" · 紫光":" · 靛光"),purple?3:2,otherPurityCondition:purple);
             if(purple)
             {
                 states.Remove(state);
@@ -150,7 +150,7 @@ public sealed partial class TrainingGame
         if(wall==null||wall.Protected.Contains(id))yield break;
         if(entry.Kind==PrismGlare)
         {
-            yield return RollMappedAbilitySave(id,0,wall.Dc,failed,"虹光法墙 · 炫光",2);
+            yield return RollMappedAbilitySave(id,0,wall.Dc,failed,"虹光法墙 · 炫光",2,otherPurityCondition:true);
             if(failed.Contains(id))glareUntil[id]=worldRounds+10;
             yield break;
         }
@@ -161,7 +161,7 @@ public sealed partial class TrainingGame
             {
                 failed.Clear();
                 string title="虹光法墙 · "+PrismNames[i]+"层";
-                yield return RollMappedAbilitySave(id,0,wall.Dc,failed,title,1);
+                yield return RollMappedAbilitySave(id,0,wall.Dc,failed,title,1,otherPurityCondition:i==6);
                 bool full=failed.Contains(id);
                 if(i>=5)
                 {

@@ -145,6 +145,8 @@ public sealed partial class TrainingGame
         advantage=combat.ConsumeGuidingLight(false)||advantage;rollHigh=advantage&&!disadvantage;rollLow=disadvantage&&!advantage;
         NoteSanctuaryAttack(0,-1);advantage|=Foresight(0);rollHigh=advantage&&!disadvantage;rollLow=disadvantage&&!advantage;int first=UnityEngine.Random.Range(1,21),second=rollHigh||rollLow?UnityEngine.Random.Range(1,21):0;
         int value=rollHigh?Math.Max(first,second):rollLow?Math.Min(first,second):first;
+        int staticDie=StaticPenalty(0);
+        if(staticDie>0){hitBonus-=staticDie;yield return ShowStaticPenalty(0,staticDie);}
         BreakOrdinaryInvisibility(true,"进行攻击检定");
         dice=attack.Chinese+" · "+attack.AttackName+(opportunity?"借机攻击":"");
         LogAttackCover(true,false);

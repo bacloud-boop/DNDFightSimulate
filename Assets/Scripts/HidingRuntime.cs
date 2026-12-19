@@ -132,6 +132,8 @@ public sealed partial class TrainingGame
             int die=SkillCheckRules.SelectDie(first,second,advantage,disadvantage);
             long modifier=PerceptionBaseBonus(actor)+enthrall.CheckPenalty(actor,3,12,worldRounds);
             if((actor==0||actor==-1)&&checkBuff.Guided(actor==0,12,worldRounds)){int value=UnityEngine.Random.Range(1,5);yield return PresentRoll(4,new[]{value},"指引术：搜寻 +"+value);modifier+=value;}
+            int staticDie=StaticPenalty(actor);
+            if(staticDie>0){modifier-=staticDie;yield return ShowStaticPenalty(actor,staticDie);}
             dice=TransitActorName(actor)+"搜寻 · 感知（察觉）";yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},"采用 "+die+" + "+modifier+" = "+(die+modifier));
             foreach(int id in targets)if(hiding.Find(id,(long)die+modifier,HidingSenseAvailable(actor,id)))history.Insert(0,TransitActorName(actor)+"消耗动作搜寻，发现 "+TransitActorName(id)+"。");
             RefreshHiding();

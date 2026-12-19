@@ -32,6 +32,7 @@ public sealed partial class TrainingGame
         disadvantage|=ability==1&&Entangled(player);
         disadvantage|=SizeStrengthDisadvantage(player,ability);
         disadvantage|=ArmorD20Disadvantage(player,ability)||RayStrengthDisadvantage(player,ability);
+        advantage|=(avoidsOrEndsPoisoned||avoidsOrEndsCharmed||avoidsOrEndsFrightened)&&PurityBenefits(player?0:-1);
         advantage|=SpeciesSaveAdvantage(player,ability,avoidsOrEndsPoisoned,avoidsOrEndsCharmed,avoidsOrEndsFrightened)||SizeStrengthAdvantage(player,ability)||avoidsOrEndsPoisoned&&combat.HasPoisonConditionSaveAdvantage(player);
         return RollD20Test(player,advantage,disadvantage,ability);
     }

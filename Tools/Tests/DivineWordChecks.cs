@@ -32,7 +32,7 @@ public sealed partial class TrainingGame
  sealed class SanctuaryPlan {public List<int> Targets;public bool Accepted;public SanctuaryPlan(IEnumerable<int> ids,string text){Targets=new List<int>(ids);}}
  bool sanctuaryAccepted=true;
  IEnumerator CheckSanctuary(int source,SanctuaryPlan plan,Func<int,int,bool> legal,bool automatic=false,bool redirect=true){plan.Accepted=sanctuaryAccepted;yield break;}
- IEnumerator RollMappedAbilitySave(int actor,int source,long dc,HashSet<int> failed,string title,int ability){saveCount++;lastAbility=ability;if(!saves.Contains(actor))failed.Add(actor);yield break;}
+ IEnumerator RollMappedAbilitySave(int actor,int source,long dc,HashSet<int> failed,string title,int ability,bool otherPurityCondition=false){saveCount++;lastAbility=ability;if(!saves.Contains(actor))failed.Add(actor);yield break;}
  void Surface(Rect r,object texture){}void ObserveForcedSharedStop(int actor){}
  void ObserveWaterBreathing(){}void SyncTimedBuffs(){divineWord.Expire(worldRounds);}void RefreshConcentration(){}
  void ObserveDeaths(){playerCorpse.Observe(combat.PlayerDead,9,worldRounds);monsterCorpse.Observe(combat.Hp==0,monsterProfile.TypeIndex,worldRounds);rescueCarrier.ObserveLife(worldRounds);}

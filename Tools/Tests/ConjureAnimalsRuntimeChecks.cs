@@ -18,6 +18,9 @@ public sealed partial class TrainingGame
     bool WallBetween(Vector2Int a,int n,Vector2Int b,int m)=>false;
     bool VineHeld(int actor)=>false;
     bool HolyAura(int actor)=>false;
+    int StaticPenalty(int actor)=>0;
+    System.Collections.IEnumerator ShowStaticPenalty(int actor,int value){yield break;}
+    bool PurityBenefits(int actor)=>false;
     bool ContagionPenalty(int actor,int ability)=>false;
     bool DancePenalty(int actor)=>false;
 

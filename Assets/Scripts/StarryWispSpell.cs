@@ -69,6 +69,8 @@ public sealed partial class TrainingGame
         advantage|=Foresight(0);NoteSanctuaryAttack(0,target);int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
         int bless=combat.PlayerBlessed?UnityEngine.Random.Range(1,5):0,bane=combat.PlayerBaned?UnityEngine.Random.Range(1,5):0,ward=player&&combat.PlayerBladeWard?UnityEngine.Random.Range(1,5):0;
         int bonus=classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)])+PlayerAquaticD20Penalty+bless-bane-ward;
+        int staticDie=StaticPenalty(0);
+        if(staticDie>0){bonus-=staticDie;yield return ShowStaticPenalty(0,staticDie);}
         int cover=map.CreatureCoverBonus(0,target),armor=(primary?player?combat.PlayerArmorClass:combat.MonsterArmorClass:unit.Armor)+cover;
         BreakOrdinaryInvisibility(true,"进行攻击检定");mirrorIntercepted=false;
         if(player&&value!=1&&(value==20||(long)value+bonus>=armor)){yield return ResolvePlayerHitDefense(value,(long)value+bonus,sees,PerceivesWithSpecialSense(true,true),cover);armor=combat.PlayerArmorClass+cover;}

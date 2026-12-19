@@ -119,6 +119,8 @@ public sealed partial class TrainingGame
         string name=kind==0?PlayerAttributes.Names[ability]:kind==1?SkillCheckRules.Names[skill]:SkillSourceTables.ToolNames[tool];
         int guidanceBonus=0;
         if(checkBuff.Guided(true,skill,worldRounds)){guidanceBonus=UnityEngine.Random.Range(1,5);yield return PresentRoll(4,new[]{guidanceBonus},"指引术：本次"+name+"检定 +"+guidanceBonus);modifier+=guidanceBonus;}
+        int staticDie=StaticPenalty(0);
+        if(staticDie>0){modifier-=staticDie;yield return ShowStaticPenalty(0,staticDie);}
         int total=effective+modifier;bool success=SkillCheckRules.Success(effective,modifier,dc);
         dice=name+"检定 · "+(advantage&&disadvantage?"优势劣势抵消":advantage?"优势":disadvantage?"劣势":"正常");
         yield return PresentRoll(20,two?new[]{first,second}:new[]{first},"采用 "+raw+(effective!=raw?"，可靠才能按10":"")+" + 调整 "+modifier+" = "+total+" / DC "+dc+"，"+(success?"成功":"失败"));

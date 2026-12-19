@@ -25,7 +25,7 @@ public sealed partial class TrainingGame
         if(Signature(actor)?.HasAura(worldRounds)==true||IntrinsicInvisible(actor))schools.Add("幻术");
         if(Foresight(actor))schools.Add("预言");
         if(MovementFreedom(actor))schools.Add("防护");
-        if(Befuddled(actor)||CharmedBy(actor,0))schools.Add("附魔");
+        if(Muddled(actor)||Befuddled(actor)||CharmedBy(actor,0))schools.Add("附魔");
         if(infections.Exists(x=>x.Actor==actor&&InfectionPresent(x))||Feigning(actor))schools.Add("死灵");
         if(regeneration.Active(actor,worldRounds)||Petrified(actor)||FormReplacesStatistics(actor)||
             FindSummon(actor)?.WaterBreathingExpires>worldRounds)schools.Add("变化");

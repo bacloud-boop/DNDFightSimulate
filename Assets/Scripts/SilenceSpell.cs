@@ -48,6 +48,7 @@ public sealed partial class TrainingGame
         if(Laughing(player?0:-1))text+=(text==""?"":" · ")+"狂笑：倒地／失能／不能自行起身";
         string resistance=ResistanceStatus(player?0:-1);if(resistance!="")text+=(text==""?"":" · ")+resistance;
         if(MoonbeamShapeBlocked(player?0:-1))text+=(text==""?"":" · ")+"月华禁变形";
+        if(Muddled(player?0:-1))text+=(text==""?"":" · ")+"突触静止（检定减1d6）";
         var infection=LeadingInfection(player?0:-1);
         if(infection!=null)text+=(text==""?"":" · ")+"疫病中毒（"+PlayerAttributes.Names[infection.Ability]+"豁免劣势）";
         if(Nauseated(player?0:-1))text+=(text==""?"":" · ")+"臭云中毒（禁动作）";

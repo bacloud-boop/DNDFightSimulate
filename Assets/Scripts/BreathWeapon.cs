@@ -36,8 +36,9 @@ public sealed partial class TrainingGame
     }
     IEnumerator RollMappedDexteritySave(int target,int caster,long dc,HashSet<int> failed,string context)
         =>RollMappedAbilitySave(target,caster,dc,failed,context,1);
-    IEnumerator RollMappedAbilitySave(int target,int caster,long dc,HashSet<int> failed,string context,int ability,Vector2Int? effectOrigin=null,int effectOriginSpaces=1,bool avoidsFrightened=false,bool avoidsPoisoned=false,bool advantage=false,bool avoidsCharmed=false)
+    IEnumerator RollMappedAbilitySave(int target,int caster,long dc,HashSet<int> failed,string context,int ability,Vector2Int? effectOrigin=null,int effectOriginSpaces=1,bool avoidsFrightened=false,bool avoidsPoisoned=false,bool advantage=false,bool avoidsCharmed=false,bool otherPurityCondition=false)
     {
+        advantage|=(avoidsPoisoned||avoidsCharmed||avoidsFrightened||otherPurityCondition)&&PurityBenefits(target);
         NoteFriendsSave(caster);advantage|=(avoidsCharmed||avoidsFrightened)&&EvilGoodOpposes(target,caster);
         bool automatic=false;long modifier;int value;int[] shown;
         if(target==0||target==-1){

@@ -18,16 +18,28 @@ public sealed partial class TrainingGame
         return map.SceneBody(actor,out var cell,out int spaces) &&
             BattleMap.BodyDistance(map.Player,map.PlayerSpaces,cell,spaces)<=30;
     }
+    const string PurityTitle="净化灵光";
+    bool PurityBenefits(int actor)=>concentrationSpell==PurityTitle&&worldRounds<concentrationExpiresWorld&&
+        combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerBanished&&!combat.ConditionIncapacitated(true)&&
+        HidingAllies(0,actor)&&LaughterAlive(actor)&&InHolyRange(actor);
+    bool AuraResistance(int actor,int type)=>type==9?PurityBenefits(actor):type==8&&LifeAuraBenefits(actor);
+    void CastPurity()
+    {
+        concentrationSpell=PurityTitle;
+        concentrationExpiresRound=int.MaxValue;
+        concentrationExpiresWorld=worldRounds+100;
+        history.Insert(0,"净化灵光 · 30尺内自己与盟友获得毒素抗性，避免或结束目盲、魅惑、耳聋、恐慌、麻痹、中毒、震慑的豁免具有优势。");
+    }
     void InitializeLifeAura()
     {
         var resistance=combat.DamageResistance;
-        combat.DamageResistance=(player,type)=>player&&type==8&&LifeAuraBenefits(0)||resistance?.Invoke(player,type)==true;
+        combat.DamageResistance=(player,type)=>player&&AuraResistance(0,type)||resistance?.Invoke(player,type)==true;
         combat.MaxHpProtected=player=>player&&LifeAuraBenefits(0);
         var rescueResistance=rescueCarrier.ExtraResistance;
-        rescueCarrier.ExtraResistance=type=>type==8&&LifeAuraBenefits(BattleMap.RescueId)||rescueResistance?.Invoke(type)==true;
+        rescueCarrier.ExtraResistance=type=>AuraResistance(BattleMap.RescueId,type)||rescueResistance?.Invoke(type)==true;
         map.SummonAdded+=unit=>{
             var previous=unit.FormDamageResistance;
-            unit.FormDamageResistance=type=>type==8&&LifeAuraBenefits(unit.Id)||previous?.Invoke(type)==true;
+            unit.FormDamageResistance=type=>AuraResistance(unit.Id,type)||previous?.Invoke(type)==true;
         };
     }
     string LifeAuraError()=>worldRounds<0||worldRounds>long.MaxValue-100?"世界时间超出范围。":"";

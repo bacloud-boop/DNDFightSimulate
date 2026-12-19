@@ -22,7 +22,7 @@ public sealed partial class TrainingGame
         try
         {
             foreach(int actor in targets)
-                yield return RollMappedDexteritySave(actor,0,dc,failed,"虹光喷射");
+                yield return RollMappedAbilitySave(actor,0,dc,failed,"虹光喷射",1,otherPurityCondition:true);
             foreach(int actor in targets)
             {
                 if(!LaughterAlive(actor)) continue;

@@ -99,6 +99,8 @@ public sealed partial class TrainingGame
                 int ability=SpellAbilityIndex(caster);
                 var check=RollD20Test(true,Foresight(0),MentalDisadvantage(true)||combat.PlayerPoisoned||FearDisadvantage(true),ability);
                 int result=check.Value+AcidSplash.Modifier(attributes[ability])+PlayerAquaticD20Penalty;
+                int staticDie=StaticPenalty(0);
+                if(staticDie>0){result-=staticDie;yield return ShowStaticPenalty(0,staticDie);}
                 yield return PresentRoll(20,check.Dice,"解除魔法 · 施法属性检定 "+result+" / DC 19");
                 if(result<19)yield break;
             }

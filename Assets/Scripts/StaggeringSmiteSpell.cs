@@ -7,7 +7,7 @@ public sealed partial class TrainingGame
     IEnumerator ResolveStaggeringSmiteHit(int target,SmiteHitResult hit)
     {
         if(!hit.Staggering||!BanishLiving(target))yield break;
-        var failed=new HashSet<int>();yield return RollMappedAbilitySave(target,0,hit.StaggeringDc,failed,"惊惧斩",3);
+        var failed=new HashSet<int>();yield return RollMappedAbilitySave(target,0,hit.StaggeringDc,failed,"惊惧斩",3,otherPurityCondition:true);
         if(!BanishLiving(target))yield break;
         if(failed.Contains(target)&&turnConditions.Add(0,target,4,worldRounds))
         {

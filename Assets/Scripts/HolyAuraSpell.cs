@@ -54,7 +54,7 @@ public sealed partial class TrainingGame
         int type=DivineCreatureType(attacker);
         if(type!=7&&type!=13)yield break;
         var failed=new HashSet<int>();
-        yield return RollMappedAbilitySave(attacker,0,holyDc,failed,HolyAuraTitle,2);
+        yield return RollMappedAbilitySave(attacker,0,holyDc,failed,HolyAuraTitle,2,otherPurityCondition:true);
         if(failed.Contains(attacker) && turnConditions.Add(attacker,attacker,0,worldRounds,terrainActor==attacker))
             history.Insert(0,TransitActorName(attacker)+"受圣洁灵光影响，目盲至其下个回合结束。");
     }

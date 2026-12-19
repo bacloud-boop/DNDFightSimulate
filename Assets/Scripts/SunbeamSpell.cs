@@ -77,7 +77,7 @@ public sealed partial class TrainingGame
         try
         {
             foreach (int actor in targets)
-                yield return RollMappedAbilitySave(actor,0,sunbeamDc,failed,"阳炎射线",2);
+                yield return RollMappedAbilitySave(actor,0,sunbeamDc,failed,"阳炎射线",2,otherPurityCondition:true);
             var rolls=new int[6];
             int total=0;
             for (int i=0;i<rolls.Length;i++) total+=rolls[i]=Random.Range(1,9);

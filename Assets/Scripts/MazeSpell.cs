@@ -83,6 +83,8 @@ public sealed partial class TrainingGame
                 int first=Random.Range(1,21),second=advantage==disadvantage?0:Random.Range(1,21);
                 int die=SkillCheckRules.SelectDie(first,second,advantage,disadvantage);
                 long modifier=MazeBonus(actor);
+                int staticDie=StaticPenalty(actor);
+                if(staticDie>0){modifier-=staticDie;yield return ShowStaticPenalty(actor,staticDie);}
                 success=die+modifier>=20;
                 string message=TransitActorName(actor)+"研究迷宫 · 智力（调查）"+die+" + "+modifier+" / DC 20"+(success?" 成功":" 失败");
                 history.Insert(0,message);

@@ -21,6 +21,8 @@ public sealed partial class TrainingGame
         advantage|=MonsterInBeastForm&&CurrentMonsterNaturalAttack.HasWoundedPreyAdvantage(unit.Hp,unit.MaxHp);
         NoteSanctuaryAttack(-1,unit.Id);advantage|=Foresight(-1);int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0,value=second==0?first:advantage?Mathf.Max(first,second):Mathf.Min(first,second);
         long bonus=(MonsterInBeastForm?CurrentMonsterNaturalAttack.HitBonus+combat.MonsterRevivalPenalty:MonsterCustomHitBonus)+monsterBreathing.D20Penalty;
+        int staticDie=StaticPenalty(-1);
+        if(staticDie>0){bonus-=staticDie;yield return ShowStaticPenalty(-1,staticDie);}
         int bless=combat.MonsterBlessed?Random.Range(1,5):0,bane=combat.MonsterBaned?Random.Range(1,5):0;
         bonus+=bless-bane;int cover=targetAt.HasValue?map.CreatureCoverAt(-1,unit.Id,new CreatureCover.Body(map.Monster.x,map.Monster.y,map.MonsterSpaces),targetAt.Value):map.CreatureCoverBonus(-1,unit.Id),armor=unit.Armor+cover;
         BreakOrdinaryInvisibility(false,"进行攻击检定");

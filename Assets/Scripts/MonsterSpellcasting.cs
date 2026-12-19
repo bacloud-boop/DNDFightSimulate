@@ -118,6 +118,8 @@ public sealed partial class TrainingGame
             NoteSanctuaryAttack(-1,target);advantage|=Foresight(-1);int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0,value=second==0?first:advantage?Mathf.Max(first,second):Mathf.Min(first,second);
             BreakOrdinaryInvisibility(false,"进行攻击检定");
             long bonus=MonsterSpellSequence.AttackBonus(combat.MonsterProficiencyBonus,EffectiveMonsterAbility(monsterSpells.Ability))+combat.MonsterRevivalPenalty+monsterBreathing.D20Penalty;
+            int staticDie=StaticPenalty(-1);
+            if(staticDie>0){bonus-=staticDie;yield return ShowStaticPenalty(-1,staticDie);}
             int bless=combat.MonsterBlessed?Random.Range(1,5):0,bane=combat.MonsterBaned?Random.Range(1,5):0,ward=player&&combat.PlayerBladeWard?Random.Range(1,5):0;
             long total=value+bonus+bless-bane-ward;int cover=map.CreatureCoverBonus(-1,target),armor=(player?combat.PlayerArmorClass:unit.Armor)+cover;
             mirrorIntercepted=false;

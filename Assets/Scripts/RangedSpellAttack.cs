@@ -30,6 +30,8 @@ public sealed partial class TrainingGame
         advantage|=Foresight(source);NoteSanctuaryAttack(source,target);int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
         int bless=(playerSource?combat.PlayerBlessed:combat.MonsterBlessed)?UnityEngine.Random.Range(1,5):0,bane=(playerSource?combat.PlayerBaned:combat.MonsterBaned)?UnityEngine.Random.Range(1,5):0,ward=player&&combat.PlayerBladeWard?UnityEngine.Random.Range(1,5):0;
         long bonus=(playerSource?(long)classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)])+PlayerAquaticD20Penalty:MonsterSpellSequence.AttackBonus(combat.MonsterProficiencyBonus,EffectiveMonsterAbility(monsterSpells.Ability))+combat.MonsterRevivalPenalty+monsterBreathing.D20Penalty)+bless-bane-ward;
+        int staticDie=StaticPenalty(source);
+        if(staticDie>0){bonus-=staticDie;yield return ShowStaticPenalty(source,staticDie);}
         // Conditions keyed to the attacker (Prone and helpless criticals) still use
         // the caster distance; only cover originates at the remote force.
         int cover=effectOrigin.HasValue?(effectSource.HasValue?map.CreatureCoverAt(effectSource.Value,target,new CreatureCover.Body(effectOrigin.Value.x,effectOrigin.Value.y,effectOriginSpaces),new CreatureCover.Body(p.x,p.y,m)):map.CreatureCoverFromPoint(effectOrigin.Value,target)):map.CreatureCoverBonus(source,target),armor=(primary?(player?combat.PlayerArmorClass:combat.MonsterArmorClass):unit.Armor)+cover;

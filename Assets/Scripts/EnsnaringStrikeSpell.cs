@@ -81,6 +81,8 @@ public sealed partial class TrainingGame
             bool disadvantage=HeatDisadvantage(actor)||MentalDisadvantage(actor)||(unit!=null&&unit.Poisoned!=null&&unit.Poisoned());
             bool advantage=Foresight(actor);int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
             long modifier=actor==BattleMap.RescueId?rescueCarrier.SkillCheckModifier(0,0):AcidSplash.Modifier(SummonAbility(unit,0))+unit.Breathing.D20Penalty;
+            int staticDie=StaticPenalty(actor);
+            if(staticDie>0){modifier-=staticDie;yield return ShowStaticPenalty(actor,staticDie);}
             yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},TransitActorName(actor)+"解除诱捕藤蔓 · 力量（运动） "+value+" + "+modifier+" / DC "+ensnare.Dc);
             if(revision==ensnare.Revision&&(long)value+modifier>=ensnare.Dc)EndConcentration("附近生物力量（运动）检定成功，解除诱捕藤蔓");
         }finally{rolling=busy;summonActing=wasSummonActing;}

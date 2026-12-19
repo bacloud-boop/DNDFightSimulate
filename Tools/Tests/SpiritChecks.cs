@@ -3,6 +3,80 @@ using Spirit=SpiritualWeaponEffect;
 
 public sealed partial class TrainingGame
 {
+    static void CheckSynapticStatic()
+    {
+        var g=MindGame();
+        int hp=g.combat.Hp,player=g.combat.PlayerHp;
+        g.results.Enqueue(20);g.results.Enqueue(1);
+        for(int i=0;i<8;i++)g.results.Enqueue(1);
+        g.RunHide(g.CastStatic(g.map.Monster,1));
+        AssertHide(g.combat.Hp==hp-8&&g.combat.PlayerHp==player-4&&g.Muddled(-1)&&!g.Muddled(0),"static shared psychic damage, save halves");
+        g.QueueStaticSaves(-1);g.results.Enqueue(20);g.RunHide(g.ResolveStartStatus());
+        AssertHide(!g.Muddled(-1),"end of turn repeat success");
+        g=MindGame();
+        g.results.Enqueue(1);g.results.Enqueue(20);
+        for(int i=0;i<8;i++)g.results.Enqueue(1);
+        g.RunHide(g.CastStatic(g.map.Player,1));
+        AssertHide(g.Muddled(0)&&g.results.Count==0&&!g.IsConcentrating,"no focus required");
+        g.results.Enqueue(11);g.results.Enqueue(6);
+        var hit=new SpellAttackResult();
+        g.RunHide(g.RollMappedSpellAttack(0,-1,1,"test",hit,true));
+        AssertHide(!hit.Hit&&g.results.Count==0,"muddled attack subtracts d6");
+        g.results.Enqueue(20);g.results.Enqueue(6);
+        g.RunHide(g.RollMappedSpellAttack(0,-1,1,"test",hit,true));
+        AssertHide(hit.Hit&&hit.Critical,"static does not invalidate natural 20");
+        g.results.Enqueue(12);g.results.Enqueue(6);
+        bool success=true;
+        g.RunHide(g.RollSkillCheck(10,resolved:ok=>success=ok,forcedSkill:6));
+        AssertHide(!success&&g.results.Count==0,"muddled skill check subtracts d6");
+        g.results.Enqueue(11);
+        var failed=new System.Collections.Generic.HashSet<int>();
+        g.RunHide(g.RollMappedAbilitySave(0,-1,10,failed,"normal",2));
+        AssertHide(failed.Count==0&&g.results.Count==0,"ordinary CON save is not concentration");
+        g.CastPurity();
+        g.results.Enqueue(11);g.results.Enqueue(6);
+        g.RunHide(g.MaintainConcentrationCore(1));
+        AssertHide(!g.IsConcentrating,"concentration save penalized");
+        g.worldRounds=10;
+        AssertHide(!g.Muddled(0),"static expires");
+        System.Console.WriteLine("PASS: synaptic damage, repeat, attacks, checks and concentration only");
+    }
+    static void CheckTruthZone()
+    {
+        var g=MindGame();
+        g.PlaceTruthZone(g.map.Monster,1);
+        AssertHide(g.startStatuses.Count==0,"no save at placement");
+        g.StartTruth(-1);g.StartTruth(-1);
+        AssertHide(g.startStatuses.Count==1,"one start");
+        g.results.Enqueue(1);g.RunHide(g.ResolveStartStatus());
+        AssertHide(g.TruthRequired(-1)&&!g.TruthRequired(0),"per creature truth");
+        var far=new Vector2Int(9,0);
+        g.ObserveTruthMove(-1,far,g.map.Monster,1,1,false);g.ObserveTruthMove(-1,far,g.map.Monster,1,1,false);
+        AssertHide(g.startStatuses.Count==1,"one first entry separate from start");
+        g.results.Enqueue(20);g.RunHide(g.ResolveStartStatus());
+        AssertHide(g.TruthRequired(-1),"later success does not remove ongoing restriction");
+        g.worldRounds=100;
+        AssertHide(!g.TruthRequired(-1),"truth expiry");
+    }
+    static void CheckSwiftQuiver()
+    {
+        var g=MindGame();
+        AssertHide(!UsesArrowsOrBolts("手铳")&&!UsesArrowsOrBolts("飞镖")&&UsesArrowsOrBolts("手弩"),"arrow and bolt restrictions");
+        g.RunHide(g.SwiftVolley(true));
+        AssertHide(g.SwiftActive&&!g.rolling&&g.swiftShot==0,"may cast before equipping a bow");
+        foreach(var w in Weapon.Available)if(w.Name=="长弓")g.selectedWeapon=w;
+        AssertHide(g.carriedWeapons.TrySetCarried("长弓",true,v=>true),"equip longbow");
+        AssertHide(g.SwiftError(g.selectedWeapon)=="","legal bow shot");
+        var volley=g.SwiftVolley(false);
+        AssertHide(volley.MoveNext()&&g.swiftShot==1&&!g.combat.BonusActionAvailable&&g.combat.ActionAvailable,"one bonus action for volley");
+        g.swiftChoice=1;
+        AssertHide(volley.MoveNext()&&volley.Current is System.Collections.IEnumerator,"first independent roll");
+        AssertHide(volley.MoveNext()&&g.swiftShot==2,"second shot offered");
+        g.swiftChoice=-1;
+        AssertHide(!volley.MoveNext()&&!g.rolling&&g.swiftShot==0&&g.fighter.AttacksRemaining==0,"decline second without fighter attacks");
+        g.worldRounds=10;
+        AssertHide(!g.SwiftActive,"quiver expires");
+    }
     static void CheckSurveys()
     {
         var g=WallGame();
@@ -280,6 +354,9 @@ public sealed partial class TrainingGame
     }
     static void CheckSpiritEffects()
     {
+        CheckSynapticStatic();
+        CheckTruthZone();
+        CheckSwiftQuiver();
         CheckSurveys();
         CheckVineAndDisease();
         CheckMaze();

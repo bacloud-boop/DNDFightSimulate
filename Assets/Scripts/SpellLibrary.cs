@@ -94,6 +94,8 @@ public sealed partial class TrainingGame
         spellSearch=GUILayout.TextField(spellSearch,fieldStyle);
         onlyClassSpells=GUILayout.Toggle(onlyClassSpells,"仅显示当前职业与种族的法术",label);
         spellLibraryScroll=GUILayout.BeginScrollView(spellLibraryScroll);
+        DrawTruthStatus();
+        DrawSwiftControl();
         DrawVineControl();
         DrawSensorControls();
         DrawSurveyReport();
@@ -472,6 +474,8 @@ public sealed partial class TrainingGame
             int value=rollHigh?Math.Max(first,second):rollLow?Math.Min(first,second):first,armor=AttackArmor(true,targetPlayer);
             LogAttackCover(true,targetPlayer);
             int blessing=combat.PlayerBlessed?UnityEngine.Random.Range(1,5):0,bane=combat.PlayerBaned?UnityEngine.Random.Range(1,5):0;bonus+=blessing-bane;
+            int staticDie=StaticPenalty(0);
+            if(staticDie>0){bonus-=staticDie;yield return ShowStaticPenalty(0,staticDie);}
             BreakOrdinaryInvisibility(true,"进行攻击检定");
             int wardPenalty=targetPlayer&&combat.PlayerBladeWard?UnityEngine.Random.Range(1,5):0;bonus-=wardPenalty;
             mirrorIntercepted=false;

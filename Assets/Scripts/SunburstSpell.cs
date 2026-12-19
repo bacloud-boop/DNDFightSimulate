@@ -28,7 +28,7 @@ public sealed partial class TrainingGame
         var effect=sunburstBlindness.Find(e=>e.Id==id);
         if(effect==null||!SunburstActive(effect,effect.Target))yield break;
         var failed=new HashSet<int>();
-        yield return RollMappedAbilitySave(effect.Target,effect.Source,effect.Dc,failed,"阳炎爆 #"+id,2);
+        yield return RollMappedAbilitySave(effect.Target,effect.Source,effect.Dc,failed,"阳炎爆 #"+id,2,otherPurityCondition:true);
         if(!failed.Contains(effect.Target)){
             sunburstBlindness.Remove(effect);
             history.Insert(0,TransitActorName(effect.Target)+"通过体质豁免，解除阳炎爆 #"+id+"造成的目盲。");
@@ -70,7 +70,7 @@ public sealed partial class TrainingGame
         var failed=new HashSet<int>();
         outcomeDeferDepth++;
         try{
-            foreach(int actor in targets)yield return RollMappedAbilitySave(actor,source,dc,failed,"阳炎爆",2,center);
+            foreach(int actor in targets)yield return RollMappedAbilitySave(actor,source,dc,failed,"阳炎爆",2,center,otherPurityCondition:true);
             var diceRolls=new int[12];
             for(int i=0;i<diceRolls.Length;i++)diceRolls[i]=Random.Range(1,7);
             int sum=diceRolls.Sum();

@@ -60,6 +60,8 @@ public sealed partial class TrainingGame
         if(!IsConcentrating||damage<=0)yield break;
         if(combat.PlayerHp==0||combat.PlayerDead||combat.PlayerBanished||combat.PlayerParalyzed||combat.PlayerFeignDeath||combat.ConditionIncapacitated(true)){EndConcentration("施法者失能或死亡");yield break;}
         var concentrationRoll=RollD20Test(true,ability:2);int dc=ConcentrationRules.DamageSaveDc(damage),value=concentrationRoll.Value,modifier=PlayerSavingThrowModifier(2);
+        int staticDie=StaticPenalty(0);
+        if(staticDie>0){modifier-=staticDie;yield return ShowStaticPenalty(0,staticDie);}
         dice=concentrationSpell+" · 受伤专注豁免";
         var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(true,false,adjustment);modifier+=adjustment.Value;
         yield return PresentRoll(20,concentrationRoll.Dice,value+" + 体质豁免 "+modifier+" / DC "+dc);
@@ -87,7 +89,7 @@ public sealed partial class TrainingGame
             if(targetPlayer&&combat.PlayerDead)continue;
             string target=targetPlayer?"玩家":"木桩";
             if(MovementFreedom(targetPlayer?0:-1)){history.Insert(0,target+"受到行动自如保护，定身术不能造成麻痹。");continue;}
-            var d20=RollD20Test(targetPlayer,ability:3);int value=d20.Value,modifier=targetPlayer?PlayerSavingThrowModifier(3):MonsterSavingThrowModifier(3);
+            var d20=RollD20Test(targetPlayer,advantage:PurityBenefits(targetPlayer?0:-1),ability:3);int value=d20.Value,modifier=targetPlayer?PlayerSavingThrowModifier(3):MonsterSavingThrowModifier(3);
             dice=spell.Chinese+" · "+target+"感知豁免";
             var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(targetPlayer,false,adjustment);modifier+=adjustment.Value;
             yield return PresentRoll(20,d20.Dice,value+" + "+modifier+" / DC "+holdPersonDc);

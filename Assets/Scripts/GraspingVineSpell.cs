@@ -164,6 +164,8 @@ public sealed partial class TrainingGame
                 ||mark.CheckDisadvantage(false,skill)||combat.MonsterPoisoned:unit.Poisoned?.Invoke()==true);
             var roll=RollSavingThrowDice(adv,dis);
             long total=roll.Value+VineSkill(actor,skill);
+            int staticDie=StaticPenalty(actor);
+            if(staticDie>0){total-=staticDie;yield return ShowStaticPenalty(actor,staticDie);}
             yield return PresentRoll(20,roll.Dice,"擒抱藤脱困 · "+SkillCheckRules.Names[skill]+" "+total+" / DC "+active.Dc);
             if(vine==active&&total>=active.Dc)ReleaseVine(actor);
         }

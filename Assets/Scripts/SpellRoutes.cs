@@ -282,6 +282,14 @@ public sealed partial class TrainingGame
             q=>worldRounds>long.MaxValue-100?"世界时间超出范围。":"",q=>CastMinor(q.Slot),startFocus:true);
         routes.Instant("Holy Aura", DrawHolyChoices, q=>HolyError(), ()=>new List<int>(holyChoices),
             (q,targets)=>CastHolyAura(targets,q.Caster), aftermath:true, startFocus:true);
+        routes.Coroutine("Swift Quiver",()=>DrawSelfSpell("当前武器 "+selectedWeapon.Name+"。可先施法，之后换用弓弩。"+SwiftError(SwiftWeapon)),
+            q=>worldRounds>long.MaxValue-10?"世界时间超出范围。":"",q=>SwiftVolley(true),startFocus:true);
+        routes.Coroutine("Synaptic Static",()=>DrawMindArea(StaticTitle,120,20),q=>MindAreaError(120,10,true),SelectedSpellPoint,
+            (q,p)=>CastStatic(p,q.Caster));
+        routes.Instant("Zone of Truth",()=>DrawMindArea("诚实之域",60,15),q=>MindAreaError(60,100),SelectedSpellPoint,
+            (q,p)=>PlaceTruthZone(p,q.Caster),aftermath:true);
+        routes.Instant("Aura of Purity",()=>DrawSelfSpell("半径30尺，随你移动。离开灵光失去保护，重新进入时恢复。"),
+            q=>LifeAuraError(),q=>CastPurity(),aftermath:true,startFocus:true);
         routes.Instant("Aura of Life", DrawLifeAuraChoices, q => LifeAuraError(),
             q => CastLifeAura(), aftermath: true, startFocus: true);
         routes.Coroutine("Aura of Vitality", DrawAuraVitalityChoices, q => AuraVitalityError(),

@@ -18,7 +18,7 @@ public sealed partial class TrainingGame
     {
         int target=effect.Player?0:-1;
         if(!BanishLiving(target)||!blindingSmite.Pending(effect.Player,worldRounds).Contains(effect))yield break;
-        var failed=new HashSet<int>();yield return RollMappedAbilitySave(target,0,effect.Dc,failed,"致盲斩 #"+effect.Id,2);
+        var failed=new HashSet<int>();yield return RollMappedAbilitySave(target,0,effect.Dc,failed,"致盲斩 #"+effect.Id,2,otherPurityCondition:true);
         if(!failed.Contains(target)){blindingSmite.End(effect.Id);history.Insert(0,"致盲斩 #"+effect.Id+"：体质豁免成功，该次施法结束；其他目盲来源仍保留。");}
     }
 }

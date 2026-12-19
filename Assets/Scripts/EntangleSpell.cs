@@ -46,6 +46,8 @@ public sealed partial class TrainingGame
         if(MonsterPolymorphed)modifier=polymorph.Skill(0,0)+combat.MonsterRevivalPenalty+monsterBreathing.D20Penalty;
         bool advantage=Foresight(-1)||SizeStrengthAdvantage(false,0)||checkBuff.Advantage(false,0,worldRounds),disadvantage=HeatDisadvantage(-1)||MentalDisadvantage(false)||SizeStrengthDisadvantage(false,0)||RayStrengthDisadvantage(false,0)||ArmorD20Disadvantage(false,0)||combat.MonsterPoisoned||mark.CheckDisadvantage(false,0);
         int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0,value=second==0?first:advantage?System.Math.Max(first,second):System.Math.Min(first,second);
+        int staticDie=StaticPenalty(-1);
+        if(staticDie>0){modifier-=staticDie;yield return ShowStaticPenalty(-1,staticDie);}
         yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},"木桩脱困 · 力量（运动）：采用 "+value+" + "+modifier+" / DC "+dc);
         if((long)value+modifier>=dc){if(useEnsnare)EndConcentration("木桩力量（运动）检定成功，解除诱捕藤蔓");else if(useWeb)web.Release(-1);else entangle.Release(-1);SyncEntangleActors();SyncTimedBuffs();map.StartMonsterMovementTurn(combat.MonsterSpeed);history.Insert(0,"木桩脱困成功，动作已消耗；可继续移动，本回合不再攻击。");}
         else history.Insert(0,"木桩脱困失败，动作已消耗，继续束缚；本回合不攻击。");
@@ -58,6 +60,8 @@ public sealed partial class TrainingGame
         if(unit==null||!(useEnsnare?Ensnared(unit.Id):useWeb?web.Restrained(unit.Id,worldRounds):entangle.Restrained(unit.Id,worldRounds))||!unit.TryUseAction())yield break;long dc=useEnsnare?ensnare.Dc:useWeb?web.Dc:entangle.Dc;
         summonActing=true;try{
             var roll=RollSavingThrowDice(Foresight(unit.Id),MentalDisadvantage(unit.Id));int value=roll.Value,modifier=AcidSplash.Modifier(SummonAbility(unit,0))+unit.Breathing.D20Penalty;
+            int staticDie=StaticPenalty(unit.Id);
+            if(staticDie>0){modifier-=staticDie;yield return ShowStaticPenalty(unit.Id,staticDie);}
             yield return PresentRoll(20,roll.Dice,unit.Name+"脱困 · 力量（运动）："+value+" + "+modifier+" / DC "+dc);
             if((long)value+modifier>=dc){if(useEnsnare)EndConcentration("灵魄力量（运动）检定成功，解除诱捕藤蔓");else if(useWeb)web.Release(unit.Id);else entangle.Release(unit.Id);SyncEntangleActors();history.Insert(0,unit.Name+"脱困成功，已消耗其自身动作。");}else history.Insert(0,unit.Name+"脱困失败，已消耗其自身动作。");
         }finally{summonActing=false;}

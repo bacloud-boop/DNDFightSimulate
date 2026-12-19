@@ -89,6 +89,8 @@ public sealed partial class TrainingGame
             BreakOrdinaryInvisibility(player,"攻击墙段");
             int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0;
             int hit=second==0?first:advantage?Mathf.Max(first,second):Mathf.Min(first,second);
+            int staticDie=StaticPenalty(player?0:-1);
+            if(staticDie>0){bonus-=staticDie;yield return ShowStaticPenalty(player?0:-1,staticDie);}
             bool critical=hit==20;
             bool wind=(player?!weapon.IsMelee:!MonsterInBeastForm&&!MonsterMeleeAttack&&combat.MonsterAttackIsWeapon&&combat.OrdinaryProjectile)
                 &&walls.Exists(w=>LiveWall(w)&&w.Name=="Wind Wall"&&w.Cross(player?P.Center(map.Player,map.PlayerSpaces):P.Center(map.Monster,map.MonsterSpaces),target.Panel.Mid));
