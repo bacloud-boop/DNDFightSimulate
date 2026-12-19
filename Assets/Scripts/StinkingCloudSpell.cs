@@ -48,6 +48,7 @@ public sealed partial class TrainingGame
     bool StinkingBlocks(bool viewerPlayer,double ax,double ay,double bx,double by)=>StinkingBlocksActor(viewerPlayer?0:-1,ax,ay,bx,by);
     bool StinkingBlocksActor(int actor,double ax,double ay,double bx,double by)
     {
+        if(CloudBlocks(actor,ax,ay,bx,by))return true;
         if(!stinkingCloud.Active(worldRounds)||stinkingCloud.Scene!=map.SceneOf(actor)||ActorDiving(actor))return false;
         double dx=bx-ax,dy=by-ay,length=dx*dx+dy*dy,t=length==0?0:System.Math.Max(0,System.Math.Min(1,((stinkingCloud.X*5-ax)*dx+(stinkingCloud.Y*5-ay)*dy)/length));double x=ax+t*dx-stinkingCloud.X*5,y=ay+t*dy-stinkingCloud.Y*5;return x*x+y*y<=400.000001;
     }

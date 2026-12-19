@@ -40,8 +40,11 @@ public sealed partial class TrainingGame
  bool SunburstBlind(int actor)=>false;
  int ClearSunbeamBlindness(int actor)=>0;
     int ClearSunburstBlindness(int actor,long now)=>0;
- const int InsectSaveKind=19;
- IEnumerator ResolveInsectSave(int actor,long revision){yield break;}
+ const int CloudDriftKind=20;
+ string SurfaceSaveLabel=>"save";
+ IEnumerator DriftCloud(long revision){yield break;}
+ const int SurfaceSaveKind=19;
+ IEnumerator ResolveSurfaceSave(int actor,long revision){yield break;}
  const int SlowSaveKind=18;
  IEnumerator RepeatSlowSave(int actor,long revision){yield break;}
  const int LifeAuraHealKind=17;

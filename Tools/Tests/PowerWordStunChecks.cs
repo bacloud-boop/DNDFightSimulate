@@ -31,6 +31,7 @@ public sealed partial class TrainingGame
     void QueueLaughterDamage(int actor,int amount){}void NoteRestDamage(int actor,int amount){}void NoteCalmDamage(int actor,int amount,Vector2Int? cell=null,int spaces=1,int? scene=null){}
     void NoteSanctuaryDamage(int? source,int amount,int target){}void NoteCharmDamage(int target,int? source,int amount){}
     readonly System.Collections.Generic.Dictionary<int,object> sunbeamBlind = new System.Collections.Generic.Dictionary<int,object>();
+    void QueueCloudDrift(int actor){}
     int ClearSunbeamBlindness(int actor)=>sunbeamBlind.Remove(actor)?1:0;
     int ClearSunburstBlindness(int actor,long now)=>0;
     int EndBlindingSmite(int actor,long now)=>0;

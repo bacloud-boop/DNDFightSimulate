@@ -27,6 +27,7 @@ public sealed partial class TrainingGame
         CheckMeteors();
         CheckSunbeam();
         CheckInsects();
+        CheckCloudkill();
         CheckSunburst();
         CheckKiller();
         CheckLifeAura();

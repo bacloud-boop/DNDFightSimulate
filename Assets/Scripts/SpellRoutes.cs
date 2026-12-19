@@ -49,6 +49,10 @@ public sealed partial class TrainingGame
         routes.Instant("Cordon of Arrows", DrawCordonChoices, q => CordonError(q.Slot),
             () => (plants: new List<Vector2Int>(cordonPlanting), excluded: new HashSet<int>(cordonIgnored), bolts: cordonBolts),
             (q, choice) => CastCordon(choice.plants, q.Slot, q.Caster, choice.excluded, choice.bolts), aftermath: true);
+        routes.Coroutine("Incendiary Cloud", () => DrawCloudChoices(true), q => CloudError(true), SelectedSpellPoint,
+            (q, point) => CastSurfaceHazard(point, q.Caster, q.Slot, SurfaceKind.Incendiary), startFocus: true);
+        routes.Coroutine("Cloudkill", () => DrawCloudChoices(false), q => CloudError(false), SelectedSpellPoint,
+            (q, point) => CastSurfaceHazard(point, q.Caster, q.Slot, SurfaceKind.Cloudkill), startFocus: true);
         routes.Coroutine("Insect Plague", DrawInsectChoices, q => InsectError(), SelectedSpellPoint,
             (q, point) => CastInsects(point, q.Caster, q.Slot), startFocus: true);
         routes.Coroutine("Moonbeam", DrawMoonbeamChoices, q => MoonbeamError(),

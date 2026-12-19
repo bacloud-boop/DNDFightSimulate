@@ -22,7 +22,7 @@ public sealed partial class TrainingGame
         ResetLifeAura();
         EndNightmare();
         EndHaste();
-        EndInsects();
+        EndSurfaceHazard();
         EndSlow();
         vision.ClearLightGroup(SunbeamGroup);
     }

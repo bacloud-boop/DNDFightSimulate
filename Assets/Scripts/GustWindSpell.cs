@@ -61,6 +61,12 @@ public sealed partial class TrainingGame
     {
         if(!gustWind.Active(worldRounds)||map.IsContained(true))return;var line=CurrentGust();int scene=map.SceneOf(0);
         if(scene==0){int dispersed=vision.Zones.RemoveAll(z=>z.Fog&&z.End>worldRounds&&GustWindEffect.OverlapsCloud(line,z.X/5+.5,z.Y/5+.5,z.Radius/5));if(dispersed>0)history.Insert(0,"造风术与云雾相交，整片云雾消散。");}
+        if(CloudActive && surfaceHazard.Scene==scene && GustWindEffect.OverlapsCloud(line,surfaceHazard.X+.5,surfaceHazard.Y+.5,4))
+        {
+            EndSurfaceHazard();
+            if(concentrationSpell=="死云术" || concentrationSpell=="焚云术")EndConcentration("强风驱散云团");
+            else history.Insert(0,"造风术与云团相交，整片云团消散。");
+        }
         if(stinkingCloud.Scene==scene&&stinkingCloud.Active(worldRounds)&&GustWindEffect.OverlapsCloud(line,stinkingCloud.X+.5,stinkingCloud.Y+.5,4)){EndStinkingCloud();history.Insert(0,"造风术与臭云相交，整片臭云消散；已产生的中毒仍持续到本回合结束。");}
     }
     bool GustPathNeeded(Vector2Int from,Vector2Int to)=>gustWind.Active(worldRounds)&&from!=to;

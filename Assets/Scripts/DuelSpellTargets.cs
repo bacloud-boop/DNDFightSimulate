@@ -10,7 +10,7 @@ public sealed partial class TrainingGame
  bool DuelCastTouches(DirectSpell spell,bool player,int slot,int actor){
   string name=spell.Name;Vector2Int center;VisionPoint(out center);BreathTemplate shape;
   if(name=="Burning Hands"||name=="Color Spray"||name=="Cone of Cold"||name=="Fear")return PlayerBurningTemplate(out shape,name=="Cone of Cold"?60:name=="Fear"?30:15)&&DuelCovers(actor,shape.Intersects);
-  if(name=="Insect Plague")return InsectTargets(SelectedSpellPoint()).Contains(actor);
+  if(name=="Incendiary Cloud"||name=="Cloudkill"||name=="Insect Plague")return SurfaceTargets(SelectedSpellPoint()).Contains(actor);
   if(name=="Sunbeam")return PlayerLightningTemplate(out shape,60)&&DuelCovers(actor,shape.Intersects);
   if(name=="Lightning Bolt")return PlayerLightningTemplate(out shape)&&DuelCovers(actor,shape.Intersects);
   if(name=="Conjure Barrage"||name=="Conjure Volley"){bool volley=name=="Conjure Volley";shape=default(BreathTemplate);if(!volley)PlayerBarrageTemplate(out shape);return ConjuredTargets(true,volley,shape,center,volley?volleySelected:barrageSelected).Contains(actor);}
