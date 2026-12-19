@@ -16,6 +16,7 @@ public static class PlayerAttributes {public static readonly string[] Names={"åŠ
 public sealed partial class TrainingGame
 {
     bool WallBetween(Vector2Int a,int n,Vector2Int b,int m)=>false;
+    bool HolyAura(int actor)=>false;
     bool DancePenalty(int actor)=>false;
 
  sealed class BodyView {public int blindsight;}BodyView CurrentBeastBody(int actor)=>null;int BodyDarkvision(int actor,int original,int spell)=>Math.Max(original,spell);

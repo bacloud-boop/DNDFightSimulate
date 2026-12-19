@@ -276,6 +276,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(windMiss){dice="风墙弹开投射物，自动未命中";history.Insert(0,hitDetails+"，"+dice);}
         else if(mirrorIntercepted){dice="镜像术拦截 · 本体伤害0";history.Insert(0,hitDetails+"，攻击转移至镜像，本体伤害0。");}
         else if(hitRoll!=1 && (critical || hitTotal>=targetArmor)) {
+            if(MonsterMeleeAttack)yield return HolyMeleeHit(-1,0);
             var retaliation=CaptureHitRetaliation(-1,MonsterMeleeAttack,opportunitySenseDistance??map.DistanceFeet);
             string details;
             var sides=new List<int>();var results=new List<int[]>();var counts=new List<int>();

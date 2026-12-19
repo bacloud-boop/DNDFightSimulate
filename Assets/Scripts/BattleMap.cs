@@ -107,7 +107,7 @@ public sealed partial class BattleMap
     public bool Inside(Vector2Int cell,int spaces) => cell.x>=0&&cell.y>=0&&cell.x+spaces<=Size&&cell.y+spaces<=Size;
     public bool CanPlace(bool player,Vector2Int cell) => !IsContained(player)&&!IsCarried(player)&&Inside(cell,player?PlayerSpaces:MonsterSpaces)&&SummonFootprintClear(cell,player?PlayerSpaces:MonsterSpaces,player?riderMountId:0)&&!Overlap(cell,player?PlayerSpaces:MonsterSpaces,player?Monster:Player,OccupiedSpaces(!player));
     // Open-rectangle intersection: touching a boundary is legal, crossing occupied space is not.
-    static bool SegmentCrossesBody(Vector2Int from,Vector2Int to,int moverSize,Vector2Int obstacle,int obstacleSize)
+    internal static bool SegmentCrossesBody(Vector2Int from,Vector2Int to,int moverSize,Vector2Int obstacle,int obstacleSize)
     {
         if(obstacleSize==0)return false;
         double t0=0,t1=1;
@@ -128,6 +128,7 @@ public sealed partial class BattleMap
             double dx=x+recovery*.5-body.x-bodySpaces*.5,dy=y+recovery*.5-body.y-bodySpaces*.5,d=dx*dx+dy*dy;if(d<best){best=d;result=cell;}
         }return best<double.MaxValue;
     }
+    internal bool RecoveryStillPossible()=>RecoverySafe(Player,Monster);
     bool RecoverySafe(Vector2Int player,Vector2Int monster){Vector2Int ignored;return (!OnScene(0)||IsContained(true)||IsCarried(true)||FindRecovery(player,PlayerSpaces,playerRecoverySpaces,monster,OccupiedSpaces(false),out ignored,riderMountId))&&(!OnScene(-1)||IsContained(false)||IsCarried(false)||FindRecovery(monster,MonsterSpaces,monsterRecoverySpaces,player,OccupiedSpaces(true),out ignored))&&RemainsRecoverySafe(player,monster);}
     bool RecoveryPathSafe(bool player,Vector2Int from,Vector2Int to){
         if(playerRecoverySpaces==0&&monsterRecoverySpaces==0&&!HasRemainsRecovery&&auxiliaryRecoverySpaces.Count==0)return true;

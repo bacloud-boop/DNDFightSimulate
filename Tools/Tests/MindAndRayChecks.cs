@@ -15,8 +15,66 @@ public sealed partial class TrainingGame
         AssertHide(g.map.Place(false,new Vector2Int(1,0))&&g.map.Lock(),"adjacent target");
         return g;
     }
+    static void CheckHolyAndGuard()
+    {
+        var g=MindGame();
+        g.CastHolyAura(new System.Collections.Generic.List<int>{0},1);
+        AssertHide(g.HolyAura(0)&&!g.HolyAura(-1)&&g.EvilGoodAttackPenalty(-1,0)&&!g.EvilGoodAttackPenalty(0,0),"selected ally and external attackers only");
+        g.results.Enqueue(3);g.results.Enqueue(19);
+        AssertHide(g.RollD20Test(true,ability:4).Value==19,"Holy Aura also enhances Intelligence saves");
+        g.RunHide(g.HolyMeleeHit(-1,0));
+        AssertHide(!g.ActorBlinded(-1),"humanoid unaffected");
+        g.monsterProfile.TryApply(13,2);
+        g.terrainActor=-1;
+        g.results.Enqueue(1);
+        g.RunHide(g.HolyMeleeHit(-1,0));
+        g.EndConcentration("test");
+        g.ApplySharedTurnEnd(-1);
+        AssertHide(g.ActorBlinded(-1)&&!g.HolyAura(0),"blind through current turn despite focus loss");
+        g.ApplySharedTurnEnd(-1);
+        AssertHide(!g.ActorBlinded(-1),"ends after next turn");
+        g.monsterProfile.TryApply(7,2);
+        g.CastHolyAura(new System.Collections.Generic.List<int>{0},1);
+        g.terrainActor=0;
+        g.results.Enqueue(1);
+        g.RunHide(g.HolyMeleeHit(-1,0));
+        AssertHide(g.ActorBlinded(-1),"Fiend opportunity attack");
+        g.ApplySharedTurnEnd(-1);
+        AssertHide(!g.ActorBlinded(-1),"off-turn blindness ends after one turn");
+        g=WallGame();
+        var cell=new Vector2Int(5,0);
+        AssertHide(g.GuardError(g.map.Player)!=""&&g.GuardError(cell)=="","visible empty footprint");
+        g.CastFaithGuard(cell,1);
+        AssertHide(!g.map.CanPlaceSummon(cell,1)&&!g.map.CanMoveMonsterTo(new Vector2Int(4,0))&&
+            g.startStatuses.Count==0&&!g.IsConcentrating,"occupied, no immediate damage or focus");
+        AssertHide(g.MonsterWallRoute(5,true).Count>0,"detour around guard");
+        int before=g.combat.Hp;
+        g.combat.MonsterEnergyResistance=11;
+        g.GuardTurnStart(-1);
+        g.results.Enqueue(1);
+        g.RunHide(g.DrainGreaseEntries());
+        AssertHide(g.combat.Hp==before-10&&g.faithGuards[0].Dealt==10,"post resistance budget");
+        g.combat.MonsterEnergyResistance=-1;
+        AssertHide(g.map.MoveMonster(new Vector2Int(7,0))&&g.map.MoveMonster(new Vector2Int(7,1))&&g.startStatuses.Count==1,"first move separate from start and once per turn");
+        g.results.Enqueue(20);
+        g.RunHide(g.DrainGreaseEntries());
+        AssertHide(g.combat.Hp==before-20,"saved half damage");
+        for(int i=0;i<2;i++)
+        {
+            g.terrainTurn++;
+            g.GuardTurnStart(-1);
+            g.results.Enqueue(1);
+            g.RunHide(g.DrainGreaseEntries());
+        }
+        AssertHide(g.combat.Hp==before-60&&g.faithGuards.Count==0&&g.map.CanPlaceSummon(cell,2),"threshold releases cells");
+        g.CastFaithGuard(cell,1);
+        g.worldRounds=4800;
+        AssertHide(g.map.CanPlaceSummon(cell,2),"guard expiry");
+        Console.WriteLine("PASS: Holy Aura selection, saves and melee blindness, Guardian of Faith occupancy, pathfinding, triggers, damage budget and expiry");
+    }
     static void CheckMindAndRays()
     {
+        CheckHolyAndGuard();
         var g=MindGame();
         g.CastMindBlank(-1);
         AssertHide(!g.MindBlank(-1),"consent required");

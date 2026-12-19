@@ -26,7 +26,7 @@ public sealed partial class TrainingGame
         if(!HasSolidWalls&&!PrismBlocksSpells || name=="Misty Step" || name=="Dimension Door" || name=="Thunder Step")return false;
         var spell=DirectSpell.Find(name);
         if(actor==0){
-            if(name=="Mind Blank"||name=="Otto’s Irresistible Dance"||name=="Prismatic Spray"||name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
+            if(name=="Guardian of Faith"||name=="Mind Blank"||name=="Otto’s Irresistible Dance"||name=="Prismatic Spray"||name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
             if(spell!=null&&spell.BurstRadius>0||wallPointSpells.Contains(name))
                 return VisionPoint(out var center)&&WallBetween(map.Player,map.PlayerSpaces,center,1);
             if(name=="True Strike")return WallAttackBlocked(0,-1);
@@ -38,8 +38,8 @@ public sealed partial class TrainingGame
         "Fog Cloud","Silence","Darkness","Daylight","Web","Slow","Hypnotic Pattern","Evard’s Black Tentacles",
         "Entangle","Grease","Spike Growth","Sleet Storm","Stinking Cloud","Sleep","Insect Plague","Cloudkill",
         "Incendiary Cloud","Moonbeam","Cloud of Daggers","Hunger of Hadar","Flaming Sphere","Acid Splash"};
-    bool WallAt(Vector2Int cell,int n)=>walls.Exists(w=>LiveWall(w)&&w.Solid&&w.Cuts(cell,n));
-    bool PhysicalWall(Vector2Int a,Vector2Int b,int n)=>walls.Exists(w=>LiveWall(w)&&w.Solid&&
+    bool WallAt(Vector2Int cell,int n)=>GuardAt(cell,n)||walls.Exists(w=>LiveWall(w)&&w.Solid&&w.Cuts(cell,n));
+    bool PhysicalWall(Vector2Int a,Vector2Int b,int n)=>CrossGuard(a,b,n)||walls.Exists(w=>LiveWall(w)&&w.Solid&&
         w.Cross(P.Center(a,n),P.Center(b,n),n*.5));
     bool WallSight(double ax,double ay,double bx,double by)=>walls.Exists(w=>LiveWall(w)&&w.Opaque&&
         w.Cross(new P(ax/5+.5,ay/5+.5),new P(bx/5+.5,by/5+.5)));
@@ -79,12 +79,15 @@ public sealed partial class TrainingGame
         map.WallSpaceBlocked=WallAt;
         map.QuadrupleStep=QuadStep;
         map.BladeCover=WallBladeCover;
+        map.MovementObserved+=ObserveGuardMove;
         map.MovementObserved+=ObservePrismMove;
         map.MovementObserved+=ObserveWallMovement;
         map.SummonAdded+=u=>ObserveWallMovement(u.Id,new Vector2Int(-1,-1),new Vector2Int(u.X,u.Y),0,u.Spaces,true);
     }
     void ResetWalls()
     {
+        faithGuards.Clear();
+        startStatuses.RemoveAll(e=>e.Kind==FaithTrigger);
         ResetPrisms();
         walls.Clear();focusWall=null;monsterWallTarget=null;wallTargetIndex=0;wallDraftName="";wallVertices.Clear();wallSides.Clear();plantAreas.Clear();plantExcluded.Clear();
         startStatuses.RemoveAll(e=>e.Kind==WallTrigger);

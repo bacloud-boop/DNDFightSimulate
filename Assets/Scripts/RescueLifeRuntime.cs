@@ -13,7 +13,7 @@ public sealed partial class TrainingGame
         if(!map.RescuePosition.HasValue||!rescueCarrier.NeedsDeathSave)yield break;
         string saved=panel;panel="";bool busy=rolling;rolling=true;
         try{
-            var roll=RollSavingThrowDice(BeaconHope(BattleMap.RescueId)||Foresight(BattleMap.RescueId),false);int die=roll.Value;
+            var roll=RollSavingThrowDice(BeaconHope(BattleMap.RescueId)||HolyAura(BattleMap.RescueId)||Foresight(BattleMap.RescueId),false);int die=roll.Value;
             yield return PresentRoll(20,roll.Dice,"救援者死亡豁免 · D20 "+die+"，调整 "+(rescueCarrier.RevivalPenalty+rescueCarrier.Breathing.D20Penalty+BondBonus(BattleMap.RescueId)));
             rescueCarrier.ResolveDeathSave(die,worldRounds,BondBonus(BattleMap.RescueId));rescueCarrier.ObserveLife(worldRounds);ReconcileFallenRescue();
             history.Insert(0,"救援者："+rescueCarrier.LifeLabel+"，死亡豁免成功 "+rescueCarrier.DeathSuccesses+" / 3，失败 "+rescueCarrier.DeathFailures+" / 3。");

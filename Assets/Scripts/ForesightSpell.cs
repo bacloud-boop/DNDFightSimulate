@@ -9,7 +9,7 @@ public sealed partial class TrainingGame
  ForesightChannel foresightChannel;
  bool Foresight(int actor)=>foresight.Active(actor,FriendsIdentity(actor),worldRounds);
  bool ForesightAttackPenalty(int source,int target)=>source!=target&&Foresight(target);
- string ForesightStatus(int actor)=>DanceStatus(actor)+(Foresight(actor)?" · 预警术／D20优势":"");
+ string ForesightStatus(int actor)=>(HolyAura(actor)?" · 圣洁灵光":"")+DanceStatus(actor)+(Foresight(actor)?" · 预警术／D20优势":"");
  string ForesightTargetError(int actor){if(!LaughterAlive(actor)||!HealingHandsCanTouch(0,actor))return "需要接触同场景中存活且自愿的目标（5尺内）。";if(bestialSpirit.Active&&actor==bestialSpirit.Unit.Id&&concentrationSpell=="召唤野兽")return "持续施法需要专注，会使该灵魄消失。";return "";}
  string ForesightError()=>foresightChannel!=null?"预警术正在持续施法，请继续或取消。":!foresightWilling?"请确认目标自愿接受预警术。":!ForesightEffect.ValidTime(worldRounds)||worldRounds>long.MaxValue-ForesightEffect.Duration-10?"世界时间超出范围。":ForesightTargetError(foresightTarget);
  void DrawForesightChoices(){foreach(int actor in BreathActors())if(GUILayout.Toggle(foresightTarget==actor,TransitActorName(actor)+(ForesightTargetError(actor)==""?"":"（不可接触）"),label))foresightTarget=actor;foresightWilling=GUILayout.Toggle(foresightWilling,"确认目标自愿接受法术",label);GUILayout.Label("接触、声音与姿势，持续施法1分钟，每回合须花魔法动作并保持专注。完成后无需专注，持续8小时：目标所有D20检定具有优势，其他生物对它的攻击具有劣势；与反向效果正常抵消。再次开始施放预警术就结束旧效果，被反制也不保留旧效果。",small);DrawForesightChannel();}

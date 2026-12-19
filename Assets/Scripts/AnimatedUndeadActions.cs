@@ -79,6 +79,7 @@ public sealed partial class TrainingGame
             mirrorIntercepted=false;if(target==0&&value!=1&&(value==20||(long)value+bonus>=armor)){yield return ResolvePlayerHitDefense(value,(long)value+bonus,sees,false,cover);armor=combat.PlayerArmorClass+cover;}
             dice=unit.Name+" · "+(weapon==null?"徒手／猛击":weapon.Object.Name);yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},"采用 "+value+" + "+bonus+" / AC "+armor);
             if(mirrorIntercepted||value==1||value!=20&&(long)value+bonus<armor||UnderwaterCombatRules.AutoMiss(unit.Aquatic.Submerged,true,melee,distance,normal)){history.Insert(0,unit.Name+"未命中，伤害0。");yield break;}
+            if(melee)yield return HolyMeleeHit(unit.Id,target);
             bool critical=value==20||helpless&&distance<=5;long[] raw=new long[13];
             if(weapon!=null&&weapon.Custom){var sides=new List<int>();var rolls=new List<int[]>();string details;weapon.Damage.Roll(out details,critical,(s,v,c)=>{sides.Add(s);rolls.Add(v);});raw=weapon.Damage.LastRawTypedDamage;for(int i=0;i<sides.Count;i++)yield return PresentRoll(sides[i],rolls[i],details);}
             else{

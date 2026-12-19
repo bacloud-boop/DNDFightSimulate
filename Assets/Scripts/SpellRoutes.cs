@@ -255,6 +255,11 @@ public sealed partial class TrainingGame
             q => CastFlameBlade(q.Caster, q.Slot), aftermath: true, startFocus: true);
         routes.Instant("Produce Flame", DrawProduceFlameChoices, q => ProduceFlameError(),
             q => CastProduceFlame(q.Caster), aftermath: true);
+        routes.Instant("Guardian of Faith",DrawGuardChoices,
+            q=>VisionPoint(out var p)?GuardError(p):"请填写地图内的列与行。",SelectedSpellPoint,
+            (q,p)=>CastFaithGuard(p,q.Caster),aftermath:true);
+        routes.Instant("Holy Aura", DrawHolyChoices, q=>HolyError(), ()=>new List<int>(holyChoices),
+            (q,targets)=>CastHolyAura(targets,q.Caster), aftermath:true, startFocus:true);
         routes.Instant("Aura of Life", DrawLifeAuraChoices, q => LifeAuraError(),
             q => CastLifeAura(), aftermath: true, startFocus: true);
         routes.Coroutine("Aura of Vitality", DrawAuraVitalityChoices, q => AuraVitalityError(),

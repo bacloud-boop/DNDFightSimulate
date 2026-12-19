@@ -128,6 +128,7 @@ public sealed partial class TrainingGame
             if(bane>0)yield return PresentRoll(4,new[]{bane},"灾祸术 -"+bane);
             if(ward>0)yield return PresentRoll(4,new[]{ward},"剑刃防护 -"+ward);
             if(mirrorIntercepted||value==1||value!=20&&total<armor){history.Insert(0,"木桩"+spell.Chinese+"未命中本体，伤害0。");yield break;}
+            if(spell.Melee)yield return HolyMeleeHit(-1,target);
             critical=value==20||player&&(combat.PlayerHp==0||combat.PlayerParalyzed)&&distance<=5||unit!=null&&unit.SleepStage==2&&distance<=5;
         }
         if(spell.SaveAbility>=0){
