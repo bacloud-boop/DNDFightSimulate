@@ -57,7 +57,7 @@ public sealed partial class TrainingGame
         map.RemoveSummon(unit.Id);summonTurns.Reconcile();
         history.Insert(0,unit.Name+"消失，不留下遗体。");
     }
-    bool SpiritConcentrating=>concentrationSpell=="召唤野兽"||concentrationSpell=="元素召唤术";
+    bool SpiritConcentrating=>concentrationSpell=="召唤野兽"||concentrationSpell=="元素召唤术"||concentrationSpell=="妖精召唤术";
     void RefreshBestialSpirit()
     {
         // The creature disappearing at 0 HP does not itself say that the caster

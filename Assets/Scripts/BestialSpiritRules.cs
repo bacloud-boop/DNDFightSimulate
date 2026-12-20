@@ -5,6 +5,8 @@ public interface ISummonedSpiritRules
     int AttackBonus {get;}
     int FixedDamage {get;}
     int StrikeSides {get;}
+    int StrikeDice {get;}
+    string StrikeName {get;}
     int StrikeType {get;}
     int Ability(int index);
 }
@@ -21,6 +23,8 @@ public sealed class BestialSpiritRules : ISummonedSpiritRules
     public const int DamageSides=8;
     public const string DamageType="穿刺";
     public int StrikeSides=>DamageSides;
+    public int StrikeDice=>1;
+    public string StrikeName=>"撕裂";
     public int StrikeType=>1;
     // Attribute order used by the simulator: Str, Dex, Con, Wis, Int, Cha.
     static readonly int[] scores={18,11,16,14,4,5};

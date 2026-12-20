@@ -11,11 +11,14 @@ public sealed partial class TrainingGame
         if(!map.Locked||map.IsContained(true))return "须完成部署并能接触外部空间。";
         if(slot<4||slot>9)return "须使用4至9环法术位。";
         if((caster!=1&&caster!=2&&caster!=11)||classes[caster]<1)return "需要法师、游侠或德鲁伊等级。";
+        return CheckSpiritSite("Summon Elemental",p,ElementalRules(caster,slot,form).CreateUnit(nextSummonId));
+    }
+    string CheckSpiritSite(string spell,Vector2Int p,SummonedUnit unit)
+    {
         if(worldRounds<0||worldRounds>long.MaxValue-BestialSpiritSession.DurationRounds||nextSummonId==int.MaxValue)return "时间或召唤物编号超出范围。";
-        if(!SummonHitDiceValid("Summon Elemental"))return "生命骰配置无效。";
+        if(!SummonHitDiceValid(spell))return "生命骰配置无效。";
         if(!map.Inside(p,1)||map.DistanceToCell(true,p)>90||VisibilityAt(true,p,1)>=2||WallBetween(map.Player,map.PlayerSpaces,p,1))
             return "请选择90尺内可见且路径畅通的格子。";
-        var unit=ElementalRules(caster,slot,form).CreateUnit(nextSummonId);
         return map.CanAddReplacingSummon(unit,p,bestialSpirit.Unit?.Id??0)?"":"该格被占用或会阻碍形态复原。";
     }
     void CastSummonElemental(int caster,int slot,Form form,Vector2Int p)

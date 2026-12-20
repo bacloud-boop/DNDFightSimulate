@@ -19,6 +19,7 @@ public sealed partial class TrainingGame
     }
     void ApplySharedTurnEnd(int actor)
     {
+        EndFeyStepTurn(actor);
         EndDanceTurn(actor);
         if(haste.FinishTurn(actor))SyncTimedBuffs();
         EndDuelCasterTurn(actor);stinkingCloud.ClearPoison(actor);

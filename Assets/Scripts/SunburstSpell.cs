@@ -59,6 +59,7 @@ public sealed partial class TrainingGame
             vision.DispelDarkness(x,y,60,worldRounds);
             if(!vision.HasDarkness(worldRounds)&&concentrationSpell=="黑暗术")EndConcentration("阳炎爆驱散全部黑暗");
         }
+        foreach(var shadow in feyShadows)if(shadow.Scene==scene)shadow.Cells.RemoveAll(p=>VisionState.Distance(x,y,p.x*5,p.y*5)<=60);
         if(hadar.Scene==scene && hadar.DispelDarkness(x,y,worldRounds))
             history.Insert(0,"阳炎爆驱散交叠区域的黑暗。哈达之欲仍造成困难地形和伤害。");
     }

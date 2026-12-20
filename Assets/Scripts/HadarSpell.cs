@@ -5,7 +5,7 @@ public sealed partial class TrainingGame
 {
  readonly HadarEffect hadar=new HadarEffect();bool hadarCold=true;
  void EndHadar(){hadar.Clear();startStatuses.RemoveAll(e=>e.Kind==10||e.Kind==11);}
- void InitializeHadar(){vision.AbsoluteDarkness=(x,y,now)=>hadar.Scene==map.Scene&&hadar.DarkCell(x/5,y/5,now);vision.DarknessPath=(ax,ay,bx,by,now)=>hadar.Scene==map.Scene&&hadar.Blocks(ax,ay,bx,by,now);}
+ void InitializeHadar(){vision.AbsoluteDarkness=(x,y,now)=>FeyShadowBlocks(x,y,x,y,now)||hadar.Scene==map.Scene&&hadar.DarkCell(x/5,y/5,now);vision.DarknessPath=(ax,ay,bx,by,now)=>FeyShadowBlocks(ax,ay,bx,by,now)||hadar.Scene==map.Scene&&hadar.Blocks(ax,ay,bx,by,now);}
  bool HadarBody(int actor,out Vector2Int p,out int n){string name;return HealingHandsTarget(actor,out p,out n,out name)&&map.SceneOf(actor)==hadar.Scene&&!((actor==0||actor==-1)&&map.IsContained(actor==0));}
  bool HadarBlind(int actor){Vector2Int p;int n;return HadarBody(actor,out p,out n)&&hadar.Fully(p.x,p.y,n,worldRounds);}
  bool HadarBlindAt(int scene,double x,double y,int n)=>scene==hadar.Scene&&hadar.Fully(x,y,n,worldRounds);

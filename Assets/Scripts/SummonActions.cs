@@ -59,7 +59,9 @@ public sealed partial class TrainingGame
             if(targetId==0)disadvantage|=senses.Blurred(worldRounds);
             var other=FindSummon(targetId);if(other!=null&&other.Dodging&&other.Speed>other.Breathing.SpeedPenalty&&targetSees)disadvantage=true;
             if(natural!=null)advantage|=targetId==0?natural.HasWoundedPreyAdvantage(combat.PlayerHp,combat.PlayerMaxHp):targetId==-1?natural.HasWoundedPreyAdvantage(combat.Hp,combat.MaxHp):other!=null&&natural.HasWoundedPreyAdvantage(other.Hp,other.MaxHp);
-            NoteSanctuaryAttack(unit.Id,targetId);advantage|=Foresight(unit.Id);int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0;
+            NoteSanctuaryAttack(unit.Id,targetId);advantage|=Foresight(unit.Id);
+            advantage|=UseFumingStrike(unit.Id);
+            int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0;
             int value=second==0?first:advantage?Mathf.Max(first,second):Mathf.Min(first,second);
             int bonus=SummonAttackBonus(unit)+unit.Breathing.D20Penalty;
             int staticDie=StaticPenalty(unit.Id);
@@ -83,9 +85,9 @@ public sealed partial class TrainingGame
             }
             else
             {
-                int sides=Animated(unit)!=null?Animated(unit).Rules.Sides:IsSteed(unit)?8:bestialSpirit.Rules.StrikeSides;int count=Animated(unit)==null?1:Animated(unit).Rules.Dice;int[] rolls=new int[count*(critical?2:1)];damage=SummonDamageBonus(unit);int type=SummonDamageType(unit);damageName=DamageTypes.Names[type];
+                int sides=Animated(unit)!=null?Animated(unit).Rules.Sides:IsSteed(unit)?8:bestialSpirit.Rules.StrikeSides;int count=Animated(unit)!=null?Animated(unit).Rules.Dice:IsSteed(unit)?1:bestialSpirit.Rules.StrikeDice;int[] rolls=new int[count*(critical?2:1)];damage=SummonDamageBonus(unit);int type=SummonDamageType(unit);damageName=DamageTypes.Names[type];
                 for(int i=0;i<rolls.Length;i++){rolls[i]=Random.Range(1,sides+1);damage+=rolls[i];}
-                yield return PresentRoll(sides,rolls,(Animated(unit)!=null?"活化猛击":IsSteed(unit)?"异界猛击":unit.CreatureType==5?"元素猛击":"撕裂")+(critical?"暴击":"")+"：骰值 + "+SummonDamageBonus(unit)+" = "+damage+" "+damageName);
+                yield return PresentRoll(sides,rolls,(Animated(unit)!=null?"活化猛击":IsSteed(unit)?"异界猛击":bestialSpirit.Rules.StrikeName)+(critical?"暴击":"")+"：骰值 + "+SummonDamageBonus(unit)+" = "+damage+" "+damageName);
                 packet=new long[13];packet[type]=System.Math.Max(0,damage);
             }
             yield return AddCrusaderMantleDamage(unit.Id,critical,packet);

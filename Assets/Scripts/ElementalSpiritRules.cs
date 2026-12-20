@@ -14,6 +14,8 @@ public sealed class ElementalSpiritRules : ISummonedSpiritRules
     public int Attacks=>Slot/2;
     public int FixedDamage=>4+Slot;
     public int StrikeSides=>10;
+    public int StrikeDice=>1;
+    public string StrikeName=>"元素猛击";
     public int StrikeType=>types[(int)Element];
     public int Ability(int index)=>scores[index];
 

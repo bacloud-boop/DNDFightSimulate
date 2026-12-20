@@ -77,6 +77,49 @@ public sealed partial class TrainingGame
         g.worldRounds=10;
         AssertHide(!g.SwiftActive,"quiver expires");
     }
+    static void CheckFeySpirit()
+    {
+        foreach(FeySpiritRules.Mood mood in System.Enum.GetValues(typeof(FeySpiritRules.Mood))){
+            var g=MindGame();
+            g.InitializeHadar();
+            var levels=new string[PlayerClasses.Names.Length];
+            for(int j=0;j<levels.Length;j++)levels[j]=j==4?"7":"0";
+            AssertHide(g.classes.TryApply(levels,4),"warlock caster");
+            var p=new Vector2Int(3,0);
+            var dest=new Vector2Int(2,0);
+            var shadow=new Vector2Int(3,0);
+            g.CastSummonFey(4,5,mood,p);
+            var unit=g.bestialSpirit.Unit;
+            AssertHide(unit!=null&&unit.CharmImmune&&unit.CreatureType==6&&unit.MaxHp==50&&unit.Armor==17&&unit.AttacksPerAction==2,"fey stats");
+            AssertHide(unit.ReceiveVerbalOrders(SummonCommand.AssistCombat,out bool changed)&&unit.BeginTurn(1,false),"commanded fey");
+            AssertHide(g.FeyStepError(unit,g.map.Monster,shadow,-1)!=""&&unit.BonusAvailable,"occupied landing rejected");
+            if(mood==FeySpiritRules.Mood.Mirthful)g.results.Enqueue(1);
+            g.RunHide(g.SpiritFeyStep(unit,dest,shadow,-1));
+            AssertHide(unit.X==dest.x&&unit.MovementRemaining==30&&!unit.BonusAvailable&&unit.ActionAvailable,"fey step consumes only bonus action");
+            if(mood==FeySpiritRules.Mood.Fuming){
+                int hp=g.combat.Hp;
+                g.results.Enqueue(1);g.results.Enqueue(20);
+                for(int i=0;i<4;i++)g.results.Enqueue(6);
+                g.RunHide(g.ResolveSpiritAttack(unit,-1));
+                AssertHide(g.combat.Hp==hp-32&&g.results.Count==0&&!g.UseFumingStrike(unit.Id),"fuming advantage once and 4d6 critical");
+            }else if(mood==FeySpiritRules.Mood.Mirthful){
+                AssertHide(g.CharmedBy(-1,0)&&g.CharmedBy(-1,unit.Id),"mirthful dual charm");
+                g.NoteCharmDamage(-1,null,0);
+                AssertHide(g.CharmedBy(-1,0),"no charm loss for zero");
+                g.NoteCharmDamage(-1,null,1);
+                AssertHide(!g.CharmedBy(-1,0)&&!g.CharmedBy(-1,unit.Id),"any damage ends fey charm");
+            }else{
+                AssertHide(g.vision.Light(15,0,0)==2&&g.vision.Light(20,5,0)==2&&g.vision.Light(25,5,0)==0,"tricksy footprint");
+                AssertHide(g.vision.Quality(10,0,25,0,60,0)==2&&g.vision.Quality(10,0,25,0,60,0,0,true)==0,"magical darkness and truesight");
+                g.ApplySharedTurnEnd(unit.Id);
+                AssertHide(g.vision.Light(15,0,0)==2,"shadow survives this turn");
+                g.DispelSunburstDarkness(0,new Vector2Int(15,0));
+                AssertHide(g.vision.Light(15,0,0)==0&&g.vision.Light(15,5,0)==2,"partial shadow removal");
+                g.ApplySharedTurnEnd(unit.Id);
+                AssertHide(g.vision.Light(15,5,0)==0,"shadow ends on next turn");
+            }
+        }
+    }
     static void CheckElementalSpirit()
     {
         int[] damageTypes={7,0,5,4};
@@ -518,6 +561,7 @@ public sealed partial class TrainingGame
         CheckSynapticStatic();
         CheckTruthZone();
         CheckSwiftQuiver();
+        CheckFeySpirit();
         CheckElementalSpirit();
         CheckPowerCircle();
         CheckWatchHound();

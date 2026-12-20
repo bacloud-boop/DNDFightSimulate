@@ -20,6 +20,8 @@ public sealed partial class TrainingGame
  readonly Dictionary<int,HitDicePool> pools=new Dictionary<int,HitDicePool>();
  SummonedUnit steed;
  bool SummonHitDiceValid(string name)=>validPool;void ConfigureSummonHitDice(int id,string name){pools[id]=new HitDicePool();}void DrawSummonHitDiceChoices(string name){}
+ FeySpiritRules.Mood feyMood;
+ string SummonFeyError(int caster,int slot,FeySpiritRules.Mood mood,Vector2Int p)=>"";
  int SpellAbilityIndex(int caster)=>caster==1?4:3;
  bool WallBetween(Vector2Int a,int an,Vector2Int b,int bn)=>false;
  bool ArmorSpellAllowed(string name)=>true;int VisibilityAt(bool p,Vector2Int cell,int n)=>visible?0:2;
