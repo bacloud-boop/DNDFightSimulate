@@ -7,6 +7,7 @@ public sealed partial class TrainingGame
  readonly List<bool> charmTraitFlags=new List<bool>();bool charmTrait;int oldHellishEvents;
  bool PlayerSeesMonster=>visible&&!calmBlind;bool CanSeeOwnBody()=>visible&&!calmBlind;
  bool RescueCharmSaveAdvantage(int ability,bool charm)=>charm&&charmTrait;
+ void QueueMoonlight(bool player,int? source,int amount){}
  void QueueHellishDamage(bool target,int? source,int amount){oldHellishEvents++;}
  static TrainingGame Charmer(){var g=Calm();g.map.Monster=new Vector2Int(6,0);UnityEngine.Random.D20=1;UnityEngine.Random.Dice.Clear();g.InstallCharmProductionDamageHook();return g;}
  public static void CheckCharm()

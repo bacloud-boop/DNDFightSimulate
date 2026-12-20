@@ -79,6 +79,7 @@ public sealed partial class TrainingGame
         map.WallSpaceBlocked=WallAt;
         map.QuadrupleStep=QuadStep;
         map.BladeCover=WallBladeCover;
+        map.MovementObserved+=ObserveStorm;
         map.MovementObserved+=ObserveTruthMove;
         map.MovementObserved+=ObservePillarMove;
         map.SummonAdded+=unit=>QueuePillar(unit.Id);

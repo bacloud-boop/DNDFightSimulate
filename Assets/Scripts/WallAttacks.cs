@@ -112,6 +112,7 @@ public sealed partial class TrainingGame
                 raw=new long[DamageTypes.Names.Length];
                 raw[DamageTypes.Index(enchanted&&shillelaghForce?"力场":weapon.DamageType)]=rolls.Sum()+weapon.FixedDamage+magic+(count>0?mod:0);
                 if(count>0)yield return PresentRoll(sides,rolls,title+" · 伤害骰 "+rolls.Sum());
+                if(weapon.IsMelee)yield return AddMoonlightDamage(critical,raw);
                 yield return AddEnchantedWeaponDamage(PlayerWeaponObject(weapon),DamageTypes.Index(weapon.DamageType),critical,raw,false);
             }
             else

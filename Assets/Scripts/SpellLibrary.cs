@@ -231,7 +231,7 @@ public sealed partial class TrainingGame
         if(aftermathLight?combat.PlayerHp<=0||combat.PlayerDead||combat.PlayerParalyzed||combat.PlayerFeignDeath:!combat.PlayerCanAct)return "玩家当前不能行动。";
         if(!playerResurrectionCaster.CanCast)return "复生术疲惫：完成长休前不能施法。";
         if(!CanCastInCurrentForm)return PlayerFormReplacesStatistics?"当前变形形态不能施法。":"荒野形态不能施法（德鲁伊18级解锁兽形施法）。";
-        if(!SpellVoiceAllowed(true,spell.Name))return "单位中心位于沉默范围，不能进行声音施法。";
+        if(!SpellVoiceAllowed(true,spell.Name))return "当前处于沉默或光辉风暴中，不能进行声音施法。";
         if(MockeryTargetError(spell,directTargetPlayer)!="")return MockeryTargetError(spell,directTargetPlayer);
         if(!ArmorSpellAllowed(spell.Name))return PlayerArmorUntrained?"未受训护甲使玩家不能施法。":"双手被武器／盾牌／焰刃占用，请先空出一只手执行姿势成分。";
         if(spell.Name=="True Strike"&&(weaponGrip.Stowed||WeaponHandError(selectedWeapon)!=""))return "克敌机先需要可使用的已持握武器。";
@@ -517,6 +517,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Mind Sliver"){combat.ApplySliver(targetPlayer);history.Insert(0,target+"下一次豁免减1d4，至玩家下一回合结束失效。");}
         if(!spell.Healing){
             var raw=new long[DamageTypes.Names.Length];raw[DamageTypes.Index(damageType)]=amount;
+            if(spell.Attack&&spell.Melee)yield return AddMoonlightDamage(critical,raw);
             if(spell.Attack)yield return AddMinorDamage(targetPlayer?0:-1,critical,raw);
             if(spell.Attack){var extra=new ExtraMarkDamage();yield return RollMarkDamage(targetPlayer,critical,extra);if(extra.Raw>0)raw[mark.DamageType]+=extra.Raw;}
             var reduced=new RayDamage();yield return ReduceRayPacket(true,raw,true,spell.Chinese,reduced);

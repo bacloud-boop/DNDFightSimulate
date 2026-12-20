@@ -4,8 +4,9 @@ using System.Collections.Generic;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
- sealed partial class Unit {public Func<bool> ExtraIncapacitated,ExtraProne;public Action<int> ConditionDamageReceived;public void CancelDodge(){}}
- sealed partial class Rescue {public Func<bool> ExtraIncapacitated,ExtraProne;public Action<int> ConditionDamageReceived;}
+ bool ActorStunned(int actor)=>false;
+ sealed partial class Unit {public Func<bool> ExtraIncapacitated,ExtraProne,ExtraStunned;public Action<int> ConditionDamageReceived;public void CancelDodge(){}}
+ sealed partial class Rescue {public Func<bool> ExtraIncapacitated,ExtraProne,ExtraStunned;public Action<int> ConditionDamageReceived;}
  sealed partial class MapStub {public bool HasContainedCreature=>Contained||MonsterContained;}
  sealed class Fighter {public void CancelAttackAction(){}}readonly Fighter fighter=new Fighter();object actionWeapon,label=new object();
  bool IsConcentrating=>concentrationSpell!="";bool CanSeeOwnBody()=>visible;bool PlayerSeesMonster=>visible;
@@ -18,6 +19,8 @@ public sealed partial class TrainingGame
  sealed class HellishDamage {}readonly Queue<HellishDamage> hellishDamage=new Queue<HellishDamage>();readonly Queue<int> undeadSaves=new Queue<int>(),bondConcentration=new Queue<int>();
  int bondSaves;readonly List<int> autoOrder=new List<int>();
  IEnumerator DrainResistanceRolls(){yield break;}IEnumerator DrainUndeadSaves(){undeadSaves.Clear();yield break;}
+ readonly System.Collections.Generic.Queue<int> moonDamage=new System.Collections.Generic.Queue<int>();
+ IEnumerator ResolveMoonlight(int target){yield break;}
  IEnumerator DrainHellishRebukes(){hellishDamage.Clear();yield break;}
  IEnumerator DrainBondConcentration(){while(bondConcentration.Count>0){bondConcentration.Dequeue();if(IsConcentrating)bondSaves++;}yield break;}
  static TrainingGame Laugh(params int[] targets){var g=new TrainingGame();g.map.Monster=new Vector2Int(3,0);g.InitializeLaughter();Run(g,g.CastLaughter(targets,0));return g;}

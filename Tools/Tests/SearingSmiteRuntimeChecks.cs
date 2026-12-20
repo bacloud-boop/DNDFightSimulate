@@ -44,6 +44,9 @@ public sealed partial class TrainingGame
  bool PrismBlind(int actor)=>false;
  int ClearPrismBlind(int actor)=>0;
  void QueueInfections(int actor,bool cure){}
+ bool InRadianceStorm(int actor)=>false;
+ const int StormSaveKind=33;
+ System.Collections.IEnumerator ResolveStorm(StartStatus entry){yield break;}
  const int StaticSaveKind=32;
  System.Collections.IEnumerator RepeatStatic(StartStatus entry){yield break;}
  const int TruthSaveKind=31;

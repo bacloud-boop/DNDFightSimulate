@@ -8,7 +8,12 @@ public sealed partial class TrainingGame
     readonly Dictionary<int,long> woodlandSaves=new Dictionary<int,long>();
     long woodlandDc,woodlandRevision;
     int woodlandDice,woodlandChoice,woodlandTarget;
-    bool woodlandPrompt;
+    const string RegalTitle="悠兰德王者威仪";
+    bool woodlandPrompt,regalPrompt;
+    int regalFeet;
+    bool RegalActive=>concentrationSpell==RegalTitle&&worldRounds<concentrationExpiresWorld;
+    bool ChoiceAuraActive=>WoodlandActive||RegalActive;
+    string ChoiceAuraTitle=>RegalActive?RegalTitle:"咒唤林地卫士";
     bool WoodlandActive => concentrationSpell=="咒唤林地卫士" && worldRounds<concentrationExpiresWorld;
 
     void DrawWoodlandChoices()
@@ -20,27 +25,27 @@ public sealed partial class TrainingGame
     void EndWoodland()
     {
         woodlandSaves.Clear();
-        woodlandPrompt=false;
+        woodlandPrompt=regalPrompt=false;
         startStatuses.RemoveAll(s=>s.Kind==WoodlandKind);
     }
 
-    void CastWoodland(int caster,int slot)
+    void CastWoodland(int caster,int slot,bool regal=false)
     {
-        concentrationSpell="咒唤林地卫士";
-        concentrationExpiresWorld=worldRounds+100;
+        concentrationSpell=regal?RegalTitle:"咒唤林地卫士";
+        concentrationExpiresWorld=worldRounds+(regal?10:100);
         concentrationExpiresRound=int.MaxValue;
         woodlandRevision=spellCastSequence;
         woodlandDc=RouteSaveDc(caster);
-        woodlandDice=slot+1;
+        woodlandDice=regal?4:slot+1;
         foreach (int actor in BreathActors()) QueueWoodlandEnd(actor);
     }
 
     bool WoodlandEligible(int actor)
     {
-        if (!WoodlandActive || actor==0 || !map.SameScene(0,actor) || !LaughterAlive(actor) ||
+        if (!ChoiceAuraActive || actor==0 || !map.SameScene(0,actor) || !LaughterAlive(actor) ||
             (woodlandSaves.TryGetValue(actor,out long turn) && turn==terrainTurn)) return false;
         if (map.IsContained(true) ? actor!=-1 : actor==-1 && map.IsContained(false)) return false;
-        return !CharmBlocksHarm(0,actor) && ConjuredTargetVisible(true,actor);
+        return !CharmBlocksHarm(0,actor) && !WallAttackBlocked(0,actor,spell:true) && ConjuredTargetVisible(true,actor);
     }
 
     bool WoodlandEndAvailable(int actor) => WoodlandEligible(actor) &&
@@ -59,7 +64,7 @@ public sealed partial class TrainingGame
 
     void ObserveWoodlandMovement(int mover,Vector2Int from,Vector2Int to,int oldSize,int size,bool landing)
     {
-        if (!WoodlandActive) return;
+        if (!ChoiceAuraActive) return;
         var path=landing && !map.MovementIsJump ? new List<Vector2Int>{to} : BattleMap.MovementAnchors(from,to);
         if (from==to && oldSize!=size) path.Add(to);
         foreach (int actor in mover==0 ? BreathActors() : new List<int>{mover})
@@ -90,27 +95,69 @@ public sealed partial class TrainingGame
         outcomeDeferDepth++;
         try
         {
-            yield return RollMappedAbilitySave(actor,0,woodlandDc,failed,"咒唤林地卫士",3);
+            bool regal=RegalActive;
+            int sides=regal?6:8,type=regal?10:6;
+            string title=ChoiceAuraTitle;
+            yield return RollMappedAbilitySave(actor,0,woodlandDc,failed,title,3);
             var rolls=new int[woodlandDice];
             int damage=0;
-            for (int i=0;i<rolls.Length;i++) damage+=rolls[i]=Random.Range(1,9);
-            yield return PresentRoll(8,rolls,"林地卫士 · "+woodlandDice+"d8 力场 = "+damage);
+            for (int i=0;i<rolls.Length;i++) damage+=rolls[i]=Random.Range(1,sides+1);
+            yield return PresentRoll(sides,rolls,title+" · "+woodlandDice+"d"+sides+" "+DamageTypes.Names[type]+" = "+damage);
             var reduced=new RayDamage();
-            yield return ReduceRayDamage(true,damage,"力场","咒唤林地卫士",reduced);
+            yield return ReduceRayDamage(true,damage,DamageTypes.Names[type],title,reduced);
             bool hit=failed.Contains(actor);
-            ApplyMappedAreaDamage(actor,0,hit?reduced.Amount:reduced.Amount/2,6,"咒唤林地卫士",hit);
+            ApplyMappedAreaDamage(actor,0,hit?reduced.Amount:reduced.Amount/2,type,title,hit);
+            if(regal&&hit&&LaughterAlive(actor)){
+                SetActorProne(actor);
+                if(!map.IsContained(true)&&RegalActive)yield return ChooseRegalPush(actor);
+            }
             RefreshBestialSpirit();
             ReconcileFallenRescue();
         }
         finally { outcomeDeferDepth--; CheckBattleOutcome(); }
     }
 
+    IEnumerator ChooseRegalPush(int actor)
+    {
+        if(!map.MovementBody(actor,out var start,out int n))yield break;
+        double dx=start.x-map.Player.x+(n-map.PlayerSpaces)*.5;
+        double dy=start.y-map.Player.y+(n-map.PlayerSpaces)*.5;
+        double length=System.Math.Sqrt(dx*dx+dy*dy);
+        if(length==0)yield break;
+        regalFeet=-1;regalPrompt=true;
+        try{while(regalFeet<0&&regalPrompt)yield return null;}
+        finally{regalPrompt=false;}
+        int pushed=0;
+        var last=start;
+        for(int feet=1;feet<=regalFeet;feet++){
+            var cell=new Vector2Int(start.x+Mathf.RoundToInt((float)(dx/length*feet/5)),start.y+Mathf.RoundToInt((float)(dy/length*feet/5)));
+            int distance=BattleMap.FeetBetween(start,cell);
+            if(cell==last||distance>regalFeet)continue;
+            if(!map.ForceWindStep(actor,cell))break;
+            last=cell;pushed=distance;
+            if(PendingTerrainCount>0){
+                bool outer=greaseResolving;greaseResolving=false;
+                try{yield return DrainGreaseEntries();}finally{greaseResolving=outer;}
+            }
+            if(!LaughterAlive(actor)||!map.MovementBody(actor,out var actual,out _)||actual!=cell)break;
+        }
+        history.Insert(0,RegalTitle+" · "+TransitActorName(actor)+"倒地，推离"+pushed+"尺。");
+    }
+    void DrawRegalPush()
+    {
+        Surface(new Rect(440,240,720,350),paperTexture);
+        GUILayout.BeginArea(new Rect(470,260,660,300));
+        GUILayout.Label(TransitActorName(woodlandTarget)+"倒地 · 选择推离上限",heading);
+        foreach(int feet in new[]{0,5,10})if(GUILayout.Button(feet==0?"不推离":"至多"+feet+"尺",button))regalFeet=feet;
+        GUILayout.EndArea();
+    }
+
     void DrawWoodlandPrompt()
     {
         Surface(new Rect(440,240,720,270),paperTexture);
         GUILayout.BeginArea(new Rect(470,265,660,220));
-        GUILayout.Label("咒唤林地卫士 · "+TransitActorName(woodlandTarget),heading);
-        GUILayout.Label("感知豁免 DC "+woodlandDc+"，失败受到"+woodlandDice+"d8力场伤害，成功减半。",small);
+        GUILayout.Label(ChoiceAuraTitle+" · "+TransitActorName(woodlandTarget),heading);
+        GUILayout.Label(RegalActive?"感知豁免 DC "+woodlandDc+"，失败受4d6心灵伤害、倒地并可推离。成功仅受半伤。":"感知豁免 DC "+woodlandDc+"，失败受到"+woodlandDice+"d8力场伤害，成功减半。",small);
         if (GUILayout.Button("要求豁免",button)) woodlandChoice=1;
         if (GUILayout.Button("本次放过",button)) woodlandChoice=2;
         GUILayout.EndArea();
@@ -129,13 +176,13 @@ public sealed partial class TrainingGame
 
     void DrawWoodlandArea(Rect board)
     {
-        if (!(WoodlandActive || panel=="spells" && selectedSpellName=="Conjure Woodland Beings") ||
+        if (!(ChoiceAuraActive || panel=="spells" && (selectedSpellName=="Conjure Woodland Beings"||selectedSpellName=="Yolande's Regal Presence")) ||
             !map.OnScene(0) || map.IsContained(true)) return;
         for (int y=0;y<map.Size;y++) for (int x=0;x<map.Size;x++)
         {
             var p=new Vector2Int(x,y);
             if (BattleMap.BodyDistance(map.Player,map.PlayerSpaces,p,1)<=10)
-                Fill(CellRect(board,p),new Color(.23f,.85f,.52f,.23f));
+                Fill(CellRect(board,p),RegalActive?new Color(.9f,.6f,.2f,.25f):new Color(.23f,.85f,.52f,.23f));
         }
     }
 }

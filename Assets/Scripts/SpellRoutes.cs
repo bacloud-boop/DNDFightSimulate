@@ -92,6 +92,8 @@ public sealed partial class TrainingGame
         routes.Instant("Stinking Cloud", DrawStinkingCloudChoices, q => StinkingCloudError(),
             SelectedSpellPoint,
             (q, choice) => CastStinkingCloud(choice, q.Caster), startFocus: true);
+        routes.Instant("Yolande's Regal Presence",()=>DrawSelfSpell("逐目标选择是否要求豁免，失败后选择推离距离。"),
+            q=>worldRounds>long.MaxValue-10?"世界时间超出范围。":"",q=>CastWoodland(q.Caster,q.Slot,true),startFocus:true);
         routes.Instant("Conjure Woodland Beings", DrawWoodlandChoices, q => GuardianError(),
             q => CastWoodland(q.Caster,q.Slot), startFocus: true);
         routes.Instant("Spirit Guardians", DrawGuardianChoices, q => GuardianError(),
@@ -284,10 +286,14 @@ public sealed partial class TrainingGame
             (q,targets)=>CastHolyAura(targets,q.Caster), aftermath:true, startFocus:true);
         routes.Coroutine("Swift Quiver",()=>DrawSelfSpell("当前武器 "+selectedWeapon.Name+"。可先施法，之后换用弓弩。"+SwiftError(SwiftWeapon)),
             q=>worldRounds>long.MaxValue-10?"世界时间超出范围。":"",q=>SwiftVolley(true),startFocus:true);
+        routes.Coroutine("Jallarzi's Storm of Radiance",()=>DrawMindArea(StormTitle,120,10),q=>StormError(),SelectedSpellPoint,
+            (q,p)=>CastStorm(p,q.Caster,q.Slot),startFocus:true);
         routes.Coroutine("Synaptic Static",()=>DrawMindArea(StaticTitle,120,20),q=>MindAreaError(120,10,true),SelectedSpellPoint,
             (q,p)=>CastStatic(p,q.Caster));
         routes.Instant("Zone of Truth",()=>DrawMindArea("诚实之域",60,15),q=>MindAreaError(60,100),SelectedSpellPoint,
             (q,p)=>PlaceTruthZone(p,q.Caster),aftermath:true);
+        routes.Instant("Fount of Moonlight",()=>DrawSelfSpell("自身发光、获得光耀抗性与近战附伤，受伤后可用反应致盲。"),
+            q=>LifeAuraError(),q=>CastMoonlight(q.Caster,q.Slot),aftermath:true,startFocus:true);
         routes.Instant("Aura of Purity",()=>DrawSelfSpell("半径30尺，随你移动。离开灵光失去保护，重新进入时恢复。"),
             q=>LifeAuraError(),q=>CastPurity(),aftermath:true,startFocus:true);
         routes.Instant("Aura of Life", DrawLifeAuraChoices, q => LifeAuraError(),

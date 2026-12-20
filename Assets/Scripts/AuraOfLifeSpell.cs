@@ -22,7 +22,7 @@ public sealed partial class TrainingGame
     bool PurityBenefits(int actor)=>concentrationSpell==PurityTitle&&worldRounds<concentrationExpiresWorld&&
         combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerBanished&&!combat.ConditionIncapacitated(true)&&
         HidingAllies(0,actor)&&LaughterAlive(actor)&&InHolyRange(actor);
-    bool AuraResistance(int actor,int type)=>type==9?PurityBenefits(actor):type==8&&LifeAuraBenefits(actor);
+    bool AuraResistance(int actor,int type)=>type==11?actor==0&&MoonlightActive:type==9?PurityBenefits(actor):type==8&&LifeAuraBenefits(actor);
     void CastPurity()
     {
         concentrationSpell=PurityTitle;

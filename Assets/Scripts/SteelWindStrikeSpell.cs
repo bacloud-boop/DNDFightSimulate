@@ -94,6 +94,7 @@ public sealed partial class TrainingGame
                 yield return PresentRoll(10,diceRolls,"钢风斩 · "+diceRolls.Length+"d10 力场 = "+sum);
                 var raw=new long[13];
                 raw[6]=sum;
+                yield return AddMoonlightDamage(attack.Critical,raw);
                 yield return AddMinorDamage(id,attack.Critical,raw);
                 if(id==0||id==-1)
                 {

@@ -75,7 +75,7 @@ public sealed partial class TrainingGame
         searingSmite.Refresh(worldRounds);wrathfulSmite.Refresh(worldRounds);ClearUnavailableAcidArrows();RefreshAnimateDead();cordon.Refresh(worldRounds);RefreshRegenerate();RefreshForesight();FinishSensor();RefreshAnimalShapesLifecycle();RefreshAlterSelf();RefreshAnimalRemainsRecovery();RefreshPrayerTargets();if(prayerChannel!=null&&!rolling&&worldRounds>=prayerChannel.Finish)StartCoroutine(FinishPendingPrayer());SyncWeaponInventory();ObserveWaterBreathing();RefreshSurvey();
         if(!drainingHellish&&!greaseResolving&&PendingTerrainCount>0&&(!rolling||summonTurns.Active&&!summonActing))StartCoroutine(DrainGreaseEntries());
         RefreshDuel();RefreshFriends();sanctuaryEffects.Refresh(worldRounds,LaughterAlive);RefreshEvilGoodProtection();RefreshHypnotic();RefreshBlackTentacles();RefreshAnimatedObjects();RefreshEnthrall();RefreshCharms();RefreshCalmEmotions();RefreshFearSpell();RefreshHadar();RefreshMoonbeam();RefreshShillelagh();if(sizeRestorePending)EndSizeChange();RefreshDancingLights();
-        agathys.Refresh(worldRounds,combat.PlayerTemporaryHp);RefreshAidEffects();ObserveDeaths();ObserveVitalChanges();RefreshConcentration();RefreshWitchBolt();RefreshWildShape();RefreshPolymorph();RefreshFireShield();RefreshSunbeamLight();RefreshFlameBlade();RefreshSteed();RefreshSpiritualWeapon();RefreshShiningSmite();RefreshFaerieFire();RefreshStarryWisp();RefreshCloudDaggers();RefreshFlamingSphere();turnConditions.Refresh(worldRounds);SyncTimedBuffs();RefreshLightSpell();
+        agathys.Refresh(worldRounds,combat.PlayerTemporaryHp);RefreshAidEffects();ObserveDeaths();ObserveVitalChanges();RefreshConcentration();RefreshWitchBolt();RefreshWildShape();RefreshPolymorph();RefreshFireShield();RefreshSunbeamLight();RefreshMoonlight();RefreshFlameBlade();RefreshSteed();RefreshSpiritualWeapon();RefreshShiningSmite();RefreshFaerieFire();RefreshStarryWisp();RefreshCloudDaggers();RefreshFlamingSphere();turnConditions.Refresh(worldRounds);SyncTimedBuffs();RefreshLightSpell();
         if(combat.BattleStarted&&!combat.BattleFinished&&!combat.Aftermath){knownFormReplacement=false;highElfCantripReplacement=false;}
         drawerProgress=Mathf.MoveTowards(drawerProgress,panel==""?0:1,Time.unscaledDeltaTime*6);
     }
@@ -90,6 +90,7 @@ public sealed partial class TrainingGame
         if(glibnessPending){DrawGlibnessPrompt();return;}
         if(divineOrderPending){DrawDivineOrderPrompt();return;}
         if(powerHealStandPending){DrawPowerHealStandPrompt();return;}
+        if(moonPrompt){DrawMoonlightPrompt();return;}
         if(hellishPending){DrawHellishRebukePrompt();return;}
         if(reincarnationPending){DrawReincarnationPrompt();return;}
         if(damageAllocation!=null){DrawDamageReductionAllocation();return;}
@@ -114,6 +115,7 @@ public sealed partial class TrainingGame
         if(objectOverflowPrompt!=null){DrawObjectOverflowPrompt();return;}
         if(damageOrderPending){DrawDamageEffectOrder();return;}
         if(stoneOptions!=null){DrawStoneEscape();return;}
+        if(regalPrompt){DrawRegalPush();return;}
         if(woodlandPrompt){DrawWoodlandPrompt();return;}
         if(cloudDirectionPending){DrawCloudDirection();return;}
         if(startStatusOrderPending){DrawStartStatusOrder();return;}

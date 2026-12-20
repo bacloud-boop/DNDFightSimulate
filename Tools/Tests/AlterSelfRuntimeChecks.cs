@@ -42,7 +42,8 @@ public sealed partial class TrainingGame {
  sealed class SmiteHitResult {public int Fire,Radiant,Thunder,Necrotic,Psychic,Force;public int HpBefore=-1,HpAfter=-1;}int smiteOffers,smitePsychic,smiteForce,beforeCaptured=-1,afterCaptured=-1;bool concentratingSmite;IEnumerator OfferSearingSmite(int target,bool critical,SmiteHitResult hit){smiteOffers++;hit.Psychic=smitePsychic;hit.Force=smiteForce;if(concentratingSmite)EndConcentration("new smite");yield break;}
  sealed class ExtraMarkDamage {public int Raw;public bool Rolled;}sealed class Mark {public int DamageType;}readonly Mark mark=new Mark();IEnumerator RollMarkDamage(bool player,bool critical,ExtraMarkDamage result){yield break;}
  sealed class RayDamage {public long[] Raw;}sealed class SizeHost {public int Delta;public bool Applies(bool p)=>Delta!=0;}readonly SizeHost sizeChange=new SizeHost();
- IEnumerator ApplySizeWeaponDamage(bool player,long[] raw,int type,bool crit,RayDamage result){result.Raw=raw;yield break;}    IEnumerator AddMinorDamage(int actor,bool crit,long[] raw){yield break;}
+ IEnumerator ApplySizeWeaponDamage(bool player,long[] raw,int type,bool crit,RayDamage result){result.Raw=raw;yield break;}    IEnumerator AddMoonlightDamage(bool crit,long[] raw){yield break;}
+    IEnumerator AddMinorDamage(int actor,bool crit,long[] raw){yield break;}
     bool MinorCanHit(int actor)=>false;
 IEnumerator AddCrusaderMantleDamage(int source,bool crit,long[] raw){yield break;}bool CrusaderMantleBenefits(int id)=>false;
  bool lastPacketRolled;long[] lastPacket;IEnumerator ReduceRayPacket(bool p,long[] raw,bool rolled,string context,RayDamage result){lastPacketRolled=rolled;lastPacket=result.Raw=raw;yield break;}int ResolveRayPacket(bool p,long[] raw)=>(int)raw.Sum();

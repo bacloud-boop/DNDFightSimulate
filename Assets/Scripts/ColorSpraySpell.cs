@@ -5,7 +5,7 @@ public sealed partial class TrainingGame
 {
     readonly TurnBoundConditions turnConditions=new TurnBoundConditions();
     bool ActorBlinded(int actor)=>HadarBlind(actor)||ActorOtherBlinded(actor);
-    bool ActorOtherBlinded(int actor)=>PrismBlind(actor)||DivineBlind(actor)||((actor==0||actor==-1)&&map.IsContained(actor==0))||SunbeamBlind(actor)||SunburstBlind(actor)||SmiteBlinded(actor)||turnConditions.Has(actor,0,worldRounds)||feignDeath.Blind(actor,worldRounds)||((actor==0||actor==-1)&&sensory.Blinded(actor==0,worldRounds));
+    bool ActorOtherBlinded(int actor)=>InRadianceStorm(actor)||PrismBlind(actor)||DivineBlind(actor)||((actor==0||actor==-1)&&map.IsContained(actor==0))||SunbeamBlind(actor)||SunburstBlind(actor)||SmiteBlinded(actor)||turnConditions.Has(actor,0,worldRounds)||feignDeath.Blind(actor,worldRounds)||((actor==0||actor==-1)&&sensory.Blinded(actor==0,worldRounds));
     int EndAuxiliaryCondition(int actor,int condition,long now)
     {
         int ended=divineWord.EndCondition(actor,condition,now)+turnConditions.End(actor,condition,now);if(condition==4)ended+=powerWordStun.EndStunned(actor);if(condition==3)QueueInfections(actor,true);if(condition==3&&stinkingCloud.ClearPoison(actor))ended++;if(condition==0)ended+=ClearPrismBlind(actor)+EndBlindingSmite(actor,now)+ClearSunburstBlindness(actor,now)+ClearSunbeamBlindness(actor);if(condition==0&&feignDeath.EndBlind(actor,now))ended++;return ended;

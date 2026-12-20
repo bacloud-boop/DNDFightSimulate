@@ -3,7 +3,43 @@ public sealed partial class TrainingGame
 {
     static void CheckWoodland()
     {
-        var g=new TrainingGame();
+        var g=WallGame();
+        int before=g.combat.Hp;
+        g.results.Enqueue(20);
+        for(int i=0;i<6;i++)g.results.Enqueue(1);
+        g.RunHide(g.CastStorm(g.map.Monster,1,6));
+        AssertHide(g.combat.Hp==before-2&&g.ActorBlinded(-1)&&g.ActorDeafened(-1)&&!g.ActorBlinded(0),"storm splits odd half damage, sensory conditions on success");
+        AssertHide(!g.StormEndAvailable(-1),"no second storm save on turn of cast");
+        g.terrainTurn++;
+        g.ObserveStorm(-1,new Vector2Int(3,0),g.map.Monster,1,1,false);
+        g.QueueStorm(-1);
+        AssertHide(g.startStatuses.Count==1,"single storm entry");
+        g.results.Enqueue(1);
+        for(int i=0;i<6;i++)g.results.Enqueue(2);
+        g.RunHide(g.ResolveStartStatus());
+        AssertHide(g.combat.Hp==before-14&&!g.StormEndAvailable(-1),"storm full damage");
+        g.EndConcentration("test");
+        AssertHide(!g.ActorBlinded(-1)&&!g.ActorDeafened(-1),"no lingering blindness");
+        g=MindGame();
+        g.CastWoodland(1,5,true);
+        int hp=g.combat.Hp;
+        AssertHide(g.startStatuses.Count==1&&!g.WoodlandCanDisengage&&g.concentrationExpiresWorld==10,"regal aura distinct from woodland disengage");
+        var choice=g.ResolveWoodland(-1,g.woodlandRevision);
+        g.startStatuses.Clear();
+        g.results.Enqueue(1);
+        for(int i=0;i<4;i++)g.results.Enqueue(2);
+        while(choice.MoveNext()){
+            if(choice.Current is System.Collections.IEnumerator nested){
+                if(nested.GetType().Name.Contains("ChooseRegalPush")){
+                    AssertHide(nested.MoveNext()&&g.regalPrompt,"push optional");
+                    g.regalFeet=10;
+                }
+                g.RunHide(nested);
+            }else if(g.woodlandPrompt)g.woodlandChoice=1;
+            else throw new System.Exception("unexpected royal choice");
+        }
+        AssertHide(g.combat.Hp==hp-8&&g.combat.MonsterProne&&g.map.Monster.x==3&&!g.WoodlandEligible(-1),"regal damage, prone, push and one save per turn");
+        g=new TrainingGame();
         g.page="battle";
         g.map.Select(2);
         AssertHide(g.map.Place(false,new Vector2Int(2,0)) && g.map.Lock(),"woodland map");

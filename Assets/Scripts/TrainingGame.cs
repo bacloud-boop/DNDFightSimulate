@@ -46,7 +46,7 @@ public sealed partial class TrainingGame : MonoBehaviour
     void Awake()
     {
         map.PlaneEntryAllowed=(actor,scene)=>divineWord.CanEnter(actor,scene,worldRounds);InitializeAntilifeShell();InitializeAlterSelf();InitializeAnimalRemainsRecovery();InitializeShapeCarrying();combat.MonsterDamaged=()=>{if(combat.MonsterSleepStage>0)WakeSleepMonster();};InitializeLaughter();InitializeResistance();InitializeGustWind();InitializeStinkingCloud();InitializeGuardians();InitializeGrease();map.MovementObserved+=ObserveSurveyMovement;map.MovementObserved+=ObserveHidingMovement;InitializeEntangle();InitializeDeathWard();InitializeInvisibilityEvents();InitializeSilence();InitializePoisonProtection();vision.NaturalLight=BeastIlluminationAt;
-        map.VoluntaryMovement=(id,cell)=>(!Feigning(id)||MovementFreedom(id))&&(!combat.Aftermath||CommandMoving(id)||(id==0?PlayerTurnAllowed:id==BattleMap.RescueId&&RescueTurnAllowed))&&FearAllowsMovement(id,cell)&&DuelMoveAllowed(id,cell);map.EnemyEligible=MonsterLocatedEnemy;InitializeCreatureTransit();InitializeWeb();InitializeSurfaceHazards();map.MovementObserved+=ObserveWoodlandMovement;map.SummonAdded+=unit=>QueueWoodlandEnd(unit.Id);InitializeWardingBond();combat.DamageReceived=(p,s,n)=>{QueueHellishDamage(p,s,n);NoteSanctuaryDamage(s,n,p?0:-1);NoteCharmDamage(p?0:-1,s,n);};InitializeWaterWalk();InitializeFreedomMovement();map.ContainmentEnded=ReleaseContainedWeapons;
+        map.VoluntaryMovement=(id,cell)=>(!Feigning(id)||MovementFreedom(id))&&(!combat.Aftermath||CommandMoving(id)||(id==0?PlayerTurnAllowed:id==BattleMap.RescueId&&RescueTurnAllowed))&&FearAllowsMovement(id,cell)&&DuelMoveAllowed(id,cell);map.EnemyEligible=MonsterLocatedEnemy;InitializeCreatureTransit();InitializeWeb();InitializeSurfaceHazards();map.MovementObserved+=ObserveWoodlandMovement;map.SummonAdded+=unit=>QueueWoodlandEnd(unit.Id);InitializeWardingBond();combat.DamageReceived=(p,s,n)=>{QueueHellishDamage(p,s,n);QueueMoonlight(p,s,n);NoteSanctuaryDamage(s,n,p?0:-1);NoteCharmDamage(p?0:-1,s,n);};InitializeWaterWalk();InitializeFreedomMovement();map.ContainmentEnded=ReleaseContainedWeapons;
         combat.ExtraConditionRemoval=(player,condition,now)=>EndAuxiliaryCondition(player?0:-1,condition,now);
         InitializeHaste();
         InitializeWalls();
@@ -189,6 +189,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         var rawPacket=new long[DamageTypes.Names.Length];for(int i=0;i<rawPacket.Length;i++)rawPacket[i]=weaponDamageByType[i];if(markDamage.Raw>0)rawPacket[mark.DamageType]+=markDamage.Raw;
         yield return AddEnchantedWeaponDamage(attackObject,-1,critical,rawPacket,false);
         yield return AddCrusaderMantleDamage(0,critical,rawPacket);
+        if(attackWeapon.IsMelee)yield return AddMoonlightDamage(critical,rawPacket);
         yield return AddMinorDamage(-1,critical,rawPacket);
         var reduced=new RayDamage();yield return ReduceRayPacket(true,rawPacket,elementalBonus>0||CrusaderMantleBenefits(0)||damageRolls.Length>0||searingHit.Fire>0||searingHit.Radiant>0||searingHit.Thunder>0||searingHit.Necrotic>0||searingHit.Psychic>0||searingHit.Force>0||sizeChange.Applies(true)&&sizeChange.Delta>0||trueStrike&&classes.TotalLevel>=5||timedBuffs.DivineActive(worldRounds)||MinorCanHit(-1)||markDamage.Rolled,attackWeapon.Name,reduced);
         int damage=0;

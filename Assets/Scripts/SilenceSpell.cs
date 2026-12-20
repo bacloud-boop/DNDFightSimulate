@@ -9,7 +9,7 @@ public sealed partial class TrainingGame
     bool SpellVoiceAllowed(bool player,string name)
     {
         if(Befuddled(player?0:-1)||combat.ConditionIncapacitated(player))return false;
-        if(!SilenceCentre(player))return true;
+        if(!SilenceCentre(player)&&!InRadianceStorm(player?0:-1))return true;
         var spell=SpellInfo(name);return spell==null||System.Array.IndexOf(spell.components,"声音")<0;
     }
     bool SilenceHearMonster()=>SensorHears(-1)||!ActorDeafened(0)&&!silence.BlocksSound(map.Player.x+(map.PlayerSpaces-1)*.5,map.Player.y+(map.PlayerSpaces-1)*.5,map.Monster.x+(map.MonsterSpaces-1)*.5,map.Monster.y+(map.MonsterSpaces-1)*.5,worldRounds);
@@ -49,6 +49,7 @@ public sealed partial class TrainingGame
         string resistance=ResistanceStatus(player?0:-1);if(resistance!="")text+=(text==""?"":" · ")+resistance;
         if(MoonbeamShapeBlocked(player?0:-1))text+=(text==""?"":" · ")+"月华禁变形";
         if(Muddled(player?0:-1))text+=(text==""?"":" · ")+"突触静止（检定减1d6）";
+        if(InRadianceStorm(player?0:-1))text+=" · 光辉风暴（禁声音施法）";
         var infection=LeadingInfection(player?0:-1);
         if(infection!=null)text+=(text==""?"":" · ")+"疫病中毒（"+PlayerAttributes.Names[infection.Ability]+"豁免劣势）";
         if(Nauseated(player?0:-1))text+=(text==""?"":" · ")+"臭云中毒（禁动作）";

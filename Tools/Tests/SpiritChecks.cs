@@ -77,6 +77,42 @@ public sealed partial class TrainingGame
         g.worldRounds=10;
         AssertHide(!g.SwiftActive,"quiver expires");
     }
+    static void CheckMoonlight()
+    {
+        var g=MindGame();
+        g.vision.BaseLight=2;
+        g.InitializeLifeAura();
+        g.CastMoonlight(1,4);
+        AssertHide(g.vision.Light(20,0,0)==0&&g.vision.Light(40,0,0)==1&&g.vision.Light(45,0,0)==2,"moonlight radii");
+        AssertHide(g.combat.DamageResistance(true,11)&&!g.AuraResistance(-1,11),"personal radiant resistance");
+        long[] packet=new long[13];
+        for(int i=0;i<6;i++)g.results.Enqueue(2);
+        g.RunHide(g.AddMoonlightDamage(false,packet));
+        AssertHide(packet[11]==4,"moonlight melee damage");
+        g.RunHide(g.AddMoonlightDamage(true,packet));
+        AssertHide(packet[11]==12&&g.results.Count==0,"moonlight critical dice");
+        g.QueueMoonlight(true,null,5);
+        g.QueueMoonlight(true,-1,0);
+        g.QueueMoonlight(true,-1,1);
+        AssertHide(g.moonDamage.Count==1,"only creature damage triggers");
+        g.terrainActor=0;
+        var flow=g.DrainDamageEffects();
+        while(flow.MoveNext()){
+            var sub=(System.Collections.IEnumerator)flow.Current;
+            if(g.moonDamage.Count==0&&!g.moonPrompt&&g.combat.PlayerReactionAvailable){
+                AssertHide(sub.MoveNext()&&g.moonPrompt,"reaction choice");
+                g.results.Enqueue(1);g.moonChoice=1;
+            }
+            g.RunHide(sub);
+        }
+        AssertHide(!g.combat.PlayerReactionAvailable&&g.turnConditions.Has(-1,0,0),"moonlight uses reaction");
+        g.turnConditions.EndTurn(0);
+        AssertHide(g.turnConditions.Has(-1,0,0),"blind through caster turn");
+        g.turnConditions.EndTurn(0);
+        AssertHide(!g.turnConditions.Has(-1,0,0),"blind expires next turn");
+        g.ResetMoonlight();
+        AssertHide(g.vision.Light(0,0,0)==2,"remove light");
+    }
     static void CheckSurveys()
     {
         var g=WallGame();
@@ -357,6 +393,7 @@ public sealed partial class TrainingGame
         CheckSynapticStatic();
         CheckTruthZone();
         CheckSwiftQuiver();
+        CheckMoonlight();
         CheckSurveys();
         CheckVineAndDisease();
         CheckMaze();
