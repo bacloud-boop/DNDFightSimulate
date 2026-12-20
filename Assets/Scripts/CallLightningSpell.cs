@@ -55,7 +55,7 @@ public sealed partial class TrainingGame
         var targets=new List<int>();foreach(int actor in BreathActors()){Vector2Int p;int n;string name;if(map.SceneOf(actor)!=callLightning.Scene||!HealingHandsTarget(actor,out p,out n,out name)||(actor==0||actor==-1)&&map.IsContained(actor==0))continue;if(BattleMap.BodyDistance(strike,1,p,n)<=5)targets.Add(actor);}
         int sum=0;var rolls=new int[callLightning.Dice];for(int i=0;i<rolls.Length;i++){rolls[i]=Random.Range(1,11);sum+=rolls[i];}yield return PresentRoll(10,rolls,"召雷术："+rolls.Length+"d10 = "+sum+" 闪电");
         var reduced=new RayDamage();yield return ReduceRayDamage(true,sum,"闪电","召雷术",reduced);int self=0;outcomeDeferDepth++;
-        try{foreach(int actor in targets){var failed=new HashSet<int>();yield return RollMappedAbilitySave(actor,0,callLightning.Dc,failed,"召雷术",1,strike);int damage=ApplyMappedAreaDamage(actor,0,failed.Contains(actor)?reduced.Amount:reduced.Amount/2,7,"召雷术");if(actor==0)self=damage;}
+        try{foreach(int actor in targets){var failed=new HashSet<int>();yield return RollMappedAbilitySave(actor,0,callLightning.Dc,failed,"召雷术",1,strike);int damage=ApplyMappedAreaDamage(actor,0,failed.Contains(actor)?reduced.Amount:reduced.Amount/2,7,"召雷术",failed.Contains(actor));if(actor==0)self=damage;}
             yield return MaintainConcentration(self);RefreshBestialSpirit();ReconcileFallenRescue();
         }finally{outcomeDeferDepth--;CheckBattleOutcome();}
     }

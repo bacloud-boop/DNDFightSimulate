@@ -59,7 +59,7 @@ public sealed partial class TrainingGame
         int count=guardians.Slot,type=guardians.Type;long dc=guardians.Dc;int sum=0;var rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=Random.Range(1,9);sum+=rolls[i];}
         outcomeDeferDepth++;try{yield return PresentRoll(8,rolls,"灵体卫士："+count+"d8 = "+sum+" "+DamageTypes.Names[type]);
             var reduced=new RayDamage();yield return ReduceRayDamage(true,sum,DamageTypes.Names[type],"灵体卫士",reduced);var failed=new HashSet<int>();yield return RollMappedAbilitySave(actor,0,dc,failed,"灵体卫士",3,origin,spaces);
-            ApplyMappedAreaDamage(actor,0,failed.Contains(actor)?reduced.Amount:reduced.Amount/2,type,"灵体卫士");yield return MaintainConcentration(0);RefreshBestialSpirit();ReconcileFallenRescue();
+            ApplyMappedAreaDamage(actor,0,failed.Contains(actor)?reduced.Amount:reduced.Amount/2,type,"灵体卫士",failed.Contains(actor));yield return MaintainConcentration(0);RefreshBestialSpirit();ReconcileFallenRescue();
         }finally{outcomeDeferDepth--;CheckBattleOutcome();}
     }
     void DrawGuardianArea(Rect board)

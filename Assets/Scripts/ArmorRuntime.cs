@@ -27,11 +27,12 @@ public sealed partial class TrainingGame
     }
     string WeaponHandError(Weapon weapon)=>ObjectWeaponDestroyed(0,weapon.InventoryKey)?"武器已毁坏，不能攻击。":!carriedWeapons.Carried(weapon.Name)?"武器未携带或已掉落。":!FlameBladeEffect.CanAttack(weapon.RequiresTwoHands,PlayerHasShield,FlameBladeHeld)?"盾牌或焰刃占手，无法使用所选武器攻击。":!ammunition.CanFire(weapon.Name,PlayerReloadHandFree)?"武器未装填；需要空手才能随攻击装填。":"";
     sealed class ArmorSaveRoll {public int Value;public int[] Dice;}
-    ArmorSaveRoll RollArmorSave(bool player,int ability,bool disadvantage=false,bool avoidsOrEndsPoisoned=false,bool avoidsOrEndsCharmed=false,bool avoidsOrEndsFrightened=false,bool advantage=false)
+    ArmorSaveRoll RollArmorSave(bool player,int ability,bool disadvantage=false,bool avoidsOrEndsPoisoned=false,bool avoidsOrEndsCharmed=false,bool avoidsOrEndsFrightened=false,bool advantage=false,bool magical=true)
     {
         disadvantage|=ability==1&&Entangled(player);
         disadvantage|=SizeStrengthDisadvantage(player,ability);
         disadvantage|=ArmorD20Disadvantage(player,ability)||RayStrengthDisadvantage(player,ability);
+        advantage|=magical&&PowerBenefits(player?0:-1);
         advantage|=(avoidsOrEndsPoisoned||avoidsOrEndsCharmed||avoidsOrEndsFrightened)&&PurityBenefits(player?0:-1);
         advantage|=SpeciesSaveAdvantage(player,ability,avoidsOrEndsPoisoned,avoidsOrEndsCharmed,avoidsOrEndsFrightened)||SizeStrengthAdvantage(player,ability)||avoidsOrEndsPoisoned&&combat.HasPoisonConditionSaveAdvantage(player);
         return RollD20Test(player,advantage,disadvantage,ability);

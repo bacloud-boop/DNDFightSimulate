@@ -50,7 +50,7 @@ public sealed partial class TrainingGame
         else {
             var unit=FindSummon(target);if(unit==null)yield break;automatic=(ability==0||ability==1)&&(unit.SleepStage==2||unit.Stunned);
             modifier=BondBonus(target)+SummonSaveModifier(unit,ability)+unit.Breathing.D20Penalty;
-            var roll=RollSummonSavingThrow(unit,ability,advantage);value=roll.Value;shown=roll.Dice;
+            var roll=RollSummonSavingThrow(unit,ability,advantage||PowerBenefits(target));value=roll.Value;shown=roll.Dice;
         }
         int cover=ability!=1?0:effectOrigin.HasValue?map.CreatureCoverFromPoint(effectOrigin.Value,target,effectOriginSpaces):target==caster?0:map.CreatureCoverBonus(caster,target);modifier+=cover;
         dice=context+" · "+TransitActorName(target)+PlayerAttributes.Names[ability]+"豁免";

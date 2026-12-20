@@ -61,7 +61,7 @@ public sealed partial class TrainingGame
             dice="火焰风暴 · 共享7d10火焰";yield return PresentRoll(10,rolls,"失败 "+damage+"，成功 "+damage/2);
             var reduced=new RayDamage();yield return ReduceRayDamage(player,damage,"火焰","火焰风暴共享伤害",reduced);
             if(!map.IsContained(player))IgniteWebArea((x,y)=>FireStormRules.Covers(blocks,x,y));webAreaFire=true;
-            int self=0;foreach(int actor in targets){var raw=new long[13];raw[5]=failed.Contains(actor)?reduced.Amount:reduced.Amount/2;int amount=ApplyMappedDamagePacket(actor,source,raw);if(actor==0)self=amount;history.Insert(0,"火焰风暴："+TransitActorName(actor)+(failed.Contains(actor)?"豁免失败":"豁免成功，伤害减半")+"，结算 "+amount+" 火焰。");}
+            int self=0;foreach(int actor in targets){var raw=new long[13];raw[5]=failed.Contains(actor)?reduced.Amount:reduced.Amount/2;int amount=!failed.Contains(actor)&&PowerBenefits(actor)?0:ApplyMappedDamagePacket(actor,source,raw);if(actor==0)self=amount;history.Insert(0,"火焰风暴："+TransitActorName(actor)+(failed.Contains(actor)?"豁免失败":"豁免成功")+"，结算 "+amount+" 火焰。");}
             webAreaFire=oldFire;yield return MaintainConcentration(self);SyncTimedBuffs();ReconcileFallenRescue();RefreshUndeadFollowers();RefreshBestialSpirit();dice="火焰风暴 · "+targets.Count+"名目标结算完成";
         }finally{webAreaFire=oldFire;activeFireStorm=previous;outcomeDeferDepth--;CheckBattleOutcome();}
     }

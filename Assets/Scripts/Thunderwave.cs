@@ -33,7 +33,7 @@ public sealed partial class TrainingGame
         rolling=true;bool[] targets={monster,player},failed=new bool[2];
         if(!monster&&!player){history.Insert(0,"雷鸣波：范围无生物，已消耗动作。声响可传至300尺，当前无听觉警戒系统。");rolling=false;yield break;}
         for(int i=0;i<2;i++)if(targets[i]){
-            NoteFriendsSave(0);var d20=RollD20Test(i==1,ability:2);int value=d20.Value,modifier=i==0?MonsterSavingThrowModifier(2):PlayerSavingThrowModifier(2);dice="雷鸣波 · "+(i==0?"木桩":"玩家")+"体质豁免";
+            NoteFriendsSave(0);var d20=RollD20Test(i==1,advantage:PowerBenefits(i==1?0:-1),ability:2);int value=d20.Value,modifier=i==0?MonsterSavingThrowModifier(2):PlayerSavingThrowModifier(2);dice="雷鸣波 · "+(i==0?"木桩":"玩家")+"体质豁免";
             var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(i==1,false,adjustment);modifier+=adjustment.Value;
             yield return PresentRoll(20,d20.Dice,value+" + "+modifier+" / DC "+dc);failed[i]=value+modifier<dc;
         }
@@ -42,7 +42,7 @@ public sealed partial class TrainingGame
         var rayDamage=new RayDamage();yield return ReduceRayDamage(true,amount,"雷鸣","雷鸣波共享伤害",rayDamage);amount=rayDamage.Amount;
         int playerDamage=0;
         for(int i=0;i<2;i++)if(targets[i]){
-            int damage=combat.AdjustIncomingTypedDamage(i==1,failed[i]?amount:amount/2,12);if(i==1)playerDamage=damage;
+            int damage=combat.AdjustIncomingTypedDamage(i==1,failed[i]?amount:PowerBenefits(i==1?0:-1)?0:amount/2,12);if(i==1)playerDamage=damage;
             if(i==0)combat.ApplyDamage(damage);else combat.ApplyPlayerDamage(damage,sourcePlayer:true);
             int pushed=i==0&&failed[i]?map.ForceMoveAway(false,origin,originSpaces,10):0;
             history.Insert(0,"雷鸣波对"+(i==0?"木桩":"玩家")+"："+(failed[i]?"豁免失败":"豁免成功")+"，"+damage+"雷鸣伤害，推离"+pushed+"尺。强制位移不消耗移动力、不触发借机、不追加碰撞伤害。");

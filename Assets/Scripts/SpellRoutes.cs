@@ -299,6 +299,8 @@ public sealed partial class TrainingGame
             q=>LifeAuraError(),q=>CastDispelEvil(q.Caster),aftermath:true,startFocus:true);
         routes.Instant("Fount of Moonlight",()=>DrawSelfSpell("自身发光、获得光耀抗性与近战附伤，受伤后可用反应致盲。"),
             q=>LifeAuraError(),q=>CastMoonlight(q.Caster,q.Slot),aftermath:true,startFocus:true);
+        routes.Instant("Circle of Power",()=>DrawSelfSpell("30尺魔法防护随自身移动。仅豁免成功原本减半的魔法伤害改为0。"),
+            q=>LifeAuraError(),q=>CastPowerCircle(),aftermath:true,startFocus:true);
         routes.Instant("Aura of Purity",()=>DrawSelfSpell("半径30尺，随你移动。离开灵光失去保护，重新进入时恢复。"),
             q=>LifeAuraError(),q=>CastPurity(),aftermath:true,startFocus:true);
         routes.Instant("Aura of Life", DrawLifeAuraChoices, q => LifeAuraError(),

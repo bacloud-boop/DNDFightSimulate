@@ -52,7 +52,7 @@ public sealed partial class TrainingGame
                 modifier=PlayerSavingThrowModifier(spell.SaveAbility);
                 var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(true,automatic,adjustment,spell.SaveAbility,center);modifier+=adjustment.Value;
             }else{
-                save=RollSummonSavingThrow(unit,spell.SaveAbility);
+                save=RollSummonSavingThrow(unit,spell.SaveAbility,PowerBenefits(unit.Id));
                 modifier=SummonSaveModifier(unit,spell.SaveAbility)+unit.Breathing.D20Penalty;
                 if(spell.SaveAbility==1)modifier+=map.CreatureCoverFromPoint(center,id);
             }
@@ -67,7 +67,7 @@ public sealed partial class TrainingGame
         // Resolve simultaneous area damage before concentration can dismiss units.
         int playerDamage=0;
         foreach(int id in targets){
-            int raw=failed.Contains(id)?damage:spell.HalfSave?damage/2:0;
+            int raw=failed.Contains(id)?damage:spell.HalfSave&&!PowerBenefits(id)?damage/2:0;
             if(id==0){playerDamage=combat.AdjustIncomingTypedDamage(true,raw,DamageTypes.Index(spell.DamageType));combat.ApplyPlayerDamage(playerDamage);history.Insert(0,"木桩"+spell.Chinese+"对玩家造成 "+playerDamage+" "+spell.DamageType+"伤害。");}
             else {var unit=FindSummon(id);if(unit==null||!unit.Alive)continue;int amount=SilenceUnitImmune(unit,spell.DamageType)?0:raw;unit.Damage(amount,DamageTypes.Index(spell.DamageType),sourceActor:-1);amount=unit.LastDamageReceived;history.Insert(0,"木桩"+spell.Chinese+"对"+unit.Name+"造成 "+amount+" "+spell.DamageType+"伤害。");}
         }

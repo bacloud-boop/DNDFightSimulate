@@ -44,7 +44,7 @@ public sealed partial class TrainingGame
             yield return PresentRoll(8,rolls,"连锁闪电共享10d8：失败 "+damage+" 闪电，成功 "+damage/2);
             var ray=new RayDamage();yield return ReduceRayDamage(true,damage,"闪电","连锁闪电共享伤害",ray);damage=ray.Amount;
             int playerDamage=0;
-            foreach(int id in targets){string name=SpellTargetName(id);int raw=failed.Contains(id)?damage:damage/2;
+            foreach(int id in targets){string name=SpellTargetName(id);int raw=failed.Contains(id)?damage:PowerBenefits(id)?0:damage/2;
                 if(id==0||id==-1){int adjusted=combat.AdjustIncomingTypedDamage(id==0,raw,7);if(id==0){playerDamage=adjusted;combat.ApplyPlayerDamage(adjusted,sourcePlayer:true);}else combat.ApplyDamage(adjusted);history.Insert(0,"连锁闪电："+name+"受到 "+adjusted+" 闪电伤害。");}
                 else {var unit=FindSummon(id);if(unit!=null)ApplySummonSpellDamage(unit,raw,"闪电");}
             }

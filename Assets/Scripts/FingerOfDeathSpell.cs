@@ -22,13 +22,13 @@ public sealed partial class TrainingGame
         int sum=0;var rolls=new int[7];for(int i=0;i<rolls.Length;i++){rolls[i]=Random.Range(1,9);sum+=rolls[i];}
         dice="死亡一指 · 7d8＋30死灵";yield return PresentRoll(8,rolls,"骰值 "+sum+" + 固定30 = "+FingerOfDeathRaising.Damage(sum,false));
         var reduction=new RayDamage();yield return ReduceRayDamage(true,FingerOfDeathRaising.Damage(sum,false),"死灵","死亡一指",reduction);
-        int raw=failed.Contains(target)?reduction.Amount:reduction.Amount/2;
+        int raw=failed.Contains(target)?reduction.Amount:PowerBenefits(target)?0:reduction.Amount/2;
         int amount=combat.AdjustIncomingTypedDamage(player,raw,8);bool alreadyDead=player?combat.PlayerDead:combat.Hp==0;
         outcomeDeferDepth++;try{
             if(player)combat.ApplyPlayerDamage(amount,sourcePlayer:true);else combat.ApplyDamage(amount,sourcePlayer:true);
             ObserveDeaths();var corpse=player?playerCorpse:monsterCorpse;
             if(!alreadyDead&&(player?combat.PlayerDead:combat.Hp==0)&&fingerRaising.Schedule(target,corpse))history.Insert(0,"死亡一指杀死类人生物：将在施法者下回合开始尝试起尸；降至0HP但尚未死亡不会触发。");
-            history.Insert(0,"死亡一指："+TransitActorName(target)+(failed.Contains(target)?"体质豁免失败":"体质豁免成功，伤害减半")+"，结算 "+amount+" 死灵伤害。");
+            history.Insert(0,"死亡一指："+TransitActorName(target)+(failed.Contains(target)?"体质豁免失败":"体质豁免成功")+"，结算 "+amount+" 死灵伤害。");
             yield return MaintainConcentration(player?amount:0);
         }finally{outcomeDeferDepth--;CheckBattleOutcome();}
     }

@@ -50,8 +50,8 @@ public sealed partial class TrainingGame
             befuddlements.Add(new Befuddlement{Target=target,Source=source,Identity=FriendsIdentity(target),
                 Dc=dc,Next=worldRounds+BefuddlementInterval});
         }
-        int damage=ApplyMappedDamagePacket(target,source,raw);
-        history.Insert(0,"摧心术 · "+TransitActorName(target)+(blocked?"智力豁免失败，禁止施法与魔法动作":"智力豁免成功，伤害减半")+"，受到"+damage+"点心灵伤害。");
+        int damage=!blocked&&PowerBenefits(target)?0:ApplyMappedDamagePacket(target,source,raw);
+        history.Insert(0,"摧心术 · "+TransitActorName(target)+(blocked?"智力豁免失败，禁止施法与魔法动作":"智力豁免成功")+"，受到"+damage+"点心灵伤害。");
         yield return MaintainConcentration(target==0?damage:0);
         RefreshUndeadFollowers();RefreshBestialSpirit();CheckBattleOutcome();
     }

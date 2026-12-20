@@ -89,7 +89,7 @@ public sealed partial class TrainingGame
             if(targetPlayer&&combat.PlayerDead)continue;
             string target=targetPlayer?"玩家":"木桩";
             if(MovementFreedom(targetPlayer?0:-1)){history.Insert(0,target+"受到行动自如保护，定身术不能造成麻痹。");continue;}
-            var d20=RollD20Test(targetPlayer,advantage:PurityBenefits(targetPlayer?0:-1),ability:3);int value=d20.Value,modifier=targetPlayer?PlayerSavingThrowModifier(3):MonsterSavingThrowModifier(3);
+            var d20=RollD20Test(targetPlayer,advantage:PowerBenefits(targetPlayer?0:-1)||PurityBenefits(targetPlayer?0:-1),ability:3);int value=d20.Value,modifier=targetPlayer?PlayerSavingThrowModifier(3):MonsterSavingThrowModifier(3);
             dice=spell.Chinese+" · "+target+"感知豁免";
             var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(targetPlayer,false,adjustment);modifier+=adjustment.Value;
             yield return PresentRoll(20,d20.Dice,value+" + "+modifier+" / DC "+holdPersonDc);

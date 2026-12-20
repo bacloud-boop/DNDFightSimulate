@@ -6,6 +6,7 @@ namespace UnityEngine {public static class GUILayout {public static bool Button(
 public sealed partial class TrainingGame
 {
     void StartTruth(int actor){}
+    bool PowerBenefits(int actor)=>false;
     bool PurityBenefits(int actor)=>false;
     bool ContagionPenalty(int actor,int ability)=>false;
     void QueueInfections(int actor,bool cure){}

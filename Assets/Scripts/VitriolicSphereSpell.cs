@@ -41,9 +41,9 @@ public sealed partial class TrainingGame
             dice="浓酸球 · 共享初始强酸";yield return PresentRoll(4,rolls,count+"d4 = "+sum);
             var reduced=new RayDamage();yield return ReduceRayDamage(player,sum,"强酸","浓酸球初始伤害",reduced);
             int self=0;foreach(int actor in targets){
-                bool saved=!failed.Contains(actor);int amount=ApplyMappedDamagePacket(actor,source,VitriolicSphereRules.Packet(reduced.Amount,saved));if(actor==0)self=amount;
+                bool saved=!failed.Contains(actor);int amount=saved&&PowerBenefits(actor)?0:ApplyMappedDamagePacket(actor,source,VitriolicSphereRules.Packet(reduced.Amount,saved));if(actor==0)self=amount;
                 if(!saved&&AcidArrowTargetAvailable(actor)){var entry=acidArrows.AddDelayed(source,actor,VitriolicSphereRules.LaterDice(slot),"浓酸球");if(entry!=null)history.Insert(0,"浓酸球残留 #"+entry.Id+"："+TransitActorName(actor)+"下个回合末另掷5d4强酸。");}
-                history.Insert(0,"浓酸球："+TransitActorName(actor)+(saved?"豁免成功，初始半伤，无残留":"豁免失败")+"，结算 "+amount+" 点强酸伤害。");
+                history.Insert(0,"浓酸球："+TransitActorName(actor)+(saved?"豁免成功，无残留":"豁免失败")+"，结算 "+amount+" 点强酸伤害。");
             }
             yield return MaintainConcentration(self);RefreshUndeadFollowers();RefreshBestialSpirit();ReconcileFallenRescue();ClearUnavailableAcidArrows();
             dice="浓酸球 · "+targets.Count+"名目标已结算";

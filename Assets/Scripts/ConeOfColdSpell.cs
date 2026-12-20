@@ -36,8 +36,8 @@ public sealed partial class TrainingGame
             int self=0;foreach(int actor in targets){
                 if(ConeTargetDead(actor))continue;
                 var packet=new long[13];packet[4]=ConeOfColdRules.AfterSave(reduced.Amount,!failed.Contains(actor));
-                int amount=ApplyMappedDamagePacket(actor,source,packet);if(actor==0)self=amount;
-                history.Insert(0,"寒冰锥："+TransitActorName(actor)+(failed.Contains(actor)?"体质豁免失败":"体质豁免成功，伤害减半")+"，结算 "+amount+" 寒冷。");
+                int amount=!failed.Contains(actor)&&PowerBenefits(actor)?0:ApplyMappedDamagePacket(actor,source,packet);if(actor==0)self=amount;
+                history.Insert(0,"寒冰锥："+TransitActorName(actor)+(failed.Contains(actor)?"体质豁免失败":"体质豁免成功")+"，结算 "+amount+" 寒冷。");
                 if(ConeTargetDead(actor))FreezeConeVictim(actor);
             }
             yield return MaintainConcentration(self);ReconcileFallenRescue();RefreshUndeadFollowers();RefreshBestialSpirit();NoticeCastingInterruption();

@@ -96,7 +96,7 @@ public sealed partial class TrainingGame
             dice="不谐低语 · "+count+"d6心灵";yield return PresentRoll(6,rolls,"失败 "+sum+"，成功 "+sum/2);
             var reduced=new RayDamage();yield return ReduceRayDamage(source==0,sum,"心灵","不谐低语",reduced);
             var packet=new long[13];packet[10]=DissonantWhispersRules.AfterSave(reduced.Amount,!failed.Contains(target));
-            int amount=ApplyMappedDamagePacket(target,source,packet);history.Insert(0,"不谐低语："+TransitActorName(target)+(failed.Contains(target)?"感知豁免失败":"感知豁免成功，伤害减半，不撤离")+"，结算 "+amount+" 心灵。");
+            int amount=!failed.Contains(target)&&PowerBenefits(target)?0:ApplyMappedDamagePacket(target,source,packet);history.Insert(0,"不谐低语："+TransitActorName(target)+(failed.Contains(target)?"感知豁免失败":"感知豁免成功，不撤离")+"，结算 "+amount+" 心灵。");
             yield return MaintainConcentration(target==0?amount:0);RefreshUndeadFollowers();RefreshBestialSpirit();ReconcileFallenRescue();
             if(failed.Contains(target))yield return RetreatFromWhispers(source,target);
         }finally{outcomeDeferDepth--;CheckBattleOutcome();}

@@ -20,7 +20,7 @@ public sealed partial class TrainingGame
         NoteFriendsSave(sourceId??0);if((unit.SleepStage==2||unit.Stunned)&&(ability==0||ability==1)){result.Failed=true;yield break;}
         int modifier=BondBonus(unit.Id)+SummonSaveModifier(unit,ability)+unit.Breathing.D20Penalty;
         if(ability==1)modifier+=sourceId.HasValue?map.CreatureCoverBonus(sourceId.Value,unit.Id):map.CreatureCoverFromPoint(center,unit.Id);
-        var roll=RollSummonSavingThrow(unit,ability);
+        var roll=RollSummonSavingThrow(unit,ability,PowerBenefits(unit.Id));
         yield return PresentRoll(20,roll.Dice,unit.Name+" · "+PlayerAttributes.Names[ability]+"豁免："+roll.Value+" + "+modifier+" / DC "+dc);
         result.Failed=roll.Value+modifier<dc;
     }

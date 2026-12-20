@@ -77,6 +77,44 @@ public sealed partial class TrainingGame
         g.worldRounds=10;
         AssertHide(!g.SwiftActive,"quiver expires");
     }
+    static void CheckPowerCircle()
+    {
+        var g=MindGame();
+        g.steedRules=new OtherworldlySteedRules(5,SteedKind.Fey);
+        var ally=g.steed=g.steedRules.CreateUnit(42);
+        AssertHide(g.map.AddSummon(ally,new Vector2Int(0,6)),"circle ally");
+        g.CastPowerCircle();
+        AssertHide(g.PowerBenefits(0)&&!g.PowerBenefits(-1)&&g.PowerBenefits(42),"30 feet and allies only");
+        g.results.Enqueue(3);g.results.Enqueue(18);
+        AssertHide(g.RollArmorSave(true,3).Value==18&&g.results.Count==0,"magic save advantage");
+        g.results.Enqueue(4);
+        AssertHide(g.RollArmorSave(true,1,magical:false).Dice.Length==1,"nonmagical saves unaffected");
+        g.results.Enqueue(1);g.results.Enqueue(20);
+        g.results.Enqueue(1);g.results.Enqueue(20);
+        for(int i=0;i<8;i++)g.results.Enqueue(1);
+        int hp=g.combat.PlayerHp;
+        g.RunHide(g.ResolveMonsterAreaSpellCore(DirectSpell.Find("Fireball"),3,new Vector2Int(0,3)));
+        AssertHide(g.results.Count==0&&g.combat.PlayerHp==hp&&ally.Hp==ally.MaxHp,"successful saves inside avoid damage");
+        AssertHide(ally.BeginTurn(1,false)&&g.map.MoveSummon(42,new Vector2Int(0,7))&&!g.PowerBenefits(42),"leaving aura");
+        g.results.Enqueue(20);
+        for(int i=0;i<8;i++)g.results.Enqueue(1);
+        g.RunHide(g.ResolveMonsterAreaSpellCore(DirectSpell.Find("Fireball"),3,new Vector2Int(0,9)));
+        AssertHide(ally.Hp==ally.MaxHp-4&&g.results.Count==0,"successful save outside takes half");
+        AssertHide(g.ApplyMappedAreaDamage(0,-1,3,6,"test",false)==0,"mapped save avoidance");
+        AssertHide(g.ApplyMappedAreaDamage(0,-1,3,6,"test",true)==3,"failed magic save still full");
+        g.EndConcentration("test");
+        AssertHide(!g.PowerBenefits(0)&&g.ApplyMappedAreaDamage(0,-1,2,6,"test",false)==2,"normal half damage after expiry");
+        g=MindGame();
+        g.steedRules=new OtherworldlySteedRules(5,SteedKind.Fey);
+        ally=g.steed=g.steedRules.CreateUnit(44);
+        AssertHide(g.map.AddSummon(ally,new Vector2Int(0,6)),"second circle ally");
+        g.CastPowerCircle();
+        g.results.Enqueue(1);g.results.Enqueue(1);
+        g.results.Enqueue(20);g.results.Enqueue(20);
+        for(int i=0;i<8;i++)g.results.Enqueue(2);
+        g.RunHide(g.ResolveMonsterAreaSpellCore(DirectSpell.Find("Fireball"),3,new Vector2Int(0,3)));
+        AssertHide(g.combat.PlayerHp==0&&!g.PowerBenefits(44)&&ally.Hp==ally.MaxHp,"simultaneous saves before concentration loss");
+    }
     static void CheckWatchHound()
     {
         var g=MindGame();
@@ -457,6 +495,7 @@ public sealed partial class TrainingGame
         CheckSynapticStatic();
         CheckTruthZone();
         CheckSwiftQuiver();
+        CheckPowerCircle();
         CheckWatchHound();
         CheckDispelEvil();
         CheckMoonlight();

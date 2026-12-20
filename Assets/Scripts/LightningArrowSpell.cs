@@ -46,7 +46,7 @@ public sealed partial class TrainingGame
                 var splashReduced=new RayDamage();yield return ReduceRayDamage(true,splash,"闪电","闪电箭矢溅射",splashReduced);int self=0;
                 foreach(int actor in targets){if(!HealingHandsTarget(actor,out p,out n,out name))continue;
                     var failed=new HashSet<int>();yield return RollMappedAbilitySave(actor,0,dc,failed,"闪电箭矢溅射",1,origin,spaces);
-                    int amount=failed.Contains(actor)?splashReduced.Amount:splashReduced.Amount/2;int actual=ApplyMappedAreaDamage(actor,0,amount,7,"闪电箭矢溅射");if(actor==0)self=actual;
+                    int amount=failed.Contains(actor)?splashReduced.Amount:splashReduced.Amount/2;int actual=ApplyMappedAreaDamage(actor,0,amount,7,"闪电箭矢溅射",failed.Contains(actor));if(actor==0)self=actual;
                 }
                 yield return MaintainConcentration(self);
             }

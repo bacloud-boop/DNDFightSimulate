@@ -170,7 +170,7 @@ public sealed partial class TrainingGame
                 bool saved = !failed.Contains(actor);
                 int amount = ApplyMappedDamagePacket(actor,source,IceStormRules.AfterSave(reduced.Raw,saved));
                 if (actor == 0) self = amount;
-                history.Insert(0,"流星爆 · " + TransitActorName(actor) + (saved ? "豁免成功，两类各减半" : "豁免失败") + "，结算 " + amount + " 点。");
+                history.Insert(0,"流星爆 · " + TransitActorName(actor) + (saved ? "豁免成功" : "豁免失败") + "，结算 " + amount + " 点。");
             }
             webAreaFire = oldFire;
             yield return MaintainConcentration(self);

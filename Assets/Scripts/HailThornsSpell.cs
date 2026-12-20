@@ -43,7 +43,7 @@ public sealed partial class TrainingGame
         int self=0;outcomeDeferDepth++;
         try{foreach(int actor in hit.Targets){Vector2Int p;int n;string name;if(!HealingHandsTarget(actor,out p,out n,out name))continue;
             var failed=new HashSet<int>();yield return RollMappedAbilitySave(actor,0,hit.Dc,failed,"荆棘之雨",1,hit.Origin,hit.Spaces);
-            int amount=failed.Contains(actor)?reduced.Amount:reduced.Amount/2;int actual=ApplyMappedAreaDamage(actor,0,amount,1,"荆棘之雨");if(actor==0)self=actual;
+            int amount=failed.Contains(actor)?reduced.Amount:reduced.Amount/2;int actual=ApplyMappedAreaDamage(actor,0,amount,1,"荆棘之雨",failed.Contains(actor));if(actor==0)self=actual;
         }yield return MaintainConcentration(self);RefreshBestialSpirit();ReconcileFallenRescue();}finally{outcomeDeferDepth--;CheckBattleOutcome();}
     }
 }

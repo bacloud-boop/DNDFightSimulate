@@ -84,12 +84,12 @@ public sealed partial class TrainingGame
             foreach(int actor in targets){
                 bool blind=failed.Contains(actor);
                 var packet=new long[13];packet[11]=blind?reduced.Amount:reduced.Amount/2;
-                int amount=ApplyMappedDamagePacket(actor,source,packet);
+                int amount=!blind&&PowerBenefits(actor)?0:ApplyMappedDamagePacket(actor,source,packet);
                 if(actor==0)self=amount;
                 if(blind && LaughterAlive(actor))
                     sunburstBlindness.Add(new SunburstBlindness{Id=++sunburstSequence,Target=actor,Source=source,
                         Identity=FriendsIdentity(actor),Dc=dc,End=worldRounds+10});
-                history.Insert(0,"阳炎爆 · "+TransitActorName(actor)+(blind?"豁免失败":"豁免成功，伤害减半")+"，受到"+amount+"点光耀伤害"+(blind&&LaughterAlive(actor)?"并目盲":"")+"。");
+                history.Insert(0,"阳炎爆 · "+TransitActorName(actor)+(blind?"豁免失败":"豁免成功")+"，受到"+amount+"点光耀伤害"+(blind&&LaughterAlive(actor)?"并目盲":"")+"。");
             }
             yield return MaintainConcentration(self);
             RefreshUndeadFollowers();RefreshBestialSpirit();ReconcileFallenRescue();RefreshHiding();

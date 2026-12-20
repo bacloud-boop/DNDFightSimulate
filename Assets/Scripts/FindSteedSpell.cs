@@ -76,7 +76,7 @@ public sealed partial class TrainingGame
     IEnumerator ResolveMountedFall()
     {
         if(!map.Riding)yield break;rolling=true;
-        try{var roll=RollArmorSave(true,1);int modifier=PlayerSavingThrowModifier(1);var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(true,false,adjustment,1);modifier+=adjustment.Value;
+        try{var roll=RollArmorSave(true,1,magical:false);int modifier=PlayerSavingThrowModifier(1);var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(true,false,adjustment,1);modifier+=adjustment.Value;
             yield return PresentRoll(20,roll.Dice,"骑乘落马 · 敏捷豁免 "+roll.Value+" + "+modifier+" / DC 10");
             if(combat.PlayerHp==0||combat.PlayerParalyzed||(long)roll.Value+modifier<10){if(map.DismountRider()){combat.PlayerProne=true;history.Insert(0,"落马：最近合法位置着地并倒地。");}}
         }finally{rolling=false;}

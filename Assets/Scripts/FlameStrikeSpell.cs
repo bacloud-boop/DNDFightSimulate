@@ -38,7 +38,7 @@ public sealed partial class TrainingGame
             dice="焰击术 · 共享混合伤害";yield return PresentRoll(6,a,count+"d6火焰 = "+fire);yield return PresentRoll(6,b,count+"d6光耀 = "+radiant);
             var reduced=new RayDamage();yield return ReduceRayPacket(player,FlameStrikeRules.Packet(fire,radiant),true,"焰击术合并伤害",reduced);
             if(!internalCast)IgniteWebArea((x,y)=>FlameStrikeRules.Covers(center.x,center.y,x,y));webAreaFire=true;
-            int self=0;foreach(int actor in targets){int amount=ApplyMappedDamagePacket(actor,source,IceStormRules.AfterSave(reduced.Raw,!failed.Contains(actor)));if(actor==0)self=amount;history.Insert(0,"焰击术："+TransitActorName(actor)+(failed.Contains(actor)?"豁免失败":"豁免成功，两类各减半")+"，结算 "+amount+" 点混合伤害。");}
+            int self=0;foreach(int actor in targets){int amount=!failed.Contains(actor)&&PowerBenefits(actor)?0:ApplyMappedDamagePacket(actor,source,IceStormRules.AfterSave(reduced.Raw,!failed.Contains(actor)));if(actor==0)self=amount;history.Insert(0,"焰击术："+TransitActorName(actor)+(failed.Contains(actor)?"豁免失败":"豁免成功")+"，结算 "+amount+" 点混合伤害。");}
             // Limit ignition to this area while applying damage, then allow a
             // reaction spell to ignite its own distinct area normally.
             webAreaFire=previousFire;

@@ -136,14 +136,14 @@ public sealed partial class TrainingGame
         if(spell.SaveAbility>=0){
             bool automatic=(spell.SaveAbility==0||spell.SaveAbility==1)&&(player?combat.PlayerHp==0||combat.PlayerParalyzed||combat.IsStunned(true):unit.SleepStage==2||unit.Stunned);
             int modifier=player?PlayerSavingThrowModifier(spell.SaveAbility):BondBonus(target)+SummonSaveModifier(unit,spell.SaveAbility)+unit.Breathing.D20Penalty;
-            var roll=player?RollArmorSave(true,spell.SaveAbility):RollSummonSavingThrow(unit,spell.SaveAbility);
+            var roll=player?RollArmorSave(true,spell.SaveAbility):RollSummonSavingThrow(unit,spell.SaveAbility,PowerBenefits(unit.Id));
             int value=roll.Value;int[] shown=roll.Dice;
             if(player){var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(true,automatic,adjustment,spell.SaveAbility,map.Monster,spell.Name=="Sacred Flame",map.MonsterSpaces);modifier+=adjustment.Value;}
             else if(spell.SaveAbility==1&&spell.Name!="Sacred Flame")modifier+=map.CreatureCoverBonus(-1,target);
             dice="木桩"+spell.Chinese+" · 目标"+PlayerAttributes.Names[spell.SaveAbility]+"豁免";
             if(!automatic)yield return PresentRoll(20,shown,value+" + "+modifier+" / DC "+MonsterSpellDc);
             bool success=!automatic&&(long)value+modifier>=MonsterSpellDc;
-            if(success&&!spell.HalfSave){history.Insert(0,"目标通过豁免，"+spell.Chinese+"伤害0。");yield break;}half=success;
+            if(success&&(!spell.HalfSave||PowerBenefits(target))){history.Insert(0,"目标通过豁免，"+spell.Chinese+"伤害0。");yield break;}half=success;
         }
         int sides=spell.Name=="Toll the Dead"&&(player?combat.PlayerHp<combat.PlayerMaxHp:unit.Hp<unit.MaxHp)?12:spell.Sides;
         int count=(fixedCount>0?fixedCount:spell.DiceCount(monsterSpells.CasterLevel,slot))*(critical?2:1),amount=0;int[] rolls=new int[count];
