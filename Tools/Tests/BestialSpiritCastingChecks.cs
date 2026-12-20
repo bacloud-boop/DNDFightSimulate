@@ -20,6 +20,8 @@ public sealed partial class TrainingGame
  readonly Dictionary<int,HitDicePool> pools=new Dictionary<int,HitDicePool>();
  SummonedUnit steed;
  bool SummonHitDiceValid(string name)=>validPool;void ConfigureSummonHitDice(int id,string name){pools[id]=new HitDicePool();}void DrawSummonHitDiceChoices(string name){}
+ int SpellAbilityIndex(int caster)=>caster==1?4:3;
+ bool WallBetween(Vector2Int a,int an,Vector2Int b,int bn)=>false;
  bool ArmorSpellAllowed(string name)=>true;int VisibilityAt(bool p,Vector2Int cell,int n)=>visible?0:2;
  string IntegerField(string value,bool negative)=>value;void Fill(Rect r,Color c){}Rect CellRect(Rect b,Vector2Int p)=>b;
  void PlayerCastWhileSubmerged(string name){}void BreakOrdinaryInvisibility(bool p,string reason,long token){invisibilityBreaks++;}void ObserveWaterBreathing(){waterChecks++;}
@@ -39,6 +41,21 @@ public sealed partial class TrainingGame
   g=Game();g.CastBestialSpirit(2,2,false,cell);g.worldRounds=600;g.RefreshBestialSpirit();C(!g.bestialSpirit.Active&&g.map.Summons.Count==0,"exact one-hour expiry removes unit and concentration");
   g=Game();g.CastBestialSpirit(2,2,false,cell);g.bestialSpirit.Unit.Damage(100);g.RefreshBestialSpirit();C(!g.bestialSpirit.Active&&g.concentrationSpell=="召唤野兽","0HP removes spirit without inventing a free replacement or early spell end");
   var preview=Game();var original=new BestialSpiritRules(2,4).CreateLandUnit(8);C(preview.map.AddSummon(original,cell),"preview original placement");var candidate=new BestialSpiritRules(4,4).CreateWaterUnit(9);preview.map.SetActorScene(9,7);C(preview.map.CanAddReplacingSummon(candidate,cell,8)&&original.Alive&&preview.map.Summons.Count==1&&preview.map.SceneOf(9)==7,"preview restores original list, life, candidate pose and scene");C(!preview.map.CanAddReplacingSummon(candidate,preview.map.Player,8)&&preview.map.Summons.Count==1&&original.Alive,"invalid replacement preview also restores original");
+  g=Game();
+  C(g.SummonElementalError(2,3,ElementalSpiritRules.Form.Fire,cell)!=""&&g.SummonElementalError(2,4,ElementalSpiritRules.Form.Fire,cell)=="","elemental slot guard");
+  g.CastSummonElemental(2,4,ElementalSpiritRules.Form.Fire,cell);
+  old=g.bestialSpirit.Unit;
+  C(old.MaxHp==50&&old.Armor==15&&old.AttacksPerAction==2&&old.CreatureType==5&&old.Size==2&&g.bestialSpirit.Rules.StrikeType==5,"medium fire elemental");
+  old.Damage(10,5);old.Damage(10,9);
+  C(old.Hp==50&&old.PoisonImmune&&old.PetrificationImmune&&old.ExhaustionImmune&&old.ParalysisImmune,"elemental immunities");
+  g.RefreshBestialSpirit();
+  C(g.bestialSpirit.Active&&g.BestialSpiritCastError(2,4,true,cell)==""&&old.Alive,"cross spell preview preserves elemental");
+  C(g.CastBestialSpirit(2,4,true,cell,true)&&!old.Alive&&g.bestialSpirit.Rules.StrikeSides==8,"beast replaces elemental");
+  g.CastSummonElemental(2,9,ElementalSpiritRules.Form.Water,cell);
+  var water=g.bestialSpirit.Unit;
+  C(water.MaxHp==100&&water.Armor==20&&water.AttacksPerAction==4&&water.SwimSpeed==40&&g.bestialSpirit.Rules.StrikeType==4,"water upcast");
+  water.Damage(9,3);C(water.Hp==96,"water acid resistance");
+  g.worldRounds=600;g.RefreshBestialSpirit();C(!g.bestialSpirit.Active,"elemental expiry");
   Console.WriteLine("PASS: production Summon Beast placement, shared-dispatch action payment, replacement preview rollback, land/water statistics, appearance/HD, aftermath, range visibility, concentration expiry and piercing rules");
  }
 }

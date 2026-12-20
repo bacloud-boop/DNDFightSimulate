@@ -77,6 +77,29 @@ public sealed partial class TrainingGame
         g.worldRounds=10;
         AssertHide(!g.SwiftActive,"quiver expires");
     }
+    static void CheckElementalSpirit()
+    {
+        int[] damageTypes={7,0,5,4};
+        for(int i=0;i<4;i++){
+            var g=MindGame();
+            var levels=new string[PlayerClasses.Names.Length];
+            for(int j=0;j<levels.Length;j++)levels[j]=j==1?"7":"0";
+            AssertHide(g.classes.TryApply(levels,1),"wizard caster");
+            var p=new Vector2Int(2,0);
+            g.CastSummonElemental(1,7,(ElementalSpiritRules.Form)i,p);
+            var unit=g.bestialSpirit.Unit;
+            AssertHide(unit!=null&&unit.Speed==40&&unit.MaxHp==80&&unit.Armor==18&&unit.AttacksPerAction==3,"summon elemental stats");
+            AssertHide(g.SummonDamageType(unit)==damageTypes[i]&&g.SummonDamageBonus(unit)==11&&g.SummonAttackBonus(unit)==3,"elemental damage and spell modifier");
+            AssertHide(unit.ResistsType(7)==(i==0)&&unit.ResistsType(12)==(i==0)&&unit.ResistsType(1)==(i==1)&&unit.ResistsType(2)==(i==1)&&unit.IsDamageImmune(5)==(i==2)&&unit.ResistsType(3)==(i==3),"elemental defenses");
+            AssertHide(!unit.HasVerbalOrders&&unit.ReceiveVerbalOrders(SummonCommand.AssistCombat,out bool changed)&&unit.BeginTurn(1,false),"commanded elemental");
+            int hp=g.combat.Hp;
+            g.results.Enqueue(20);g.results.Enqueue(10);g.results.Enqueue(10);
+            g.RunHide(g.ResolveSpiritAttack(unit,-1));
+            AssertHide(g.combat.Hp==hp-31&&unit.AttacksRemaining==2&&g.results.Count==0,"elemental critical with no pack tactics");
+            g.EndConcentration("test");
+            AssertHide(!unit.Alive&&g.map.Summons.Count==0,"spirit cleanup");
+        }
+    }
     static void CheckPowerCircle()
     {
         var g=MindGame();
@@ -495,6 +518,7 @@ public sealed partial class TrainingGame
         CheckSynapticStatic();
         CheckTruthZone();
         CheckSwiftQuiver();
+        CheckElementalSpirit();
         CheckPowerCircle();
         CheckWatchHound();
         CheckDispelEvil();

@@ -18,7 +18,7 @@ public sealed partial class TrainingGame
         if(prayerChannel!=null)return "治疗祷言正在持续施法，请继续或取消。";
         if(worldRounds<0||worldRounds>long.MaxValue-101||slot<2||slot>9)return "施法环阶或世界时间不合法。";
         if(prayerTargets.Count<1||prayerTargets.Count>5)return "请选择1至5名不同生物。";
-        foreach(int actor in prayerTargets){if(!PrayerInRange(actor))return "所有目标必须存活、同场景且在30尺内。";if(prayerUsed.Contains(actor))return "所选目标已受益，须完成长休后再次接受治疗祷言。";if(bestialSpirit.Active&&actor==bestialSpirit.Unit.Id&&concentrationSpell=="召唤野兽")return "持续施法需要专注，会使所选野兽灵魄消失。";}
+        foreach(int actor in prayerTargets){if(!PrayerInRange(actor))return "所有目标必须存活、同场景且在30尺内。";if(prayerUsed.Contains(actor))return "所选目标已受益，须完成长休后再次接受治疗祷言。";if(bestialSpirit.Active&&actor==bestialSpirit.Unit.Id)return "持续施法需要专注，会使所选灵魄消失。";}
         return "";
     }
     void DrawPrayerChoices()

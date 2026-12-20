@@ -19,7 +19,7 @@ public sealed partial class TrainingGame
         if(BattleMap.BodyDistance(map.Player,map.PlayerSpaces,p,n)>30)return "目标超出30尺。";
         if(actor==0&&!CanSeeOwnBody()||actor==-1&&!PlayerSeesMonster||actor>0&&VisibilityAt(true,p,n)>=2)return "放逐术必须能看见目标。";
         if(AcidArrowIsolated(0,actor))return "吞咽内外隔离，无法选择该目标。";
-        if(bestialSpirit.Active&&actor==bestialSpirit.Unit.Id&&concentrationSpell=="召唤野兽")return "开始新的专注会使该野兽灵魄消失，不能选择它。";
+        if(bestialSpirit.Active&&actor==bestialSpirit.Unit.Id)return "开始新的专注会使该灵魄消失，不能选择它。";
         return "";
     }
     string BanishmentError(int slot)

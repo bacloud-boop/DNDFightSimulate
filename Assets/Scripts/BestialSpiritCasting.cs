@@ -35,17 +35,21 @@ public sealed partial class TrainingGame
         var rules=new BestialSpiritRules(slot,classes.ProficiencyBonus+AcidSplash.Modifier(attributes[3]));
         var unit=water?rules.CreateWaterUnit(nextSummonId,appearance):rules.CreateLandUnit(nextSummonId,appearance);
         if(!paid&&!(combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()))return false;
+        return PlaceSummonedSpirit(unit,rules,cell,"Summon Beast","召唤野兽",paid);
+    }
+    bool PlaceSummonedSpirit(SummonedUnit unit,ISummonedSpiritRules rules,Vector2Int cell,string name,string title,bool paid)
+    {
         long invisibilityToken=senses.Token(true,worldRounds);
-        EndConcentration("开始召唤野兽专注");
+        EndConcentration("开始"+title+"专注");
         // No yield occurs between validation and commit; dismissal only frees space.
         if(!map.AddSummon(unit,cell)||!bestialSpirit.Begin(unit,rules,worldRounds)){
-            map.RemoveSummon(unit.Id);history.Insert(0,"召唤野兽落位失败，动作已消耗。");return false;
+            map.RemoveSummon(unit.Id);history.Insert(0,title+"落位失败，动作已消耗。");return false;
         }
-        ConfigureSummonHitDice(unit.Id,"Summon Beast");nextSummonId++;
-        concentrationSpell="召唤野兽";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=bestialSpirit.Expires;
-        if(!paid){PlayerCastWhileSubmerged("Summon Beast");BreakOrdinaryInvisibility(true,"施法",invisibilityToken);}
-        history.Insert(0,"召唤野兽："+unit.Name+"出现在("+(cell.x+1)+","+(cell.y+1)+")，HP "+unit.MaxHp+"、护甲 "+unit.Armor+"，专注至多1小时。尚未收到口头指令。");
-        dice="召唤野兽 · "+unit.Name;ObserveWaterBreathing();return true;
+        ConfigureSummonHitDice(unit.Id,name);nextSummonId++;
+        concentrationSpell=title;concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=bestialSpirit.Expires;
+        if(!paid){PlayerCastWhileSubmerged(name);BreakOrdinaryInvisibility(true,"施法",invisibilityToken);}
+        history.Insert(0,title+"："+unit.Name+"出现在("+(cell.x+1)+","+(cell.y+1)+")，HP "+unit.MaxHp+"、护甲 "+unit.Armor+"，专注至多1小时。尚未收到口头指令。");
+        dice=title+" · "+unit.Name;ObserveWaterBreathing();return true;
     }
     void DismissBestialSpirit()
     {
@@ -53,13 +57,14 @@ public sealed partial class TrainingGame
         map.RemoveSummon(unit.Id);summonTurns.Reconcile();
         history.Insert(0,unit.Name+"消失，不留下遗体。");
     }
+    bool SpiritConcentrating=>concentrationSpell=="召唤野兽"||concentrationSpell=="元素召唤术";
     void RefreshBestialSpirit()
     {
         // The creature disappearing at 0 HP does not itself say that the caster
         // loses concentration. It grants no replacement creature or free recast.
-        if(bestialSpirit.Active&&!bestialSpirit.Unit.Alive&&combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerParalyzed&&concentrationSpell=="召唤野兽"&&worldRounds<bestialSpirit.Expires){DismissBestialSpirit();history.Insert(0,"灵魄已消失，原专注可主动结束或等待到期；重新召唤仍需重新施法。");return;}
-        if(!bestialSpirit.ShouldDismiss(worldRounds,combat.PlayerHp<=0||combat.PlayerDead||combat.PlayerParalyzed||combat.ConditionIncapacitated(true),concentrationSpell=="召唤野兽"))return;
-        if(concentrationSpell=="召唤野兽")EndConcentration("灵魄归零、持续时间结束或施法者失能");
+        if(bestialSpirit.Active&&!bestialSpirit.Unit.Alive&&combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerParalyzed&&SpiritConcentrating&&worldRounds<bestialSpirit.Expires){DismissBestialSpirit();history.Insert(0,"灵魄已消失，原专注可主动结束或等待到期；重新召唤仍需重新施法。");return;}
+        if(!bestialSpirit.ShouldDismiss(worldRounds,combat.PlayerHp<=0||combat.PlayerDead||combat.PlayerParalyzed||combat.ConditionIncapacitated(true),SpiritConcentrating))return;
+        if(SpiritConcentrating)EndConcentration("灵魄归零、持续时间结束或施法者失能");
         else DismissBestialSpirit();
     }
 }

@@ -141,7 +141,7 @@ public sealed partial class TrainingGame
             {
                 if(failed.Contains(id))state.Failure++;else state.Success++;
                 history.Insert(0,"靛层 · "+TransitActorName(id)+"成功"+state.Success+"次，失败"+state.Failure+"次。");
-                if(state.Failure>=3){petrified.Add(id);indigo.RemoveAll(s=>s.Actor==id);RefreshConcentration();}
+                if(state.Failure>=3){if(FindSummon(id)?.PetrificationImmune!=true)petrified.Add(id);indigo.RemoveAll(s=>s.Actor==id);RefreshConcentration();}
                 else if(state.Success>=3)states.Remove(state);
             }
             SyncTimedBuffs();yield break;

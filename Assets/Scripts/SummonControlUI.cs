@@ -4,7 +4,7 @@ public sealed partial class TrainingGame
     Vector2 summonScroll;
     void DrawSummonMarkers(Rect board)
     {
-        foreach(var unit in map.SceneSummons)if(unit.Alive){var rect=BodyRect(board,new Vector2Int(unit.X,unit.Y),unit.Spaces);Fill(rect,new Color(.22f,.48f,.25f,.95f));GUI.Label(rect,IsSteed(unit)?(map.Riding?"骑手／驹":"驹"):Undead(unit)!=null?(Undead(unit).Rules.Skeleton?"骷":"尸"):Animated(unit)!=null?"物":"兽",new GUIStyle(centered){fontSize=Mathf.Max(12,(int)(rect.width*.6f)),normal={textColor=Color.white}});}
+        foreach(var unit in map.SceneSummons)if(unit.Alive){var rect=BodyRect(board,new Vector2Int(unit.X,unit.Y),unit.Spaces);Fill(rect,new Color(.22f,.48f,.25f,.95f));GUI.Label(rect,IsSteed(unit)?(map.Riding?"骑手／驹":"驹"):Undead(unit)!=null?(Undead(unit).Rules.Skeleton?"骷":"尸"):Animated(unit)!=null?"物":unit.CreatureType==5?"元":"兽",new GUIStyle(centered){fontSize=Mathf.Max(12,(int)(rect.width*.6f)),normal={textColor=Color.white}});}
     }
     void DrawSummonControl()
     {
@@ -53,7 +53,7 @@ public sealed partial class TrainingGame
                 GUI.enabled=attackLegal&&HasteReady(unit.Id);
                 if(haste.Active(unit.Id)&&GUILayout.Button("加速 · 攻击一次",button))StartCoroutine(ResolveSpiritAttack(unit,summonTarget,hasteAttack:true));
                 GUI.enabled=attackLegal&&(unit.ActionAvailable||unit.AttacksRemaining>0);
-                if(GUILayout.Button(legal?(natural!=null?natural.Chinese+natural.AttackName+" · 逐次结算":IsSteed(unit)?"异界猛击 · 逐次结算":Undead(unit)!=null?"亡灵攻击 · 逐次结算":Animated(unit)!=null?"活化猛击 · 逐次结算":"撕裂攻击 · 逐次结算"):"无法攻击 · 目标不合法或超出触及距离",button))StartCoroutine(ResolveSpiritAttack(unit,summonTarget));
+                if(GUILayout.Button(legal?(natural!=null?natural.Chinese+natural.AttackName+" · 逐次结算":IsSteed(unit)?"异界猛击 · 逐次结算":Undead(unit)!=null?"亡灵攻击 · 逐次结算":Animated(unit)!=null?"活化猛击 · 逐次结算":unit.CreatureType==5?"元素猛击 · 逐次结算":"撕裂攻击 · 逐次结算"):"无法攻击 · 目标不合法或超出触及距离",button))StartCoroutine(ResolveSpiritAttack(unit,summonTarget));
                 GUI.enabled=!summonActing&&unit.Prone;if(GUILayout.Button("起身（半速移动）",button))unit.Stand();
                 GUI.enabled=!summonActing&&unit.ActionAvailable;if(CanEscapeRestraint(unit.Id)&&(!IsSteed(unit)||!ControlledSteed)&&GUILayout.Button("挣脱束缚（动作）",button))StartCoroutine(EscapeSpiritEntangle(unit));
                 if(GUILayout.Button("疾走（动作）",button))unit.Dash();

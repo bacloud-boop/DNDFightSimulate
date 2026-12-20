@@ -16,8 +16,8 @@ public sealed partial class TrainingGame
     }
     void DrawSummonBeastPreview(Rect board)
     {
-        Vector2Int p;if(panel!="spells"||selectedSpellName!="Summon Beast"||!SpiritCell(out p))return;
-        bool valid=BestialSpiritCastError(directCastingClass,directSlotLevel,spiritWater,p)=="";
+        Vector2Int p;if(panel!="spells"||(selectedSpellName!="Summon Beast"&&selectedSpellName!="Summon Elemental")||!SpiritCell(out p))return;
+        bool valid=selectedSpellName=="Summon Elemental"?SummonElementalError(directCastingClass,directSlotLevel,elementalForm,p)=="":BestialSpiritCastError(directCastingClass,directSlotLevel,spiritWater,p)=="";
         Fill(CellRect(board,p),valid?new Color(.2f,.8f,.3f,.4f):new Color(.9f,.2f,.2f,.4f));
     }
 }

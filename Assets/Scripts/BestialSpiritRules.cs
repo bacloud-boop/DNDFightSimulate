@@ -1,5 +1,15 @@
 using System;
-public sealed class BestialSpiritRules
+// Shared by single-creature, one-hour concentration summons.
+public interface ISummonedSpiritRules
+{
+    int AttackBonus {get;}
+    int FixedDamage {get;}
+    int StrikeSides {get;}
+    int StrikeType {get;}
+    int Ability(int index);
+}
+
+public sealed class BestialSpiritRules : ISummonedSpiritRules
 {
     public int Slot {get;}
     public int AttackBonus {get;}
@@ -10,6 +20,8 @@ public sealed class BestialSpiritRules
     public const int Reach=5,Speed=30,Darkvision=60;
     public const int DamageSides=8;
     public const string DamageType="穿刺";
+    public int StrikeSides=>DamageSides;
+    public int StrikeType=>1;
     // Attribute order used by the simulator: Str, Dex, Con, Wis, Int, Cha.
     static readonly int[] scores={18,11,16,14,4,5};
     public int Ability(int index)=>scores[index];

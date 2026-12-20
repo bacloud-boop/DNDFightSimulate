@@ -63,6 +63,7 @@ public sealed partial class TrainingGame
         if(state.Success>=3)EndConcentration("目标三次成功豁免");
         else if(state.Failure>=3)
         {
+            if(FindSummon(id)?.PetrificationImmune==true){EndConcentration("目标免疫石化");yield break;}
             fleshStone=true;
             history.Insert(0,TransitActorName(id)+"陷入石化，维持专注满1分钟后持续至解除。");
             RefreshConcentration();

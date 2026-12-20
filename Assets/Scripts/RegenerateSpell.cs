@@ -10,7 +10,7 @@ public sealed partial class TrainingGame
     {
         Vector2Int p;int n;string name;
         if(!HealingHandsTarget(actor,out p,out n,out name)||!HealingHandsCanTouch(0,actor))return "需要接触同场景中仍存活的目标（5尺内）。";
-        if(bestialSpirit.Active&&actor==bestialSpirit.Unit.Id&&concentrationSpell=="召唤野兽")return "长时间施法需要专注，会使该灵魄消失。";
+        if(bestialSpirit.Active&&actor==bestialSpirit.Unit.Id)return "长时间施法需要专注，会使该灵魄消失。";
         return "";
     }
     string RegenerateError()=>regenerateChannel!=null?"再生术正在持续施法，请继续或取消。":!RegenerationEffects.ValidTime(worldRounds)||worldRounds>long.MaxValue-610?"时间超出范围。":RegenerateTargetError(regenerateTarget);

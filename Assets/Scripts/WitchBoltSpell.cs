@@ -15,7 +15,7 @@ public sealed partial class TrainingGame
     {
         if(CharmBlocksHarm(0,witchTarget))return CharmTargetError;
         if(!WitchBoltEffect.ValidTime(worldRounds))return "时间超出范围。";
-        if(bestialSpirit.Active&&witchTarget==bestialSpirit.Unit.Id&&concentrationSpell=="召唤野兽")return "开始新的专注会使该灵魄消失，不能选择它。";
+        if(bestialSpirit.Active&&witchTarget==bestialSpirit.Unit.Id)return "开始新的专注会使该灵魄消失，不能选择它。";
         return WitchLinkError(witchTarget);
     }
     void RefreshWitchBolt()

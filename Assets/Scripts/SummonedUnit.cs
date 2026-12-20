@@ -31,7 +31,7 @@ public sealed class SummonedUnit
     public Func<int,bool> FormDamageResistance;
     public bool IsDamageImmune(int type)=>type==10&&MindWard?.Invoke()==true||type==9&&StoneBody?.Invoke()==true||!ReplacedStatistics&&IntrinsicImmunity?.Invoke(type)==true;
     public bool IsDamageVulnerable(int type)=>!ReplacedStatistics&&IntrinsicVulnerability?.Invoke(type)==true;
-    public Func<int,bool> IntrinsicImmunity,IntrinsicVulnerability;public Func<int,long[],bool,bool> LethalGuard;
+    public Func<int,bool> IntrinsicImmunity,IntrinsicVulnerability,IntrinsicResistance;public Func<int,long[],bool,bool> LethalGuard;
     readonly int baseArmor;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride,FormAttacksPerActionOverride;
     public int Armor=>(FormArmorOverride?.Invoke()??(BaseArmorOverride==null?baseArmor:BaseArmorOverride()))+(WardBonus==null?0:WardBonus())+(ExtraArmor?.Invoke()??0);
     public Func<int> ExtraArmor;public Func<int> WardBonus;public Action<long[]> DamageApplied;
@@ -54,10 +54,12 @@ public sealed class SummonedUnit
     public Func<bool> MovementFreedom;
     bool HasMovementFreedom=>MovementFreedom!=null&&MovementFreedom();
     public void SetFeignDeath(bool active,bool blind){FeignDeath=active;FeignBlind=blind;if(active){Dodging=false;AttacksRemaining=0;}}
-    public bool ResistsType(int type)=>StoneBody?.Invoke()==true||type>=0&&((FormDamageResistance?.Invoke(type)==true)||(WardBonus!=null&&WardBonus()>0)||FeignDeath&&type!=10||Stoneskin&&type<=2);
+    public bool ResistsType(int type)=>StoneBody?.Invoke()==true||type>=0&&((!ReplacedStatistics&&IntrinsicResistance?.Invoke(type)==true)||(FormDamageResistance?.Invoke(type)==true)||(WardBonus!=null&&WardBonus()>0)||FeignDeath&&type!=10||Stoneskin&&type<=2);
     public int SleepStage {get;set;}
     public int SleepRepeatRound {get;set;}
     public bool Stoneskin {get;set;}
+    bool petrificationImmune;
+    public bool PetrificationImmune {get=>!ReplacedStatistics&&petrificationImmune;set=>petrificationImmune=value;}
     bool charmImmune,fearImmune,paralysisImmune,poisonImmune;
     public bool CharmImmune {get=>!ReplacedStatistics&&charmImmune;set=>charmImmune=value;}
     public bool FearImmune {get=>!ReplacedStatistics&&fearImmune;set=>fearImmune=value;}

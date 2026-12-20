@@ -10,7 +10,7 @@ public sealed partial class TrainingGame
     {
         Vector2Int p;int n;string name;if(dragonBreathTarget>0&&(FindSummon(dragonBreathTarget)==null||!FindSummon(dragonBreathTarget).Alive)||!HealingHandsTarget(dragonBreathTarget,out p,out n,out name)||!HealingHandsCanTouch(0,dragonBreathTarget))return "请选择接触范围内仍存活的目标。";
         if(dragonBreathTarget!=0&&!dragonBreathWilling)return "请确认目标自愿接受龙息术。";
-        if(bestialSpirit.Active&&dragonBreathTarget==bestialSpirit.Unit.Id&&concentrationSpell=="召唤野兽")return "无法同时专注召唤野兽与龙息术；开始新专注会令该灵魄消失。";
+        if(bestialSpirit.Active&&dragonBreathTarget==bestialSpirit.Unit.Id)return "无法同时专注召唤灵魄与龙息术；开始新专注会令该灵魄消失。";
         return worldRounds<0||worldRounds>long.MaxValue-10?"世界时间超出范围。":"";
     }
     void DrawDragonBreathChoices()
