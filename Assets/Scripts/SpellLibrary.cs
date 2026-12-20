@@ -94,6 +94,8 @@ public sealed partial class TrainingGame
         spellSearch=GUILayout.TextField(spellSearch,fieldStyle);
         onlyClassSpells=GUILayout.Toggle(onlyClassSpells,"仅显示当前职业与种族的法术",label);
         spellLibraryScroll=GUILayout.BeginScrollView(spellLibraryScroll);
+        if(DispelEvilActive)DrawDispelEvilActions();
+        DrawHoundControl();
         DrawTruthStatus();
         DrawSwiftControl();
         DrawVineControl();

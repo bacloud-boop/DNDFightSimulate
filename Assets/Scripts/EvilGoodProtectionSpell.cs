@@ -5,7 +5,7 @@ public sealed partial class TrainingGame
  readonly EvilGoodProtectionEffect evilGoodProtection=new EvilGoodProtectionEffect();int evilGoodTarget;bool evilGoodWilling;
  int ProtectionSourceType(int actor)=>MagicalType(actor);
  bool EvilGoodOpposes(int target,int source)=>evilGoodProtection.Opposes(target,ProtectionSourceType(source),worldRounds);
- bool EvilGoodAttackPenalty(int source,int target)=>VineHeld(source)||source!=target&&HolyAura(target)||DancePenalty(source)||EvilGoodOpposes(target,source)||DuelAttackPenalty(source,target)||ForesightAttackPenalty(source,target);
+ bool EvilGoodAttackPenalty(int source,int target)=>target==0&&DispelEvilActive&&DispelEvilType(source)||VineHeld(source)||source!=target&&HolyAura(target)||DancePenalty(source)||EvilGoodOpposes(target,source)||DuelAttackPenalty(source,target)||ForesightAttackPenalty(source,target);
  bool NewCharmImmune(int target,int source)=>CharmConditionImmune(target)||EvilGoodOpposes(target,source);
  bool NewFearImmune(int target,int source)=>FearConditionImmune(target)||EvilGoodOpposes(target,source);
  void EndEvilGoodProtection()=>evilGoodProtection.Clear();

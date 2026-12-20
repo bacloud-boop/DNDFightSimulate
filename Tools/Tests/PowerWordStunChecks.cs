@@ -42,6 +42,7 @@ public sealed partial class TrainingGame
     bool Petrified(int actor)=>false;
     void ElementStart(int actor){}
     void GuardTurnStart(int actor){}
+    void HoundTurnStart(int actor){}
     void QueuePrismStart(int actor){}
     int ClearPrismBlind(int actor)=>0;
     int ClearSunbeamBlindness(int actor)=>sunbeamBlind.Remove(actor)?1:0;

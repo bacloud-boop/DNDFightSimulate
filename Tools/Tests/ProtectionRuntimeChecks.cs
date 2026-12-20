@@ -6,6 +6,7 @@ public static class MonsterSpellSequence {public static int AttackBonus(int p,in
 public static class CreatureCover {public struct Body {public Body(double x,double y,int n){}}}
 public sealed partial class TrainingGame
 {
+ bool DispelEvilActive=>false;bool DispelEvilType(int actor)=>false;
  // Explicit scene/sense/secondary-condition hosts; production attack coroutine remains intact.
  sealed partial class MapStub {public int DistanceFeet=>BattleMap.BodyDistance(Player,PlayerSpaces,Monster,MonsterSpaces);public int CreatureCoverFromPoint(Vector2Int p,int actor)=>0;public int CreatureCoverAt(int a,int b,CreatureCover.Body from,CreatureCover.Body to)=>0;}
  sealed partial class Unit {public bool Restrained,Dodging,ControllerReady=true,FeignDeath;public int EffectiveSpeed=30,Armor=10;}

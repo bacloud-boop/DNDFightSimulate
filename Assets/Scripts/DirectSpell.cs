@@ -19,6 +19,7 @@ public sealed class DirectSpell
     public int DiceCount(int totalLevel,int slotLevel) => Name=="Scorching Ray"?1+Math.Max(2,slotLevel):Name=="Magic Missile"?2+Math.Max(1,slotLevel):Healing?(BaseDice>0?BaseDice+Math.Max(0,slotLevel-Level)*UpcastDice:2*Math.Max(1,slotLevel)):Stable?0:BaseDice>0?BaseDice+Math.Max(0,slotLevel-Level)*UpcastDice:AcidSplash.DiceCount(totalLevel);
     public int EffectiveRange(int totalLevel) => Stable?Range*(1<<(AcidSplash.DiceCount(totalLevel)-1)):Range;
     public static readonly DirectSpell[] Available={
+        new DirectSpell("Mordenkainen’s Faithful Hound","魔邓肯忠犬","1动作 · 30尺可见空位 · 声音、姿势。创造只有你看见的无形忠犬，具有30尺真实视觉。未先说出口令的小型或更大生物靠近时吠叫。你回合开始时，5尺内一个敌人敏捷豁免失败受4d8力场。后续回合可用魔法动作移动忠犬30尺。",4,30,0,duration:"8小时，与你相距超过300尺时提前结束。"),
         new DirectSpell("Guardian of Faith","信仰守卫","1动作 · 30尺 · 声音。可见空位显现无敌的大型守卫。敌人在其10尺内开始回合或每回合首次移动至该范围时进行敏捷豁免，失败受到20点光耀伤害，成功减半。累计造成至少60点伤害后消失。",4,30,0,duration:"无需专注，持续8小时。"),
         new DirectSpell("Holy Aura","圣洁灵光","1动作 · 自身30尺光环 · 声音、姿势。范围内选定生物的所有豁免具有优势，其他生物对它们的攻击具有劣势。邪魔或亡灵近战命中受保护者时须进行体质豁免，失败目盲至其下回合结束。",8,0,0,duration:"专注，至多1分钟。"),
         new DirectSpell("Swift Quiver","迅捷箭袋","附赠动作 · 自身 · 声音、姿势。施放时以及之后每次使用附赠动作时，可用弓或弩攻击两次。法术生成一次性箭矢，每次独立判定，仍须满足持握与装填要求。",5,0,0,bonus:true,duration:"专注，至多1分钟。"),
@@ -40,6 +41,7 @@ public sealed class DirectSpell
         new DirectSpell("Compelled Duel","强令对决","附赠动作 · 30尺可见生物 · 声音。感知失败后，攻击施法者之外的生物劣势且不能主动移至其30尺外；施法者攻击其他生物、对其他敌人施法、盟友伤害目标或施法者回合结束距离超过30尺时解除。",1,30,0,bonus:true,duration:"专注，至多1分钟。"),
         new DirectSpell("Friends","交友术","1动作 · 10尺可见生物 · 姿势。感知失败魅惑，专注1分钟；非类人、已交战或24小时内已对其施放者自动成功。被反制也记入重复限制。受伤或施法者攻击、造成伤害、迫使豁免时结束，目标知道曾被魅惑。",0,10,0,duration:"专注，至多1分钟。"),
         new DirectSpell("Sanctuary","庇护术","附赠动作 · 30尺 · 声音、姿势。攻击或用伤害法术指定受护者前感知豁免，失败重选或失去攻击／法术；范围效果不受阻。受护者攻击、施法或造成伤害后结束。",1,30,0,bonus:true,duration:"非专注，持续1分钟。"),
+        new DirectSpell("Dispel Evil and Good","驱逐善恶","1动作 · 自身 · 声音、姿势。天界、元素、妖精、邪魔和亡灵对你的攻击具有劣势。可再用魔法动作结束法术，接触解除这些来源的魅惑、恐慌或附身，或驱逐5尺内可见的此类生物。",5,0,0,duration:"专注，至多1分钟。"),
         new DirectSpell("Protection from Evil and Good","防护善恶","1动作 · 接触 · 声音、姿势。自愿目标抵御异怪、天界、元素、妖精、邪魔、亡灵：这些来源攻击劣势，不能新施加魅惑、恐慌或附身；已有相关效果的后续豁免具有优势。",1,5,0,duration:"专注，至多10分钟。"),
         new DirectSpell("Hypnotic Pattern","催眠图纹","1动作 · 120尺 · 姿势。30尺立方内看得见图案者感知豁免，失败魅惑并失能、速度0；受正数伤害或被其他生物动作摇醒时解除。专注1分钟，不倒地、不掉落，无持续入场触发。",3,120,0,duration:"专注，至多1分钟。"),
         new DirectSpell("Evard’s Black Tentacles","艾伐黑触手","1动作 · 90尺可见地面 · 声音、姿势。20尺方形陆地困难地形，施放、进入和回合末力量豁免；每回合最多一次，失败3d6钝击并束缚，动作力量（运动）脱困。专注1分钟。",4,90,6,duration:"专注，至多1分钟。"),

@@ -258,6 +258,9 @@ public sealed partial class TrainingGame
             q => CastFlameBlade(q.Caster, q.Slot), aftermath: true, startFocus: true);
         routes.Instant("Produce Flame", DrawProduceFlameChoices, q => ProduceFlameError(),
             q => CastProduceFlame(q.Caster), aftermath: true);
+        routes.Instant(HoundName,DrawHoundChoices,
+            q=>VisionPoint(out var p)?HoundError(p):"请填写地图内的列与行。",SelectedSpellPoint,
+            (q,p)=>CastHound(p,q.Caster),aftermath:true);
         routes.Instant("Guardian of Faith",DrawGuardChoices,
             q=>VisionPoint(out var p)?GuardError(p):"请填写地图内的列与行。",SelectedSpellPoint,
             (q,p)=>CastFaithGuard(p,q.Caster),aftermath:true);
@@ -292,6 +295,8 @@ public sealed partial class TrainingGame
             (q,p)=>CastStatic(p,q.Caster));
         routes.Instant("Zone of Truth",()=>DrawMindArea("诚实之域",60,15),q=>MindAreaError(60,100),SelectedSpellPoint,
             (q,p)=>PlaceTruthZone(p,q.Caster),aftermath:true);
+        routes.Instant("Dispel Evil and Good",()=>DrawSelfSpell("指定五类生物攻击你时具有劣势。施放后可在法术列表中使用解除或驱逐。"),
+            q=>LifeAuraError(),q=>CastDispelEvil(q.Caster),aftermath:true,startFocus:true);
         routes.Instant("Fount of Moonlight",()=>DrawSelfSpell("自身发光、获得光耀抗性与近战附伤，受伤后可用反应致盲。"),
             q=>LifeAuraError(),q=>CastMoonlight(q.Caster,q.Slot),aftermath:true,startFocus:true);
         routes.Instant("Aura of Purity",()=>DrawSelfSpell("半径30尺，随你移动。离开灵光失去保护，重新进入时恢复。"),

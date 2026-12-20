@@ -64,7 +64,7 @@ public sealed partial class TrainingGame
                 // The HP branch is captured once after the failed save. A ward
                 // preventing death does not substitute a different HP branch.
                 if(lethal&&order==1)DivineDeath(id);
-                if(expel&&BanishLiving(id))ExpelDivineWord(id);
+                if(expel&&BanishLiving(id))SendToHomePlane(id,true);
                 if(lethal&&order==2)DivineDeath(id);
                 if(!lethal&&divineWord.AddConditions(id,hp,worldRounds))history.Insert(0,"圣言："+TransitActorName(id)+"受到对应生命阈值的固定时长状态，无回合末重复豁免。");
                 RefreshConcentration();SyncTimedBuffs();ObserveDeaths();
@@ -79,7 +79,7 @@ public sealed partial class TrainingGame
         history.Insert(0,"圣言："+TransitActorName(actor)+(BanishLiving(actor)?"的直接死亡被防死结界抵消。":"直接死亡，遗体保留在死亡时所在位面。"));
         ObserveDeaths();RefreshConcentration();
     }
-    void ExpelDivineWord(int actor)
+    void SendToHomePlane(int actor,bool prohibitReturn)
     {
         int departedPlane=map.SceneOf(actor);if(departedPlane<0||OnNativePlane(actor))return;
         var travelers=new HashSet<int>{actor};
@@ -88,7 +88,7 @@ public sealed partial class TrainingGame
         if(map.Riding&&travelers.Contains(0)!=travelers.Contains(map.RiderMountId))map.SeparatePlanarRider();
         // A carried live body and its carrier cannot retain a cross-plane link.
         if(map.RescueCargoId.HasValue&&(travelers.Contains(BattleMap.RescueId)||travelers.Contains(map.RescueCargoId.Value))){map.ForceReleaseRescueCargo();rescueCarrier.Load.Clear();rescueDropMode=false;}
-        divineWord.ProhibitReturn(actor,departedPlane,worldRounds);
+        if(prohibitReturn)divineWord.ProhibitReturn(actor,departedPlane,worldRounds);
         int destination=NativeToTraining(actor)?0:-1;
         foreach(int id in travelers){
             Vector2Int cell;int spaces;map.SceneBody(id,out cell,out spaces);
@@ -97,7 +97,7 @@ public sealed partial class TrainingGame
             else map.SetActorScene(id,destination);
         }
         SyncBanishmentFlags();map.ViewActorScene(0);ObserveWaterBreathing();
-        history.Insert(0,"圣言："+TransitActorName(actor)+"被送回原生位面，24小时内禁止返回刚离开的位面；不自动产生返回或伤害。");
+        if(prohibitReturn)history.Insert(0,"圣言："+TransitActorName(actor)+"被送回原生位面，24小时内禁止返回刚离开的位面；不自动产生返回或伤害。");
     }
     void DrawDivineOrderPrompt()
     {

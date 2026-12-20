@@ -77,6 +77,70 @@ public sealed partial class TrainingGame
         g.worldRounds=10;
         AssertHide(!g.SwiftActive,"quiver expires");
     }
+    static void CheckWatchHound()
+    {
+        var g=MindGame();
+        var p=new Vector2Int(2,0);
+        g.houndPassword=" ";
+        AssertHide(g.HoundError(p)!="","password required");
+        g.houndPassword="门卫";
+        g.houndSpeakers.Add(0);
+        AssertHide(g.HoundError(p)==""&&g.HoundError(g.map.Player)!="","visible empty space");
+        g.CastHound(p,1);
+        var dog=g.hounds[0];
+        AssertHide(!g.IsConcentrating&&g.map.CanPlaceSummon(p,1)&&g.history.FindAll(x=>x.Contains("大声吠叫")).Count==1,"only unknown entrant alerts, intangible");
+        g.HoundTurnStart(0);
+        AssertHide(g.startStatuses.Count==0&&!g.CanMoveHound(dog,new Vector2Int(3,0)),"no immediate bite or movement");
+        int before=g.combat.Hp;
+        g.terrainTurn++;
+        g.HoundTurnStart(-1);
+        AssertHide(g.startStatuses.Count==0,"player turn only");
+        g.HoundTurnStart(0);g.HoundTurnStart(0);
+        AssertHide(g.startStatuses.Count==1,"one bite per turn");
+        g.results.Enqueue(1);
+        for(int i=0;i<4;i++)g.results.Enqueue(3);
+        g.RunHide(g.ResolveStartStatus());
+        AssertHide(g.combat.Hp==before-12,"4d8 force on failed save");
+        g.terrainTurn++;
+        g.HoundTurnStart(0);
+        g.results.Enqueue(20);
+        g.RunHide(g.ResolveStartStatus());
+        AssertHide(g.combat.Hp==before-12&&g.results.Count==0,"saved bite");
+        AssertHide(!g.CanMoveHound(dog,new Vector2Int(9,0)),"move cap");
+        g.MoveHound(dog,new Vector2Int(8,0));
+        AssertHide(!g.combat.MagicActionAvailable&&dog.Cell.x==8,"move costs magic action");
+        g.terrainTurn++;
+        g.HoundTurnStart(0);
+        AssertHide(g.startStatuses.Count==0,"out of reach");
+        g.worldRounds=4800;
+        g.RefreshHounds();
+        AssertHide(g.hounds.Count==0,"hound expires");
+    }
+    static void CheckDispelEvil()
+    {
+        var g=MindGame();
+        g.CastDispelEvil(1);
+        for(int type=0;type<=13;type++){
+            g.monsterProfile.TryApply(type,2);
+            bool eligible=type==2||type==5||type==6||type==7||type==13;
+            AssertHide(g.EvilGoodAttackPenalty(-1,0)==eligible&&g.DismissalTarget(-1)==eligible,"dispel evil type "+type);
+        }
+        g.charms.Add("fixture",-1,0,0);
+        g.charms.Add("fixture",0,0,0);
+        AssertHide(g.CanBreakEnchantment(0)&&g.DispelEvilReady,"dispel self by touch");
+        g.RunHide(g.UseDispelEvil(0,false));
+        AssertHide(!g.IsConcentrating&&!g.combat.MagicActionAvailable&&!g.charms.Active(0,-1,0)&&g.charms.Active(0,0,0),"cure only affected sources");
+        for(int i=0;i<3;i++){
+            g=MindGame();
+            g.monsterProfile.TryApply(6,2);
+            g.monsterProfile.NativeToTraining=i==1;
+            g.CastDispelEvil(1);
+            g.results.Enqueue(i==0?20:1);
+            g.RunHide(g.UseDispelEvil(-1,true));
+            AssertHide(!g.IsConcentrating&&g.results.Count==0&&(g.map.SceneOf(-1)<0)==(i==2),"dismissal save and native plane "+i);
+            AssertHide(g.divineWord.CanEnter(-1,0,0),"dismissal has no divine word lockout");
+        }
+    }
     static void CheckMoonlight()
     {
         var g=MindGame();
@@ -393,6 +457,8 @@ public sealed partial class TrainingGame
         CheckSynapticStatic();
         CheckTruthZone();
         CheckSwiftQuiver();
+        CheckWatchHound();
+        CheckDispelEvil();
         CheckMoonlight();
         CheckSurveys();
         CheckVineAndDisease();
