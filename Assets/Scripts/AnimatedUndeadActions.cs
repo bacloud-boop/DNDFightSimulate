@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
         bool changed;unit.ReceiveVerbalOrders(command,out changed);history.Insert(0,"附赠动作精神命令："+unit.Name+"，无需声音；旧指令跨回合保留。");return true;
     }
     bool UndeadLightReady(UndeadFollower f)=>f.Equipped!=null&&f.Equipped.Definition!=null&&f.Equipped.Definition.HasLight&&f.LightRound==combat.Round&&f.LastLightKey!=null&&f.LastLightKey!=f.Equipped.Definition.InventoryKey;
-    int UndeadOpportunityReach(SummonedUnit unit){if(DraconicProfile(unit.Id)!=null)return 10;if(CurrentBeastBody(unit.Id)!=null)return SummonNaturalAttack(unit)?.Reach??5;var f=Undead(unit);return f!=null&&f.Equipped!=null&&f.Equipped.Melee?f.Equipped.Reach:5;}
+    int UndeadOpportunityReach(SummonedUnit unit){var profile=ProfileFor(unit);if(profile!=null&&!profile.RangedOnly)return profile.Form.Range;if(CurrentBeastBody(unit.Id)!=null)return SummonNaturalAttack(unit)?.Reach??5;var f=Undead(unit);return f!=null&&f.Equipped!=null&&f.Equipped.Melee?f.Equipped.Reach:5;}
     int UndeadReach(UndeadFollower f)=>f.Equipped==null?5:f.Equipped.Reach;
     void DrawUndeadEquipment(UndeadFollower f)
     {

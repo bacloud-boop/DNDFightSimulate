@@ -13,11 +13,10 @@ public sealed partial class TrainingGame
         if((caster!=1&&caster!=2&&caster!=11)||classes[caster]<1)return "需要法师、游侠或德鲁伊等级。";
         return CheckSpiritSite("Summon Elemental",p,ElementalRules(caster,slot,form).CreateUnit(nextSummonId));
     }
-    string CheckSpiritSite(string spell,Vector2Int p,SummonedUnit unit)
+    string CheckSpiritSite(string spell,Vector2Int p,SummonedUnit unit,int range=90,int duration=BestialSpiritSession.DurationRounds)
     {
-        if(worldRounds<0||worldRounds>long.MaxValue-BestialSpiritSession.DurationRounds||nextSummonId==int.MaxValue)return "时间或召唤物编号超出范围。";
+        if(worldRounds<0||worldRounds>long.MaxValue-duration||nextSummonId==int.MaxValue)return "时间或召唤物编号超出范围。";
         if(!SummonHitDiceValid(spell))return "生命骰配置无效。";
-        int range=spell=="Summon Dragon"?60:90;
         if(!map.Inside(p,unit.Spaces)||BattleMap.BodyDistance(map.Player,map.PlayerSpaces,p,unit.Spaces)>range||
             VisibilityAt(true,p,unit.Spaces)>=2||WallBetween(map.Player,map.PlayerSpaces,p,unit.Spaces))
             return "请选择"+range+"尺内可见且路径畅通的格子。";

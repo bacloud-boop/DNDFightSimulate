@@ -46,8 +46,10 @@ public sealed partial class TrainingGame
         if(beastBody!=null&&natural==null)yield break;
         if(Undead(unit)!=null&&natural==null){yield return ResolveUndeadAttack(Undead(unit),targetId,opportunity,targetAt,hasteAttack:hasteAttack);yield break;}
         var profile=ProfileFor(unit);
-        int range=natural?.Reach??profile?.Range??5;
-        bool ranged=natural==null&&profile?.Ranged==true;
+        var strike=opportunity?profile?.Form:profile?.Strike;
+        bool webBolt=!opportunity&&profile?.WebBolt==true;
+        int range=natural?.Reach??strike?.Range??5;
+        bool ranged=natural==null&&(webBolt||profile?.RangedOnly==true);
         if(opportunity&&ranged)yield break;
         if(!ShellAttackAllowed(unit.Id,targetId,range,ranged:ranged,targetAt:targetAt)){history.Insert(0,"生命之壳阻止召唤物穿过壳面攻击，未消耗动作。");yield break;}
         if(!opportunity&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces)>range)yield break;
@@ -59,7 +61,7 @@ public sealed partial class TrainingGame
             if(targetAt.HasValue&&targetId==-1)targetSees=VisibilityBetween(false,targetAt.Value.X,targetAt.Value.Y,spaces,unit.X,unit.Y,unit.Spaces,ActorInvisible(unit.Id))<2;
             int attackDistance=targetAt.HasValue?SummonGeometry.Distance(new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces);
             bool advantage=FaerieAdvantage(targetId,sees,unit.Id)||(FindSummon(targetId)!=null&&FindSummon(targetId).Prone&&attackDistance<=5)||targetId==0&&combat.PlayerProne&&attackDistance<=5||targetId==-1&&combat.MonsterProne&&attackDistance<=5||(targetId==0||targetId==-1?Entangled(targetId==0):FindSummon(targetId)!=null&&FindSummon(targetId).Restrained)||((natural!=null?beastBody.actionNames!=null&&System.Array.IndexOf(beastBody.actionNames,"Pack Tactics")>=0:unit==bestialSpirit.Unit&&bestialSpirit.Rules is BestialSpiritRules)&&SpiritPackTactics(unit,targetId,cell,spaces,targetAt))||!targetSees||(targetId==0&&(combat.PlayerHp==0||combat.PlayerParalyzed))||(targetId==-1&&combat.MonsterHelpless);
-            bool disadvantage=attackDistance>5&&(targetId==0?combat.PlayerProne:targetId==-1?combat.MonsterProne:FindSummon(targetId)?.Prone==true)||EvilGoodAttackPenalty(unit.Id,targetId)||(targetId==-1&&MonsterDodgeAgainst(unit.Id))||unit.Poisoned!=null&&unit.Poisoned()||MentalDisadvantage(unit.Id)||unit.Prone||unit.Restrained||!sees||ranged&&SpiritThreatened(unit)||!ranged&&UnderwaterCombatRules.Disadvantage(unit.Aquatic.Submerged,true,true,SummonSwimSpeed(unit),SummonDamageType(unit)==1);
+            bool disadvantage=attackDistance>5&&(targetId==0?combat.PlayerProne:targetId==-1?combat.MonsterProne:FindSummon(targetId)?.Prone==true)||EvilGoodAttackPenalty(unit.Id,targetId)||(targetId==-1&&MonsterDodgeAgainst(unit.Id))||unit.Poisoned!=null&&unit.Poisoned()||MentalDisadvantage(unit.Id)||unit.Prone||unit.Restrained||!sees||ranged&&SpiritThreatened(unit)||!ranged&&UnderwaterCombatRules.Disadvantage(unit.Aquatic.Submerged,true,true,SummonSwimSpeed(unit),(strike?.Type??SummonDamageType(unit))==1);
             if(targetId==0)disadvantage|=senses.Blurred(worldRounds);
             var other=FindSummon(targetId);if(other!=null&&other.Dodging&&other.Speed>other.Breathing.SpeedPenalty&&targetSees)disadvantage=true;
             if(natural!=null)advantage|=targetId==0?natural.HasWoundedPreyAdvantage(combat.PlayerHp,combat.PlayerMaxHp):targetId==-1?natural.HasWoundedPreyAdvantage(combat.Hp,combat.MaxHp):other!=null&&natural.HasWoundedPreyAdvantage(other.Hp,other.MaxHp);
@@ -90,10 +92,20 @@ public sealed partial class TrainingGame
             }
             else
             {
-                int sides=Animated(unit)!=null?Animated(unit).Rules.Sides:IsSteed(unit)?8:bestialSpirit.Rules.StrikeSides;int count=Animated(unit)!=null?Animated(unit).Rules.Dice:IsSteed(unit)?1:bestialSpirit.Rules.StrikeDice;int[] rolls=new int[count*(critical?2:1)];damage=SummonDamageBonus(unit);int type=SummonDamageType(unit);damageName=DamageTypes.Names[type];
+                int sides=Animated(unit)!=null?Animated(unit).Rules.Sides:IsSteed(unit)?8:strike?.Sides??bestialSpirit.Rules.StrikeSides;int count=Animated(unit)!=null?Animated(unit).Rules.Dice:IsSteed(unit)?1:bestialSpirit.Rules.StrikeDice;int[] rolls=new int[count*(critical?2:1)];damage=SummonDamageBonus(unit);int type=strike?.Type??SummonDamageType(unit);damageName=DamageTypes.Names[type];
                 for(int i=0;i<rolls.Length;i++){rolls[i]=Random.Range(1,sides+1);damage+=rolls[i];}
-                yield return PresentRoll(sides,rolls,(Animated(unit)!=null?"活化猛击":IsSteed(unit)?"异界猛击":bestialSpirit.Rules.StrikeName)+(critical?"暴击":"")+"：骰值 + "+SummonDamageBonus(unit)+" = "+damage+" "+damageName);
+                yield return PresentRoll(sides,rolls,(Animated(unit)!=null?"活化猛击":IsSteed(unit)?"异界猛击":strike?.Attack??bestialSpirit.Rules.StrikeName)+(critical?"暴击":"")+"：骰值 + "+SummonDamageBonus(unit)+" = "+damage+" "+damageName);
                 packet=new long[13];packet[type]=System.Math.Max(0,damage);
+                if(webBolt){
+                    turnConditions.AddUntilStart(unit.Id,targetId,TurnBoundConditions.WebSlow,worldRounds);
+                    SyncTimedBuffs();
+                    history.Insert(0,target+(MovementFreedom(targetId)?"以行动自如避免蛛网减速。":"被蛛网弹击中，速度为0，至蜘蛛下回合开始。"));
+                }else if(profile?.Insect==true){
+                    var poison=new int[critical?2:1];
+                    for(int i=0;i<poison.Length;i++){poison[i]=Random.Range(1,5);packet[9]+=poison[i];}
+                    damageName+="及毒素";
+                    yield return PresentRoll(4,poison,"毒刺 · "+poison.Length+"d4 = "+packet[9]+" 毒素");
+                }
             }
             yield return AddCrusaderMantleDamage(unit.Id,critical,packet);
             if(targetId==0){var retaliation=CaptureHitRetaliation(unit.Id,!ranged,targetAt.HasValue?(int?)SummonGeometry.Distance(new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):null);var resolved=combat.ResolveIncomingPacket(true,packet);damage=PacketAmount(resolved);combat.ApplyPlayerDamage(damage,critical,sourcePlayer:null,resolvedTypes:resolved,sourceActor:unit.Id);yield return ResolveHitRetaliation(unit.Id,retaliation);yield return MaintainConcentration(damage);}

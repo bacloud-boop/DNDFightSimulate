@@ -33,6 +33,7 @@ public sealed partial class TrainingGame
     bool SpiritHealingBlocked(int actor)=>slaadWounds.TryGetValue(actor,out var wound)&&worldRounds<wound.End;
     void SpiritTurnStart(int actor)
     {
+        if(turnConditions.StartTurn(actor))SyncTimedBuffs();
         StoneTurnStart(actor);
         if(slaadWounds.Count!=0){
             foreach(var pair in new Dictionary<int,(int Source,long End)>(slaadWounds))
@@ -100,6 +101,7 @@ public sealed partial class TrainingGame
     {
         var rules=ProfileFor(unit);
         if(rules==null)return;
+        if(rules.Insect)DrawGiantInsect(unit,rules);
         GUILayout.Label(rules.StrikeName+" · "+rules.Range+"尺 · "+rules.StrikeDice+"d"+rules.StrikeSides+"＋"+
             rules.FixedDamage+DamageTypes.Names[rules.StrikeType],small);
         if(!rules.Celestial)return;

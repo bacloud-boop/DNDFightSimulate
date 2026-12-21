@@ -147,14 +147,47 @@ public sealed partial class TrainingGame
             else throw new System.Exception("unexpected pause "+flow.GetType().Name);
         }
     }
+    static void CheckGiantInsects()
+    {
+        var g=ProfileGame(SpiritProfile.Insects[0],11,new Vector2Int(1,2));
+        g.InitializeStinkingCloud();
+        var u=g.bestialSpirit.Unit;
+        AssertHide(u.CreatureType==1&&u.Hp==50&&u.Armor==17&&u.Spaces==2&&u.Speed==40&&!u.IsDamageImmune(10)&&
+            g.bestialSpirit.Expires==g.worldRounds+100&&g.concentrationExpiresWorld==g.bestialSpirit.Expires,"giant insect statistics");
+        g.results.Enqueue(1);
+        g.RunHide(g.SpewVenom(u,-1));
+        AssertHide(g.combat.MonsterPoisoned&&!u.BonusAvailable&&u.ActionAvailable,"venomous spew");
+        g.combat.ClearPoison(false);
+        AssertHide(!g.combat.MonsterPoisoned,"venom cure");
+        g.results.Enqueue(20);g.results.Enqueue(6);g.results.Enqueue(6);g.results.Enqueue(4);g.results.Enqueue(4);
+        g.RunHide(g.ResolveSpiritAttack(u,-1));
+        AssertHide(g.combat.Hp==971&&g.results.Count==0,"critical jab doubles both dice");
+        g=ProfileGame(SpiritProfile.Insects[1],11,new Vector2Int(1,2));
+        u=g.bestialSpirit.Unit;
+        g.ProfileFor(u).WebSelected=true;
+        AssertHide(g.SpiritAttackRange(u)==60&&g.UndeadOpportunityReach(u)==10&&g.CanSpiritOpportunity(u),"spider modes");
+        g.results.Enqueue(20);g.results.Enqueue(10);g.results.Enqueue(10);
+        g.RunHide(g.ResolveSpiritAttack(u,-1));
+        AssertHide(g.combat.Hp==971&&g.TimeSpellSpeed(-1,30)==0,"web bolt slows on hit");
+        g.results.Enqueue(20);g.results.Enqueue(6);g.results.Enqueue(6);g.results.Enqueue(4);g.results.Enqueue(4);
+        g.RunHide(g.ResolveSpiritAttack(u,-1,true));
+        AssertHide(g.combat.Hp==942&&g.results.Count==0&&u.AttacksRemaining==2,"reaction uses jab without changing mode");
+        g.turnConditions.EndTurn(u.Id);g.SpiritTurnStart(-1);
+        AssertHide(g.TimeSpellSpeed(-1,30)==0,"web persists through victim turn");
+        g.SpiritTurnStart(u.Id);
+        AssertHide(g.TimeSpellSpeed(-1,30)==30,"web expires at spider start");
+        g.worldRounds=g.bestialSpirit.Expires;g.RefreshBestialSpirit();
+        AssertHide(!g.bestialSpirit.Active,"insect expires after ten minutes");
+    }
     static void CheckDragonSpirit()
     {
         var g=MindGame();
         g.InitializePoisonProtection();
         var form=SpiritProfile.Dragons[0];
         var rules=new SpiritProfile(form,5,4,12,4,9);
-        AssertHide(g.CheckSpiritSite("Summon Dragon",new Vector2Int(13,0),rules.CreateUnit(1))!=""&&
-            g.CheckSpiritSite("Summon Dragon",new Vector2Int(12,0),rules.CreateUnit(1))=="","dragon range");
+        var choice=System.Array.Find(g.SpiritChoices,c=>c.Name=="Summon Dragon");
+        AssertHide(g.CheckSpiritSite(choice.Name,new Vector2Int(13,0),rules.CreateUnit(1),choice.Range)!=""&&
+            g.CheckSpiritSite(choice.Name,new Vector2Int(12,0),rules.CreateUnit(1),choice.Range)=="","dragon range");
         g.CastProfile(form,new Vector2Int(1,2),1,5,4,9);
         var u=g.bestialSpirit.Unit;
         AssertHide(u!=null&&u.Spaces==2&&u.SwimSpeed==30&&u.Armor==19&&u.Hp==50&&u.CreatureType==4,"dragon body");
@@ -262,7 +295,7 @@ public sealed partial class TrainingGame
         g.results.Enqueue(9);g.RunHide(ward);
         AssertHide(g.ActorTemporaryHp(0)==9,"defender temporary hit points");
         g.spiritColumn="20";g.spiritRow="1";
-        AssertHide(g.ProfileError(g.CelestialChoice,9,6)!="","reject clipped footprint");
+        AssertHide(g.ProfileError(System.Array.Find(g.SpiritChoices,c=>c.Name=="Summon Celestial"),9,6)!="","reject clipped footprint");
         g.EndConcentration("test");
         AssertHide(g.map.Summons.Count==0,"dismissal");
     }
@@ -708,6 +741,7 @@ public sealed partial class TrainingGame
         CheckTruthZone();
         CheckSwiftQuiver();
         CheckFeySpirit();
+        CheckGiantInsects();
         CheckDragonSpirit();
         CheckConstructs();
         CheckProfiles();

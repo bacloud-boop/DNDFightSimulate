@@ -1,7 +1,7 @@
 using System;
 
 // Data shared by summoning previews, actual creatures and their combat actions.
-public enum SpiritKind { Beholderkin, MindFlayer, Slaad, Avenger, Defender, Clay, Metal, Stone, Dragon }
+public enum SpiritKind { Beholderkin, MindFlayer, Slaad, Avenger, Defender, Clay, Metal, Stone, Dragon, Centipede, Spider, Wasp }
 
 public sealed class SpiritProfile : ISummonedSpiritRules
 {
@@ -30,6 +30,17 @@ public sealed class SpiritProfile : ISummonedSpiritRules
         new Template(SpiritKind.Metal,"金属","猛击",5,0,1,8,4),
         new Template(SpiritKind.Stone,"石质","猛击",5,0,1,8,4)
     };
+    public static readonly Template[] Insects={
+        new Template(SpiritKind.Centipede,"巨型蜈蚣","毒刺",10,1,1,6,3),
+        new Template(SpiritKind.Spider,"巨型蜘蛛","毒刺",10,1,1,6,3),
+        new Template(SpiritKind.Wasp,"巨型黄蜂","毒刺",10,1,1,6,3)
+    };
+    static readonly Template webBolt=new Template(SpiritKind.Spider,"巨型蜘蛛","蛛网弹",60,0,1,10,3);
+    static readonly int[] insectScores={17,13,15,14,4,3};
+    public bool Insect=>Kind==SpiritKind.Centipede||Kind==SpiritKind.Spider||Kind==SpiritKind.Wasp;
+    public bool WebSelected;
+    public Template Strike=>Kind==SpiritKind.Spider&&WebSelected?webBolt:Form;
+    public bool WebBolt=>Strike==webBolt;
     public static readonly Template[] Dragons={new Template(SpiritKind.Dragon,"巨龙","撕裂",10,1,1,6,4)};
     static readonly int[] dragonScores={19,14,17,14,10,14};
     public static bool DragonResistance(int type)=>type==3||type==4||type==5||type==7||type==9;
@@ -44,18 +55,18 @@ public sealed class SpiritProfile : ISummonedSpiritRules
     public bool Construct=>Kind==SpiritKind.Clay||Kind==SpiritKind.Metal||Kind==SpiritKind.Stone;
     public bool Celestial=>Kind==SpiritKind.Avenger||Kind==SpiritKind.Defender;
     public bool Dragon=>Kind==SpiritKind.Dragon;
-    public int Spaces=>Celestial||Dragon?2:1;
+    public int Spaces=>Celestial||Dragon||Insect?2:1;
     public int Armor=>11+Slot+(Dragon?3:Construct||Kind==SpiritKind.Defender?2:0);
-    public int Hp=>40+(Construct?15:10)*(Slot-(Celestial?5:4));
-    public int Range=>Form.Range;
-    public bool Ranged=>Kind==SpiritKind.Avenger||Kind==SpiritKind.Beholderkin;
+    public int Hp=>(Insect?30:40)+(Construct?15:10)*(Slot-(Celestial?5:4));
+    public int Range=>Strike.Range;
+    public bool RangedOnly=>Kind==SpiritKind.Avenger||Kind==SpiritKind.Beholderkin;
     public int AttackBonus {get;}
     public int FixedDamage=>Form.Bonus+Slot;
-    public int StrikeSides=>Form.Sides;
-    public int StrikeDice=>Form.Count;
-    public string StrikeName=>Form.Attack;
-    public int StrikeType=>Form.Type;
-    public int Ability(int index)=>(Dragon?dragonScores:Construct?constructScores:Celestial?celestialScores:aberrationScores)[index];
+    public int StrikeSides=>Strike.Sides;
+    public int StrikeDice=>Strike.Count;
+    public string StrikeName=>Strike.Attack;
+    public int StrikeType=>Strike.Type;
+    public int Ability(int index)=>(Insect?insectScores:Dragon?dragonScores:Construct?constructScores:Celestial?celestialScores:aberrationScores)[index];
     public bool HealingSpent;
     public SpiritProfile(Template form,int slot,int attackBonus,long dc,int breathType=5,int sharedType=5)
     {
@@ -67,8 +78,8 @@ public sealed class SpiritProfile : ISummonedSpiritRules
     }
     public SummonedUnit CreateUnit(int id)
     {
-        var unit=new SummonedUnit(id,Form.Name+"灵魄",Hp,Armor,30,Spaces==2?3:2,Slot/2,Dragon?30:0)
-            {CreatureType=Dragon?4:Construct?3:Celestial?2:0,NativeToTraining=false};
+        var unit=new SummonedUnit(id,Insect?Form.Name:Form.Name+"灵魄",Hp,Armor,Insect?40:30,Spaces==2?3:2,Slot/2,Dragon?30:0)
+            {CreatureType=Insect?1:Dragon?4:Construct?3:Celestial?2:0,NativeToTraining=false};
         if(Dragon){
             unit.CharmImmune=unit.FearImmune=unit.PoisonImmune=true;
             unit.IntrinsicResistance=DragonResistance;
@@ -78,7 +89,7 @@ public sealed class SpiritProfile : ISummonedSpiritRules
         }else if(Celestial){
             unit.CharmImmune=unit.FearImmune=true;
             unit.IntrinsicResistance=type=>type==11;
-        }else unit.IntrinsicImmunity=type=>type==10;
+        }else if(!Insect)unit.IntrinsicImmunity=type=>type==10;
         return unit;
     }
 }

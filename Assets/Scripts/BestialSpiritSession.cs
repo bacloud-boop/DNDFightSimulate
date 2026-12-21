@@ -9,11 +9,11 @@ public sealed class BestialSpiritSession
     public ISummonedSpiritRules Rules {get;private set;}
     public long Expires {get;private set;}
     public bool Active=>Unit!=null;
-    public bool Begin(SummonedUnit unit,ISummonedSpiritRules rules,long now)
+    public bool Begin(SummonedUnit unit,ISummonedSpiritRules rules,long now,int duration=DurationRounds)
     {
-        if(unit==null||!unit.Alive||rules==null||now<0||now>long.MaxValue-DurationRounds)return false;
+        if(unit==null||!unit.Alive||rules==null||now<0||duration<1||now>long.MaxValue-duration)return false;
         if(Active)return false;
-        Unit=unit;Rules=rules;Expires=now+DurationRounds;return true;
+        Unit=unit;Rules=rules;Expires=now+duration;return true;
     }
     public bool ShouldDismiss(long now,bool casterIncapacitated,bool concentrating)
         =>Active&&(!Unit.Alive||casterIncapacitated||!concentrating||now>=Expires);

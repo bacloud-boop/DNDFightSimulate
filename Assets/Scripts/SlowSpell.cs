@@ -19,6 +19,7 @@ public sealed partial class TrainingGame
         if (DanceActive(actor)||VineHeld(actor)) return 0;
         int current = haste.Speed(actor, speed);
         if (MovementFreedom(actor)) return current;
+        if (turnConditions.Has(actor,TurnBoundConditions.WebSlow,worldRounds)) return 0;
         if (stoneSluggish.Contains(actor)) current /= 2;
         return Slowed(actor) ? current / 2 : current;
     }

@@ -37,18 +37,18 @@ public sealed partial class TrainingGame
         if(!paid&&!(combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()))return false;
         return PlaceSummonedSpirit(unit,rules,cell,"Summon Beast","召唤野兽",paid);
     }
-    bool PlaceSummonedSpirit(SummonedUnit unit,ISummonedSpiritRules rules,Vector2Int cell,string name,string title,bool paid)
+    bool PlaceSummonedSpirit(SummonedUnit unit,ISummonedSpiritRules rules,Vector2Int cell,string name,string title,bool paid,int duration=BestialSpiritSession.DurationRounds)
     {
         long invisibilityToken=senses.Token(true,worldRounds);
         EndConcentration("开始"+title+"专注");
         // No yield occurs between validation and commit; dismissal only frees space.
-        if(!map.AddSummon(unit,cell)||!bestialSpirit.Begin(unit,rules,worldRounds)){
+        if(!map.AddSummon(unit,cell)||!bestialSpirit.Begin(unit,rules,worldRounds,duration)){
             map.RemoveSummon(unit.Id);history.Insert(0,title+"落位失败，动作已消耗。");return false;
         }
         ConfigureSummonHitDice(unit.Id,name);nextSummonId++;
         spiritFocus=title;concentrationSpell=title;concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=bestialSpirit.Expires;
         if(!paid){PlayerCastWhileSubmerged(name);BreakOrdinaryInvisibility(true,"施法",invisibilityToken);}
-        history.Insert(0,title+"："+unit.Name+"出现在("+(cell.x+1)+","+(cell.y+1)+")，HP "+unit.MaxHp+"、护甲 "+unit.Armor+"，专注至多1小时。尚未收到口头指令。");
+        history.Insert(0,title+"："+unit.Name+"出现在("+(cell.x+1)+","+(cell.y+1)+")，HP "+unit.MaxHp+"、护甲 "+unit.Armor+"，专注至多"+(duration==600?"1小时":(duration/10)+"分钟")+"。尚未收到口头指令。");
         dice=title+" · "+unit.Name;ObserveWaterBreathing();return true;
     }
     void DismissBestialSpirit()

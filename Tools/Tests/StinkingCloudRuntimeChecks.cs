@@ -3,6 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
+    bool Petrified(int id)=>false;
+    object LeadingInfection(int id)=>null;
+    void QueueInfections(int id,bool cure){}
+    bool CloudBlocks(int actor,double ax,double ay,double bx,double by)=>false;
+    bool VenomPoisoned(int id)=>false;
+    void ClearVenom(int id){}
     readonly HashSet<int> undeadIds=new HashSet<int>();bool feigning;
     object Undead(Unit unit)=>unit!=null&&undeadIds.Contains(unit.Id)?(object)unit:null;
     bool Feigning(int actor)=>feigning;

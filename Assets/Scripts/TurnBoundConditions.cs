@@ -3,7 +3,7 @@ using System.Collections.Generic;
 // unrelated spells' conditions or enter a repeating-save queue.
 public sealed class TurnBoundConditions
 {
-    sealed class Effect {public int Caster,Target,Condition;public long Begins,EndWorld,EndTurn;}
+    sealed class Effect {public int Caster,Target,Condition;public bool UntilStart;public long Begins,EndWorld,EndTurn;}
     readonly List<Effect> effects=new List<Effect>();
     readonly Dictionary<int,long> ended=new Dictionary<int,long>();
     long Turns(int caster)=>ended.ContainsKey(caster)?ended[caster]:0;
@@ -15,6 +15,16 @@ public sealed class TurnBoundConditions
         effects.RemoveAll(e=>e.Caster==caster&&e.Target==target&&e.Condition==condition);
         effects.Add(new Effect{Caster=caster,Target=target,Condition=condition,Begins=now,EndWorld=now+2,EndTurn=Turns(caster)+(duringCasterTurn?2:1)});return true;
     }
+    public const int WebSlow=5;
+    public bool AddUntilStart(int caster,int target,int condition,long now)
+    {
+        if(!ValidTime(now)||condition<0||condition>WebSlow)return false;
+        effects.RemoveAll(e=>e.Caster==caster&&e.Target==target&&e.Condition==condition);
+        effects.Add(new Effect{Caster=caster,Target=target,Condition=condition,Begins=now,EndWorld=now+2,
+            EndTurn=long.MaxValue,UntilStart=true});
+        return true;
+    }
+    public bool StartTurn(int caster)=>effects.RemoveAll(e=>e.UntilStart&&e.Caster==caster)>0;
     public bool Has(int target,int condition,long now)=>effects.Exists(e=>e.Target==target&&e.Condition==condition&&Active(e,now));
     public int End(int target,int condition,long now)=>effects.RemoveAll(e=>e.Target==target&&e.Condition==condition&&Active(e,now));
     public void EndTurn(int caster){long turns=Turns(caster);if(turns<long.MaxValue)ended[caster]=turns+1;effects.RemoveAll(e=>e.Caster==caster&&Turns(caster)>=e.EndTurn);}
