@@ -147,6 +147,40 @@ public sealed partial class TrainingGame
             else throw new System.Exception("unexpected pause "+flow.GetType().Name);
         }
     }
+    static void CheckDragonSpirit()
+    {
+        var g=MindGame();
+        g.InitializePoisonProtection();
+        var form=SpiritProfile.Dragons[0];
+        var rules=new SpiritProfile(form,5,4,12,4,9);
+        AssertHide(g.CheckSpiritSite("Summon Dragon",new Vector2Int(13,0),rules.CreateUnit(1))!=""&&
+            g.CheckSpiritSite("Summon Dragon",new Vector2Int(12,0),rules.CreateUnit(1))=="","dragon range");
+        g.CastProfile(form,new Vector2Int(1,2),1,5,4,9);
+        var u=g.bestialSpirit.Unit;
+        AssertHide(u!=null&&u.Spaces==2&&u.SwimSpeed==30&&u.Armor==19&&u.Hp==50&&u.CreatureType==4,"dragon body");
+        AssertHide(g.combat.AdjustIncomingTypedDamage(true,11,9)==5&&g.combat.AdjustIncomingTypedDamage(true,11,4)==11&&
+            u.ResistsType(4)&&u.ResistsType(5)&&u.ResistsType(7)&&u.ResistsType(9)&&u.ResistsType(3)&&!u.ResistsType(1),"shared resistance");
+        AssertHide(u.ReceiveVerbalOrders(SummonCommand.AssistCombat,out bool changed)&&g.summonTurns.Begin(new[]{u},1),"dragon initiative");
+        AssertHide(g.CanSpiritOpportunity(u)&&g.UndeadOpportunityReach(u)==10,"dragon reach");
+        AssertHide(BreathTemplate.TryCreate(1,2,2,3,1,1.5,.5,false,out var cone,false,30)&&
+            g.BreathTargets(u.Id,cone).Count==1&&g.BreathTargets(u.Id,cone).Contains(-1),"dragon cone");
+        g.results.Enqueue(1);g.results.Enqueue(5);g.results.Enqueue(6);
+        g.RunHide(g.UseDragonBreath(u.Id,cone));
+        AssertHide(g.combat.Hp==989&&g.results.Count==0&&!g.DragonBreathReady(u.Id)&&!u.ActionAvailable&&u.AttacksRemaining==2,"breath opens multiattack once");
+        g.results.Enqueue(20);g.results.Enqueue(6);g.results.Enqueue(6);
+        g.RunHide(g.ResolveSpiritAttack(u,-1));
+        AssertHide(g.combat.Hp==968&&u.AttacksRemaining==1,"10 foot rend");
+        AssertHide(u.Attack()&&!u.Attack()&&!u.UseMultiattackExtra(),"no extra rend or breath");
+        g.summonTurns.EndCurrent();
+        AssertHide(g.summonTurns.Begin(new[]{u},2)&&u.Attack()&&u.Attack()&&g.DragonBreathReady(u.Id),"breath after rend");
+        g.results.Enqueue(20);g.results.Enqueue(3);g.results.Enqueue(4);
+        g.RunHide(g.UseDragonBreath(u.Id,cone));
+        AssertHide(g.combat.Hp==965&&!u.Attack()&&!u.UseMultiattackExtra(),"successful save halves");
+        u.Damage(100,0);g.RefreshBestialSpirit();
+        AssertHide(g.DragonWardActive(9)&&g.bestialSpirit.Unit==null,"shared ward survives spirit");
+        g.EndConcentration("test");
+        AssertHide(!g.DragonWardActive(9),"ward ends with spell");
+    }
     static void CheckConstructs()
     {
         var near=new Vector2Int(2,0);
@@ -674,6 +708,7 @@ public sealed partial class TrainingGame
         CheckTruthZone();
         CheckSwiftQuiver();
         CheckFeySpirit();
+        CheckDragonSpirit();
         CheckConstructs();
         CheckProfiles();
         CheckElementalSpirit();

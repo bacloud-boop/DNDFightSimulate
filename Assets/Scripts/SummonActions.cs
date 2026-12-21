@@ -17,7 +17,7 @@ public sealed partial class TrainingGame
         =>SpiritSeesAt(unit,id,unit.X,unit.Y,target.x,target.y,targetSpaces);
     bool SpiritSeesAt(SummonedUnit unit,int id,double fromX,double fromY,double targetX,double targetY,int targetSpaces,bool ignoreHiding=false,bool pointTarget=false)
     {
-        int blind=CurrentBeastBody(unit.Id)?.blindsight??(Animated(unit)!=null?30:0);
+        int blind=CurrentBeastBody(unit.Id)?.blindsight??(Animated(unit)!=null||DraconicProfile(unit.Id)!=null?30:0);
         int range=BodyDarkvision(unit.Id,IsSteed(unit)?0:BestialSpiritRules.Darkvision,0);
         if(blind>0&&map.SameScene(unit.Id,id)&&unit.SleepStage!=2&&SummonGeometry.Distance(new CreatureCover.Body(fromX,fromY,unit.Spaces),new CreatureCover.Body(targetX,targetY,targetSpaces))<=blind)return true;
         if(!map.SameScene(unit.Id,id)||ActorOtherBlinded(unit.Id)||HadarBlindAt(map.SceneOf(unit.Id),fromX,fromY,unit.Spaces)||unit.SleepStage==2)return false;
@@ -47,7 +47,7 @@ public sealed partial class TrainingGame
         if(Undead(unit)!=null&&natural==null){yield return ResolveUndeadAttack(Undead(unit),targetId,opportunity,targetAt,hasteAttack:hasteAttack);yield break;}
         var profile=ProfileFor(unit);
         int range=natural?.Reach??profile?.Range??5;
-        bool ranged=natural==null&&range>5;
+        bool ranged=natural==null&&profile?.Ranged==true;
         if(opportunity&&ranged)yield break;
         if(!ShellAttackAllowed(unit.Id,targetId,range,ranged:ranged,targetAt:targetAt)){history.Insert(0,"生命之壳阻止召唤物穿过壳面攻击，未消耗动作。");yield break;}
         if(!opportunity&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces)>range)yield break;

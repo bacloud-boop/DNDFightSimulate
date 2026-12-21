@@ -148,6 +148,10 @@ public sealed partial class TrainingGame
             (q, actor) => CastKiller(actor, q.Caster, q.Slot), startFocus: true);
         routes.Instant("Haste", DrawHasteChoices, q => HasteError(), () => hasteTarget,
             (q, actor) => ApplyHaste(actor), aftermath: true, startFocus: true);
+        routes.Instant("Summon Dragon",()=>DrawSpiritProfile(DragonChoice),
+            q=>ProfileError(DragonChoice,q.Caster,q.Slot),
+            ()=>(cell:ProfileSelection(DragonChoice).cell,breath:DragonBreathTypes[spiritBreathIndex],ward:DragonBreathTypes[sharedDragonIndex]),
+            (q,p)=>CastProfile(SpiritProfile.Dragons[0],p.cell,q.Caster,q.Slot,p.breath,p.ward),aftermath:true,startFocus:true);
         routes.Instant("Summon Construct",()=>DrawSpiritProfile(ConstructChoice),
             q=>ProfileError(ConstructChoice,q.Caster,q.Slot),()=>ProfileSelection(ConstructChoice),
             (q,p)=>CastProfile(p.form,p.cell,q.Caster,q.Slot),aftermath:true,startFocus:true);

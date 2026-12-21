@@ -5,8 +5,7 @@ using UnityEngine;
 
 public sealed partial class TrainingGame
 {
-    readonly HashSet<int> stoneSluggish=new HashSet<int>();
-    int SpiritAttackRange(SummonedUnit unit)=>5;
+    bool CanSpiritOpportunity(SummonedUnit unit)=>true;
     bool WallAttackBlocked(int source,int target,CreatureCover.Body? at)=>false;
 
     bool MonsterShellAttackAllowed(int actor,CreatureCover.Body? targetAt=null)=>true;

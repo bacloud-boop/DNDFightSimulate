@@ -80,6 +80,24 @@ public sealed class SummonedUnit
     public int UnmodifiedEffectiveSpeed=>!ControllerReady||FeignDeath&&!HasMovementFreedom||Restrained||SleepStage==2?0:Math.Max(0,Math.Min(Speed,LoadSpeedLimit)-Breathing.SpeedPenalty);
     public int MovementRemaining=>Alive&&TurnActive?(int)Math.Max(0,Math.Min(int.MaxValue,(long)EffectiveSpeed*(1+dashes)-movementSpent)):0;
     public int AttacksRemaining {get;private set;}
+    // Some creatures have one additional effect as part of their multiattack.
+    bool multiattackStarted,extraStrikeUsed;
+    public bool CanUseMultiattackExtra=>TurnActive&&Alive&&ControllerReady&&!Banished&&!FeignDeath&&SleepStage==0&&
+        !ActionsBlocked&&!extraStrikeUsed&&(multiattackStarted||ActionAvailable);
+    bool StartMultiattack()
+    {
+        if(multiattackStarted)return true;
+        if(!TryUseAction())return false;
+        multiattackStarted=true;
+        AttacksRemaining=AttacksPerAction;
+        return true;
+    }
+    public bool UseMultiattackExtra()
+    {
+        if(!CanUseMultiattackExtra||!StartMultiattack())return false;
+        extraStrikeUsed=true;
+        return true;
+    }
     readonly int baseAttacksPerAction;public int BaseAttacksPerAction=>baseAttacksPerAction;public int AttacksPerAction=>Slowed?1:FormAttacksPerActionOverride?.Invoke()??baseAttacksPerAction;
     bool actionAvailable;
     public Func<bool> ActionBlock,Poisoned;bool ActionsBlocked=>ConditionIncapacitated||ActionBlock!=null&&ActionBlock();
@@ -118,7 +136,7 @@ public sealed class SummonedUnit
         ReactionAvailable=true;Id=id;Name=name;MaxHp=Hp=hp;baseArmor=armor;baseSpeed=speed;BaseSize=size;baseAttacksPerAction=attacks;
     }
     long lastTurn=-1;
-    public bool BeginTurn(long sequence,bool notify=true){if(!Alive||TurnActive||sequence<=lastTurn)return false;lastTurn=sequence;TurnActive=true;ReactionAvailable=true;movementSpent=0;dashes=0;actionAvailable=true;AttacksRemaining=0;Dodging=Disengaged=false;BonusAvailable=true;if(notify)TurnStarted?.Invoke();return true;}
+    public bool BeginTurn(long sequence,bool notify=true){if(!Alive||TurnActive||sequence<=lastTurn)return false;lastTurn=sequence;multiattackStarted=extraStrikeUsed=false;TurnActive=true;ReactionAvailable=true;movementSpent=0;dashes=0;actionAvailable=true;AttacksRemaining=0;Dodging=Disengaged=false;BonusAvailable=true;if(notify)TurnStarted?.Invoke();return true;}
     public Action TurnEnded,TurnStarted,FireExposure;
     public void EndTurn(){bool active=TurnActive;BonusAvailable=false;TurnActive=false;actionAvailable=false;AttacksRemaining=0;if(active)TurnEnded?.Invoke();}
     public bool CanSpendMovement(int cost)=>Alive&&TurnActive&&cost>0&&cost<=MovementRemaining;
@@ -127,7 +145,7 @@ public sealed class SummonedUnit
     public bool Attack()
     {
         if(ActionsBlocked||Banished||!ControllerReady||!Alive||FeignDeath||SleepStage>0||!TurnActive)return false;
-        if(AttacksRemaining==0){if(!ActionAvailable)return false;actionAvailable=false;AttacksRemaining=AttacksPerAction;}
+        if(!StartMultiattack()||AttacksRemaining==0)return false;
         AttacksRemaining--;return true;
     }
     public bool Dodge(){if(Banished||!ControllerReady||!Alive||!TurnActive||!ActionAvailable)return false;actionAvailable=false;Dodging=true;return true;}

@@ -31,6 +31,11 @@ public sealed partial class TrainingGame
     bool DragonBreathReady(int actor)
     {
         if(Befuddled(actor))return false;
+        if(DraconicProfile(actor)!=null){
+            var spirit=bestialSpirit.Unit;
+            return page=="battle"&&map.Locked&&!combat.Aftermath&&!combat.BattleFinished&&map.OnScene(actor)&&
+                summonTurns.Current==spirit&&spirit.Orders.Kind==SummonCommandKind.AssistCombat&&spirit.CanUseMultiattackExtra;
+        }
         if(page!="battle"||!map.Locked||!dragonBreath.Active(worldRounds)||dragonBreath.Target!=actor||concentrationSpell!="龙息术")return false;
         if(actor==0)return PlayerTurnAllowed&&!summonTurns.Active&&combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerParalyzed&&!combat.PlayerFeignDeath&&(combat.Aftermath?combat.AftermathMagicActionAvailable:combat.MagicActionAvailable);
         if(actor==-1)return combat.MonsterCanAct&&combat.MonsterActionAvailable;
@@ -48,22 +53,26 @@ public sealed partial class TrainingGame
     IEnumerator UseDragonBreath(int actor,BreathTemplate template,bool automatic=false)
     {
         if(!CharmSafeArea(actor,template.Intersects)){history.Insert(0,CharmTargetError);yield break;}
-        if(!DragonBreathReady(actor)||!template.Valid||template.Line||template.LengthFeet!=15||!automatic&&(rolling&&!(actor>0&&summonTurns.Current==FindSummon(actor))||summonActing||spellTargeting||reactionPending||draggingToken>=0))yield break;
-        bool paid=actor==0?(combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()):actor==-1?combat.TryUseMonsterAction():actor==BattleMap.RescueId?rescueCarrier.UseAction():FindSummon(actor).TryUseAction();
+        var dragon=DraconicProfile(actor);
+        if(!DragonBreathReady(actor)||!template.Valid||template.Line||template.LengthFeet!=(dragon!=null?30:15)||!automatic&&(rolling&&!(actor>0&&summonTurns.Current==FindSummon(actor))||summonActing||spellTargeting||reactionPending||draggingToken>=0))yield break;
+        bool paid=dragon!=null?bestialSpirit.Unit.UseMultiattackExtra():actor==0?(combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()):actor==-1?combat.TryUseMonsterAction():actor==BattleMap.RescueId?rescueCarrier.UseAction():FindSummon(actor).TryUseAction();
         if(!paid)yield break;
-        int count=DragonBreathEffect.DiceCount(dragonBreath.Slot),type=dragonBreath.Type;long dc=dragonBreath.Dc;
+        int count=dragon!=null?2:DragonBreathEffect.DiceCount(dragonBreath.Slot);
+        int type=dragon?.BreathType??dragonBreath.Type;
+        long dc=dragon?.Dc??dragonBreath.Dc;
+        string title=dragon!=null?"巨龙灵魄吐息":"龙息术喷吐";
         var targets=BreathTargets(actor,template);var failed=new HashSet<int>();bool busy=rolling,acting=summonActing;string saved=panel;
         bool oldPreview=burningPreview;var oldTemplate=burningTemplate;int oldSource=burningSource;bool oldFire=webAreaFire;
         rolling=true;if(actor>0)summonActing=true;panel="";burningPreview=true;burningTemplate=template;burningSource=actor;outcomeDeferDepth++;
         try{
-            history.Insert(0,TransitActorName(actor)+"消耗魔法动作使用龙息术喷吐；本次不是施法，不消耗法术位，不需要成分。");
-            foreach(int target in targets)yield return RollMappedDexteritySave(target,actor,dc,failed,"龙息术喷吐");
+            history.Insert(0,dragon!=null?"巨龙灵魄使用多重攻击中的吐息。":TransitActorName(actor)+"消耗魔法动作使用龙息术喷吐；本次不是施法，不消耗法术位，不需要成分。");
+            foreach(int target in targets)yield return RollMappedDexteritySave(target,actor,dc,failed,title);
             int sum=0;var rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=Random.Range(1,7);sum+=rolls[i];}
-            dice="龙息术喷吐 · 共享伤害";yield return PresentRoll(6,rolls,count+"d6 "+DamageTypes.Names[type]+" = "+sum+"，豁免成功 "+sum/2);
+            dice=title+" · 共享伤害";yield return PresentRoll(6,rolls,count+"d6 "+DamageTypes.Names[type]+" = "+sum+"，豁免成功 "+sum/2);
             if(actor==0||actor==-1){var reduced=new RayDamage();yield return ReduceRayDamage(actor==0,sum,DamageTypes.Names[type],"龙息术喷吐",reduced);sum=reduced.Amount;}
             if(type==5){if((actor!=0&&actor!=-1)||!map.IsContained(actor==0))IgniteWebArea(template.Cell);webAreaFire=true;}
-            int self=0;foreach(int target in targets){int amount=ApplyMappedAreaDamage(target,actor,failed.Contains(target)?sum:sum/2,type,"龙息术喷吐",failed.Contains(target));if(target==0)self=amount;}
-            webAreaFire=oldFire;yield return MaintainConcentration(self);ReconcileFallenRescue();RefreshUndeadFollowers();RefreshBestialSpirit();dice="龙息术喷吐 · "+targets.Count+"名目标已结算";
+            int self=0;foreach(int target in targets){int amount=ApplyMappedAreaDamage(target,actor,failed.Contains(target)?sum:sum/2,type,title,failed.Contains(target));if(target==0)self=amount;}
+            webAreaFire=oldFire;yield return MaintainConcentration(self);ReconcileFallenRescue();RefreshUndeadFollowers();RefreshBestialSpirit();dice=title+" · "+targets.Count+"名目标已结算";
         }finally{webAreaFire=oldFire;outcomeDeferDepth--;burningPreview=oldPreview;burningTemplate=oldTemplate;burningSource=oldSource;panel=automatic?"":saved;rolling=busy;summonActing=acting;CheckBattleOutcome();}
     }
 }
