@@ -1,7 +1,7 @@
 using System;
 
 // Data shared by summoning previews, actual creatures and their combat actions.
-public enum SpiritKind { Beholderkin, MindFlayer, Slaad, Avenger, Defender }
+public enum SpiritKind { Beholderkin, MindFlayer, Slaad, Avenger, Defender, Clay, Metal, Stone }
 
 public sealed class SpiritProfile : ISummonedSpiritRules
 {
@@ -25,16 +25,23 @@ public sealed class SpiritProfile : ISummonedSpiritRules
         new Template(SpiritKind.Avenger,"复仇者","光耀弓",600,11,2,6,2),
         new Template(SpiritKind.Defender,"守护者","光耀锤",5,11,1,10,3)
     };
+    public static readonly Template[] Constructs={
+        new Template(SpiritKind.Clay,"黏土","猛击",5,0,1,8,4),
+        new Template(SpiritKind.Metal,"金属","猛击",5,0,1,8,4),
+        new Template(SpiritKind.Stone,"石质","猛击",5,0,1,8,4)
+    };
+    static readonly int[] constructScores={18,10,18,11,14,5};
     static readonly int[] aberrationScores={16,10,15,10,16,6};
     static readonly int[] celestialScores={16,14,16,14,10,16};
     public readonly Template Form;
     public readonly int Slot;
     public readonly long Dc;
     public SpiritKind Kind=>Form.Kind;
+    public bool Construct=>Kind==SpiritKind.Clay||Kind==SpiritKind.Metal||Kind==SpiritKind.Stone;
     public bool Celestial=>Kind==SpiritKind.Avenger||Kind==SpiritKind.Defender;
     public int Spaces=>Celestial?2:1;
-    public int Armor=>11+Slot+(Kind==SpiritKind.Defender?2:0);
-    public int Hp=>40+10*(Slot-(Celestial?5:4));
+    public int Armor=>11+Slot+(Construct||Kind==SpiritKind.Defender?2:0);
+    public int Hp=>40+(Construct?15:10)*(Slot-(Celestial?5:4));
     public int Range=>Form.Range;
     public int AttackBonus {get;}
     public int FixedDamage=>Form.Bonus+Slot;
@@ -42,7 +49,7 @@ public sealed class SpiritProfile : ISummonedSpiritRules
     public int StrikeDice=>Form.Count;
     public string StrikeName=>Form.Attack;
     public int StrikeType=>Form.Type;
-    public int Ability(int index)=>(Celestial?celestialScores:aberrationScores)[index];
+    public int Ability(int index)=>(Construct?constructScores:Celestial?celestialScores:aberrationScores)[index];
     public bool HealingSpent;
     public SpiritProfile(Template form,int slot,int attackBonus,long dc)
     {
@@ -53,8 +60,11 @@ public sealed class SpiritProfile : ISummonedSpiritRules
     public SummonedUnit CreateUnit(int id)
     {
         var unit=new SummonedUnit(id,Form.Name+"灵魄",Hp,Armor,30,Celestial?3:2,Slot/2)
-            {CreatureType=Celestial?2:0,NativeToTraining=false};
-        if(Celestial){
+            {CreatureType=Construct?3:Celestial?2:0,NativeToTraining=false};
+        if(Construct){
+            unit.CharmImmune=unit.FearImmune=unit.ExhaustionImmune=unit.PoisonImmune=unit.ParalysisImmune=true;
+            unit.IntrinsicResistance=type=>type==9;
+        }else if(Celestial){
             unit.CharmImmune=unit.FearImmune=true;
             unit.IntrinsicResistance=type=>type==11;
         }else unit.IntrinsicImmunity=type=>type==10;

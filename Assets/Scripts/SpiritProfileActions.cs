@@ -13,6 +13,7 @@ public sealed partial class TrainingGame
 
     void ClearSpiritActions()
     {
+        ClearConstructActions();
         slaadWounds.Clear();
         defenderPending=false;
         defenderCandidates.Clear();
@@ -32,6 +33,7 @@ public sealed partial class TrainingGame
     bool SpiritHealingBlocked(int actor)=>slaadWounds.TryGetValue(actor,out var wound)&&worldRounds<wound.End;
     void SpiritTurnStart(int actor)
     {
+        StoneTurnStart(actor);
         if(slaadWounds.Count!=0){
             foreach(var pair in new Dictionary<int,(int Source,long End)>(slaadWounds))
                 if(pair.Value.Source==actor||worldRounds>=pair.Value.End)slaadWounds.Remove(pair.Key);
@@ -46,6 +48,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ResolveSpiritStart(StartStatus entry)
     {
+        if(entry.Group>0){yield return ResolveStone(entry);yield break;}
         var unit=FindSummon(entry.Actor);
         var rules=ProfileFor(unit);
         if(rules==null||entry.Revision!=terrainTurn)yield break;

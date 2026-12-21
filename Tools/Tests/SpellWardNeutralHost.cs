@@ -7,6 +7,7 @@ public sealed partial class TrainingGame
 {
     IEnumerator AddMinorDamage(int actor,bool crit,long[] raw){yield break;}
     bool MinorCanHit(int actor)=>false;
+    System.Collections.IEnumerator HeatedBody(int attacker,int target){yield break;}
     int StaticPenalty(int actor)=>0;
     System.Collections.IEnumerator ShowStaticPenalty(int actor,int value){yield break;}
     bool PowerBenefits(int actor)=>false;

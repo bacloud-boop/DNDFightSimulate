@@ -31,7 +31,7 @@ public sealed partial class TrainingGame
         if(bane>0)yield return PresentRoll(4,new[]{bane},"灾祸术 -"+bane);
         if(MonsterWindMiss(unit.Id,targetAt)){history.Insert(0,"风墙弹开木桩的投射物，自动未命中。");yield break;}
         if(value==1||(value!=20&&(long)value+bonus<armor)){history.Insert(0,"木桩攻击"+unit.Name+"未命中，伤害0。");yield break;}
-        if(MonsterMeleeAttack)yield return HolyMeleeHit(-1,unit.Id);
+        if(MonsterMeleeAttack)yield return MeleeContact(-1,unit.Id);
         var packet=CurrentMonsterDamage();var sides=new List<int>();var rolls=new List<int[]>();string details;
         bool critical=value==20||unit.SleepStage==2&&attackDistance<=5;
         packet.Roll(out details,critical,(s,v,c)=>{sides.Add(s);rolls.Add(v);});
@@ -45,6 +45,7 @@ public sealed partial class TrainingGame
         var resolved=DamageTypes.Resolve(unit.PrepareIncomingDamage(reduced.Raw),resistance,immunity);int damage=DamageTypes.Total(resolved);
         int actual=unit.Damage(damage,resolvedTypes:System.Array.ConvertAll(resolved,x=>(long)x),critical:critical,prepared:true,sourceActor:-1);history.Insert(0,"木桩对"+unit.Name+"造成 "+actual+" 伤害（结算值 "+damage+"），"+details);
         if(unit.Alive&&MonsterInBeastForm&&CurrentMonsterNaturalAttack.CanKnockProne(EnsnareSize(unit.Id)))unit.Prone=true;
+        if(clayReactions.Count>0)yield return DrainDamageEffects();
         yield return DrainObjectOverflows();
         RefreshBestialSpirit();
     }

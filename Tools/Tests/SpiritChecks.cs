@@ -132,6 +132,54 @@ public sealed partial class TrainingGame
         AssertHide(u!=null&&u.ReceiveVerbalOrders(SummonCommand.AssistCombat,out bool changed)&&u.BeginTurn(1,false),"command profile");
         return g;
     }
+    void RunConstruct(System.Collections.IEnumerator flow,params int[] picks)
+    {
+        var choices=new System.Collections.Generic.Queue<int>(picks);
+        RunConstructStep(flow,choices);
+        AssertHide(choices.Count==0,"missing construct prompt");
+    }
+    void RunConstructStep(System.Collections.IEnumerator flow,System.Collections.Generic.Queue<int> picks)
+    {
+        if(flow.GetType().Name.Contains("<PresentRoll>"))return;
+        while(flow.MoveNext()){
+            if(flow.Current is System.Collections.IEnumerator nested)RunConstructStep(nested,picks);
+            else if(constructPending)constructChoice=picks.Dequeue();
+            else throw new System.Exception("unexpected pause "+flow.GetType().Name);
+        }
+    }
+    static void CheckConstructs()
+    {
+        var near=new Vector2Int(2,0);
+        var g=ProfileGame(SpiritProfile.Constructs[1],1,near);
+        var u=g.bestialSpirit.Unit;
+        AssertHide(u.Hp==70&&u.Armor==19&&u.CreatureType==3&&u.PoisonImmune&&u.ExhaustionImmune&&
+            u.CharmImmune&&u.FearImmune&&u.ParalysisImmune&&u.Damage(9,9)==4,"construct stats and poison resistance");
+        g.results.Enqueue(10);
+        g.RunHide(g.MeleeContact(-1,u.Id));
+        AssertHide(g.combat.Hp==990&&g.results.Count==0,"heated body");
+        g=ProfileGame(SpiritProfile.Constructs[2],1,near);
+        u=g.bestialSpirit.Unit;
+        g.results.Enqueue(1);
+        g.SpiritTurnStart(-1);
+        g.RunConstruct(g.ResolveStartStatus(),0);
+        AssertHide(g.combat.MonsterOpportunityBlocked&&g.TimeSpellSpeed(-1,30)==15,"stony lethargy");
+        g.SpiritTurnStart(-1);
+        g.RunConstruct(g.ResolveStartStatus(),1);
+        AssertHide(g.TimeSpellSpeed(-1,30)==30&&g.results.Count==0,"stone expiration");
+        g=ProfileGame(SpiritProfile.Constructs[0],1,near);
+        u=g.bestialSpirit.Unit;
+        u.Damage(2,0,sourceActor:-1);
+        g.results.Enqueue(20);g.results.Enqueue(8);g.results.Enqueue(8);
+        g.RunConstruct(g.DrainDamageEffects(),0);
+        AssertHide(g.combat.Hp==974&&!u.ReactionAvailable&&u.ActionAvailable,"clay retaliatory slam");
+        u.Damage(1,0,sourceActor:-1);
+        AssertHide(!g.PendingDamageEffects,"clay cannot react twice");
+        g=ProfileGame(SpiritProfile.Constructs[0],1,new Vector2Int(6,0));
+        u=g.bestialSpirit.Unit;
+        u.Damage(2,0,sourceActor:-1);
+        g.RunConstruct(g.DrainDamageEffects(),0,0,0);
+        AssertHide(u.X==3&&u.Y==0&&u.MovementRemaining==30&&!u.ReactionAvailable,"clay free movement");
+    }
     static void CheckProfiles()
     {
         var near=new Vector2Int(2,0);
@@ -626,6 +674,7 @@ public sealed partial class TrainingGame
         CheckTruthZone();
         CheckSwiftQuiver();
         CheckFeySpirit();
+        CheckConstructs();
         CheckProfiles();
         CheckElementalSpirit();
         CheckPowerCircle();

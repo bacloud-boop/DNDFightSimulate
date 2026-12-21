@@ -19,6 +19,8 @@ public sealed partial class TrainingGame
  sealed class HellishDamage {}readonly Queue<HellishDamage> hellishDamage=new Queue<HellishDamage>();readonly Queue<int> undeadSaves=new Queue<int>(),bondConcentration=new Queue<int>();
  int bondSaves;readonly List<int> autoOrder=new List<int>();
  IEnumerator DrainResistanceRolls(){yield break;}IEnumerator DrainUndeadSaves(){undeadSaves.Clear();yield break;}
+ readonly System.Collections.Generic.Queue<int> clayReactions=new System.Collections.Generic.Queue<int>();
+ System.Collections.IEnumerator ResolveClay(int hit){yield break;}
  readonly System.Collections.Generic.Queue<int> moonDamage=new System.Collections.Generic.Queue<int>();
  IEnumerator ResolveMoonlight(int target){yield break;}
  IEnumerator DrainHellishRebukes(){hellishDamage.Clear();yield break;}

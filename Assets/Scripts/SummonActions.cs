@@ -76,7 +76,7 @@ public sealed partial class TrainingGame
             yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},unit.Name+" → "+target+"：采用 "+value+" + "+bonus+" / 护甲 "+armor+(cover>0?"（半掩护+2）":""));
             bool hit=value!=1&&(value==20||(long)value+bonus>=armor);
             if(!hit||mirrorIntercepted){history.Insert(0,unit.Name+"攻击"+target+"："+(mirrorIntercepted?"镜像拦截":"未命中")+"，伤害0。");yield break;}
-            if(!ranged)yield return HolyMeleeHit(unit.Id,targetId);
+            if(!ranged)yield return MeleeContact(unit.Id,targetId);
             if(profile?.Kind==SpiritKind.Slaad)SlaadHit(unit,targetId);
             bool critical=value==20||attackDistance<=5&&((other!=null&&other.SleepStage==2)||(targetId==0&&(combat.PlayerHp==0||combat.PlayerParalyzed))||(targetId==-1&&combat.MonsterHelpless));
             int damage;string damageName;long[] packet;

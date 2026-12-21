@@ -18,7 +18,9 @@ public sealed partial class TrainingGame
     {
         if (DanceActive(actor)||VineHeld(actor)) return 0;
         int current = haste.Speed(actor, speed);
-        return Slowed(actor) && !MovementFreedom(actor) ? current / 2 : current;
+        if (MovementFreedom(actor)) return current;
+        if (stoneSluggish.Contains(actor)) current /= 2;
+        return Slowed(actor) ? current / 2 : current;
     }
 
     List<int> SlowCovered(Vector2Int origin)
