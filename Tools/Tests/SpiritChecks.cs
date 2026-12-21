@@ -120,6 +120,70 @@ public sealed partial class TrainingGame
             }
         }
     }
+    static TrainingGame ProfileGame(SpiritProfile.Template form,int caster,Vector2Int cell,int slot=6)
+    {
+        var g=MindGame();
+        string[] levels=new string[PlayerClasses.Names.Length];
+        for(int i=0;i<levels.Length;i++)levels[i]=i==caster?"11":"0";
+        AssertHide(g.classes.TryApply(levels,caster),"profile caster");
+        g.CastProfile(form,cell,caster,slot);
+        g.RefreshBestialSpirit();
+        var u=g.bestialSpirit.Unit;
+        AssertHide(u!=null&&u.ReceiveVerbalOrders(SummonCommand.AssistCombat,out bool changed)&&u.BeginTurn(1,false),"command profile");
+        return g;
+    }
+    static void CheckProfiles()
+    {
+        var near=new Vector2Int(2,0);
+        var g=ProfileGame(SpiritProfile.Aberrations[2],1,near);
+        var u=g.bestialSpirit.Unit;
+        AssertHide(u.MaxHp==60&&u.Armor==17&&u.CreatureType==0&&u.IsDamageImmune(10),"aberrant spirit stats");
+        u.Damage(9,0);
+        g.results.Enqueue(20);g.results.Enqueue(10);g.results.Enqueue(10);
+        g.RunHide(g.ResolveSpiritAttack(u,-1));
+        AssertHide(g.combat.Hp==971&&g.combat.HealMonster(8)==0,"slaad critical and wound");
+        g.SpiritTurnStart(-1);
+        AssertHide(g.combat.MonsterHealingBlocked,"wound spans target turn");
+        g.SpiritTurnStart(u.Id);g.RunHide(g.ResolveStartStatus());
+        AssertHide(u.Hp==56&&g.combat.HealMonster(8)==8,"regeneration and healing unlock");
+        g=ProfileGame(SpiritProfile.Aberrations[1],4,new Vector2Int(1,1));
+        u=g.bestialSpirit.Unit;
+        g.results.Enqueue(1);g.results.Enqueue(5);g.results.Enqueue(6);
+        g.SpiritTurnStart(u.Id);g.RunHide(g.ResolveStartStatus());
+        AssertHide(g.combat.Hp==989&&g.combat.PlayerHp==g.combat.PlayerMaxHp&&g.results.Count==0,"whispering aura excludes owner");
+        u.SleepStage=1;
+        g.SpiritTurnStart(u.Id);
+        AssertHide(g.startStatuses.Count==0,"incapacitated aura");
+        foreach(bool angel in new[]{false,true}){
+            g=ProfileGame(angel?SpiritProfile.Celestials[0]:SpiritProfile.Aberrations[0],angel?6:4,new Vector2Int(7,0));
+            u=g.bestialSpirit.Unit;
+            AssertHide(g.SpiritAttackRange(u)==(angel?600:150)&&!g.SpiritThreatened(u),"ranged profiles");
+            g.RunHide(g.ResolveSpiritAttack(u,-1,true));
+            AssertHide(g.combat.Hp==1000,"no ranged opportunity");
+            g.results.Enqueue(20);
+            for(int i=0;i<(angel?4:2);i++)g.results.Enqueue(6);
+            g.RunHide(g.ResolveSpiritAttack(u,-1));
+            AssertHide(g.combat.Hp==(angel?968:979)&&g.results.Count==0,"ranged critical");
+        }
+        g=ProfileGame(SpiritProfile.Celestials[1],9,new Vector2Int(0,1));
+        u=g.bestialSpirit.Unit;
+        AssertHide(u.Spaces==2&&u.MaxHp==50&&u.Armor==19&&u.ResistsType(11)&&u.CharmImmune&&u.FearImmune,"celestial stats");
+        g.combat.ApplyPlayerDamage(7);
+        g.results.Enqueue(2);g.results.Enqueue(2);
+        g.RunHide(g.SpiritHealingTouch(u,0));
+        AssertHide(g.combat.PlayerHp==g.combat.PlayerMaxHp&&!u.ActionAvailable,"healing touch");
+        u.EndTurn();u.BeginTurn(2,false);
+        AssertHide(!g.CanSpiritHeal(u,0),"no second touch");
+        var ward=g.DefenderWard(u,g.map.Monster,1,null);
+        AssertHide(ward.MoveNext()&&g.defenderPending&&g.defenderCandidates.Contains(0),"defender chooses a visible recipient");
+        g.defenderChoice=g.defenderCandidates.IndexOf(0);
+        g.results.Enqueue(9);g.RunHide(ward);
+        AssertHide(g.ActorTemporaryHp(0)==9,"defender temporary hit points");
+        g.spiritColumn="20";g.spiritRow="1";
+        AssertHide(g.ProfileError(g.CelestialChoice,9,6)!="","reject clipped footprint");
+        g.EndConcentration("test");
+        AssertHide(g.map.Summons.Count==0,"dismissal");
+    }
     static void CheckElementalSpirit()
     {
         int[] damageTypes={7,0,5,4};
@@ -562,6 +626,7 @@ public sealed partial class TrainingGame
         CheckTruthZone();
         CheckSwiftQuiver();
         CheckFeySpirit();
+        CheckProfiles();
         CheckElementalSpirit();
         CheckPowerCircle();
         CheckWatchHound();

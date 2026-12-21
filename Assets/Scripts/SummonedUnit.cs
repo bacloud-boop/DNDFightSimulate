@@ -151,5 +151,6 @@ public sealed class SummonedUnit
         LastDamageOverflow=guarded?0:(int)Math.Max(0,(long)amount-before);Hp=guarded?1:Math.Max(0,Hp-amount);if(!Alive){TemporaryHp=0;EndTurn();ReactionAvailable=false;Dodging=false;movementSpent=0;dashes=0;}
         if(wasAlive&&received>0){SourceDamageReceived?.Invoke(sourceActor,received);ConditionDamageReceived?.Invoke(received);DamageApplied?.Invoke(packet);}return before-Hp;
     }
-    public int Heal(int amount){if(!Alive||amount<=0)return 0;int before=Hp;Hp=(int)Math.Min(MaxHp,(long)Hp+amount);return Hp-before;}
+    public Func<int,bool> SpiritHealingBlocked;
+    public int Heal(int amount){if(!Alive||amount<=0||SpiritHealingBlocked?.Invoke(Id)==true)return 0;int before=Hp;Hp=(int)Math.Min(MaxHp,(long)Hp+amount);return Hp-before;}
 }

@@ -45,17 +45,21 @@ public sealed partial class TrainingGame
         var beastBody=CurrentBeastBody(unit.Id);var natural=SummonNaturalAttack(unit);
         if(beastBody!=null&&natural==null)yield break;
         if(Undead(unit)!=null&&natural==null){yield return ResolveUndeadAttack(Undead(unit),targetId,opportunity,targetAt,hasteAttack:hasteAttack);yield break;}
-        if(!ShellAttackAllowed(unit.Id,targetId,natural?.Reach??5,targetAt:targetAt)){history.Insert(0,"生命之壳阻止召唤物穿过壳面攻击，未消耗动作。");yield break;}
-        if(!opportunity&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces)>(natural?.Reach??5))yield break;
+        var profile=ProfileFor(unit);
+        int range=natural?.Reach??profile?.Range??5;
+        bool ranged=natural==null&&range>5;
+        if(opportunity&&ranged)yield break;
+        if(!ShellAttackAllowed(unit.Id,targetId,range,ranged:ranged,targetAt:targetAt)){history.Insert(0,"生命之壳阻止召唤物穿过壳面攻击，未消耗动作。");yield break;}
+        if(!opportunity&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces)>range)yield break;
         if(!opportunity&&(!unit.TurnActive||unit.Orders.Kind!=SummonCommandKind.AssistCombat||!(hasteAttack?SpendHaste(unit.Id):unit.Attack())))yield break;
         bool previousBusy=summonActing;summonActing=true;
         try{
-            var sanctuary=new SanctuaryPlan(targetId,"本次召唤物攻击");yield return CheckSanctuary(unit.Id,sanctuary,(id,index)=>id!=unit.Id&&ShellAttackAllowed(unit.Id,id,natural?.Reach??5,targetAt:opportunity?targetAt:null)&&(opportunity?id==targetId:SanctuaryLegal(unit.Id,id,natural?.Reach??5)),redirect:!opportunity);if(!sanctuary.Accepted)yield break;targetId=sanctuary.Targets[0];if(!SummonTarget(targetId,out cell,out spaces,out target))yield break;
+            var sanctuary=new SanctuaryPlan(targetId,"本次召唤物攻击");yield return CheckSanctuary(unit.Id,sanctuary,(id,index)=>id!=unit.Id&&ShellAttackAllowed(unit.Id,id,range,ranged:ranged,targetAt:opportunity?targetAt:null)&&(opportunity?id==targetId:SanctuaryLegal(unit.Id,id,range)),redirect:!opportunity);if(!sanctuary.Accepted)yield break;targetId=sanctuary.Targets[0];if(!SummonTarget(targetId,out cell,out spaces,out target))yield break;
             bool sees=targetAt.HasValue?SpiritSeesAt(unit,targetId,unit.X,unit.Y,targetAt.Value.X,targetAt.Value.Y,spaces):SpiritSees(unit,targetId,cell,spaces),targetSees=TargetSeesSpirit(targetId,unit);
             if(targetAt.HasValue&&targetId==-1)targetSees=VisibilityBetween(false,targetAt.Value.X,targetAt.Value.Y,spaces,unit.X,unit.Y,unit.Spaces,ActorInvisible(unit.Id))<2;
             int attackDistance=targetAt.HasValue?SummonGeometry.Distance(new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces);
             bool advantage=FaerieAdvantage(targetId,sees,unit.Id)||(FindSummon(targetId)!=null&&FindSummon(targetId).Prone&&attackDistance<=5)||targetId==0&&combat.PlayerProne&&attackDistance<=5||targetId==-1&&combat.MonsterProne&&attackDistance<=5||(targetId==0||targetId==-1?Entangled(targetId==0):FindSummon(targetId)!=null&&FindSummon(targetId).Restrained)||((natural!=null?beastBody.actionNames!=null&&System.Array.IndexOf(beastBody.actionNames,"Pack Tactics")>=0:unit==bestialSpirit.Unit&&bestialSpirit.Rules is BestialSpiritRules)&&SpiritPackTactics(unit,targetId,cell,spaces,targetAt))||!targetSees||(targetId==0&&(combat.PlayerHp==0||combat.PlayerParalyzed))||(targetId==-1&&combat.MonsterHelpless);
-            bool disadvantage=attackDistance>5&&(targetId==0?combat.PlayerProne:targetId==-1?combat.MonsterProne:FindSummon(targetId)?.Prone==true)||EvilGoodAttackPenalty(unit.Id,targetId)||(targetId==-1&&MonsterDodgeAgainst(unit.Id))||unit.Poisoned!=null&&unit.Poisoned()||MentalDisadvantage(unit.Id)||unit.Prone||unit.Restrained||!sees||UnderwaterCombatRules.Disadvantage(unit.Aquatic.Submerged,true,true,SummonSwimSpeed(unit),SummonDamageType(unit)==1);
+            bool disadvantage=attackDistance>5&&(targetId==0?combat.PlayerProne:targetId==-1?combat.MonsterProne:FindSummon(targetId)?.Prone==true)||EvilGoodAttackPenalty(unit.Id,targetId)||(targetId==-1&&MonsterDodgeAgainst(unit.Id))||unit.Poisoned!=null&&unit.Poisoned()||MentalDisadvantage(unit.Id)||unit.Prone||unit.Restrained||!sees||ranged&&SpiritThreatened(unit)||!ranged&&UnderwaterCombatRules.Disadvantage(unit.Aquatic.Submerged,true,true,SummonSwimSpeed(unit),SummonDamageType(unit)==1);
             if(targetId==0)disadvantage|=senses.Blurred(worldRounds);
             var other=FindSummon(targetId);if(other!=null&&other.Dodging&&other.Speed>other.Breathing.SpeedPenalty&&targetSees)disadvantage=true;
             if(natural!=null)advantage|=targetId==0?natural.HasWoundedPreyAdvantage(combat.PlayerHp,combat.PlayerMaxHp):targetId==-1?natural.HasWoundedPreyAdvantage(combat.Hp,combat.MaxHp):other!=null&&natural.HasWoundedPreyAdvantage(other.Hp,other.MaxHp);
@@ -72,7 +76,8 @@ public sealed partial class TrainingGame
             yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},unit.Name+" → "+target+"：采用 "+value+" + "+bonus+" / 护甲 "+armor+(cover>0?"（半掩护+2）":""));
             bool hit=value!=1&&(value==20||(long)value+bonus>=armor);
             if(!hit||mirrorIntercepted){history.Insert(0,unit.Name+"攻击"+target+"："+(mirrorIntercepted?"镜像拦截":"未命中")+"，伤害0。");yield break;}
-            yield return HolyMeleeHit(unit.Id,targetId);
+            if(!ranged)yield return HolyMeleeHit(unit.Id,targetId);
+            if(profile?.Kind==SpiritKind.Slaad)SlaadHit(unit,targetId);
             bool critical=value==20||attackDistance<=5&&((other!=null&&other.SleepStage==2)||(targetId==0&&(combat.PlayerHp==0||combat.PlayerParalyzed))||(targetId==-1&&combat.MonsterHelpless));
             int damage;string damageName;long[] packet;
             if(natural!=null)
@@ -91,9 +96,10 @@ public sealed partial class TrainingGame
                 packet=new long[13];packet[type]=System.Math.Max(0,damage);
             }
             yield return AddCrusaderMantleDamage(unit.Id,critical,packet);
-            if(targetId==0){var retaliation=CaptureHitRetaliation(unit.Id,true,targetAt.HasValue?(int?)SummonGeometry.Distance(new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):null);var resolved=combat.ResolveIncomingPacket(true,packet);damage=PacketAmount(resolved);combat.ApplyPlayerDamage(damage,critical,sourcePlayer:null,resolvedTypes:resolved,sourceActor:unit.Id);yield return ResolveHitRetaliation(unit.Id,retaliation);yield return MaintainConcentration(damage);}
+            if(targetId==0){var retaliation=CaptureHitRetaliation(unit.Id,!ranged,targetAt.HasValue?(int?)SummonGeometry.Distance(new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):null);var resolved=combat.ResolveIncomingPacket(true,packet);damage=PacketAmount(resolved);combat.ApplyPlayerDamage(damage,critical,sourcePlayer:null,resolvedTypes:resolved,sourceActor:unit.Id);yield return ResolveHitRetaliation(unit.Id,retaliation);yield return MaintainConcentration(damage);}
             else if(targetId==-1){var resolved=combat.ResolveIncomingPacket(false,packet);damage=PacketAmount(resolved);combat.ApplyDamage(damage,sourcePlayer:null,resolvedTypes:resolved,sourceActor:unit.Id);}
             else {var resolved=(long[])other.PrepareIncomingDamage(packet).Clone();for(int i=0;i<resolved.Length;i++)if(other.ResistsType(i)||i==5&&other.Aquatic.Submerged)resolved[i]/=2;damage=PacketAmount(resolved);other.Damage(damage,resolvedTypes:resolved,critical:critical,prepared:true,sourceActor:unit.Id);}
+            if(profile?.Kind==SpiritKind.Defender&&unit.Alive)yield return DefenderWard(unit,cell,spaces,targetAt);
             if(natural!=null&&natural.CanKnockProne(EnsnareSize(targetId))){if(targetId==0&&combat.PlayerHp>0)combat.PlayerProne=true;else if(targetId==-1&&combat.Hp>0)combat.MonsterProne=true;else if(other!=null&&other.Alive)other.Prone=true;}
             history.Insert(0,unit.Name+"对"+target+"造成 "+damage+" "+damageName+"伤害。");yield return DrainObjectOverflows();RefreshBestialSpirit();CheckBattleOutcome();
         }finally{summonActing=previousBusy;}

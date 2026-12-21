@@ -57,6 +57,8 @@ public sealed partial class TrainingGame
  IEnumerator ResolvePillar(StartStatus entry){yield break;}
  const int ElementTrigger=28;
  IEnumerator ResolveElement(StartStatus entry){yield break;}
+ const int SpiritStartKind=35;
+ IEnumerator ResolveSpiritStart(StartStatus entry){yield break;}
  const int HoundTrigger=34;
  IEnumerator ResolveHound(StartStatus entry){yield break;}
  const int FaithTrigger=27;

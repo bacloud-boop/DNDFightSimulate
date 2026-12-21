@@ -26,7 +26,7 @@ public sealed partial class TrainingGame
         if(!HasSolidWalls&&!PrismBlocksSpells || name=="Misty Step" || name=="Dimension Door" || name=="Thunder Step")return false;
         var spell=DirectSpell.Find(name);
         if(actor==0){
-            if(name=="Zone of Truth"||name=="Nondetection"||name==MaskSpell||name=="Arcane Eye"||name=="Clairvoyance"||name=="Contagion"||name=="Grasping Vine"||name=="Maze"||name=="Steel Wind Strike"||name=="Conjure Celestial"||name=="Conjure Elemental"||name=="Summon Fey"||name=="Summon Elemental"||name==HoundName||name=="Guardian of Faith"||name=="Mind Blank"||name=="Otto’s Irresistible Dance"||name=="Prismatic Spray"||name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
+            if(name=="Zone of Truth"||name=="Nondetection"||name==MaskSpell||name=="Arcane Eye"||name=="Clairvoyance"||name=="Contagion"||name=="Grasping Vine"||name=="Maze"||name=="Steel Wind Strike"||name=="Conjure Celestial"||name=="Conjure Elemental"||name=="Summon Aberration"||name=="Summon Celestial"||name=="Summon Fey"||name=="Summon Elemental"||name==HoundName||name=="Guardian of Faith"||name=="Mind Blank"||name=="Otto’s Irresistible Dance"||name=="Prismatic Spray"||name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
             if(spell!=null&&spell.BurstRadius>0||wallPointSpells.Contains(name))
                 return VisionPoint(out var center)&&WallBetween(map.Player,map.PlayerSpaces,center,1);
             if(name=="True Strike")return WallAttackBlocked(0,-1);

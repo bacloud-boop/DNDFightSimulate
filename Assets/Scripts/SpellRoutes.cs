@@ -148,6 +148,12 @@ public sealed partial class TrainingGame
             (q, actor) => CastKiller(actor, q.Caster, q.Slot), startFocus: true);
         routes.Instant("Haste", DrawHasteChoices, q => HasteError(), () => hasteTarget,
             (q, actor) => ApplyHaste(actor), aftermath: true, startFocus: true);
+        routes.Instant("Summon Aberration",()=>DrawSpiritProfile(AberrantChoice),
+            q=>ProfileError(AberrantChoice,q.Caster,q.Slot),()=>ProfileSelection(AberrantChoice),
+            (q,p)=>CastProfile(p.form,p.cell,q.Caster,q.Slot),aftermath:true,startFocus:true);
+        routes.Instant("Summon Celestial",()=>DrawSpiritProfile(CelestialChoice),
+            q=>ProfileError(CelestialChoice,q.Caster,q.Slot),()=>ProfileSelection(CelestialChoice),
+            (q,p)=>CastProfile(p.form,p.cell,q.Caster,q.Slot),aftermath:true,startFocus:true);
         routes.Instant("Summon Fey",DrawSummonFeyChoices,
             q=>SpiritCell(out var p)?SummonFeyError(q.Caster,q.Slot,feyMood,p):"落位列、行必须为地图内的整数。",
             ()=>{SpiritCell(out var cell);return (mood:feyMood,cell:cell);},

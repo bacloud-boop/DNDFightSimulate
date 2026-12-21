@@ -54,7 +54,7 @@ public sealed partial class TrainingGame
     }
     bool HoundPresent(WatchHound dog)=>worldRounds<dog.Expires&&dog.Scene==map.Scene&&map.SceneOf(0)==dog.Scene&&
         BattleMap.BodyDistance(map.Player,map.PlayerSpaces,dog.Cell,1)<=300;
-    bool HoundBody(int actor)=>map.OnScene(actor)&&LaughterAlive(actor)&&
+    bool LivingBodyOnScene(int actor)=>map.OnScene(actor)&&LaughterAlive(actor)&&
         (actor!=0&&actor!=-1||!map.IsContained(actor==0));
     void RefreshHounds()
     {
@@ -66,7 +66,7 @@ public sealed partial class TrainingGame
     void ScanHound(WatchHound dog)
     {
         foreach(int id in BreathActors()){
-            if(HoundBody(id)&&map.SceneBody(id,out var p,out int n))CheckHoundEntry(dog,id,p,n);
+            if(LivingBodyOnScene(id)&&map.SceneBody(id,out var p,out int n))CheckHoundEntry(dog,id,p,n);
             else dog.Inside.Remove(id);
         }
     }
@@ -85,7 +85,7 @@ public sealed partial class TrainingGame
     }
     void ObserveHoundMovement(int id,Vector2Int from,Vector2Int to,int oldN,int n,bool landing)
     {
-        if(hounds.Count==0||!HoundBody(id))return;
+        if(hounds.Count==0||!LivingBodyOnScene(id))return;
         foreach(var dog in hounds){
             if(!HoundPresent(dog))continue;
             if(!landing&&oldN>0&&from!=to)
@@ -93,7 +93,7 @@ public sealed partial class TrainingGame
             CheckHoundEntry(dog,id,to,n);
         }
     }
-    bool HoundCanBite(WatchHound dog)=>HoundPresent(dog)&&HoundBody(-1)&&
+    bool HoundCanBite(WatchHound dog)=>HoundPresent(dog)&&LivingBodyOnScene(-1)&&
         BattleMap.BodyDistance(dog.Cell,1,map.Monster,map.MonsterSpaces)<=5&&
         !WallBetween(dog.Cell,1,map.Monster,map.MonsterSpaces);
     void HoundTurnStart(int actor)

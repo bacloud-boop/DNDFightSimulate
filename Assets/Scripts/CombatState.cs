@@ -142,8 +142,9 @@ public sealed class CombatState
     public Action<bool> FireExposure;
     public void FinishMonsterTurnEffects(){monsterMockery=false;TurnEnded?.Invoke(-1);}
     int playerHealingBlockedUntil,monsterHealingBlockedUntil;
-    public bool PlayerHealingBlocked => playerHealingBlockedUntil>0;
-    public bool MonsterHealingBlocked => monsterHealingBlockedUntil>0;
+    public System.Func<int,bool> SpiritHealingBlocked;
+    public bool PlayerHealingBlocked => playerHealingBlockedUntil>0||SpiritHealingBlocked?.Invoke(0)==true;
+    public bool MonsterHealingBlocked => monsterHealingBlockedUntil>0||SpiritHealingBlocked?.Invoke(-1)==true;
     public void BlockHealing(bool player){if(player)playerHealingBlockedUntil=Round+1;else monsterHealingBlockedUntil=Round+1;}
     public void ExpirePlayerTurnEffects(){if(Round>=playerPoisonUntil)playerPoisonUntil=0;if(Round>=monsterPoisonUntil)monsterPoisonUntil=0;if(Round>=playerSliverUntil)playerSliverUntil=0;if(Round>=monsterSliverUntil)monsterSliverUntil=0;if(Round>=playerGuidedUntil)playerGuidedUntil=0;if(Round>=monsterGuidedUntil)monsterGuidedUntil=0;if(Round>=playerMockeryUntil)playerMockeryUntil=0;if(Round>=playerHealingBlockedUntil)playerHealingBlockedUntil=0;if(Round>=monsterHealingBlockedUntil)monsterHealingBlockedUntil=0;}
     public void ClearShortDurationEffects(){PlayerReactionsBlocked=MonsterReactionsBlocked=false;playerPoisonUntil=monsterPoisonUntil=0;playerSliverUntil=monsterSliverUntil=0;playerGuidedUntil=0;monsterGuidedUntil=0;ShieldActive=false;PlayerSlowed=false;MonsterSlowed=false;PlayerOpportunityBlocked=false;MonsterOpportunityBlocked=false;playerMockeryUntil=0;monsterMockery=false;playerHealingBlockedUntil=0;monsterHealingBlockedUntil=0;}
