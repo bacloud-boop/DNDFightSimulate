@@ -17,15 +17,16 @@ public sealed partial class TrainingGame
         =>SpiritSeesAt(unit,id,unit.X,unit.Y,target.x,target.y,targetSpaces);
     bool SpiritSeesAt(SummonedUnit unit,int id,double fromX,double fromY,double targetX,double targetY,int targetSpaces,bool ignoreHiding=false,bool pointTarget=false)
     {
-        int blind=CurrentBeastBody(unit.Id)?.blindsight??(Animated(unit)!=null||DraconicProfile(unit.Id)!=null?30:0);
+        int blind=CurrentBeastBody(unit.Id)?.blindsight??SpiritBlindsight(unit);
         int range=BodyDarkvision(unit.Id,IsSteed(unit)?0:BestialSpiritRules.Darkvision,0);
         if(blind>0&&map.SameScene(unit.Id,id)&&unit.SleepStage!=2&&SummonGeometry.Distance(new CreatureCover.Body(fromX,fromY,unit.Spaces),new CreatureCover.Body(targetX,targetY,targetSpaces))<=blind)return true;
         if(!map.SameScene(unit.Id,id)||ActorOtherBlinded(unit.Id)||HadarBlindAt(map.SceneOf(unit.Id),fromX,fromY,unit.Spaces)||unit.SleepStage==2)return false;
         bool invisible=!pointTarget&&(ignoreHiding?IntrinsicInvisible(id):ActorInvisible(id));
         if(invisible)return false;
+        bool devil=HasDevilSight(unit);
         for(int dy=0;dy<unit.Spaces;dy++)for(int dx=0;dx<unit.Spaces;dx++)
         for(int y=0;y<targetSpaces;y++)for(int x=0;x<targetSpaces;x++)
-            if(!WallSight((fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5)&&!CloudBlocks(unit.Id,(fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5)&&(hadar.Scene!=map.SceneOf(unit.Id)||!hadar.Blocks((fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5,worldRounds))&&(map.SceneOf(unit.Id)>0?0:vision.Quality((fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5,range,worldRounds,blind,false))<2)return true;
+            if(!WallSight((fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5)&&!CloudBlocks(unit.Id,(fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5)&&(hadar.Scene!=map.SceneOf(unit.Id)||!hadar.Blocks((fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5,worldRounds))&&(map.SceneOf(unit.Id)>0?0:vision.Quality((fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5,range,worldRounds,blind,false,devil))<2)return true;
         return false;
     }
     bool TargetSeesSpirit(int target,SummonedUnit attacker)
@@ -49,7 +50,7 @@ public sealed partial class TrainingGame
         var strike=opportunity?profile?.Form:profile?.Strike;
         bool webBolt=!opportunity&&profile?.WebBolt==true;
         int range=natural?.Reach??strike?.Range??5;
-        bool ranged=natural==null&&(webBolt||profile?.RangedOnly==true);
+        bool ranged=natural==null&&profile!=null&&(profile.RangedOnly||!opportunity&&profile.Strike!=profile.Form);
         if(opportunity&&ranged)yield break;
         if(!ShellAttackAllowed(unit.Id,targetId,range,ranged:ranged,targetAt:targetAt)){history.Insert(0,"生命之壳阻止召唤物穿过壳面攻击，未消耗动作。");yield break;}
         if(!opportunity&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces)>range)yield break;
@@ -77,7 +78,7 @@ public sealed partial class TrainingGame
             if(targetId==0&&value!=1&&(value==20||(long)value+bonus>=armor)){yield return ResolvePlayerHitDefense(value,(long)value+bonus,sees,false,cover);armor=combat.PlayerArmorClass+cover;}
             yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},unit.Name+" → "+target+"：采用 "+value+" + "+bonus+" / 护甲 "+armor+(cover>0?"（半掩护+2）":""));
             bool hit=value!=1&&(value==20||(long)value+bonus>=armor);
-            if(!hit||mirrorIntercepted){history.Insert(0,unit.Name+"攻击"+target+"："+(mirrorIntercepted?"镜像拦截":"未命中")+"，伤害0。");yield break;}
+            if(!hit||mirrorIntercepted){history.Insert(0,unit.Name+"攻击"+target+"："+(mirrorIntercepted?"镜像拦截":"未命中")+"，伤害0。");if(profile?.Kind==SpiritKind.Yugoloth)yield return YugolothStep(unit);yield break;}
             if(!ranged)yield return MeleeContact(unit.Id,targetId);
             if(profile?.Kind==SpiritKind.Slaad)SlaadHit(unit,targetId);
             bool critical=value==20||attackDistance<=5&&((other!=null&&other.SleepStage==2)||(targetId==0&&(combat.PlayerHp==0||combat.PlayerParalyzed))||(targetId==-1&&combat.MonsterHelpless));
@@ -111,6 +112,7 @@ public sealed partial class TrainingGame
             if(targetId==0){var retaliation=CaptureHitRetaliation(unit.Id,!ranged,targetAt.HasValue?(int?)SummonGeometry.Distance(new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):null);var resolved=combat.ResolveIncomingPacket(true,packet);damage=PacketAmount(resolved);combat.ApplyPlayerDamage(damage,critical,sourcePlayer:null,resolvedTypes:resolved,sourceActor:unit.Id);yield return ResolveHitRetaliation(unit.Id,retaliation);yield return MaintainConcentration(damage);}
             else if(targetId==-1){var resolved=combat.ResolveIncomingPacket(false,packet);damage=PacketAmount(resolved);combat.ApplyDamage(damage,sourcePlayer:null,resolvedTypes:resolved,sourceActor:unit.Id);}
             else {var resolved=(long[])other.PrepareIncomingDamage(packet).Clone();for(int i=0;i<resolved.Length;i++)if(other.ResistsType(i)||i==5&&other.Aquatic.Submerged)resolved[i]/=2;damage=PacketAmount(resolved);other.Damage(damage,resolvedTypes:resolved,critical:critical,prepared:true,sourceActor:unit.Id);}
+            if(profile?.Kind==SpiritKind.Yugoloth)yield return YugolothStep(unit);
             if(profile?.Kind==SpiritKind.Defender&&unit.Alive)yield return DefenderWard(unit,cell,spaces,targetAt);
             if(natural!=null&&natural.CanKnockProne(EnsnareSize(targetId))){if(targetId==0&&combat.PlayerHp>0)combat.PlayerProne=true;else if(targetId==-1&&combat.Hp>0)combat.MonsterProne=true;else if(other!=null&&other.Alive)other.Prone=true;}
             history.Insert(0,unit.Name+"对"+target+"造成 "+damage+" "+damageName+"伤害。");yield return DrainObjectOverflows();RefreshBestialSpirit();CheckBattleOutcome();

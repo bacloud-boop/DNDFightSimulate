@@ -13,6 +13,7 @@ public sealed partial class TrainingGame
 
     void ClearSpiritActions()
     {
+        ClearFiendActions();
         ClearConstructActions();
         slaadWounds.Clear();
         defenderPending=false;
@@ -101,6 +102,7 @@ public sealed partial class TrainingGame
     {
         var rules=ProfileFor(unit);
         if(rules==null)return;
+        if(rules.Fiend)DrawFiendControl(rules);
         if(rules.Insect)DrawGiantInsect(unit,rules);
         GUILayout.Label(rules.StrikeName+" · "+rules.Range+"尺 · "+rules.StrikeDice+"d"+rules.StrikeSides+"＋"+
             rules.FixedDamage+DamageTypes.Names[rules.StrikeType],small);

@@ -28,7 +28,7 @@ public sealed partial class TrainingGame
     bool UndeadFortitude(UndeadFollower follower,int damage,long[] types,bool critical)
     {
         if(!follower.Rules.FortitudeEligible(damage,types,critical))return false;
-        var roll=RollSummonSavingThrow(follower.Unit,2);long dc=AnimatedUndeadRules.FortitudeDc(damage),total=(long)roll.Value+follower.Rules.Save(2)+BondBonus(follower.Unit.Id)+follower.Unit.Breathing.D20Penalty;
+        var roll=RollSummonSavingThrow(follower.Unit,2,magical:false);long dc=AnimatedUndeadRules.FortitudeDc(damage),total=(long)roll.Value+follower.Rules.Save(2)+BondBonus(follower.Unit.Id)+follower.Unit.Breathing.D20Penalty;
         undeadSaves.Enqueue(new UndeadSave{Dice=roll.Dice,Dc=dc,Total=total,Name=follower.Unit.Name,Success=total>=dc});return total>=dc;
     }
     IEnumerator DrainUndeadSaves()

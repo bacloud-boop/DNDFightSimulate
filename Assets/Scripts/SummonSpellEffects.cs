@@ -8,8 +8,9 @@ public sealed partial class TrainingGame
         var found=new List<SummonedUnit>();foreach(var unit in map.SceneSummons)if(unit.Alive&&BattleMap.BodyDistance(center,1,new Vector2Int(unit.X,unit.Y),unit.Spaces)<=radius&&!WallBetween(center,1,new Vector2Int(unit.X,unit.Y),unit.Spaces))found.Add(unit);return found;
     }
     sealed class SummonSave {public bool Failed;}
-    ArmorSaveRoll RollSummonSavingThrow(SummonedUnit unit,int ability,bool advantage=false,bool disadvantage=false)
+    ArmorSaveRoll RollSummonSavingThrow(SummonedUnit unit,int ability,bool advantage=false,bool disadvantage=false,bool magical=true)
     {
+        advantage|=magical&&unit.MagicResistance;
         advantage|=HolyAura(unit.Id)||Foresight(unit.Id)||ability==1&&haste.Active(unit.Id);
         advantage|=ability==1&&unit.Dodging&&unit.EffectiveSpeed>0||ability==3&&BeaconHope(unit.Id);
         disadvantage|=ContagionPenalty(unit.Id,ability)||ability==1&&(unit.Restrained||DancePenalty(unit.Id))||CurrentBeastBody(unit.Id)==null&&Undead(unit)!=null&&Undead(unit).ArmorIndex>0&&(ability==0||ability==1);

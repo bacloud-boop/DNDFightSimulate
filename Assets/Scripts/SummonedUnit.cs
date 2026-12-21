@@ -60,6 +60,8 @@ public sealed class SummonedUnit
     public bool Stoneskin {get;set;}
     bool petrificationImmune;
     public bool PetrificationImmune {get=>!ReplacedStatistics&&petrificationImmune;set=>petrificationImmune=value;}
+    bool magicResistance;
+    public bool MagicResistance {get=>!ReplacedStatistics&&magicResistance;set=>magicResistance=value;}
     bool charmImmune,fearImmune,paralysisImmune,poisonImmune;
     public bool CharmImmune {get=>!ReplacedStatistics&&charmImmune;set=>charmImmune=value;}
     public bool FearImmune {get=>!ReplacedStatistics&&fearImmune;set=>fearImmune=value;}

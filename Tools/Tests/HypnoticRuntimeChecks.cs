@@ -4,6 +4,8 @@ using UnityEngine;
 public static class BestialSpiritRules {public const int Darkvision=60;}
 public sealed partial class TrainingGame
 {
+    int SpiritBlindsight(Unit unit)=>unit!=null&&Animated(unit)!=null?30:0;
+    bool HasDevilSight(Unit unit)=>false;
  bool ActorStunned(int actor)=>false;
  sealed class AnimationStub{}AnimationStub Animated(Unit u)=>null;bool IsSteed(Unit u)=>false;bool ActorDiving(int actor)=>false;bool ActorOtherBlinded(int actor)=>calmBlind;
  readonly HadarEffect hadar=new HadarEffect();readonly SleetStormEffect sleetStorm=new SleetStormEffect();bool cloudBlocked,freedom,shapeEnded;

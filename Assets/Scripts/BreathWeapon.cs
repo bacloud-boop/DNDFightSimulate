@@ -36,7 +36,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator RollMappedDexteritySave(int target,int caster,long dc,HashSet<int> failed,string context)
         =>RollMappedAbilitySave(target,caster,dc,failed,context,1);
-    IEnumerator RollMappedAbilitySave(int target,int caster,long dc,HashSet<int> failed,string context,int ability,Vector2Int? effectOrigin=null,int effectOriginSpaces=1,bool avoidsFrightened=false,bool avoidsPoisoned=false,bool advantage=false,bool avoidsCharmed=false,bool otherPurityCondition=false)
+    IEnumerator RollMappedAbilitySave(int target,int caster,long dc,HashSet<int> failed,string context,int ability,Vector2Int? effectOrigin=null,int effectOriginSpaces=1,bool avoidsFrightened=false,bool avoidsPoisoned=false,bool advantage=false,bool avoidsCharmed=false,bool otherPurityCondition=false,bool magical=true)
     {
         advantage|=(avoidsPoisoned||avoidsCharmed||avoidsFrightened||otherPurityCondition)&&PurityBenefits(target);
         NoteFriendsSave(caster);advantage|=(avoidsCharmed||avoidsFrightened)&&EvilGoodOpposes(target,caster);
@@ -50,7 +50,7 @@ public sealed partial class TrainingGame
         else {
             var unit=FindSummon(target);if(unit==null)yield break;automatic=(ability==0||ability==1)&&(unit.SleepStage==2||unit.Stunned);
             modifier=BondBonus(target)+SummonSaveModifier(unit,ability)+unit.Breathing.D20Penalty;
-            var roll=RollSummonSavingThrow(unit,ability,advantage||PowerBenefits(target));value=roll.Value;shown=roll.Dice;
+            var roll=RollSummonSavingThrow(unit,ability,advantage||PowerBenefits(target),magical:magical);value=roll.Value;shown=roll.Dice;
         }
         int cover=ability!=1?0:effectOrigin.HasValue?map.CreatureCoverFromPoint(effectOrigin.Value,target,effectOriginSpaces):target==caster?0:map.CreatureCoverBonus(caster,target);modifier+=cover;
         dice=context+" · "+TransitActorName(target)+PlayerAttributes.Names[ability]+"豁免";
@@ -71,7 +71,7 @@ public sealed partial class TrainingGame
         int type=BreathWeaponRules.DamageType(BreathSpecies(caster).Lineage),count=BreathWeaponRules.DiceCount(BreathLevel(caster));long dc=BreathWeaponRules.SaveDc(BreathConstitution(caster),BreathProficiency(caster));
         outcomeDeferDepth++;try{
             history.Insert(0,TransitActorName(caster)+"以龙裔吐息替换攻击动作的一次攻击："+(template.Line?"30尺×5尺线形":"15尺锥形")+"，"+count+"d10 "+DamageTypes.Names[type]+"，敏捷DC "+dc+"。不是施法或攻击检定。"+(caster==0?"本动作剩余攻击 "+fighter.AttacksRemaining+"次。":""));
-            var failed=new HashSet<int>();foreach(int id in targets)yield return RollMappedDexteritySave(id,caster,dc,failed,"龙裔吐息");
+            var failed=new HashSet<int>();foreach(int id in targets)yield return RollMappedAbilitySave(id,caster,dc,failed,"龙裔吐息",1,magical:false);
             int damage=0;var rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=Random.Range(1,11);damage+=rolls[i];}
             dice="龙裔吐息 · 共享伤害";yield return PresentRoll(10,rolls,"失败 "+damage+" / 成功 "+damage/2+" "+DamageTypes.Names[type]);
             if(caster==0||caster==-1){var ray=new RayDamage();yield return ReduceRayDamage(caster==0,damage,DamageTypes.Names[type],"龙裔吐息共享伤害",ray);damage=ray.Amount;}

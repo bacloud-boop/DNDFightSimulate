@@ -57,7 +57,7 @@ public sealed partial class TrainingGame
     void NoteFriendsSave(int source){}bool EvilGoodOpposes(int target,int caster)=>false;
     RollResult RollArmorSave(bool player,int ability,bool avoidsOrEndsCharmed=false,bool avoidsOrEndsFrightened=false,bool avoidsOrEndsPoisoned=false,bool advantage=false)=>new RollResult(saveDie);
     RollResult RollRescueSave(int ability,bool advantage)=>new RollResult(saveDie);
-    RollResult RollSummonSavingThrow(SummonedUnit unit,int ability,bool advantage)=>new RollResult(saveDie);
+    RollResult RollSummonSavingThrow(SummonedUnit unit,int ability,bool advantage,bool magical=true)=>new RollResult(saveDie);
     bool RescueCharmSaveAdvantage(int ability,bool avoids)=>false;
     int BondBonus(int id)=>0;int PlayerSavingThrowModifier(int ability)=>0;int MonsterSavingThrowModifier(int ability)=>0;int SummonSaveModifier(SummonedUnit unit,int ability)=>0;
     IEnumerator ApplySaveAdjustments(bool player,bool automatic,SaveAdjustment result,int ability,bool ignoreCover){yield break;}

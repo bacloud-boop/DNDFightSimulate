@@ -389,6 +389,10 @@ public sealed partial class TrainingGame
             spell.Name == "Gust of Wind" || spell.Name == "Dancing Lights" || spell.Name == "Spike Growth" ||
             spell.Name == "Entangle" || spell.Name == "Enlarge/Reduce" || spell.Name == "Ray of Enfeeblement")
             EndConcentration("开始新的专注法术");
+        if(deathThroes.Count>0){
+            yield return DrainDamageEffects();
+            if(!combat.PlayerCanAct){if(!embedded)rolling=false;yield break;}
+        }
         var interruption=new SpellInterruption();yield return TryInterruptSpell(true,spell.Name,interruption,slowAtCast);
         if(interruption.Cancelled){if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mind Spike")EndConcentration("开始新的专注法术");

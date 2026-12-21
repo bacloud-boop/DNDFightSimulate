@@ -53,6 +53,7 @@ public sealed partial class TrainingGame
     }
     void DismissBestialSpirit()
     {
+        QueueDeathThroes(bestialSpirit.Unit);
         var unit=bestialSpirit.Dismiss();if(unit==null)return;
         map.RemoveSummon(unit.Id);summonTurns.Reconcile();
         history.Insert(0,unit.Name+"消失，不留下遗体。");

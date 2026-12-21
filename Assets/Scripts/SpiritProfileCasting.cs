@@ -20,6 +20,7 @@ public sealed partial class TrainingGame
     const string DragonSpiritTitle="龙类召唤术";
     SpiritChoice[] spiritChoices;
     SpiritChoice[] SpiritChoices=>spiritChoices??(spiritChoices=new SpiritChoice[]{
+        new SpiritChoice("Summon Fiend","邪魔召唤术",6,90,600,SpiritProfile.Fiends,1,4),
         new SpiritChoice("Giant Insect","巨虫术",4,60,100,SpiritProfile.Insects,11),
         new SpiritChoice("Summon Dragon",DragonSpiritTitle,5,60,600,SpiritProfile.Dragons,1),
         new SpiritChoice("Summon Construct","构装召唤术",4,90,600,SpiritProfile.Constructs,1),
@@ -35,6 +36,8 @@ public sealed partial class TrainingGame
         var rules=ProfileFor(bestialSpirit.Unit);
         return rules!=null&&rules.Dragon&&bestialSpirit.Unit.Id==actor?rules:null;
     }
+    bool HasDevilSight(SummonedUnit unit)=>ProfileFor(unit)?.Kind==SpiritKind.Devil;
+    int SpiritBlindsight(SummonedUnit unit)=>unit!=null&&(Animated(unit)!=null||DraconicProfile(unit.Id)!=null)?30:0;
     bool CanSpiritOpportunity(SummonedUnit unit)=>!stoneSluggish.Contains(unit.Id)&&ProfileFor(unit)?.RangedOnly!=true;
     int SpiritAttackRange(SummonedUnit unit)=>ProfileFor(unit)?.Range??5;
     (SpiritProfile.Template form,Vector2Int cell,int breath,int ward) ProfileSelection(SpiritChoice choice)
@@ -64,16 +67,18 @@ public sealed partial class TrainingGame
             dragonWard=rules.SharedType;
             history.Insert(0,"共享抗性 · 玩家获得"+DamageTypes.Names[dragonWard]+"抗性，直至法术结束。龙息为"+DamageTypes.Names[rules.BreathType]+"。");
         }
+        if(rules.Kind==SpiritKind.Demon)unit.DamageApplied+=packet=>{if(!unit.Alive)QueueDeathThroes(unit);};
         if(rules.Kind==SpiritKind.Clay)unit.SourceDamageReceived+=(source,amount)=>QueueClay(unit,source,amount);
     }
     void DrawSpiritProfile(SpiritChoice choice)
     {
         if(choice.Forms.Length>1)choice.Index=GUILayout.SelectionGrid(choice.Index,choice.Labels,choice.Labels.Length,button);
         var rules=new SpiritProfile(choice.Forms[choice.Index],Mathf.Clamp(directSlotLevel,choice.Level,9),0,0);
-        GUILayout.Label((rules.Insect?"大型野兽 · 2×2格 · 专注至多10分钟":rules.Dragon?"大型龙类 · 2×2格 · 游泳30尺 · 盲视30尺 · 免疫魅惑、恐慌和中毒":rules.Construct?"中型构装 · 毒素抗性 · 免疫魅惑、力竭、恐慌、麻痹和中毒":rules.Celestial?"大型天界 · 2×2格 · 光耀抗性 · 免疫魅惑和恐慌":"中型异怪 · 免疫心灵伤害")+
-            "\nHP "+rules.Hp+" · AC "+rules.Armor+" · 速度"+(rules.Insect?40:30)+"尺 · 黑暗视觉60尺",small);
+        GUILayout.Label((rules.Fiend?"大型邪魔 · 2×2格 · 火焰抗性 · 毒素与中毒免疫 · 魔法抗性":rules.Insect?"大型野兽 · 2×2格 · 专注至多10分钟":rules.Dragon?"大型龙类 · 2×2格 · 游泳30尺 · 盲视30尺 · 免疫魅惑、恐慌和中毒":rules.Construct?"中型构装 · 毒素抗性 · 免疫魅惑、力竭、恐慌、麻痹和中毒":rules.Celestial?"大型天界 · 2×2格 · 光耀抗性 · 免疫魅惑和恐慌":"中型异怪 · 免疫心灵伤害")+
+            "\nHP "+rules.Hp+" · AC "+rules.Armor+" · 速度"+(rules.Insect||rules.Fiend?40:30)+"尺 · 黑暗视觉60尺",small);
         GUILayout.Label(rules.StrikeName+" · "+rules.Range+"尺 · 每动作"+(rules.Slot/2)+"次 · "+
             rules.StrikeDice+"d"+rules.StrikeSides+"＋"+rules.FixedDamage+DamageTypes.Names[rules.StrikeType],small);
+        if(rules.Fiend)GUILayout.Label(FiendTrait(rules),small);
         if(rules.Insect)GUILayout.Label("毒刺另加1d4毒素伤害。"+(rules.Kind==SpiritKind.Centipede?"附赠动作向10尺内可见生物喷毒，体质豁免失败则中毒。":rules.Kind==SpiritKind.Spider?"可改用60尺蛛网弹，命中造成1d10＋"+rules.FixedDamage+"钝击并使速度为0。":"黄蜂仅在地面行动。"),small);
         if(rules.Dragon){
             var types=System.Array.ConvertAll(DragonBreathTypes,t=>DamageTypes.Names[t]);

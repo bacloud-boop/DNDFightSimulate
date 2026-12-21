@@ -18,6 +18,7 @@ public sealed partial class TrainingGame
  int draggingToken=-1,directSlotLevel=2,directCastingClass=2,concentrationExpiresRound,waterChecks,invisibilityBreaks;long worldRounds,concentrationExpiresWorld;
  string page="battle",panel="spells",selectedSpellName="Summon Beast",concentrationSpell="",dice="";object small=new object(),button=new object(),fieldStyle=new object();
  readonly Dictionary<int,HitDicePool> pools=new Dictionary<int,HitDicePool>();
+ void QueueDeathThroes(SummonedUnit unit){}
  SummonedUnit steed;
  bool SummonHitDiceValid(string name)=>validPool;void ConfigureSummonHitDice(int id,string name){pools[id]=new HitDicePool();}void DrawSummonHitDiceChoices(string name){}
  FeySpiritRules.Mood feyMood;

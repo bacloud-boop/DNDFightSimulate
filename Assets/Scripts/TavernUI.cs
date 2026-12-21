@@ -95,6 +95,7 @@ public sealed partial class TrainingGame
         if(reincarnationPending){DrawReincarnationPrompt();return;}
         if(damageAllocation!=null){DrawDamageReductionAllocation();return;}
         if(heatPromptPending){DrawHeatMetalPrompt();return;}
+        if(yugolothPending!=null){DrawYugolothStep();return;}
         if(constructPending){DrawConstructPrompt();return;}
         if(defenderPending){DrawDefenderWard();return;}
         if(temporaryHpPending){DrawTemporaryHpChoice();return;}

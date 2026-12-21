@@ -21,7 +21,7 @@ public sealed partial class TrainingGame
         summonActing=true;
         try{
             var failed=new HashSet<int>();
-            yield return RollMappedAbilitySave(target,unit.Id,ProfileFor(unit).Dc,failed,"巨型蜈蚣 · 喷毒",2,avoidsPoisoned:true);
+            yield return RollMappedAbilitySave(target,unit.Id,ProfileFor(unit).Dc,failed,"巨型蜈蚣 · 喷毒",2,avoidsPoisoned:true,magical:false);
             if(!failed.Contains(target))yield break;
             if(Petrified(target)||FindSummon(target)?.PoisonImmune==true){
                 history.Insert(0,TransitActorName(target)+"免疫中毒。");

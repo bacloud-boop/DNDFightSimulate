@@ -147,6 +147,54 @@ public sealed partial class TrainingGame
             else throw new System.Exception("unexpected pause "+flow.GetType().Name);
         }
     }
+    static void CheckFiendSpirits()
+    {
+        foreach(bool killed in new[]{true,false}){
+            var g=ProfileGame(SpiritProfile.Fiends[0],4,new Vector2Int(3,0));
+            var u=g.bestialSpirit.Unit;
+            AssertHide(u.Spaces==2&&u.Hp==50&&u.Speed==40&&u.Armor==18&&u.CreatureType==7&&
+                u.ResistsType(5)&&u.IsDamageImmune(9)&&u.PoisonImmune,"fiend defenses");
+            if(killed){u.Damage(100,0);g.RefreshBestialSpirit();}
+            g.EndConcentration("test");
+            AssertHide(g.deathThroes.Count==1&&g.deathThroes.Peek().Targets.Count==1,"one explosion with original targets");
+            g.results.Enqueue(killed?1:20);g.results.Enqueue(7);g.results.Enqueue(8);
+            g.RunHide(g.DrainDamageEffects());
+            AssertHide(g.combat.Hp==(killed?979:990)&&g.results.Count==0&&!g.PendingDamageEffects,"death throes and saved half");
+        }
+        var d=ProfileGame(SpiritProfile.Fiends[1],1,new Vector2Int(3,0),7);
+        var devil=d.bestialSpirit.Unit;
+        AssertHide(devil.Hp==55&&d.SpiritAttackRange(devil)==5,"devil scaling");
+        d.vision.AddZone(true,5,0,2,d.worldRounds);
+        AssertHide(d.SpiritSees(devil,-1,d.map.Monster,1),"devil sees magical darkness");
+        d.vision.AddFog(5,0,1,d.worldRounds);
+        AssertHide(!d.SpiritSees(devil,-1,d.map.Monster,1),"fog blocks devil sight");
+        d.vision.EndDarkness();d.vision.EndFog();
+        d.results.Enqueue(1);d.results.Enqueue(19);
+        var save=d.RollSummonSavingThrow(devil,2);
+        AssertHide(save.Value==19&&save.Dice.Length==2,"fiend magic resistance");
+        d.results.Enqueue(4);
+        AssertHide(d.RollSummonSavingThrow(devil,2,magical:false).Dice.Length==1,"mundane save");
+        d.ProfileFor(devil).FireRanged=true;
+        AssertHide(d.SpiritAttackRange(devil)==150&&d.CanSpiritOpportunity(devil)&&d.UndeadOpportunityReach(devil)==5,"devil modes");
+        d.results.Enqueue(15);d.results.Enqueue(2);d.results.Enqueue(4);
+        d.RunHide(d.ResolveSpiritAttack(devil,-1));
+        AssertHide(d.combat.Hp==984&&d.results.Count==0,"ranged fiery strike");
+        foreach(int roll in new[]{1,15}){
+            var g=ProfileGame(SpiritProfile.Fiends[2],4,new Vector2Int(2,0));
+            var u=g.bestialSpirit.Unit;
+            AssertHide(u.Hp==60&&!g.CanYugolothStep(u,new Vector2Int(9,0))&&!g.CanYugolothStep(u,new Vector2Int(1,0)),"illegal teleport");
+            g.results.Enqueue(roll);if(roll!=1)g.results.Enqueue(4);
+            var flow=g.ResolveSpiritAttack(u,-1);
+            while(flow.MoveNext()){
+                var next=(System.Collections.IEnumerator)flow.Current;
+                if(!next.GetType().Name.Contains("<YugolothStep>")){g.RunHide(next);continue;}
+                AssertHide(next.MoveNext()&&g.yugolothPending==u,"teleport prompt");
+                g.yugolothCell=new Vector2Int(8,0);g.yugolothDecision=1;
+                g.RunHide(next);
+            }
+            AssertHide(u.X==8&&u.Y==0&&u.MovementRemaining==40&&u.BonusAvailable&&g.yugolothPending==null,"after hit or miss teleport");
+        }
+    }
     static void CheckGiantInsects()
     {
         var g=ProfileGame(SpiritProfile.Insects[0],11,new Vector2Int(1,2));
@@ -741,6 +789,7 @@ public sealed partial class TrainingGame
         CheckTruthZone();
         CheckSwiftQuiver();
         CheckFeySpirit();
+        CheckFiendSpirits();
         CheckGiantInsects();
         CheckDragonSpirit();
         CheckConstructs();
