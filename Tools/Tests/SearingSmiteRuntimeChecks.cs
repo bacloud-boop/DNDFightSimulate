@@ -20,6 +20,8 @@ public static class PlayerAttributes {public static readonly string[] Names={"�
 public static class AcidSplash {public static readonly string[] Names={"力量","敏捷","体质","感知","智力","魅力"};public static int Modifier(int score)=>(int)Math.Floor((score-10)/2.0);}
 public sealed partial class TrainingGame
 {
+    bool GhostFearActive(int actor)=>false;
+
  IEnumerator DrainObjectOverflows(){yield break;}IEnumerator ResolveTentaclesEntry(int actor,long revision){yield break;}
 
  sealed class ClassStub {public int ProficiencyBonus=2;public int this[int id]=>id==9?1:0;}

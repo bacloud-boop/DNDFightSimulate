@@ -1,7 +1,7 @@
 using System;
 
 // Data shared by summoning previews, actual creatures and their combat actions.
-public enum SpiritKind { Beholderkin, MindFlayer, Slaad, Avenger, Defender, Clay, Metal, Stone, Dragon, Centipede, Spider, Wasp, Demon, Devil, Yugoloth }
+public enum SpiritKind { Beholderkin, MindFlayer, Slaad, Avenger, Defender, Clay, Metal, Stone, Dragon, Centipede, Spider, Wasp, Demon, Devil, Yugoloth, Ghostly, Putrid, Skeletal }
 
 public sealed class SpiritProfile : ISummonedSpiritRules
 {
@@ -30,6 +30,13 @@ public sealed class SpiritProfile : ISummonedSpiritRules
         new Template(SpiritKind.Metal,"金属","猛击",5,0,1,8,4),
         new Template(SpiritKind.Stone,"石质","猛击",5,0,1,8,4)
     };
+    public static readonly Template[] UndeadForms={
+        new Template(SpiritKind.Ghostly,"幽魂","死亡之触",5,8,1,8,3),
+        new Template(SpiritKind.Putrid,"腐烂","腐烂之爪",5,2,1,6,3),
+        new Template(SpiritKind.Skeletal,"骸骨","坟墓射线",150,8,2,4,3)
+    };
+    static readonly int[] undeadScores={12,16,15,10,4,9};
+    public bool Undead=>Kind==SpiritKind.Ghostly||Kind==SpiritKind.Putrid||Kind==SpiritKind.Skeletal;
     public static readonly Template[] Fiends={
         new Template(SpiritKind.Demon,"恶魔","啃咬",5,8,1,12,3),
         new Template(SpiritKind.Devil,"魔鬼","烈焰打击",5,5,2,6,3),
@@ -68,21 +75,21 @@ public sealed class SpiritProfile : ISummonedSpiritRules
     public int Spaces=>Celestial||Dragon||Insect||Fiend?2:1;
     public int Armor=>11+Slot+(Fiend?1:Dragon?3:Construct||Kind==SpiritKind.Defender?2:0);
     int FiendHp=>Kind==SpiritKind.Demon?50:Kind==SpiritKind.Devil?40:60;
-    public int Hp=>Fiend?FiendHp+15*(Slot-6):(Insect?30:40)+(Construct?15:10)*(Slot-(Celestial?5:4));
+    public int Hp=>Undead?(Kind==SpiritKind.Skeletal?20:30)+10*(Slot-3):Fiend?FiendHp+15*(Slot-6):(Insect?30:40)+(Construct?15:10)*(Slot-(Celestial?5:4));
     public int Range=>Strike.Range;
-    public bool RangedOnly=>Kind==SpiritKind.Avenger||Kind==SpiritKind.Beholderkin;
+    public bool RangedOnly=>Kind==SpiritKind.Skeletal||Kind==SpiritKind.Avenger||Kind==SpiritKind.Beholderkin;
     public int AttackBonus {get;}
     public int FixedDamage=>Form.Bonus+Slot;
     public int StrikeSides=>Strike.Sides;
     public int StrikeDice=>Strike.Count;
     public string StrikeName=>Strike.Attack;
     public int StrikeType=>Strike.Type;
-    public int Ability(int index)=>(Fiend?fiendScores:Insect?insectScores:Dragon?dragonScores:Construct?constructScores:Celestial?celestialScores:aberrationScores)[index];
+    public int Ability(int index)=>(Undead?undeadScores:Fiend?fiendScores:Insect?insectScores:Dragon?dragonScores:Construct?constructScores:Celestial?celestialScores:aberrationScores)[index];
     public bool HealingSpent;
     public SpiritProfile(Template form,int slot,int attackBonus,long dc,int breathType=5,int sharedType=5)
     {
         Form=form??throw new ArgumentNullException(nameof(form));
-        if(slot<(Fiend?6:Celestial||Dragon?5:4)||slot>9)throw new ArgumentOutOfRangeException(nameof(slot));
+        if(slot<(Undead?3:Fiend?6:Celestial||Dragon?5:4)||slot>9)throw new ArgumentOutOfRangeException(nameof(slot));
         if(Dragon&&(!DragonResistance(breathType)||!DragonResistance(sharedType)))throw new ArgumentException("Unknown dragon damage type");
         BreathType=breathType;SharedType=sharedType;
         Slot=slot;AttackBonus=attackBonus;Dc=dc;
@@ -90,8 +97,11 @@ public sealed class SpiritProfile : ISummonedSpiritRules
     public SummonedUnit CreateUnit(int id)
     {
         var unit=new SummonedUnit(id,Insect?Form.Name:Form.Name+"灵魄",Hp,Armor,Insect||Fiend?40:30,Spaces==2?3:2,Slot/2,Dragon?30:0)
-            {CreatureType=Fiend?7:Insect?1:Dragon?4:Construct?3:Celestial?2:0,NativeToTraining=false};
-        if(Fiend){
+            {CreatureType=Undead?13:Fiend?7:Insect?1:Dragon?4:Construct?3:Celestial?2:0,NativeToTraining=false};
+        if(Undead){
+            unit.ExhaustionImmune=unit.FearImmune=unit.ParalysisImmune=unit.PoisonImmune=true;
+            unit.IntrinsicImmunity=type=>type==8||type==9;
+        }else if(Fiend){
             unit.MagicResistance=unit.PoisonImmune=true;
             unit.IntrinsicImmunity=type=>type==9;
             unit.IntrinsicResistance=type=>type==5;

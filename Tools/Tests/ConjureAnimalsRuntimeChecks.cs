@@ -32,7 +32,7 @@ public sealed partial class TrainingGame
 #if CALM_RUNTIME
  bool MonsterLocatedEnemy(int actor)=>MonsterHostileTo(actor);
 #endif
- sealed partial class Unit {public bool MagicResistance,Stunned,CharmImmune,FearImmune,PoisonImmune;public Action<int?,int> SourceDamageReceived;public int Id=7,X=8,Y=4,Spaces=1,SleepStage;public readonly Aquatic Aquatic=new Aquatic();public bool Alive=true,Prone;public readonly Breath Breathing=new Breath();}
+ sealed partial class Unit {public bool Helpless=>SleepStage==2;public bool MagicResistance,Stunned,CharmImmune,FearImmune,PoisonImmune;public Action<int?,int> SourceDamageReceived;public int Id=7,X=8,Y=4,Spaces=1,SleepStage;public readonly Aquatic Aquatic=new Aquatic();public bool Alive=true,Prone;public readonly Breath Breathing=new Breath();}
  sealed partial class Rescue {public bool Stunned; public bool SpeciesTraitsAvailable=>true;public Action<int?,int> SourceDamageReceived;public Func<bool> ActionBlock;public Func<int,int> SpeedTransform;public bool Dead,Prone;public int Hp=10,RevivalPenalty;public readonly Breath Breathing=new Breath();public int Ability(int a)=>10;public int EffectiveAbility(int a)=>Ability(a);public long SkillCheckModifier(int skill,int ability)=>AcidSplash.Modifier(EffectiveAbility(ability))+RevivalPenalty+Breathing.D20Penalty;public int SavingThrowModifier(int a)=>AcidSplash.Modifier(EffectiveAbility(a))+RevivalPenalty+Breathing.D20Penalty;}
  sealed partial class MapStub {
   public readonly Aquatic PlayerAquatic=new Aquatic(),MonsterAquatic=new Aquatic(),RescueAquatic=new Aquatic();

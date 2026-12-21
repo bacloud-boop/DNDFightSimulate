@@ -147,6 +147,64 @@ public sealed partial class TrainingGame
             else throw new System.Exception("unexpected pause "+flow.GetType().Name);
         }
     }
+    static void CheckUndeadSpirits()
+    {
+        var near=new Vector2Int(2,0);
+        var g=ProfileGame(SpiritProfile.UndeadForms[0],4,near,3);
+        var u=g.bestialSpirit.Unit;
+        AssertHide(u.Spaces==1&&u.Hp==30&&u.Armor==14&&u.CreatureType==13&&u.FearImmune&&
+            u.IsDamageImmune(8)&&u.IsDamageImmune(9)&&u.ParalysisImmune&&u.PoisonImmune&&u.ExhaustionImmune,"undead defenses");
+        g.results.Enqueue(15);g.results.Enqueue(6);
+        g.RunHide(g.ResolveSpiritAttack(u,-1));
+        AssertHide(g.GhostFearActive(-1)&&g.FearDisadvantage(-1)&&!g.FearAllowsMovement(-1,near),"deathly touch");
+        g.turnConditions.EndTurn(-1);
+        AssertHide(!g.GhostFearActive(-1),"fear expiry");
+        var wall=new WallGeometry("Wall of Stone"){Scene=0,Expires=100};
+        wall.Line(new WallGeometry.Point(4,0),new WallGeometry.Point(4,10));
+        g.walls.Add(wall);
+        var embedded=new Vector2Int(3,0);
+        AssertHide(g.map.MoveSummon(u.Id,embedded)&&u.MovementRemaining==20,"wall transit as difficult terrain");
+        g.results.Enqueue(8);
+        g.RunHide(g.EndGhostPassage(u));
+        AssertHide(u.Hp==22&&u.X==2&&u.Y==0,"object shunt and damage");
+        g.walls.Clear();
+        var force=new WallGeometry("Wall of Force"){Scene=0,Expires=100};
+        force.Line(new WallGeometry.Point(4,0),new WallGeometry.Point(4,10));
+        g.walls.Add(force);
+        AssertHide(!g.map.CanMoveSummon(u.Id,new Vector2Int(5,0)),"force barrier blocks incorporeal movement");
+        g.walls.Clear();
+        AssertHide(g.map.MoveMonster(new Vector2Int(1,2))&&g.map.MoveMonster(new Vector2Int(3,2))&&g.map.MoveMonster(new Vector2Int(3,0)),"set up transit");
+        AssertHide(!g.map.CanMoveSummon(u.Id,g.map.Monster)&&g.map.MoveSummon(u.Id,new Vector2Int(4,0))&&
+            u.MovementRemaining==5,"through creature costs extra but cannot end there");
+        g=ProfileGame(SpiritProfile.UndeadForms[1],1,near);
+        g.InitializeStinkingCloud();
+        g.combat.ExtraParalysis=player=>g.turnConditions.Has(player?0:-1,2,g.worldRounds);
+        g.combat.ExtraConditionRemoval=(player,c,t)=>g.EndAuxiliaryCondition(player?0:-1,c,t);
+        u=g.bestialSpirit.Unit;
+        g.SpiritTurnStart(0);g.SpiritTurnStart(u.Id);
+        AssertHide(g.startStatuses.Count==0,"festering aura excludes caster and spirit");
+        g.SpiritTurnStart(-1);g.results.Enqueue(1);g.RunHide(g.ResolveStartStatus());
+        AssertHide(g.combat.MonsterPoisoned&&!g.combat.MonsterParalyzed,"festering aura");
+        g.results.Enqueue(17);g.results.Enqueue(5);
+        g.RunHide(g.ResolveSpiritAttack(u,-1));
+        AssertHide(g.combat.MonsterParalyzed&&!g.combat.MonsterCanAct&&g.combat.Hp==986,"claw paralysis after first damage");
+        g.combat.MonsterParalyzed=false;
+        AssertHide(g.combat.MonsterParalyzed,"hold source cannot remove claw");
+        g.SpiritTurnStart(-1);
+        AssertHide(!g.combat.MonsterPoisoned&&g.combat.MonsterParalyzed,"poison expires before paralysis");
+        g.turnConditions.EndTurn(-1);
+        AssertHide(!g.combat.MonsterParalyzed,"claw expires");
+        g.UndeadSpiritHit(u,g.ProfileFor(u),-1,true);
+        g.ApplyLesserRestoration(false,2);
+        AssertHide(!g.combat.MonsterParalyzed,"restoration clears claw");
+        g=ProfileGame(SpiritProfile.UndeadForms[2],1,new Vector2Int(7,0),3);
+        u=g.bestialSpirit.Unit;
+        AssertHide(u.Hp==20&&!g.CanSpiritOpportunity(u)&&g.SpiritAttackRange(u)==150,"skeletal stats");
+        g.results.Enqueue(20);
+        for(int i=0;i<4;i++)g.results.Enqueue(4);
+        g.RunHide(g.ResolveSpiritAttack(u,-1));
+        AssertHide(g.combat.Hp==978&&g.results.Count==0,"grave bolt critical");
+    }
     static void CheckFiendSpirits()
     {
         foreach(bool killed in new[]{true,false}){
@@ -789,6 +847,7 @@ public sealed partial class TrainingGame
         CheckTruthZone();
         CheckSwiftQuiver();
         CheckFeySpirit();
+        CheckUndeadSpirits();
         CheckFiendSpirits();
         CheckGiantInsects();
         CheckDragonSpirit();

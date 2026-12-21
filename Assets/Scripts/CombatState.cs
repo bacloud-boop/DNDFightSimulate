@@ -76,13 +76,14 @@ public sealed class CombatState
     public bool MonsterWeaponIsHeld {get;set;}
     public int MonsterWeaponOunces {get;set;}=16;
     public Func<bool,bool> MovementFreedom;
+    public Func<bool,bool> ExtraParalysis;
     bool playerParalysisEffect,monsterParalysisEffect,playerSlowEffect,monsterSlowEffect;
     bool HasMovementFreedom(bool player)=>MovementFreedom!=null&&MovementFreedom(player);
     // Suppression does not end the original spell, but a new magical effect
     // cannot be added while the target is protected. Clearing always removes it.
     public bool PlayerParalysisEffect=>playerParalysisEffect;
     public bool MonsterParalysisEffect=>monsterParalysisEffect;
-    public bool PlayerParalyzed {get=>playerParalysisEffect&&!HasMovementFreedom(true);set{if(!value||!HasMovementFreedom(true))playerParalysisEffect=value;}}
+    public bool PlayerParalyzed {get=>(playerParalysisEffect||ExtraParalysis?.Invoke(true)==true)&&!HasMovementFreedom(true);set{if(!value||!HasMovementFreedom(true))playerParalysisEffect=value;}}
     public bool PlayerSlowed {get=>playerSlowEffect&&!HasMovementFreedom(true);private set=>playerSlowEffect=value;}
     public bool MonsterSlowed {get=>monsterSlowEffect&&!HasMovementFreedom(false);private set=>monsterSlowEffect=value;}
     public bool PlayerReactionsBlocked {get;private set;}
@@ -108,7 +109,7 @@ public sealed class CombatState
     public void ApplyFrostSlow(bool player){if(HasMovementFreedom(player))return;if(player)PlayerSlowed=true;else MonsterSlowed=true;}
     public void BlockOpportunity(bool player){if(player)PlayerOpportunityBlocked=true;else MonsterOpportunityBlocked=true;}
     bool monsterProne;public bool MonsterProne {get=>monsterProne||ConditionProne(false);set=>monsterProne=value;}
-    public bool MonsterParalyzed {get=>monsterParalysisEffect&&!HasMovementFreedom(false);set{if(!value||!HasMovementFreedom(false))monsterParalysisEffect=value;}}
+    public bool MonsterParalyzed {get=>(monsterParalysisEffect||ExtraParalysis?.Invoke(false)==true)&&!HasMovementFreedom(false);set{if(!value||!HasMovementFreedom(false))monsterParalysisEffect=value;}}
     public int MonsterSleepStage {get;set;}
     public bool MonsterHelpless=>MonsterParalyzed||MonsterSleepStage==2;
     public Action MonsterDamaged {get;set;}

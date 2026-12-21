@@ -26,7 +26,7 @@ public sealed partial class TrainingGame
         if(!HasSolidWalls&&!PrismBlocksSpells || name=="Misty Step" || name=="Dimension Door" || name=="Thunder Step")return false;
         var spell=DirectSpell.Find(name);
         if(actor==0){
-            if(name=="Zone of Truth"||name=="Nondetection"||name==MaskSpell||name=="Arcane Eye"||name=="Clairvoyance"||name=="Contagion"||name=="Grasping Vine"||name=="Maze"||name=="Steel Wind Strike"||name=="Conjure Celestial"||name=="Conjure Elemental"||name=="Summon Fiend"||name=="Giant Insect"||name=="Summon Dragon"||name=="Summon Construct"||name=="Summon Aberration"||name=="Summon Celestial"||name=="Summon Fey"||name=="Summon Elemental"||name==HoundName||name=="Guardian of Faith"||name=="Mind Blank"||name=="Otto’s Irresistible Dance"||name=="Prismatic Spray"||name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
+            if(name=="Zone of Truth"||name=="Nondetection"||name==MaskSpell||name=="Arcane Eye"||name=="Clairvoyance"||name=="Contagion"||name=="Grasping Vine"||name=="Maze"||name=="Steel Wind Strike"||name=="Conjure Celestial"||name=="Conjure Elemental"||name=="Summon Undead"||name=="Summon Fiend"||name=="Giant Insect"||name=="Summon Dragon"||name=="Summon Construct"||name=="Summon Aberration"||name=="Summon Celestial"||name=="Summon Fey"||name=="Summon Elemental"||name==HoundName||name=="Guardian of Faith"||name=="Mind Blank"||name=="Otto’s Irresistible Dance"||name=="Prismatic Spray"||name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
             if(spell!=null&&spell.BurstRadius>0||wallPointSpells.Contains(name))
                 return VisionPoint(out var center)&&WallBetween(map.Player,map.PlayerSpaces,center,1);
             if(name=="True Strike")return WallAttackBlocked(0,-1);
@@ -75,6 +75,9 @@ public sealed partial class TrainingGame
         var resist=combat.DamageResistance;var immune=combat.DamageImmunity;
         combat.DamageResistance=(player,type)=>Petrified(player?0:-1)||resist?.Invoke(player,type)==true;
         combat.DamageImmunity=(player,type)=>type==9&&Petrified(player?0:-1)||type==10&&MindBlank(player?0:-1)||immune?.Invoke(player,type)==true;
+        map.Incorporeal=id=>bestialSpirit.Unit?.Id==id&&ProfileFor(bestialSpirit.Unit)?.Kind==SpiritKind.Ghostly;
+        map.SpiritPathBlocked=(a,b,n)=>CrossGuard(a,b,n)||walls.Exists(w=>LiveWall(w)&&(w.Cage||w.Name=="Wall of Force")&&
+            w.Cross(P.Center(a,n),P.Center(b,n),n*.5));
         map.WallPathBlocked=PhysicalWall;
         map.WallSpaceBlocked=WallAt;
         map.QuadrupleStep=QuadStep;

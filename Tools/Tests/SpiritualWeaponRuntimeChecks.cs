@@ -25,7 +25,7 @@ public sealed partial class TrainingGame {
  void InflictFeyFear(int target){feyFearTarget=target;}
  string SpiritPositionError(string name,Vector2Int p,bool moving)=>"";
  bool WallBetween(Vector2Int a,int m,Vector2Int b,int n)=>false;
- sealed class Unit {public int Id=0,X=0,Y=0,Spaces=1,Armor=10,EffectiveSpeed=30,SleepStage=0;public bool Prone=false,Restrained=false,Dodging=false,Alive=true,ControllerReady=true,FeignDeath=false;}
+ sealed class Unit {public bool Helpless=>SleepStage==2;public int Id=0,X=0,Y=0,Spaces=1,Armor=10,EffectiveSpeed=30,SleepStage=0;public bool Prone=false,Restrained=false,Dodging=false,Alive=true,ControllerReady=true,FeignDeath=false;}
  sealed class MapStub {
   public int Size=20,PlayerSpaces=1,MonsterSpaces=1,Scene=0,PlayerScene=0,MonsterScene=0,PointCalls,BodyCalls;public Vector2Int? RescuePosition=null;public int RescueSpaces=1;public bool CarriedPlayer=false;public bool IsCarried(bool player)=>player&&CarriedPlayer;public bool Locked=true,PlayerContained=false,MonsterContained=false;public Vector2Int LastPoint,Player=new Vector2Int(0,0),Monster=new Vector2Int(5,0);
   public bool HasContainedCreature=>PlayerContained||MonsterContained;public readonly List<Unit> SceneSummons=new List<Unit>();

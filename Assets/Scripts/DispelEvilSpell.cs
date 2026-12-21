@@ -37,6 +37,7 @@ public sealed partial class TrainingGame
             changed=true;
             if(apply)steedFears.Remove(actor);
         }
+        if(GhostFearActive(actor)){changed=true;if(apply)EndGhostFear(actor);}
         if(FeyFear(actor)){
             changed=true;
             if(apply)feyFearTarget=int.MaxValue;

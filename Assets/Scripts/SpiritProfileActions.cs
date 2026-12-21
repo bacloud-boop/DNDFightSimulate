@@ -13,6 +13,7 @@ public sealed partial class TrainingGame
 
     void ClearSpiritActions()
     {
+        ghostFears.Clear();
         ClearFiendActions();
         ClearConstructActions();
         slaadWounds.Clear();
@@ -36,6 +37,7 @@ public sealed partial class TrainingGame
     {
         if(turnConditions.StartTurn(actor))SyncTimedBuffs();
         StoneTurnStart(actor);
+        QueuePutridAura(actor);
         if(slaadWounds.Count!=0){
             foreach(var pair in new Dictionary<int,(int Source,long End)>(slaadWounds))
                 if(pair.Value.Source==actor||worldRounds>=pair.Value.End)slaadWounds.Remove(pair.Key);
@@ -50,6 +52,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ResolveSpiritStart(StartStatus entry)
     {
+        if(entry.Group<0){yield return ResolvePutridAura(entry);yield break;}
         if(entry.Group>0){yield return ResolveStone(entry);yield break;}
         var unit=FindSummon(entry.Actor);
         var rules=ProfileFor(unit);

@@ -70,8 +70,11 @@ public sealed class SummonedUnit
     public bool NoSleep {get;set;}
     public bool ExhaustionImmune {get;set;}
     public Func<bool> ExtraIncapacitated,ExtraProne,ExtraStunned;
-    public bool Stunned=>ExtraStunned!=null&&ExtraStunned();public Action<int> ConditionDamageReceived;
-    public bool ConditionIncapacitated=>ExtraIncapacitated!=null&&ExtraIncapacitated();
+    public Func<bool> ExtraParalysis;
+    public bool Paralyzed=>!ParalysisImmune&&!HasMovementFreedom&&ExtraParalysis?.Invoke()==true;
+    public bool Helpless=>Paralyzed||SleepStage==2;
+    public bool Stunned=>Paralyzed||ExtraStunned!=null&&ExtraStunned();public Action<int> ConditionDamageReceived;
+    public bool ConditionIncapacitated=>Paralyzed||ExtraIncapacitated!=null&&ExtraIncapacitated();
     public bool ConditionProne=>ExtraProne!=null&&ExtraProne();
     bool prone;public bool Prone {get=>prone||ConditionProne;set=>prone=value;}
     public bool Stand(){int cost=EffectiveSpeed/2;if(ConditionProne||!Prone||!Alive||!TurnActive||EffectiveSpeed<=0||MovementRemaining<cost)return false;movementSpent+=cost;Prone=false;return true;}
@@ -79,7 +82,7 @@ public sealed class SummonedUnit
     public int LoadSpeedLimit {get;set;}=int.MaxValue;
     public Func<int,int> SpeedTransform;
     public int EffectiveSpeed=>SpeedTransform==null?UnmodifiedEffectiveSpeed:Math.Max(0,SpeedTransform(UnmodifiedEffectiveSpeed));
-    public int UnmodifiedEffectiveSpeed=>!ControllerReady||FeignDeath&&!HasMovementFreedom||Restrained||SleepStage==2?0:Math.Max(0,Math.Min(Speed,LoadSpeedLimit)-Breathing.SpeedPenalty);
+    public int UnmodifiedEffectiveSpeed=>!ControllerReady||FeignDeath&&!HasMovementFreedom||Restrained||Helpless?0:Math.Max(0,Math.Min(Speed,LoadSpeedLimit)-Breathing.SpeedPenalty);
     public int MovementRemaining=>Alive&&TurnActive?(int)Math.Max(0,Math.Min(int.MaxValue,(long)EffectiveSpeed*(1+dashes)-movementSpent)):0;
     public int AttacksRemaining {get;private set;}
     // Some creatures have one additional effect as part of their multiattack.

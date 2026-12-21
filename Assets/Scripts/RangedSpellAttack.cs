@@ -14,7 +14,7 @@ public sealed partial class TrainingGame
         bool sees=playerSource?(primary?Visibility(true,player)<2:VisibilityAt(true,p,m)<2):MonsterCanSeeTarget(target);
         bool targetSees=primary?Visibility(player,playerSource)<2:SpiritSees(unit,source,origin,n);
         int distance=BattleMap.BodyDistance(origin,n,p,m);
-        bool helpless=primary?(player?combat.PlayerHp==0||combat.PlayerParalyzed:combat.MonsterHelpless):unit.SleepStage==2;
+        bool helpless=primary?(player?combat.PlayerHp==0||combat.PlayerParalyzed:combat.MonsterHelpless):unit.Helpless;
         bool prone=primary?(player?combat.PlayerProne:combat.MonsterProne):unit.Prone,restrained=primary?Entangled(player):unit.Restrained;
         bool advantage=FaerieAdvantage(target,sees,source)|!targetSees|helpless|(prone&&distance<=5)|restrained;
         if(playerSource)advantage|=fighter.ConsumeAdvantage(classes[0]);if(primary)advantage|=combat.ConsumeGuidingLight(player);

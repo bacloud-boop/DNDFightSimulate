@@ -20,6 +20,7 @@ public sealed partial class TrainingGame
     const string DragonSpiritTitle="龙类召唤术";
     SpiritChoice[] spiritChoices;
     SpiritChoice[] SpiritChoices=>spiritChoices??(spiritChoices=new SpiritChoice[]{
+        new SpiritChoice("Summon Undead","亡灵召唤术",3,90,600,SpiritProfile.UndeadForms,1,4),
         new SpiritChoice("Summon Fiend","邪魔召唤术",6,90,600,SpiritProfile.Fiends,1,4),
         new SpiritChoice("Giant Insect","巨虫术",4,60,100,SpiritProfile.Insects,11),
         new SpiritChoice("Summon Dragon",DragonSpiritTitle,5,60,600,SpiritProfile.Dragons,1),
@@ -74,10 +75,12 @@ public sealed partial class TrainingGame
     {
         if(choice.Forms.Length>1)choice.Index=GUILayout.SelectionGrid(choice.Index,choice.Labels,choice.Labels.Length,button);
         var rules=new SpiritProfile(choice.Forms[choice.Index],Mathf.Clamp(directSlotLevel,choice.Level,9),0,0);
-        GUILayout.Label((rules.Fiend?"大型邪魔 · 2×2格 · 火焰抗性 · 毒素与中毒免疫 · 魔法抗性":rules.Insect?"大型野兽 · 2×2格 · 专注至多10分钟":rules.Dragon?"大型龙类 · 2×2格 · 游泳30尺 · 盲视30尺 · 免疫魅惑、恐慌和中毒":rules.Construct?"中型构装 · 毒素抗性 · 免疫魅惑、力竭、恐慌、麻痹和中毒":rules.Celestial?"大型天界 · 2×2格 · 光耀抗性 · 免疫魅惑和恐慌":"中型异怪 · 免疫心灵伤害")+
+        GUILayout.Label((rules.Undead?"中型亡灵 · 免疫死灵、毒素伤害及力竭、恐慌、麻痹、中毒":rules.Fiend?"大型邪魔 · 2×2格 · 火焰抗性 · 毒素与中毒免疫 · 魔法抗性":rules.Insect?"大型野兽 · 2×2格 · 专注至多10分钟":rules.Dragon?"大型龙类 · 2×2格 · 游泳30尺 · 盲视30尺 · 免疫魅惑、恐慌和中毒":rules.Construct?"中型构装 · 毒素抗性 · 免疫魅惑、力竭、恐慌、麻痹和中毒":rules.Celestial?"大型天界 · 2×2格 · 光耀抗性 · 免疫魅惑和恐慌":"中型异怪 · 免疫心灵伤害")+
             "\nHP "+rules.Hp+" · AC "+rules.Armor+" · 速度"+(rules.Insect||rules.Fiend?40:30)+"尺 · 黑暗视觉60尺",small);
         GUILayout.Label(rules.StrikeName+" · "+rules.Range+"尺 · 每动作"+(rules.Slot/2)+"次 · "+
             rules.StrikeDice+"d"+rules.StrikeSides+"＋"+rules.FixedDamage+DamageTypes.Names[rules.StrikeType],small);
+        if(rules.Kind==SpiritKind.Ghostly)GUILayout.Label("触及命中引发恐慌。可穿越生物及实体物件，作为困难地形。结束回合时仍在物件内会被挤出并受到力场伤害。",small);
+        if(rules.Kind==SpiritKind.Putrid)GUILayout.Label("5尺内除施法者外的生物回合开始时须体质豁免，失败则中毒。爪击命中中毒目标会使其麻痹。",small);
         if(rules.Fiend)GUILayout.Label(FiendTrait(rules),small);
         if(rules.Insect)GUILayout.Label("毒刺另加1d4毒素伤害。"+(rules.Kind==SpiritKind.Centipede?"附赠动作向10尺内可见生物喷毒，体质豁免失败则中毒。":rules.Kind==SpiritKind.Spider?"可改用60尺蛛网弹，命中造成1d10＋"+rules.FixedDamage+"钝击并使速度为0。":"黄蜂仅在地面行动。"),small);
         if(rules.Dragon){

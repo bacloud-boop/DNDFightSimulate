@@ -11,11 +11,11 @@ public sealed class TurnBoundConditions
     bool Active(Effect e,long now)=>now>=e.Begins&&now<e.EndWorld&&Turns(e.Caster)<e.EndTurn;
     public bool Add(int caster,int target,int condition,long now,bool duringCasterTurn=true)
     {
-        if(!ValidTime(now)||condition<0||condition>4||Turns(caster)>long.MaxValue-2)return false;
+        if(!ValidTime(now)||condition<0||condition>4&&condition!=GhostFear||Turns(caster)>long.MaxValue-2)return false;
         effects.RemoveAll(e=>e.Caster==caster&&e.Target==target&&e.Condition==condition);
         effects.Add(new Effect{Caster=caster,Target=target,Condition=condition,Begins=now,EndWorld=now+2,EndTurn=Turns(caster)+(duringCasterTurn?2:1)});return true;
     }
-    public const int WebSlow=5;
+    public const int WebSlow=5,GhostFear=6;
     public bool AddUntilStart(int caster,int target,int condition,long now)
     {
         if(!ValidTime(now)||condition<0||condition>WebSlow)return false;

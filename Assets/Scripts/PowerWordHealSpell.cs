@@ -23,7 +23,7 @@ public sealed partial class TrainingGame
     void ClearPowerHealConditions(int actor)
     {
         foreach(var entry in new List<CharmEffects.Entry>(charms.Entries))if(entry.Target==actor)EndCharm(entry,"律令医疗解除魅惑");
-        RemoveWeirdFear(actor);fearSpell.Remove(actor);steedFears.Remove(actor);wrathfulSmite.EndTarget(actor);
+        RemoveWeirdFear(actor);fearSpell.Remove(actor);steedFears.Remove(actor);EndGhostFear(actor);wrathfulSmite.EndTarget(actor);
         if(actor==0||actor==-1){RestorationRules.EndCondition(combat,sensory,actor==0,2,worldRounds);combat.ClearPoison(actor==0);}
         EndAuxiliaryCondition(actor,2,worldRounds);EndAuxiliaryCondition(actor,3,worldRounds);EndAuxiliaryCondition(actor,4,worldRounds);
         RefreshFearSpell();RefreshHypnotic();RefreshFriends();SyncFeignDeath();SyncTimedBuffs();

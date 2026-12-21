@@ -9,6 +9,8 @@ namespace UnityEngine
 }
 public sealed partial class TrainingGame
 {
+    void EndGhostFear(int actor){}
+
     void RemoveWeirdFear(int actor){}
     readonly BattleMap map=new BattleMap();readonly CombatState combat=new CombatState();readonly RescueCarrier rescueCarrier=new RescueCarrier();
     readonly SensoryAfflictions sensory=new SensoryAfflictions();readonly CharmEffects charms=new CharmEffects();readonly FearEffect fearSpell=new FearEffect();readonly WrathfulSmiteEffects wrathfulSmite=new WrathfulSmiteEffects();

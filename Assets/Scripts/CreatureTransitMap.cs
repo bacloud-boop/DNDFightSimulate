@@ -5,6 +5,9 @@ using UnityEngine;
 public sealed partial class BattleMap
 {
     public Func<int,int> CreatureSizeIndex;
+    public Func<int,bool> Incorporeal;
+    public Func<Vector2Int,Vector2Int,int,bool> SpiritPathBlocked;
+    bool PassesObjects(int actor)=>actor>0&&Incorporeal?.Invoke(actor)==true;
     public Func<int,bool> CreatureNimble,CreatureLiving,CreatureIncapacitated;
     public Action<int> ActorTurnEnded;
     int? transitStepActor;
@@ -29,6 +32,7 @@ public sealed partial class BattleMap
     bool TransitAllies(int a,int b)=>a!=-1&&b!=-1;
     bool CanPassBody(int actor,int spaces,TransitBody body)
     {
+        if(PassesObjects(actor))return true;
         if(!IsLivingCreature(body.Id))return false;
         // Preserve standalone legacy map behavior until creature data is bound.
         if(CreatureSizeIndex==null)return actor==0&&body.Id>0||actor>0&&body.Id!=-1;
@@ -44,9 +48,9 @@ public sealed partial class BattleMap
     }
     bool CanOccupyForMove(int actor,Vector2Int from,Vector2Int to,int spaces)
     {
-        if(!Inside(to,spaces)||!RemainsClearForMove(actor,from,to,spaces))return false;
+        if(!Inside(to,spaces)||!PassesObjects(actor)&&!RemainsClearForMove(actor,from,to,spaces))return false;
         if((actor==0||actor==-1)&&(IsContained(actor==0)||IsCarried(actor==0)))return false;
-        foreach(var body in TransitBodies(actor))if(Overlap(to,spaces,body.Cell,body.Spaces)&&!(transitStepActor==actor&&(CanPassBody(actor,spaces,body)||Overlap(from,spaces,body.Cell,body.Spaces))))return false;
+        foreach(var body in TransitBodies(actor))if(Overlap(to,spaces,body.Cell,body.Spaces)&&!(PassesObjects(actor)&&!IsLivingCreature(body.Id))&&!(transitStepActor==actor&&(CanPassBody(actor,spaces,body)||Overlap(from,spaces,body.Cell,body.Spaces))))return false;
         return true;
     }
     public Func<int,Vector2Int,int,bool> PhysicalTouchAllowed;
@@ -54,12 +58,50 @@ public sealed partial class BattleMap
     public Func<Vector2Int,int,bool> WallSpaceBlocked;
     public Func<Vector2Int,Vector2Int,int,bool> WallPathBlocked,QuadrupleStep;
     public Func<int,Vector2Int,Vector2Int,int,bool> PhysicalPathAllowed;
-    public bool PhysicalPathClear(int actor,Vector2Int from,Vector2Int to,int spaces)=>WallPathBlocked?.Invoke(from,to,spaces)!=true&&(PhysicalPathAllowed==null||PhysicalPathAllowed(actor,from,to,spaces));
+    public bool PhysicalPathClear(int actor,Vector2Int from,Vector2Int to,int spaces)=>(PassesObjects(actor)?SpiritPathBlocked:WallPathBlocked)?.Invoke(from,to,spaces)!=true&&(PhysicalPathAllowed==null||PhysicalPathAllowed(actor,from,to,spaces));
     bool CreaturePathClear(int actor,Vector2Int from,Vector2Int to,int spaces)
     {
         if(!PhysicalPathClear(actor,from,to,spaces))return false;
         foreach(var body in TransitBodies(actor))if(SegmentCrossesBody(from,to,spaces,body.Cell,body.Spaces)&&!Overlap(from,spaces,body.Cell,body.Spaces)&&!CanPassBody(actor,spaces,body))return false;
-        return !CrossesRemains(from,to,spaces,actor==RescueId?RescueCargoId??0:0);
+        return PassesObjects(actor)||!CrossesRemains(from,to,spaces,actor==RescueId?RescueCargoId??0:0);
+    }
+    public bool SpiritInsideObject(int id,Vector2Int cell,int spaces)
+    {
+        if(!PassesObjects(id))return false;
+        if(WallSpaceBlocked?.Invoke(cell,spaces)==true||!RemainsFootprintClear(cell,spaces))return true;
+        foreach(var body in TransitBodies(id))
+            if(!IsLivingCreature(body.Id)&&Overlap(cell,spaces,body.Cell,body.Spaces))return true;
+        return false;
+    }
+    bool SpiritRoughStep(int actor,Vector2Int from,Vector2Int to,int spaces)
+    {
+        if(!PassesObjects(actor))return false;
+        if(WallPathBlocked?.Invoke(from,to,spaces)==true||!RemainsFootprintClear(to,spaces))return true;
+        foreach(var body in TransitBodies(actor))
+            if(Overlap(to,spaces,body.Cell,body.Spaces))return true;
+        return false;
+    }
+    public bool ShuntSpirit(SummonedUnit unit,out int distance)
+    {
+        distance=0;
+        var from=new Vector2Int(unit.X,unit.Y);
+        int n=unit.Spaces;
+        if(!unit.Alive||!summons.Contains(unit)||!SpiritInsideObject(unit.Id,from,n))return false;
+        var best=from;
+        for(int y=0;y<=Size-n;y++)for(int x=0;x<=Size-n;x++){
+            var cell=new Vector2Int(x,y);
+            int d=FeetBetween(from,cell);
+            if(d==0||distance>0&&d>=distance||!CanPlaceSummon(cell,n,unit.Id)||
+                SpiritPathBlocked?.Invoke(from,cell,n)==true)continue;
+            unit.X=x;unit.Y=y;
+            if(RecoverySafe(Player,Monster)){best=cell;distance=d;}
+            unit.X=from.x;unit.Y=from.y;
+        }
+        if(distance==0)return false;
+        unit.X=best.x;unit.Y=best.y;
+        SyncWaterPositions();
+        MovementObserved?.Invoke(unit.Id,from,best,n,n,true);
+        return true;
     }
     public bool CreaturePathNeedsSteps(int actor,Vector2Int from,Vector2Int to,int spaces)
     {

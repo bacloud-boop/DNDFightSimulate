@@ -13,7 +13,7 @@ public sealed partial class TrainingGame
         bool sees=VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,x,y,unit.Spaces,ActorInvisible(unit.Id))<2;
         bool targetSees=SpiritSeesAt(unit,-1,x,y,map.Monster.x,map.Monster.y,map.MonsterSpaces);
         int attackDistance=targetAt.HasValue?SummonGeometry.Distance(new CreatureCover.Body(map.Monster.x,map.Monster.y,map.MonsterSpaces),targetAt.Value):BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces);
-        bool advantage=FaerieAdvantage(unit.Id,sees,-1)||unit.SleepStage==2||unit.Prone&&attackDistance<=5||unit.Restrained||!targetSees,disadvantage=EvilGoodAttackPenalty(-1,unit.Id)||MentalDisadvantage(false)||Entangled(false)|RayAttackDisadvantage(false,MonsterCustomAttackAbility)||unit.Prone&&attackDistance>5||MonsterArmorAttackDisadvantage||!sees||MonsterUnderwaterDisadvantage()||combat.MonsterPoisoned||combat.MonsterProne||(unit.Dodging&&targetSees&&unit.Speed>unit.Breathing.SpeedPenalty);
+        bool advantage=FaerieAdvantage(unit.Id,sees,-1)||unit.Helpless||unit.Prone&&attackDistance<=5||unit.Restrained||!targetSees,disadvantage=EvilGoodAttackPenalty(-1,unit.Id)||MentalDisadvantage(false)||Entangled(false)|RayAttackDisadvantage(false,MonsterCustomAttackAbility)||unit.Prone&&attackDistance>5||MonsterArmorAttackDisadvantage||!sees||MonsterUnderwaterDisadvantage()||combat.MonsterPoisoned||combat.MonsterProne||(unit.Dodging&&targetSees&&unit.Speed>unit.Breathing.SpeedPenalty);
         if(!MonsterMeleeAttack){
             if(combat.PlayerHp>0&&!combat.PlayerParalyzed&&map.DistanceFeet<=5&&PlayerSeesMonster)disadvantage=true;
             foreach(var ally in map.SceneSummons)if(ally.Alive&&BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(ally.X,ally.Y),ally.Spaces)<=5&&SpiritSees(ally,-1,map.Monster,map.MonsterSpaces))disadvantage=true;
@@ -33,7 +33,7 @@ public sealed partial class TrainingGame
         if(value==1||(value!=20&&(long)value+bonus<armor)){history.Insert(0,"木桩攻击"+unit.Name+"未命中，伤害0。");yield break;}
         if(MonsterMeleeAttack)yield return MeleeContact(-1,unit.Id);
         var packet=CurrentMonsterDamage();var sides=new List<int>();var rolls=new List<int[]>();string details;
-        bool critical=value==20||unit.SleepStage==2&&attackDistance<=5;
+        bool critical=value==20||unit.Helpless&&attackDistance<=5;
         packet.Roll(out details,critical,(s,v,c)=>{sides.Add(s);rolls.Add(v);});
         for(int i=0;i<sides.Count;i++)yield return PresentRoll(sides[i],rolls[i],details);
         bool[] resistance=new bool[DamageTypes.Names.Length];if(unit.Stoneskin)resistance[0]=resistance[1]=resistance[2]=true;if(unit.Aquatic.Submerged)resistance[DamageTypes.Index("火焰")]=true;
