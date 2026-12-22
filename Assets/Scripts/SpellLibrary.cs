@@ -17,6 +17,7 @@ public sealed partial class TrainingGame
             case "Contagion":return contagionTarget;
             case "Mind Blank":return mindTarget;
             case "Greater Restoration":return greaterTarget;
+            case "Remove Curse":return curseTarget;
             default:return self?0:-1;
         }
     }
@@ -111,6 +112,7 @@ public sealed partial class TrainingGame
         DrawImageControls();
         DrawPhantasmControls();
         DrawThoughtControls();
+        DrawSpokenOrders();
         DrawMindChannels();
         DrawLanguages();
         DrawInterviews();
@@ -452,7 +454,6 @@ public sealed partial class TrainingGame
         if(spell.Name=="Blindness/Deafness"){yield return ResolveBlindnessDeafness(targetPlayer,caster,slotLevel,blindnessBoth,blindnessPlayer,blindnessMonster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Arcane Vigor"){yield return ResolveArcaneVigor(caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Polymorph"){yield return ResolvePolymorph(targetPlayer,caster);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Remove Curse"){bool removed=mark.RemoveCurse(targetPlayer);if(removed)EndConcentration("移除诅咒解除脆弱诅咒");history.Insert(0,"移除诅咒："+(removed?"已解除目标的脆弱诅咒。":"目标当前没有已接入的诅咒效果；物件诅咒与同调系统暂缓。"));if(!embedded)rolling=false;yield break;}
         if(IsSenseSpell(spell.Name)){ApplySenseSpell(spell,targetPlayer);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Ice Knife"){yield return ResolveIceKnife(targetPlayer,caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(IsPointBurst(spell)){yield return ResolvePointBurst(spell,caster,slotLevel);if(!embedded)rolling=false;yield break;}

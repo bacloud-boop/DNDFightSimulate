@@ -89,7 +89,7 @@ public sealed partial class TrainingGame
         rolling=true;
         try{
             if(effect.Perceived!="")history.Insert(0,TransitActorName(effect.Actor)+"感到"+effect.Perceived+"伤害。");
-            yield return NightmareDamage(PhantasmTitle,new[]{effect.Actor},new HashSet<int>{effect.Actor},2,8);
+            yield return NightmareDamage(PhantasmTitle,new[]{effect.Actor},new HashSet<int>{effect.Actor},2,8,showSave:false);
             if(PendingDamageEffects)yield return DrainDamageEffects();
         }finally{rolling=false;}
     }

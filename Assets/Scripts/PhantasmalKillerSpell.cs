@@ -105,7 +105,7 @@ public sealed partial class TrainingGame
         }
         yield return NightmareDamage(effect.Title,actors,failed,weird?10:slot);
     }
-    IEnumerator NightmareDamage(string title,IList<int> actors,HashSet<int> failed,int count,int sides=10)
+    IEnumerator NightmareDamage(string title,IList<int> actors,HashSet<int> failed,int count,int sides=10,bool showSave=true)
     {
         int sum=0;
         var rolls=new int[count];
@@ -122,7 +122,7 @@ public sealed partial class TrainingGame
                 var packet=new long[13];packet[10]=saved?reduced.Amount/2:reduced.Amount;
                 int dealt=ApplyMappedDamagePacket(actor,0,packet);
                 if(actor==0)self=dealt;
-                history.Insert(0,title+" · "+TransitActorName(actor)+(title==PhantasmTitle?"":saved?"首次豁免成功，半伤后结束":"感知豁免失败")+"，受到"+dealt+"点心灵伤害。");
+                history.Insert(0,title+" · "+TransitActorName(actor)+(!showSave?"":saved?"首次豁免成功，半伤后结束":"感知豁免失败")+"，受到"+dealt+"点心灵伤害。");
             }
             yield return MaintainConcentration(self);
             RefreshUndeadFollowers();RefreshBestialSpirit();ReconcileFallenRescue();RefreshNightmare();RefreshHiding();

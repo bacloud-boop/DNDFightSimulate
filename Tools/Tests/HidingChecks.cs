@@ -435,6 +435,99 @@ public sealed partial class TrainingGame
         g.RefreshCompulsion();
         AssertHide(!g.IsConcentrating&&g.compelledMoves.Count==0&&!g.CharmedBy(0,0),"compulsion expires");
     }
+    static TrainingGame OrderGame()
+    {
+        var g=MindGame();
+        g.spellMetadata=new SpellMetadataSet{spells=new[]{new SpellMetadata{name=GeasName,components=new[]{"声音"}}}};
+        g.orderText="守在原地";
+        g.orderAchievable=true;
+        return g;
+    }
+    static void CastGeasRounds(TrainingGame g,int slot)
+    {
+        AssertHide(g.OrderError(GeasName,slot)==""&&g.combat.TryUseMagicAction(),"Geas prerequisites");
+        g.BeginGeas(g.CaptureOrder(GeasName),5,slot);
+        for(int i=1;i<=10;i++){
+            AssertHide(g.geasChannel!=null&&g.geasChannel.Clock.Actions==i&&!g.CanContinueGeas()&&
+                !g.combat.MagicActionAvailable,"Geas payment "+i);
+            g.EndGeasCastingTurn();
+            g.combat.EndRound();g.worldRounds++;
+            if(i<10)g.RunHide(g.ContinueGeas());
+        }
+        g.RunHide(g.FinishPendingGeas());
+        AssertHide(!g.IsConcentrating&&g.geasChannel==null&&!g.rolling,"Geas channel complete");
+    }
+    static void CheckOrders()
+    {
+        var g=OrderGame();
+        g.BeginGeas(g.CaptureOrder(GeasName),5,5);
+        g.combat.EndRound();g.worldRounds++;
+        g.EndGeasCastingTurn();
+        AssertHide(!g.IsConcentrating&&g.geasChannel==null,"missed magic action cancels");
+        g=OrderGame();g.orderLanguage[-1]=1;
+        AssertHide(g.OrderError(SingleSuggestion,2)!="","language barrier");
+        CastGeasRounds(g,5);
+        AssertHide(g.spokenOrders.Count==0,"unintelligible Geas auto save");
+        g=OrderGame();g.orderFatal=true;
+        CastGeasRounds(g,5);
+        AssertHide(!g.CharmedBy(-1,0),"fatal Geas ends");
+        g=OrderGame();g.results.Enqueue(20);
+        CastGeasRounds(g,5);
+        AssertHide(!g.CharmedBy(-1,0)&&g.results.Count==0,"Geas wisdom success");
+        g=OrderGame();g.results.Enqueue(1);
+        CastGeasRounds(g,7);
+        AssertHide(g.CharmedBy(-1,0)&&g.spokenOrders.Count==1&&!g.CharmFriendly(-1,0),"Geas charm");
+        var order=g.spokenOrders[0];
+        AssertHide(order.Charm.Expires-g.worldRounds==OrderDay*365&&
+            OrderDuration(GeasName,6,0)==30*OrderDay&&OrderDuration(GeasName,9,5)==long.MaxValue-5,"Geas duration");
+        int hp=g.combat.Hp;
+        for(int i=1;i<=5;i++)g.results.Enqueue(i);
+        g.RunHide(g.ViolateGeas(order));g.RunHide(g.ViolateGeas(order));
+        AssertHide(g.combat.Hp==hp-15&&g.CharmedBy(-1,0)&&!g.GeasDamageReady(order)&&
+            g.combat.MagicActionAvailable&&g.results.Count==0,"5d10 once, no action, damage retains Geas");
+        g.worldRounds+=OrderDay-1;
+        AssertHide(!g.GeasDamageReady(order),"not before 24 hours");
+        g.worldRounds++;
+        AssertHide(g.GeasDamageReady(order),"daily limit resets");
+        g.RemoveCreatureCurses(-1);
+        AssertHide(!g.CharmedBy(-1,0)&&g.spokenOrders.Count==0,"remove curse ends Geas");
+        g.RememberOrder(-1,GeasTitle,"stay",12,100);
+        g.mark.Cast(true,false,0);
+        g.ApplyGreaterRestoration(-1,RestorationChoice.Geas);
+        AssertHide(!g.CharmedBy(-1,0)&&g.mark.Active,"greater restoration selects Geas independently of Hex");
+        g=OrderGame();
+        g.orderText=new string('停',26);
+        AssertHide(g.OrderError(SingleSuggestion,2)!="","25 word limit");
+        g.orderText="停止战斗";g.orderLanguage[-1]=1;g.CastLanguage(false,0);
+        AssertHide(g.OrderError(SingleSuggestion,2)=="","Tongues supplies understanding");
+        var request=g.CaptureOrder(SingleSuggestion);
+        g.orderText="wrong";g.results.Enqueue(1);
+        g.RunHide(g.CastSuggestion(SingleSuggestion,request,5,2));
+        AssertHide(g.CharmedBy(-1,0)&&g.IsConcentrating&&g.spokenOrders[0].Text=="停止战斗"&&
+            g.concentrationExpiresWorld==4800,"captured single suggestion");
+        g.NoteCharmDamage(-1,null,1);
+        AssertHide(g.IsConcentrating,"unrelated damage keeps suggestion");
+        g.NoteCharmDamage(-1,0,1);
+        AssertHide(!g.IsConcentrating&&!g.CharmedBy(-1,0),"caster damage ends suggestion");
+        g.results.Enqueue(1);g.RunHide(g.CastSuggestion(SingleSuggestion,request,5,2));
+        g.EndConcentration("test");
+        AssertHide(g.spokenOrders.Count==0&&!g.CharmedBy(-1,0),"concentration clears single suggestion");
+        g=OrderGame();
+        var rules=new BestialSpiritRules(2,3);
+        var unit=rules.CreateLandUnit(1);
+        AssertHide(g.map.AddSummon(unit,new Vector2Int(2,2))&&g.bestialSpirit.Begin(unit,rules,0,600),"second mass target");
+        g.massListeners.Add(-1);g.massListeners.Add(1);
+        AssertHide(g.OrderError(MassSuggestion,9)=="","mass legal");
+        g.results.Enqueue(1);g.results.Enqueue(1);
+        g.RunHide(g.CastSuggestion(MassSuggestion,g.CaptureOrder(MassSuggestion),5,9));
+        AssertHide(g.CharmedBy(-1,0)&&g.CharmedBy(1,0)&&!g.IsConcentrating&&g.results.Count==0,"independent mass saves");
+        g.NoteCharmDamage(-1,0,1);
+        AssertHide(!g.CharmedBy(-1,0)&&g.CharmedBy(1,0),"end only damaged target");
+        g.worldRounds=366*OrderDay;g.RefreshCharms();
+        AssertHide(!g.CharmedBy(1,0)&&g.spokenOrders.Count==0&&OrderDuration(MassSuggestion,7,0)==10*OrderDay&&
+            OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
+        Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
+    }
     public static void Main()
     {
         CheckThoughts();
@@ -460,6 +553,7 @@ public sealed partial class TrainingGame
         CheckCloudkill();
         CheckWoodland();
         CheckSunburst();
+        CheckOrders();
         CheckPhantasm();
         CheckKiller();
         CheckLifeAura();

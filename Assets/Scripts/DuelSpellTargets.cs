@@ -37,6 +37,8 @@ public sealed partial class TrainingGame
   if(name=="Slow")return slowTargets.Contains(actor);
   if(name=="Weird")return weirdTargets.Contains(actor);
   if(name=="Greater Restoration")return actor==greaterTarget;
+  if(name=="Remove Curse")return actor==curseTarget;
+  if(IsOrder(name))return name==MassSuggestion?massListeners.Contains(actor):orderListener==actor;
   if(name=="Befuddlement")return actor==befuddlementTarget;
   if(name=="Phantasmal Killer")return actor==killerChoice;
   if(name=="Starry Wisp")return starryTarget==actor;
