@@ -566,6 +566,63 @@ public sealed partial class TrainingGame
         g.ResetMoonlight();
         AssertHide(g.vision.Light(0,0,0)==2,"remove light");
     }
+    static void CompleteScryChannel(TrainingGame g)
+    {
+        AssertHide(g.ScryError()=="","legal Scrying");
+        g.BeginScry(g.CaptureScry(),5);
+        var clock=g.sensor.Casting;
+        for(int i=1;i<100;i++)AssertHide(clock.Continue(i+1,i),"Scrying channel");
+        g.worldRounds=100;
+        g.FinishSensor();
+        AssertHide(!g.SensorReady&&g.ScryDue,"Scrying awaits its own save");
+        g.RunHide(g.FinishScry());
+    }
+    static void CheckScrying()
+    {
+        var g=WallGame();
+        g.BeginScry(g.CaptureScry(),5);
+        g.combat.EndRound();g.SensorCastingEnd();
+        AssertHide(!g.IsConcentrating&&g.sensor==null,"interruption removes pending Scrying");
+        g=WallGame();
+        AssertHide(ScryModifier(0,0)==5&&ScryModifier(1,1)==-2&&ScryModifier(2,2)==-9&&ScryModifier(2,3)==-15,
+            "knowledge and physical connection");
+        g.results.Enqueue(6);
+        CompleteScryChannel(g);
+        AssertHide(!g.IsConcentrating&&g.ScryLocked(-1)&&g.ScryError()!=""&&g.results.Count==0,"secondhand bonus and lock");
+        g.worldRounds+=14399;
+        AssertHide(g.ScryLocked(-1),"full 24h immunity");
+        g.worldRounds++;
+        AssertHide(!g.ScryLocked(-1),"lock expires");
+        g=WallGame();g.scryKnowledge=2;g.scryLink=3;g.scryOffset=5;g.scryDistance=1;
+        var wall=new WallGeometry("Wall of Ice"){Expires=500};
+        wall.Line(new WallGeometry.Point(4,0),new WallGeometry.Point(4,4));
+        g.walls.Add(wall);
+        AssertHide(!g.PlayerSeesMonster,"ordinary sight blocked");
+        g.results.Enqueue(20);
+        CompleteScryChannel(g);
+        AssertHide(g.SensorReady&&g.SensorHears(-1)&&g.PlayerSeesMonster&&g.concentrationExpiresWorld==200&&
+            g.WallAttackBlocked(0,-1,spell:true)&&g.results.Count==0,"scry sees and hears across wall without enabling attacks");
+        AssertHide(g.map.MoveMonster(new Vector2Int(7,0))&&g.SensorReady&&g.sensor.Cell==new Vector2Int(9,0),
+            "Scrying follows movement");
+        g.map.SetActorScene(-1,1);
+        AssertHide(!g.SensorReady&&!g.SensorHears(-1)&&g.ScryError()!="","plane separation");
+        g.map.SetActorScene(-1,0);g.Signature(-1,false,true).ProtectedUntil=150;
+        AssertHide(!g.SensorReady&&!g.SensorHears(-1),"nondetection");
+        g.worldRounds=150;
+        AssertHide(g.SensorReady,"nondetection expires");
+        g.worldRounds=200;
+        AssertHide(!g.SensorReady&&!g.SensorHears(-1),"sensor expires");
+        g=WallGame();g.scryLocation=true;g.visionColumn="9";g.visionRow="1";
+        g.walls.Add(wall);
+        AssertHide(g.ScryError()!="","unseen location blocked");
+        g.walls.Clear();g.ObservePlaces();g.walls.Add(wall);
+        CompleteScryChannel(g);
+        AssertHide(g.SensorReady&&g.SensorHears(-1)&&g.PlayerSeesMonster&&g.sensor.Cell==new Vector2Int(8,0),
+            "remembered fixed point, no save");
+        AssertHide(g.map.MoveMonster(new Vector2Int(7,0))&&g.SensorReady&&g.sensor.Cell==new Vector2Int(8,0),"no movement in location mode");
+        g.EndConcentration("test");g.ResetSurvey();
+        AssertHide(!g.SeenScryPlace(new Vector2Int(8,0)),"survey memory resets");
+    }
     static void CheckSurveys()
     {
         var g=WallGame();
@@ -858,6 +915,7 @@ public sealed partial class TrainingGame
         CheckWatchHound();
         CheckDispelEvil();
         CheckMoonlight();
+        CheckScrying();
         CheckSurveys();
         CheckVineAndDisease();
         CheckMaze();

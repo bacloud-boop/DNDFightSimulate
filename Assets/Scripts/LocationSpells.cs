@@ -85,6 +85,7 @@ public sealed partial class TrainingGame
     void ObserveNearby()
     {
         if(!map.Locked||!map.OnScene(0)||combat.PlayerDead||combat.PlayerHp==0||combat.ConditionIncapacitated(true))return;
+        ObservePlaces();
         foreach(int id in BreathActors()){
             if(!map.SceneBody(id,out var p,out int n)||Petrified(id))continue;
             if(id==0||knownMonster&&id==-1&&(!combat.BattleStarted||CurrentBeastBody(-1)==null)||
@@ -106,6 +107,7 @@ public sealed partial class TrainingGame
     }
     void ResetSurvey()
     {
+        ResetScrying();
         observations.Clear();tracking=creatureSearch=objectSearch=default;
         lastMover=int.MinValue;knownGear.Clear();knownMonster=knownMonsterDraft=surveyStarted=false;surveyTurn=-1;
     }

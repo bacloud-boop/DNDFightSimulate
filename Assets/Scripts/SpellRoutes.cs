@@ -320,6 +320,8 @@ public sealed partial class TrainingGame
         routes.Coroutine("Grasping Vine",DrawVineChoices,q=>VineError(),
             ()=>(p:SelectedSpellPoint(),id:vineTarget),(q,choice)=>CastVine(choice.p,choice.id,q.Caster,q.Slot),startFocus:true);
         routes.Instant("Arcane Eye",()=>DrawSensor(false),q=>SensorError(false),SelectedSpellPoint,(q,p)=>StartSensor(p,false,false),aftermath:true,startFocus:true);
+        routes.Instant("Scrying", DrawScry, q=>ScryError(), CaptureScry,
+            (q,target)=>BeginScry(target,q.Caster), aftermath:true, startFocus:true);
         routes.Instant("Clairvoyance",()=>DrawSensor(true),q=>SensorError(true),()=>(p:SelectedSpellPoint(),hearing:chooseHearing),
             (q,c)=>StartSensor(c.p,true,c.hearing),aftermath:true,startFocus:true);
         routes.Instant("Nondetection",()=>DrawWard(false),q=>WardError(wardDraft,false),()=>wardDraft,(q,c)=>CastWard(c,false),aftermath:true);

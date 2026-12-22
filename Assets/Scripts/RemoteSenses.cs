@@ -10,13 +10,14 @@ public sealed partial class TrainingGame
         public int Scene;
         public bool Fixed,Hearing;
         public int? Animal;
+        public ScryTarget Scry;
         public object Identity;
         public AnimateDeadCasting Casting;
     }
     RemoteSensor sensor;
     bool chooseHearing;
     bool SensorReady=>sensor!=null&&sensor.Casting==null&&(sensor.Animal.HasValue||sensor.Scene==map.SceneOf(0))&&map.Scene==map.SceneOf(0)
-        &&worldRounds<concentrationExpiresWorld;
+        &&worldRounds<concentrationExpiresWorld&&(sensor.Scry==null||SyncScryPosition(sensor));
     string SensorError(bool fixedPoint,bool moving=false)
     {
         if(worldRounds>long.MaxValue-600)return "世界时间超出范围。";
@@ -43,13 +44,14 @@ public sealed partial class TrainingGame
         history.Insert(0,concentrationSpell+" · "+GridName(p));
     }
     static string GridName(Vector2Int p)=>(p.x+1)+"列"+(p.y+1)+"行";
+    string SensorChannelTitle=>sensor?.Scry==null?"鹰眼术":ScryTitle;
     void SensorCastingEnd()
     {
-        if(sensor?.Casting!=null&&!sensor.Casting.EndTurn(combat.Round))EndConcentration("本回合未继续鹰眼术");
+        if(sensor?.Casting!=null&&!sensor.Casting.EndTurn(combat.Round))EndConcentration("本回合未继续"+SensorChannelTitle);
     }
     void FinishSensor()
     {
-        if(sensor?.Casting==null||worldRounds<sensor.Casting.Finish)return;
+        if(sensor?.Casting==null||sensor.Scry!=null||worldRounds<sensor.Casting.Finish)return;
         if(!sensor.Casting.Ready(worldRounds)||sensor.Scene!=map.SceneOf(0)||WardAt(sensor.Cell)||!PlayerCanSustainCast){
             EndConcentration("鹰眼术中断");return;
         }
@@ -60,29 +62,34 @@ public sealed partial class TrainingGame
     IEnumerator SustainSensor()
     {
         var clock=sensor?.Casting;
+        string spell=sensor?.Scry==null?"Clairvoyance":ScrySpell;
         if(clock==null||rolling||!PlayerTurnAllowed||!PlayerCanSustainCast||!CanCastInCurrentForm||
-            !playerResurrectionCaster.CanCast||!SpellVoiceAllowed(true,"Clairvoyance")||!ArmorSpellAllowed("Clairvoyance")
+            !playerResurrectionCaster.CanCast||!SpellVoiceAllowed(true,spell)||!ArmorSpellAllowed(spell)
             ||!clock.CanContinue(combat.Round,worldRounds))yield break;
         if(!(combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()))yield break;
         clock.Continue(combat.Round,worldRounds);
         rolling=true;
         try{
-            PlayerCastWhileSubmerged("Clairvoyance");
+            PlayerCastWhileSubmerged(spell);
             var stopped=new SpellInterruption();
-            yield return TryInterruptSpell(true,"Clairvoyance",stopped);
-            if(stopped.Cancelled)EndConcentration("鹰眼术被反制");
+            yield return TryInterruptSpell(true,spell,stopped);
+            if(stopped.Cancelled&&clock==sensor?.Casting)EndConcentration(SensorChannelTitle+"被反制");
         }finally{rolling=false;}
     }
     void DrawSensorControls()
     {
         if(sensor==null)return;
         if(sensor.Casting!=null){
-            GUILayout.Label("鹰眼术 · 已完成 "+sensor.Casting.Actions+" / 100 次施法动作",small);
-            if(sensor.Casting.CanContinue(combat.Round,worldRounds)&&GUILayout.Button("继续鹰眼术（魔法动作）",button))StartCoroutine(SustainSensor());
-            if(GUILayout.Button("取消鹰眼术",button))EndConcentration("取消施法");
+            GUILayout.Label(SensorChannelTitle+" · 已完成 "+sensor.Casting.Actions+" / 100 次施法动作",small);
+            if(sensor.Casting.CanContinue(combat.Round,worldRounds)&&GUILayout.Button("继续"+SensorChannelTitle+"（魔法动作）",button))StartCoroutine(SustainSensor());
+            if(GUILayout.Button("取消"+SensorChannelTitle,button))EndConcentration("取消施法");
             return;
         }
-        if(!SensorReady)return;
+        if(!SensorReady){
+            if(sensor.Scry!=null)GUILayout.Label("探知术 · 当前无法感知目标",small);
+            return;
+        }
+        if(sensor.Scry!=null){DrawScryReport();return;}
         if(sensor.Animal.HasValue){
             int animal=sensor.Animal.Value;
             GUILayout.Label("野兽感官 · "+(AnimalSensing(animal)?TransitActorName(animal):"当前无法感知"),small);
@@ -106,7 +113,7 @@ public sealed partial class TrainingGame
     }
     bool SensorHears(int id)=>SensorReady&&!ConcealedFromSensor(id)&&
         (sensor.Animal.HasValue?sensor.Animal.Value!=0&&AnimalSensing(sensor.Animal.Value)&&HidingCanHear(sensor.Animal.Value,id):
-        sensor.Hearing&&!ActorDeafened(0)
+        (sensor.Hearing||sensor.Scry!=null)&&!ActorDeafened(0)
         &&map.OnScene(id)&&map.SceneBody(id,out var p,out int n)
         &&!silence.BlocksSound(sensor.Cell.x,sensor.Cell.y,p.x+(n-1)*.5,p.y+(n-1)*.5,worldRounds));
     int SensorSight(double x,double y,int size,bool invisible,int? actor=null)
@@ -141,6 +148,14 @@ public sealed partial class TrainingGame
     {
         if(!SensorReady||sensor.Animal.HasValue)return;
         Rect r=BodyRect(board,sensor.Cell,1);
+        if(sensor.Scry!=null){
+            // A small orb is the caster's marker for the invisible sensor.
+            float x=r.x+r.width*.5f,y=r.y+r.height*.5f;
+            Fill(new Rect(x-3,y-5,6,10),new Color(.65f,.9f,1,.88f));
+            Fill(new Rect(x-5,y-3,10,6),new Color(.65f,.9f,1,.88f));
+            Fill(new Rect(x-2,y-2,4,4),Color.white);
+            return;
+        }
         Fill(new Rect(r.x+2,r.y+2,r.width-4,5),new Color(.65f,.9f,1,.95f));
     }
 }
