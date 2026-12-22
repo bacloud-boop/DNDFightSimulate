@@ -112,6 +112,10 @@ public sealed partial class TrainingGame
             routes.Coroutine(name, () => DrawSpiritualWeaponChoices(name), q => SpiritualWeaponError(name),
                 () => { SpiritualInput(out var point); return (point: point, target: spiritualTarget, attack: name==SpiritualWeaponEffect.Sword||spiritualAttack, host: SpiritualCreationHost(point)); },
                 (q, choice) => CastSpiritualWeapon(choice.point, q.Caster, q.Slot, choice.target, choice.attack, choice.host, name), startFocus: true);
+        foreach(var rule in DominationRules)
+            routes.Coroutine(rule.Name,()=>DrawDomination(rule),q=>DominationError(rule,q.Slot),
+                ()=>(target:dominationTarget,fighting:DominationEngaged(dominationTarget)),
+                (q,choice)=>CastDomination(rule,choice.target,q.Caster,q.Slot,choice.fighting),aftermath:true,startFocus:true);
         routes.Coroutine("Compulsion", DrawCompulsion, q=>CompulsionError(),
             ()=>new List<int>(compulsionTargets),(q,targets)=>CastCompulsion(q.Caster,targets),aftermath:true,startFocus:true);
         routes.Coroutine("Slow", DrawSlowChoices, q => SlowError(),

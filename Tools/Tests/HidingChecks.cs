@@ -20,6 +20,47 @@ public sealed partial class TrainingGame
         if(flow.GetType().Name.Contains("<PresentRoll>")||flow.GetType().Name.Contains("<AnimateMonsterMovement>"))return;
         while(flow.MoveNext())if(flow.Current is IEnumerator nested)RunHide(nested);
     }
+    static void CheckDomination()
+    {
+        var beast=DominationRules[0];var person=DominationRules[1];var monster=DominationRules[2];
+        AssertHide(beast.Rounds(4)==10&&beast.Rounds(5)==100&&beast.Rounds(6)==600&&beast.Rounds(7)==4800&&
+            person.Rounds(5)==10&&person.Rounds(6)==100&&person.Rounds(7)==600&&person.Rounds(9)==4800&&
+            monster.Rounds(8)==600&&monster.Rounds(9)==4800,"domination scaling");
+        var g=MindGame();
+        AssertHide(!g.DominationTarget(beast,-1)&&g.DominationTarget(person,-1)&&g.DominationTarget(monster,-1),"domination types");
+        g.results.Enqueue(1);g.results.Enqueue(20);
+        g.RunHide(g.CastDomination(person,-1,5,5,true));
+        AssertHide(!g.IsConcentrating&&g.results.Count==0,"fighting grants advantage");
+        g.results.Enqueue(1);
+        g.RunHide(g.CastDomination(person,-1,5,5,false));
+        AssertHide(g.Dominated(-1)&&g.MonsterAvoidsTarget(0)&&!g.MindVictimAllowed(-1,0),"dominated target cannot attack caster");
+        var turn=new CommandResolution();
+        g.RunHide(g.FollowCommand(-1,turn));
+        AssertHide(turn.Consumed&&g.combat.MonsterDodging,"protect self without instructions");
+        g.SendOrder(MindOrder.Move,cell:new Vector2Int(5,0));
+        AssertHide(g.dominationOrder==MindOrder.Move&&g.combat.BonusActionAvailable,"free mind order");
+        g.combat.BlockOpportunity(true);
+        for(int i=0;i<2;i++){
+            g.combat.StartMonsterTurn(false);g.map.StartMonsterMovementTurn(10);
+            turn=new CommandResolution();
+            g.RunHide(g.FollowCommand(-1,turn));
+            AssertHide(turn.Consumed&&g.map.Monster==new Vector2Int(3+i*2,0),"multi-turn order");
+        }
+        AssertHide(g.dominationOrder==MindOrder.Defend,"order complete");
+        AssertHide(g.SpendOrderReaction(-1)&&!g.combat.PlayerReactionAvailable&&!g.CanOrderReaction(-1),"commander reaction cost");
+        g.NoteCharmDamage(-1,0,0);
+        AssertHide(g.dominationSaves.Count==0,"zero damage");
+        g.NoteCharmDamage(-1,0,3);g.NoteCharmDamage(-1,null,1);g.NoteCharmDamage(-1,0,1);
+        AssertHide(g.Dominated(-1)&&g.dominationSaves.Count==3,"one save per damaging event");
+        g.results.Enqueue(1);g.results.Enqueue(1);g.results.Enqueue(20);g.results.Enqueue(1);
+        g.RunHide(g.DrainDamageEffects());
+        AssertHide(g.results.Count==0&&!g.IsConcentrating&&!g.Dominated(-1)&&!g.PendingDamageEffects,"repeat save and stale queue");
+        g.results.Enqueue(1);
+        g.RunHide(g.CastDomination(monster,-1,5,9,false));
+        g.worldRounds+=4800;
+        g.RefreshDomination();
+        AssertHide(!g.IsConcentrating&&!g.CharmedBy(-1,0),"domination expires");
+    }
     static void CheckCompulsion()
     {
         var detour=FearRoute.Plan(4,0,3,(a,b)=>a==0&&b!=4?int.MaxValue:1,
@@ -61,6 +102,7 @@ public sealed partial class TrainingGame
     }
     public static void Main()
     {
+        CheckDomination();
         CheckCompulsion();
         CheckMindAndRays();
         CheckPrisms();

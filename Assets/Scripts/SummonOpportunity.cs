@@ -34,8 +34,8 @@ public sealed partial class TrainingGame
             int chosen=0;var simultaneous=candidates.FindAll(x=>Math.Abs(x.At-candidates[0].At)<1e-7);
             if(simultaneous.Count>1){opportunityChoices=simultaneous;opportunityChoice=-1;while(opportunityChoice<0)yield return null;chosen=candidates.IndexOf(simultaneous[opportunityChoice]);opportunityChoices=null;}
             var candidate=candidates[chosen];candidates.RemoveAt(chosen);var unit=FindSummon(candidate.Id);
-            if(candidate.Id!=0&&(unit==null||!unit.ReactionAvailable))continue;
-            reactionActorLabel=candidate.Id==0?"玩家":unit.Name;reactionForPlayer=candidate.Id==0;reactionRange=candidate.Reach;reactionDecision=0;reactionPending=true;
+            if(candidate.Id!=0&&(unit==null||!unit.ReactionAvailable||!CanOrderReaction(candidate.Id)))continue;
+            reactionActorLabel=candidate.Id==0?"玩家":unit.Name+(Dominated(unit.Id)?" · 双方各消耗反应":"");reactionForPlayer=candidate.Id==0;reactionRange=candidate.Reach;reactionDecision=0;reactionPending=true;
             while(reactionDecision==0)yield return null;reactionPending=false;reactionActorLabel="";
             if(reactionDecision!=1)continue;
             if(candidate.Id==0){
@@ -43,7 +43,7 @@ public sealed partial class TrainingGame
                 OpportunitySight(false,from,to,candidate.Reach,out ps,out ms);playerSightOverride=ps;monsterSightOverride=ms;opportunitySenseDistance=candidate.Reach;SnapshotOpportunityCover(false,from,to,candidate.Reach);
                 try{if(UseAlterNatural||PlayerInBeastForm)yield return RollNaturalAttack(true,UseAlterNatural);else{var weapon=selectedWeapon;yield return Roll(weapon,weapon.AttackModifier(attributes),classes.ProficiencyBonus,weapon.UsesDexterity(attributes)?"敏捷修正":"力量修正",false,"玩家借机攻击",true);}}
                 finally{playerSightOverride=monsterSightOverride=null;opportunitySenseDistance=null;playerAttackCoverOverride=monsterAttackCoverOverride=null;playerOpportunityTarget=null;rolling=true;}
-            }else if(unit.UseReaction())yield return ResolveSpiritAttack(unit,-1,true,candidate.Target);
+            }else if(SpendOrderReaction(unit.Id)&&unit.UseReaction())yield return ResolveSpiritAttack(unit,-1,true,candidate.Target);
         }
     }
     IEnumerator MoveSpiritWithReactions(SummonedUnit unit,Vector2Int target,bool greaseStep=false,int? prepaid=null,int? travelDistance=null,bool reactionMove=false,System.Func<bool> movementGuard=null,bool nativeLeap=false)
@@ -58,10 +58,10 @@ public sealed partial class TrainingGame
             if(!combat.Aftermath&&!unit.Disengaged&&SummonNaturalAttack(unit)?.Agile!=true&&!MonsterAvoidsTarget(unit.Id)&&MonsterCanCastAttack&&combat.MonsterCanAct&&combat.MonsterReactionAvailable&&!combat.MonsterReactionsBlocked&&!combat.MonsterOpportunityBlocked&&BattleMap.LeavesReach(from,target,map.Monster,MonsterAttackReach,unit.Spaces,map.MonsterSpaces)){
                 double at=VisionState.ReachExit(from.x,from.y,target.x,target.y,unit.Spaces,map.Monster.x,map.Monster.y,map.MonsterSpaces,MonsterAttackReach);
                 var body=MovingBodyAt(from,target,unit.Spaces,at);
-                if(at>=0&&MonsterShellAttackAllowed(unit.Id,body)&&VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,body.X,body.Y,unit.Spaces)<2){
-                    reactionActorLabel="木桩 → "+unit.Name;reactionForPlayer=false;reactionRange=MonsterAttackReach;reactionDecision=0;reactionPending=true;
+                if(at>=0&&CanOrderReaction(-1)&&MonsterShellAttackAllowed(unit.Id,body)&&VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,body.X,body.Y,unit.Spaces)<2){
+                    reactionActorLabel="木桩 → "+unit.Name+(Dominated(-1)?" · 双方各消耗反应":"");reactionForPlayer=false;reactionRange=MonsterAttackReach;reactionDecision=0;reactionPending=true;
                     while(reactionDecision==0)yield return null;reactionPending=false;reactionActorLabel="";
-                    if(reactionDecision==1&&combat.TryUseReaction(false))yield return ResolveMonsterSpiritAttack(unit,body);
+                    if(reactionDecision==1&&SpendOrderReaction(-1)&&combat.TryUseReaction(false))yield return ResolveMonsterSpiritAttack(unit,body);
                 }
             }
             if(!unit.Alive||!CommandMoving(unit.Id)&&(combat.BattleFinished||combat.Aftermath))yield break;

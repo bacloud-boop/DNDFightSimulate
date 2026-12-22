@@ -5,6 +5,7 @@ using UnityEngine;
 
 public sealed partial class TrainingGame
 {
+ bool Dominated(int actor)=>false; bool CanOrderReaction(int actor)=>true; bool SpendOrderReaction(int actor)=>true;
     bool CanSpiritOpportunity(SummonedUnit unit)=>true;
     bool WallAttackBlocked(int source,int target,CreatureCover.Body? at)=>false;
 

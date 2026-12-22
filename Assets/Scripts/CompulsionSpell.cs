@@ -110,6 +110,28 @@ public sealed partial class TrainingGame
             (a,b)=>map.CommandStepCost(actor,Cell(a),Cell(b)),Progress,
             (a,b)=>FearRisk(actor,Cell(a),Cell(b),n),c=>map.CommandCanEnd(actor,Cell(c)),Forward);
     }
+    IEnumerator WalkDirectedPath(int actor,List<int> steps,System.Func<bool> active,System.Action moved=null)
+    {
+        foreach(int step in steps){
+            Vector2Int before,after;
+            int n,m;
+            if(!active()||!CommandCanMove(actor)||!CommandBody(actor,out before,out n))break;
+            var cell=new Vector2Int(step%map.Size,step/map.Size);
+            int cost=map.CommandStepCost(actor,before,cell);
+            if(cost<1||cost==int.MaxValue||cost>CommandBudget(actor))break;
+            bool prone=ActorProne(actor);
+            if(actor==0||actor==-1)yield return ResolveMovement(actor==0,cell,false,true,false,true,cost,n);
+            else if(actor==BattleMap.RescueId){
+                map.WithCreatureTransitStep(actor,()=>map.WithMovementCost(cell,cost,()=>map.MoveRescue(cell,rescueCarrier.Move)));
+                if(PendingTerrainCount>0)yield return DrainGreaseEntries();
+            }else yield return MoveSpiritWithReactions(FindSummon(actor),cell,true,cost);
+            if(PendingDamageEffects)yield return DrainDamageEffects();
+            if(!active()||!CommandBody(actor,out after,out m)||before==after)break;
+            moved?.Invoke();
+            if(actor==-1&&!prone&&ActorProne(actor))CommandStand(actor);
+            if(after!=cell||m!=n||!prone&&ActorProne(actor))break;
+        }
+    }
     IEnumerator FollowCompulsion(int actor)
     {
         if(!compelledMoves.TryGetValue(actor,out var direction))yield break;
@@ -120,24 +142,7 @@ public sealed partial class TrainingGame
         commandActor=actor;
         rolling=true;
         try{
-            foreach(int step in PlanCompulsion(actor,direction)){
-                Vector2Int before,after;
-                int n,m;
-                if(!CompelledNow(actor)||!CommandCanMove(actor)||!CommandBody(actor,out before,out n))break;
-                var cell=new Vector2Int(step%map.Size,step/map.Size);
-                int cost=map.CommandStepCost(actor,before,cell);
-                if(cost<1||cost==int.MaxValue||cost>CommandBudget(actor))break;
-                bool prone=ActorProne(actor);
-                if(actor==0||actor==-1)yield return ResolveMovement(actor==0,cell,false,true,false,true,cost,n);
-                else if(actor==BattleMap.RescueId){
-                    map.WithCreatureTransitStep(actor,()=>map.WithMovementCost(cell,cost,()=>map.MoveRescue(cell,rescueCarrier.Move)));
-                    if(PendingTerrainCount>0)yield return DrainGreaseEntries();
-                }else yield return MoveSpiritWithReactions(FindSummon(actor),cell,true,cost);
-                if(!CommandBody(actor,out after,out m)||before==after)break;
-                moved=true;
-                if(actor==-1&&!prone&&ActorProne(actor))CommandStand(actor);
-                if(after!=cell||m!=n||!prone&&ActorProne(actor))break;
-            }
+            yield return WalkDirectedPath(actor,PlanCompulsion(actor,direction),()=>CompelledNow(actor),()=>moved=true);
             if(!moved||!CompelledNow(actor))yield break;
             var failed=new HashSet<int>();
             yield return RollMappedAbilitySave(actor,0,compulsionDc,failed,"强迫术 · 移动后",3,avoidsCharmed:true);

@@ -7,6 +7,7 @@ namespace UnityEngine {public struct Vector2 {public static Vector2 zero=>defaul
 // Run real player movement and NPC pursuit coroutines with native maps, combat budgets and leap gates.
 public sealed partial class TrainingGame
 {
+ bool Dominated(int actor)=>false; bool CanOrderReaction(int actor)=>true; bool SpendOrderReaction(int actor)=>true;
     void AllowPillarMovement(){}
     sealed class HasteHost {public bool Disengaged=>false;}
     readonly HasteHost haste=new HasteHost();
