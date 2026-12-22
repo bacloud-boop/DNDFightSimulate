@@ -20,6 +20,41 @@ public sealed partial class TrainingGame
         if(flow.GetType().Name.Contains("<PresentRoll>")||flow.GetType().Name.Contains("<AnimateMonsterMovement>"))return;
         while(flow.MoveNext())if(flow.Current is IEnumerator nested)RunHide(nested);
     }
+    static void CheckInterview()
+    {
+        var g=MindGame();
+        AssertHide(!g.InterviewRange(-1),"living target");
+        g.combat.ApplyDamage(g.combat.MaxHp);
+        g.monsterCorpse.Observe(true,9,0);
+        long generation=g.monsterCorpse.Generation;
+        AssertHide(g.DeadSpeechError()=="","reachable corpse");
+        g.CastDeadSpeech(-1,false,generation);
+        AssertHide(!g.RecentInterview(-1),"no mouth");
+        g.CastDeadSpeech(-1,true,generation);
+        var talk=g.interviews[-1];
+        talk.SharedLanguage=false;talk.Question="姓名";
+        AssertHide(!g.CanAskCorpse(talk),"no common language");
+        g.CastLanguage(false,0);
+        AssertHide(g.CanAskCorpse(talk),"tongues supports interview");
+        for(int i=0;i<6;i++){talk.Question="问题";g.AskCorpse(talk);}
+        AssertHide(talk.Questions==5&&!g.InterviewActive(talk),"at most five questions");
+        g.worldRounds=DeadSpeechLock-1;
+        g.CastDeadSpeech(-1,true,generation);
+        AssertHide(g.interviews[-1]==talk,"locked for ten days");
+        g.worldRounds++;
+        g.CastDeadSpeech(-1,true,generation);
+        talk=g.interviews[-1];
+        AssertHide(g.InterviewActive(talk)&&talk.Questions==0,"exact ten day boundary");
+        g.worldRounds+=100;
+        AssertHide(!g.InterviewActive(talk),"ten minutes");
+        g.monsterCorpse.Clear();
+        g.monsterCorpse.Observe(true,13,g.worldRounds);
+        g.CastDeadSpeech(-1,true,g.monsterCorpse.Generation);
+        AssertHide(!g.RecentInterview(-1),"new corpse and undead immunity");
+        g=WallGame();g.monsterCorpse.Observe(true,9,0);
+        AssertHide(!g.InterviewRange(-1),"out of reach");
+        Console.WriteLine("PASS: Speak with Dead eligibility, language, question count, duration and lockout");
+    }
     static void CheckLanguages()
     {
         var g=MindGame();
@@ -363,6 +398,7 @@ public sealed partial class TrainingGame
     }
     public static void Main()
     {
+        CheckInterview();
         CheckLanguages();
         CheckLinks();
         CheckImages();

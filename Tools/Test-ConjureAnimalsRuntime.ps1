@@ -32,6 +32,9 @@ if($HailThorns){
  $adapter+='IEnumerator ProductionHailOrder(HailHit hailHit,int damage){var ensnaringHit=new EnsnaringHit();var weaponTypes=combat.CaptureAdjustedDamage(false);var reduced=new RayDamage{Raw=weaponTypes};if(reduced.Raw==null){reduced.Raw=new long[14];reduced.Raw[13]=damage;}'+$weapon.Substring($a,$b-$a)+'yield break;}'
 }
 if($SleetStorm -or $Hadar -or $Tentacles){
+ # These isolated terrain fixtures have no Blade Barrier walls.
+ $adapter+='bool BladeTerrain(int x,int y)=>false;'
+ if($Hadar){$adapter+='bool FeyShadowBlocks(double ax,double ay,double bx,double by,long now)=>false;'}
  $grease=Get-Content Assets/Scripts/GreaseSpell.cs -Raw -Encoding utf8
  $adapter+=[regex]::Match($grease,'bool FullDifficultTerrain\([^\r\n]+').Value
 }
