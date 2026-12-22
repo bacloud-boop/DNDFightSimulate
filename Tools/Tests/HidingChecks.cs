@@ -20,6 +20,39 @@ public sealed partial class TrainingGame
         if(flow.GetType().Name.Contains("<PresentRoll>")||flow.GetType().Name.Contains("<AnimateMonsterMovement>"))return;
         while(flow.MoveNext())if(flow.Current is IEnumerator nested)RunHide(nested);
     }
+    static void CheckLanguages()
+    {
+        var g=MindGame();
+        AssertHide(g.TonguesTarget(-1)&&g.TonguesTarget(0)&&!g.UnderstandsSpeech(0,-1,false,true,false),"no shared language");
+        g.CastLanguage(false,0);
+        AssertHide(g.UnderstandsSpeech(0,-1,false,true,false)&&g.UnderstandsSpeech(-1,0,false,true,false),"translation in both directions");
+        AssertHide(!g.UnderstandsSpeech(0,-1,false,false,false),"audience has no languages");
+        g.silence.Begin(0,0,0);
+        AssertHide(!g.UnderstandsSpeech(0,-1,false,true,false)&&g.UnderstandsSpeech(0,-1,true,true,false),"signs work through silence");
+        g.worldRounds=600;
+        AssertHide(!g.TonguesActive(0)&&!g.UnderstandsSpeech(-1,0,true,true,false),"tongues timeout");
+        g=WallGame();
+        AssertHide(!g.TonguesTarget(-1),"touch range");
+        g.monsterProfile.TryApply(1,2);
+        g.CastLanguage(true,0);
+        AssertHide(g.AnimalConversation(-1)&&g.UnderstandsSpeech(0,-1,false,false,false)&&
+            !g.UnderstandsSpeech(0,-1,true,false,false),"speak with animals is verbal");
+        g.steedRules=new OtherworldlySteedRules(2,(SteedKind)0);
+        var ally=g.steed=g.steedRules.CreateUnit(7);
+        AssertHide(g.map.AddSummon(ally,new Vector2Int(5,0)),"witnessed mount");
+        g.ObserveBeasts();
+        AssertHide(g.sightings.Exists(s=>s.Observer==-1&&s.Subject==7),"beast observation");
+        g.AskAnimal(-1);
+        AssertHide(g.history[0].Contains("异界坐骑")&&g.combat.ActionAvailable,"last sighting");
+        g.results.Enqueue(17);g.results.Enqueue(18);
+        g.RunHide(g.InfluenceAnimal(-1,17,1,10));
+        AssertHide(!g.combat.ActionAvailable&&g.results.Count==0&&g.history[0].Contains("成功"),"friendly influence consumes action");
+        g.worldRounds=100;
+        AssertHide(!g.AnimalConversation(-1),"animal speech expires");
+        g.map.SetActorScene(7,1);g.worldRounds=14400;g.ObserveBeasts();
+        AssertHide(!g.sightings.Exists(s=>s.Observer==-1&&s.Subject==7),"one day memory");
+        Console.WriteLine("PASS: language, gestures, speech, perception history and animal influence");
+    }
     static void CheckLinks()
     {
         var g=WallGame();
@@ -330,6 +363,7 @@ public sealed partial class TrainingGame
     }
     public static void Main()
     {
+        CheckLanguages();
         CheckLinks();
         CheckImages();
         CheckConfusion();

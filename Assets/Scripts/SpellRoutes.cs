@@ -112,6 +112,11 @@ public sealed partial class TrainingGame
             routes.Coroutine(name, () => DrawSpiritualWeaponChoices(name), q => SpiritualWeaponError(name),
                 () => { SpiritualInput(out var point); return (point: point, target: spiritualTarget, attack: name==SpiritualWeaponEffect.Sword||spiritualAttack, host: SpiritualCreationHost(point)); },
                 (q, choice) => CastSpiritualWeapon(choice.point, q.Caster, q.Slot, choice.target, choice.attack, choice.host, name), startFocus: true);
+        foreach(string name in new[]{AnimalSpeechSpell,TonguesSpell}){
+            bool animal=name==AnimalSpeechSpell;
+            routes.Instant(name,()=>DrawLanguageChoice(animal),q=>LanguageError(animal),()=>tonguesTarget,
+                (q,id)=>CastLanguage(animal,id),aftermath:true);
+        }
         foreach(string name in new[]{WhisperSpell,SendingSpell,MindLinkSpell,GroupLinkSpell})
             routes.Coroutine(name,()=>DrawCommunication(name),q=>CommunicationError(name),()=>CaptureCommunication(name),
                 (q,plan)=>CastCommunication(plan),aftermath:true);

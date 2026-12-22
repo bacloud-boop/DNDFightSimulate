@@ -32,12 +32,14 @@ public sealed partial class TrainingGame
         surveyTurn=terrainTurn;
         nextSurvey=Time.unscaledTime+.25f;
         ObserveNearby();
+        ObserveBeasts();
     }
     void PrepareSurvey()
     {
         SyncEquipmentObjects();
         if(!combat.BattleStarted)observations.Clear();
         ObserveNearby();
+        ObserveBeasts();
     }
     SearchChoice creatureSearch,objectSearch,tracking;
     int lastMover=int.MinValue;
@@ -100,7 +102,7 @@ public sealed partial class TrainingGame
         if(oldN>0&&from!=to&&tracking.Target!=null){
             lastMotionTurn=terrainTurn;lastMover=actor;lastMotion=Direction(to.x-from.x,to.y-from.y);
         }
-        if(combat.BattleStarted)ObserveNearby();
+        if(combat.BattleStarted){ObserveNearby();ObserveBeasts();}
     }
     void ResetSurvey()
     {

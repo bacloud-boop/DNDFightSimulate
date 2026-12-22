@@ -86,7 +86,7 @@ public sealed partial class TrainingGame
         if(Btn(new Rect(495,525,285,55),"使用战术头脑"))tacticalMindDecision=1;
         if(Btn(new Rect(820,525,285,55),"放弃"))tacticalMindDecision=2;
     }
-    IEnumerator RollSkillCheck(long dc,bool webEscape=false,System.Action<bool> resolved=null,bool hidingCheck=false,bool searchingCheck=false,System.Func<bool> payment=null,int forcedSkill=-1)
+    IEnumerator RollSkillCheck(long dc,bool webEscape=false,System.Action<bool> resolved=null,bool hidingCheck=false,bool searchingCheck=false,System.Func<bool> payment=null,int forcedSkill=-1,int? socialActor=null,int attitude=0)
     {
         bool formal=hidingCheck||searchingCheck,special=webEscape||formal||forcedSkill>=0;
         if(hidingCheck&&HideError(0)!="")yield break;
@@ -112,8 +112,8 @@ public sealed partial class TrainingGame
         modifier+=enthrall.CheckPenalty(0,ability,skill,worldRounds);
         int traceBonus=passTrace.CheckBonus(0,ability,skill,BeaconHopeTarget(0),worldRounds);modifier+=traceBonus;
         if(traceBonus>0)history.Insert(0,"无踪步：本次敏捷（隐匿）检定 +10。");
-        bool advantage=searchingCheck&&HidePerceptionAdvantage(0,-1)||Foresight(0)||(!special&&checkSocial&&CharmSocialAdvantage(checkSocialTarget))||SizeStrengthAdvantage(true,ability)||checkBuff.Advantage(true,ability,worldRounds)||!special&&checkCircumstance==1||(skill>=0&&tier>0&&toolProf)||(!special&&checkTracking&&skill>=0&&(skill==12||skill==13)&&mark.Active&&!mark.Hex&&!MindBlank(mark.TargetPlayer?0:-1));
-        bool disadvantage=HeatDisadvantage(0)||ResurrectionD20Disadvantage(true)||MentalDisadvantage(true)||SizeStrengthDisadvantage(true,ability)||RayStrengthDisadvantage(true,ability)||ArmorD20Disadvantage(true,ability)||(skill==3&&playerArmor.StealthPenalty(PlayerArmorMelded))||combat.PlayerPoisoned||(!special&&skill==12&&checkVisual&&Visibility(true,false)==1)||!special&&checkCircumstance==2||mark.CheckDisadvantage(true,ability),two=advantage!=disadvantage;
+        bool advantage=attitude==1||socialActor.HasValue&&CharmSocialAdvantage(socialActor.Value)||searchingCheck&&HidePerceptionAdvantage(0,-1)||Foresight(0)||(!special&&checkSocial&&CharmSocialAdvantage(checkSocialTarget))||SizeStrengthAdvantage(true,ability)||checkBuff.Advantage(true,ability,worldRounds)||!special&&checkCircumstance==1||(skill>=0&&tier>0&&toolProf)||(!special&&checkTracking&&skill>=0&&(skill==12||skill==13)&&mark.Active&&!mark.Hex&&!MindBlank(mark.TargetPlayer?0:-1));
+        bool disadvantage=attitude==2||HeatDisadvantage(0)||ResurrectionD20Disadvantage(true)||MentalDisadvantage(true)||SizeStrengthDisadvantage(true,ability)||RayStrengthDisadvantage(true,ability)||ArmorD20Disadvantage(true,ability)||(skill==3&&playerArmor.StealthPenalty(PlayerArmorMelded))||combat.PlayerPoisoned||(!special&&skill==12&&checkVisual&&Visibility(true,false)==1)||!special&&checkCircumstance==2||mark.CheckDisadvantage(true,ability),two=advantage!=disadvantage;
         int first=UnityEngine.Random.Range(1,21),second=two?UnityEngine.Random.Range(1,21):0;
         int raw=SkillCheckRules.SelectDie(first,second,advantage,disadvantage),effective=SkillCheckRules.EffectiveDie(raw,!PlayerFormReplacesStatistics&&classes[7]>=7,effectiveTier>0||beastProficient?1:0);
         string name=kind==0?PlayerAttributes.Names[ability]:kind==1?SkillCheckRules.Names[skill]:SkillSourceTables.ToolNames[tool];

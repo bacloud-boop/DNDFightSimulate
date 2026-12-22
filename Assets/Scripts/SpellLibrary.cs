@@ -110,6 +110,7 @@ public sealed partial class TrainingGame
         DrawAppearanceReport();
         DrawImageControls();
         DrawMindChannels();
+        DrawLanguages();
         DrawSurveyReport();
         DrawWallTargets();
         foreach(var spell in SpellBook.spells){
