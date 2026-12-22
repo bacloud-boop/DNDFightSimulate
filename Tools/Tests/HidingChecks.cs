@@ -20,6 +20,40 @@ public sealed partial class TrainingGame
         if(flow.GetType().Name.Contains("<PresentRoll>")||flow.GetType().Name.Contains("<AnimateMonsterMovement>"))return;
         while(flow.MoveNext())if(flow.Current is IEnumerator nested)RunHide(nested);
     }
+    static void CheckAppearances()
+    {
+        var g=MindGame();
+        g.selfAppearance.Description="蓝袍学者";
+        AssertHide(g.AppearanceError(true)!="","confirm limb arrangement");
+        g.selfAppearance.Anatomy=true;
+        var snapshot=g.CaptureLooks(true);
+        g.selfAppearance.Description="changed";
+        int spaces=g.map.PlayerSpaces;
+        g.RunHide(g.CastAppearance(true,5,snapshot));
+        var effect=g.VisibleLook(0);
+        AssertHide(effect.Look.Description=="蓝袍学者"&&effect.Expires==600&&!g.IsConcentrating&&
+            g.map.PlayerSpaces==spaces&&g.BodyAura(0).Contains("幻术"),"self disguise snapshot and aura");
+        g.investigateLooks=true;
+        g.results.Enqueue(20);
+        g.RunHide(g.MonsterExamineLook());
+        AssertHide(!g.combat.MonsterActionAvailable&&g.RecognizesLook(-1,effect)&&g.VisibleLook(0)==effect,"investigate without dispelling");
+        g.seemingChoices[0]=new IllusionChoice{Actor=0,Willing=true,Anatomy=true,Height=2,Description="高个佣兵"};
+        g.seemingChoices[-1]=new IllusionChoice{Actor=-1,Willing=false,Anatomy=true,Description="旅者"};
+        AssertHide(g.AppearanceError(false)=="","valid seeming");
+        g.results.Enqueue(20);
+        g.RunHide(g.CastAppearance(false,5,g.CaptureLooks(false)));
+        AssertHide(g.VisibleLook(-1)==null&&g.VisibleLook(0).Expires==4800&&!g.RecognizesLook(-1,g.VisibleLook(0)),"willing target, successful resistance and new illusion");
+        g.senses.TrueSeeing(false,g.worldRounds);
+        AssertHide(g.RecognizesLook(-1,g.VisibleLook(0)),"truesight");
+        g.seemingChoices.Remove(0);
+        g.results.Enqueue(1);
+        g.RunHide(g.CastAppearance(false,5,g.CaptureLooks(false)));
+        AssertHide(g.VisibleLook(-1)!=null&&g.results.Count==0,"failed charisma save");
+        g.worldRounds=600;g.RefreshAppearances();
+        AssertHide(g.appearances.Count==2&&!g.RecognizesLook(-1,g.VisibleLook(0)),"shorter illusion and truesight expire");
+        g.worldRounds=4800;g.RefreshAppearances();
+        AssertHide(g.appearances.Count==0&&g.AppearanceStatus(0)=="","seeming expires");
+    }
     static void CheckCrown()
     {
         var g=MindGame();
@@ -142,6 +176,7 @@ public sealed partial class TrainingGame
     }
     public static void Main()
     {
+        CheckAppearances();
         CheckCrown();
         CheckDomination();
         CheckCompulsion();

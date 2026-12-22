@@ -62,6 +62,15 @@ public sealed partial class TrainingGame
     IEnumerator StudyMaze(int actor)
     {
         if(!InMaze(actor))yield break;
+        bool escaped=false;
+        yield return StudyInvestigation(actor,20,"研究迷宫",success=>escaped=success);
+        if(!escaped||!InMaze(actor))yield break;
+        EndConcentration("调查成功，逃出迷宫");
+        SyncTimedBuffs();
+        if(PendingTerrainCount>0)yield return DrainGreaseEntries();
+    }
+    IEnumerator StudyInvestigation(int actor,long dc,string study,System.Action<bool> complete)
+    {
         bool busy=rolling,acting=summonActing;
         try
         {
@@ -69,7 +78,7 @@ public sealed partial class TrainingGame
             if(actor==0)
             {
                 if(!PlayerTurnAllowed)yield break;
-                yield return RollSkillCheck(20,resolved:result=>success=result,forcedSkill:Investigation);
+                yield return RollSkillCheck(dc,resolved:result=>success=result,forcedSkill:Investigation);
             }
             else
             {
@@ -85,17 +94,12 @@ public sealed partial class TrainingGame
                 long modifier=MazeBonus(actor);
                 int staticDie=StaticPenalty(actor);
                 if(staticDie>0){modifier-=staticDie;yield return ShowStaticPenalty(actor,staticDie);}
-                success=die+modifier>=20;
-                string message=TransitActorName(actor)+"研究迷宫 · 智力（调查）"+die+" + "+modifier+" / DC 20"+(success?" 成功":" 失败");
+                success=die+modifier>=dc;
+                string message=TransitActorName(actor)+study+" · 智力（调查）"+die+" + "+modifier+" / DC "+dc+(success?" 成功":" 失败");
                 history.Insert(0,message);
                 yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},message);
             }
-            if(success&&InMaze(actor))
-            {
-                EndConcentration("调查成功，逃出迷宫");
-                SyncTimedBuffs();
-                if(PendingTerrainCount>0)yield return DrainGreaseEntries();
-            }
+            complete(success);
         }
         finally {rolling=busy;summonActing=acting;}
     }

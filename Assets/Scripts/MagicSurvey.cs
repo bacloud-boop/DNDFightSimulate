@@ -22,7 +22,7 @@ public sealed partial class TrainingGame
     {
         if(ConcealedFromSensor(actor))return "";
         var schools=new HashSet<string>();
-        if(Signature(actor)?.HasAura(worldRounds)==true||IntrinsicInvisible(actor))schools.Add("幻术");
+        if(Signature(actor)?.HasAura(worldRounds)==true||IntrinsicInvisible(actor)||VisibleLook(actor)!=null)schools.Add("幻术");
         if(Foresight(actor))schools.Add("预言");
         if(MovementFreedom(actor))schools.Add("防护");
         if(Muddled(actor)||Befuddled(actor)||CharmedBy(actor,0))schools.Add("附魔");

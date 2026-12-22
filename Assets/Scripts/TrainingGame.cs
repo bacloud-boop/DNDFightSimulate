@@ -262,6 +262,7 @@ public sealed partial class TrainingGame : MonoBehaviour
             }
             if(combat.MonsterProne&&combat.MonsterCanAct&&combat.MonsterSpeed>0){combat.MonsterProne=false;map.SpendMonsterMovement(combat.MonsterSpeed/2);history.Insert(0,"木桩消耗"+(combat.MonsterSpeed/2)+"尺移动力起身。");}
             if(combat.MonsterBanished){yield return ChasePlayer(MonsterAttackReach,false);yield return FinishMonsterSpellTurn();yield break;}
+            if(investigateLooks)yield return MonsterExamineLook();
             yield return RunMonsterPriorityTurn();yield return RunHasteMonster();yield return FinishMonsterSpellTurn();yield break;
         }
         if(!sanctuaryChecked){var wardCheck=new SanctuaryPlan(0,"本次攻击");yield return PrepareSanctuary(-1,wardCheck,int.MaxValue,primary:true,redirect:false);if(!wardCheck.Accepted){rolling=false;yield break;}}
