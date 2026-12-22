@@ -20,6 +20,61 @@ public sealed partial class TrainingGame
         if(flow.GetType().Name.Contains("<PresentRoll>")||flow.GetType().Name.Contains("<AnimateMonsterMovement>"))return;
         while(flow.MoveNext())if(flow.Current is IEnumerator nested)RunHide(nested);
     }
+    static void CheckLinks()
+    {
+        var g=WallGame();
+        g.messageText="守住北门";g.replyText="收到";
+        AssertHide(g.CommunicationError(WhisperSpell)=="","whisper range");
+        var draft=g.CaptureCommunication(WhisperSpell);
+        g.messageText="第二条";
+        g.RunHide(g.CastCommunication(draft));
+        AssertHide(g.history[0].Contains("收到")&&g.history[1].Contains("守住北门"),"snapshot and immediate whisper");
+        g.silence.Begin(4,0,0);
+        AssertHide(g.CommunicationError(WhisperSpell)!="","silence blocks whisper");
+        AssertHide(g.CommunicationError(SendingSpell)!="","unknown target");
+        g.metContact=true;
+        g.messageText=new string('甲',26);
+        AssertHide(g.CommunicationError(SendingSpell)!=""&&SendingWords("go now! 城门")==4,"25 word cap");
+        g.messageText="前往南门";g.blockSending=true;
+        AssertHide(g.CommunicationError(SendingSpell)=="","described target");
+        g.map.SetActorScene(-1,1);
+        g.results.Enqueue(1);
+        g.RunHide(g.CastCommunication(g.CaptureCommunication(SendingSpell)));
+        AssertHide(!g.SendingBlocked(-1)&&g.history[0].Contains("未能"),"failed delivery cannot block");
+        g.results.Enqueue(2);
+        g.RunHide(g.CastCommunication(g.CaptureCommunication(SendingSpell)));
+        AssertHide(g.SendingBlocked(-1)&&g.results.Count==0,"5 percent failure boundary");
+        g.RunHide(g.CastCommunication(g.CaptureCommunication(SendingSpell)));
+        AssertHide(g.history[0].Contains("屏蔽"),"block before cross plane roll");
+        g.worldRounds+=4800;
+        AssertHide(!g.SendingBlocked(-1),"block expires");
+        g.map.SetActorScene(-1,0);
+        g.bondGroup.Add(-1);
+        AssertHide(g.CommunicationError(GroupLinkSpell)!="","bond limited to 30 feet");
+        g=MindGame();
+        g.bondGroup.Add(-1);
+        AssertHide(g.CommunicationError(GroupLinkSpell)=="","bond valid");
+        g.RunHide(g.CastCommunication(g.CaptureCommunication(GroupLinkSpell)));
+        g.consentLink=true;
+        AssertHide(g.CommunicationError(MindLinkSpell)!="","pair requires familiarity");
+        g.knownMonster=true;
+        AssertHide(g.CommunicationError(MindLinkSpell)=="","familiar and willing");
+        g.RunHide(g.CastCommunication(g.CaptureCommunication(MindLinkSpell)));
+        var bond=g.channels[0];var pair=g.channels[1];
+        AssertHide(pair.Until==14400&&bond.Until==600&&g.BodyAura(-1).Contains("预言"),"duration and school");
+        g.silence.Begin(0,0,0);
+        pair.Draft="图像";pair.Mode=1;
+        g.Transmit(pair);
+        AssertHide(pair.Draft==""&&g.history[0].Contains("图像")&&g.combat.ActionAvailable,"telepathy ignores silence");
+        g.map.SetActorScene(-1,1);g.RefreshChannels();
+        bond.Draft="位置";
+        AssertHide(g.channels.Count==1&&!g.CanTransmit(bond),"plane separation ends pair, suspends bond");
+        g.map.SetActorScene(-1,0);
+        AssertHide(g.CanTransmit(bond),"bond resumes");
+        g.worldRounds=600;g.RefreshChannels();
+        AssertHide(g.channels.Count==0&&!g.CanTransmit(bond),"expiry");
+        Console.WriteLine("PASS: whisper, sending, interplanar delivery, blocks and telepathic channels");
+    }
     static void CheckImages()
     {
         var g=WallGame();
@@ -275,6 +330,7 @@ public sealed partial class TrainingGame
     }
     public static void Main()
     {
+        CheckLinks();
         CheckImages();
         CheckConfusion();
         CheckAppearances();
