@@ -119,6 +119,7 @@ public sealed partial class TrainingGame
         DrawLanguages();
         DrawInterviews();
         DrawSurveyReport();
+        DrawNatureFindings();
         DrawWallTargets();
         foreach(var spell in SpellBook.spells){
             bool eligible=System.Linq.Enumerable.Any(EligibleCasters(spell));

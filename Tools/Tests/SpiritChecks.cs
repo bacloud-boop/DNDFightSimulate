@@ -577,6 +577,46 @@ public sealed partial class TrainingGame
         AssertHide(!g.SensorReady&&g.ScryDue,"Scrying awaits its own save");
         g.RunHide(g.FinishScry());
     }
+    static void CheckTerrainDivination()
+    {
+        var g=WallGame(true);
+        g.selectedNatureFacts.Add(2);g.selectedNatureFacts.Add(4);
+        AssertHide(g.NatureError()!="","exactly three topics");
+        g.selectedNatureFacts.Add(3);g.natureSetting=2;
+        AssertHide(g.NatureError()!="","built area");
+        g.natureSetting=1;g.natureKind=1;
+        AssertHide(g.NatureError()=="","underground survey");
+        var query=g.CaptureNature();
+        g.selectedNatureFacts.Clear();
+        g.monsterProfile.TryApply(13,2);g.monsterProfile.TryApplyChallenge(12);
+        AssertHide(!g.HighChallengeLocation(query).Contains("亡灵"),"CR9 not detected");
+        g.monsterProfile.TryApplyChallenge(13);
+        g.RunHide(g.ResolveNature(query));
+        string report=string.Join(" ",g.natureFindings);
+        AssertHide(g.natureFindings.Count==4&&report.Contains("300尺")&&report.Contains("亡灵")&&
+            report.Contains("第2行 · 第5列")&&report.Contains("石质"),"captured facts, CR10, water and mineral");
+        g.Signature(-1,false,true).ProtectedUntil=10;
+        AssertHide(!g.HighChallengeLocation(query).Contains("亡灵"),"warded creature excluded");
+        AssertHide(g.map.TeleportPlayer(new Vector2Int(4,0),30),"touch the water for nondetection");
+        g.CastWard(new WardChoice{Mode=2,Width=1,Height=1,Cell=new Vector2Int(4,1)},false);
+        AssertHide(new System.Collections.Generic.List<string>(g.WaterLines(query)).Count==0,"warded water hidden");
+        g=WallGame();
+        var field=g.cordon.Add(new[]{new CordonArrowsEffect.Arrow(8,0)},2,10,0,0,new int[0],0);
+        var far=g.cordon.Add(new[]{new CordonArrowsEffect.Arrow(19,19)},2,10,0,0,new int[0],0);
+        string traps=g.TrapReport();
+        AssertHide(traps.Contains("射击")&&!traps.Contains("列")&&!traps.Contains("行"),"nature only, no coordinates");
+        var wall=new WallGeometry("Wall of Ice"){Expires=100};
+        wall.Line(new WallGeometry.Point(4,0),new WallGeometry.Point(4,4));
+        g.walls.Add(wall);
+        AssertHide(!g.TrapReport().Contains("射击"),"line of sight and 120 feet");
+        g.walls.Clear();
+        field.Arrows[0].Spent=true;
+        AssertHide(!g.TrapReport().Contains("射击")&&far.Remaining==1,"spent arrow and distant trap");
+        g.spikeGrowth.Begin(4,4,10,0);
+        AssertHide(g.TrapReport().Contains("尖刺"),"concealed spikes");
+        g.worldRounds=100;
+        AssertHide(!g.TrapReport().Contains("尖刺"),"expired spikes");
+    }
     static void CheckScrying()
     {
         var g=WallGame();
@@ -915,6 +955,7 @@ public sealed partial class TrainingGame
         CheckWatchHound();
         CheckDispelEvil();
         CheckMoonlight();
+        CheckTerrainDivination();
         CheckScrying();
         CheckSurveys();
         CheckVineAndDisease();
