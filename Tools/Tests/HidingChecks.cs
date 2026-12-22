@@ -182,6 +182,40 @@ public sealed partial class TrainingGame
         AssertHide(g.channels.Count==0&&!g.CanTransmit(bond),"expiry");
         Console.WriteLine("PASS: whisper, sending, interplanar delivery, blocks and telepathic channels");
     }
+    static void CheckDoubles()
+    {
+        var g=WallGame();
+        g.InitializeInvisibilityEvents();
+        var image=g.CaptureDouble(true);
+        g.CastDouble(image,5);
+        AssertHide(g.senses.Invisible(true,0)&&g.SensorHears(-1)&&g.sensor.Double==image&&
+            image.Cell==g.map.Player&&!g.DamageProjection(image),"Mislead creates an invulnerable double");
+        g.BreakOrdinaryInvisibility(true,"施法",0);
+        AssertHide(g.senses.Invisible(true,0),"casting Mislead does not immediately reveal its caster");
+        g.combat.ApplyDamage(1);
+        AssertHide(!g.senses.Invisible(true,0)&&g.focusedImage==image&&g.IsConcentrating,"damage ends only invisibility");
+        g.map.SetPlayerSpeed(20);
+        AssertHide(!g.ActThroughDouble(image,new Vector2Int(9,0),"","")&&g.combat.MagicActionAvailable,"double respects twice speed");
+        AssertHide(g.ActThroughDouble(image,new Vector2Int(8,0),"挥手","停")&&!g.combat.MagicActionAvailable&&
+            g.sensor.Cell==image.Cell&&g.map.Player==Vector2Int.zero,"double moves without moving caster");
+        g.EndConcentration("test");
+        AssertHide(g.sensor==null&&g.projections.Count==0,"stop double and senses");
+        g=WallGame();
+        var wall=new WallGeometry("Wall of Ice"){Expires=500};
+        wall.Line(new WallGeometry.Point(4,0),new WallGeometry.Point(4,4));g.walls.Add(wall);
+        g.visionColumn="6";g.visionRow="1";
+        AssertHide(g.DoubleError(false)!="","unseen Project Image point");
+        g.walls.Clear();g.ObservePlaces();g.walls.Add(wall);
+        AssertHide(g.DoubleError(false)==""&&!g.PlayerSeesMonster,"remembered point behind wall");
+        image=g.CaptureDouble(false);
+        g.CastDouble(image,5);
+        AssertHide(g.SensorHears(-1)&&g.PlayerSeesMonster&&g.WallAttackBlocked(0,-1,spell:true)&&
+            image.Expires==14400,"projection grants senses but not a clear path");
+        AssertHide(!g.ActThroughDouble(image,new Vector2Int(18,0),"","")&&
+            g.ActThroughDouble(image,new Vector2Int(17,0),"",""),"projected movement capped at 60");
+        AssertHide(g.RecognizesImage(-1,image)&&g.IsConcentrating,"contact reveals without ending");
+        AssertHide(g.DamageProjection(image)&&!g.SensorReady&&g.projections.Count==0&&!g.IsConcentrating,"damage ends Project Image");
+    }
     static void CheckImages()
     {
         var g=WallGame();
@@ -588,6 +622,7 @@ public sealed partial class TrainingGame
         CheckInterview();
         CheckLanguages();
         CheckLinks();
+        CheckDoubles();
         CheckImages();
         CheckConfusion();
         CheckAppearances();

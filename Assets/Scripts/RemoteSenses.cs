@@ -11,6 +11,7 @@ public sealed partial class TrainingGame
         public bool Fixed,Hearing;
         public int? Animal;
         public ScryTarget Scry;
+        public Projection Double;
         public object Identity;
         public AnimateDeadCasting Casting;
     }
@@ -89,6 +90,7 @@ public sealed partial class TrainingGame
             if(sensor.Scry!=null)GUILayout.Label("探知术 · 当前无法感知目标",small);
             return;
         }
+        if(sensor.Double!=null){DrawDoubleReport(sensor.Double);return;}
         if(sensor.Scry!=null){DrawScryReport();return;}
         if(sensor.Animal.HasValue){
             int animal=sensor.Animal.Value;
@@ -113,7 +115,7 @@ public sealed partial class TrainingGame
     }
     bool SensorHears(int id)=>SensorReady&&!ConcealedFromSensor(id)&&
         (sensor.Animal.HasValue?sensor.Animal.Value!=0&&AnimalSensing(sensor.Animal.Value)&&HidingCanHear(sensor.Animal.Value,id):
-        (sensor.Hearing||sensor.Scry!=null)&&!ActorDeafened(0)
+        (sensor.Hearing||sensor.Scry!=null||sensor.Double!=null)&&!ActorDeafened(0)
         &&map.OnScene(id)&&map.SceneBody(id,out var p,out int n)
         &&!silence.BlocksSound(sensor.Cell.x,sensor.Cell.y,p.x+(n-1)*.5,p.y+(n-1)*.5,worldRounds));
     int SensorSight(double x,double y,int size,bool invisible,int? actor=null)
@@ -146,7 +148,7 @@ public sealed partial class TrainingGame
     }
     void DrawSensorMap(Rect board)
     {
-        if(!SensorReady||sensor.Animal.HasValue)return;
+        if(!SensorReady||sensor.Animal.HasValue||sensor.Double!=null)return;
         Rect r=BodyRect(board,sensor.Cell,1);
         if(sensor.Scry!=null){
             // A small orb is the caster's marker for the invisible sensor.

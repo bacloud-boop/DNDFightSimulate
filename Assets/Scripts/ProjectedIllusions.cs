@@ -13,7 +13,8 @@ public sealed partial class TrainingGame
         public bool Opaque,Examined,Continuous;
         public long Dc,Expires;
         public readonly Dictionary<int,object> Known=new Dictionary<int,object>();
-        public string Title=>Name==MinorImage?"次级幻象":Name==SilentImage?"无声幻影":"高级幻影";
+        public string Title=>DirectSpell.Find(Name).Chinese;
+        public bool IsDouble=>Name==MisleadName||Name==ProjectName;
         public int Range=>Name==MinorImage?30:Name==SilentImage?60:120;
         public bool SoundOnly=>Name==MinorImage&&Sound!="";
         public bool Audible=>Sound!=""&&Continuous;
@@ -88,7 +89,7 @@ public sealed partial class TrainingGame
         image.Known.TryGetValue(actor,out object body)&&ReferenceEquals(body,FriendsIdentity(actor));
     void LearnImage(int actor,Projection image,string reason)
     {
-        if(RecognizesImage(actor,image))return;
+        if(image.Name==MisleadName||RecognizesImage(actor,image))return;
         image.Known[actor]=FriendsIdentity(actor);
         history.Insert(0,TransitActorName(actor)+"通过"+reason+"识破"+image.Title+"。");
     }
@@ -148,12 +149,12 @@ public sealed partial class TrainingGame
     {
         var listeners=new List<string>();
         foreach(int actor in BreathActors())if(HearsImage(actor,image))
-            listeners.Add(TransitActorName(actor)+(RecognizesImage(actor,image)?"（微弱）":""));
+            listeners.Add(TransitActorName(actor)+(RecognizesImage(actor,image)?image.Name==ProjectName?"（空洞）":"（微弱）":""));
         history.Insert(0,image.Title+" · "+image.Sound+" · "+(listeners.Count==0?"无人听见":string.Join("、",listeners)));
     }
     bool CanStudyImage(int actor,Projection image)
     {
-        if(image.Expires<=worldRounds||image.Scene!=map.SceneOf(actor)||RecognizesImage(actor,image))return false;
+        if(image.Name==MisleadName||image.Expires<=worldRounds||image.Scene!=map.SceneOf(actor)||RecognizesImage(actor,image))return false;
         if(actor==-1?!combat.MonsterActionAvailable||!combat.MonsterCanAct:FindSummon(actor)?.ActionAvailable!=true)return false;
         if(image.Audible&&HearsImage(actor,image))return true;
         if(image.SoundOnly)return false;
@@ -179,7 +180,7 @@ public sealed partial class TrainingGame
         !rolling&&!reactionPending&&!summonTurns.Active&&image.Expires>worldRounds&&projections.Contains(image);
     bool MoveImage(Projection image,Vector2Int cell,string description)
     {
-        if(!CanControlImage(image)||image.Name==MinorImage||ImagePlacement(image,cell,true)!=""||
+        if(image.IsDouble||!CanControlImage(image)||image.Name==MinorImage||ImagePlacement(image,cell,true)!=""||
             !combat.TryUseAftermathMagicAction())return false;
         image.Cell=cell;
         if(!string.IsNullOrWhiteSpace(description))image.Description=description.Trim();

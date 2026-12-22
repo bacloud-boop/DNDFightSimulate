@@ -33,7 +33,7 @@ public sealed partial class TrainingGame
             if(image.Scene!=map.Scene||image.Expires<=worldRounds)continue;
             var rect=BodyRect(board,image.Cell,image.Size);
             Fill(rect,image.SoundOnly?new Color(.92f,.69f,.26f,.44f):new Color(.45f,.3f,.85f,image.Opaque?.55f:.31f));
-            GUI.Label(rect,image.SoundOnly?"声":"幻",centered);
+            GUI.Label(rect,image.IsDouble?"影":image.SoundOnly?"声":"幻",centered);
         }
         if(panel!="spells"||!VisionPoint(out var cell)||
             selectedSpellName!=MinorImage&&selectedSpellName!=SilentImage&&selectedSpellName!=MajorImage)return;
@@ -44,15 +44,16 @@ public sealed partial class TrainingGame
     void DrawImageControls()
     {
         if(projections.Count==0)return;
-        if(projections.Exists(i=>i.Name!=MinorImage)){
+        if(projections.Exists(i=>!i.IsDouble&&i.Name!=MinorImage)){
             GUILayout.Label("幻影移动 · 目标列／行及新外观（留空保持）",small);
             visionColumn=IntegerField(visionColumn,false);visionRow=IntegerField(visionRow,false);
             nextImageLook=GUILayout.TextField(nextImageLook,100,fieldStyle);
         }
-        foreach(var image in projections){
+        foreach(var image in projections.ToArray()){
             string duration=image.Expires==long.MaxValue?"持续至解除":"剩余 "+(image.Expires-worldRounds)+" 轮";
             GUILayout.Label(image.Title+" "+ImagePosition(image)+" · "+duration+" · "+
                 (image.SoundOnly?image.Sound:image.Description)+(RecognizesImage(-1,image)?" · 木桩已识破":""),small);
+            if(image.IsDouble){DrawDoubleActions(image);continue;}
             bool old=GUI.enabled;
             if(image.Name!=MinorImage){
                 bool valid=VisionPoint(out var cell);
