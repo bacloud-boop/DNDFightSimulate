@@ -10,6 +10,8 @@ public sealed partial class TrainingGame
 
     void InitializeHaste()
     {
+        combat.SpellConfusion = player => Confused(player ? 0 : -1);
+        rescueCarrier.SpellConfusion = () => Confused(BattleMap.RescueId);
         combat.SpellSlow = player => Slowed(player ? 0 : -1);
         fighter.SpellSlow = () => Slowed(0);
         rescueCarrier.SpellSlow = () => Slowed(BattleMap.RescueId);
@@ -27,6 +29,7 @@ public sealed partial class TrainingGame
         rescueCarrier.ExtraArmor = () => TimeSpellArmor(BattleMap.RescueId);
         map.SummonAdded += unit =>
         {
+            unit.SpellConfusion = () => Confused(unit.Id);
             unit.SpellSlow = () => Slowed(unit.Id);
             var prior = unit.ExtraIncapacitated;
             var speedRule = unit.SpeedTransform;

@@ -56,7 +56,7 @@ public sealed partial class TrainingGame
         if(!opportunity&&distance>reach||f.Shield&&weapon!=null&&weapon.Definition!=null&&weapon.Definition.RequiresTwoHands)yield break;
         var definition=weapon==null?null:weapon.Definition;bool freeHand=definition!=null&&definition.RequiresTwoHands||!f.Shield;
         if(definition!=null&&!f.Ammo.CanFire(definition.Name,freeHand))yield break;
-        if(!opportunity){if(bonusAttack){if(!UndeadLightReady(f)||!unit.TryUseBonus())yield break;}else if((!Dominated(unit.Id)&&!CrownActive(unit.Id)&&unit.Orders.Kind!=SummonCommandKind.AssistCombat)||!(hasteAttack?SpendHaste(unit.Id):unit.Attack()))yield break;}
+        if(!opportunity){if(bonusAttack){if(!UndeadLightReady(f)||!unit.TryUseBonus())yield break;}else if((!Dominated(unit.Id)&&!CrownActive(unit.Id)&&!Confused(unit.Id)&&unit.Orders.Kind!=SummonCommandKind.AssistCombat)||!(hasteAttack?SpendHaste(unit.Id):unit.Attack()))yield break;}
         if(definition!=null)f.Ammo.Fire(definition.Name,freeHand);
         if(!opportunity&&!bonusAttack&&definition!=null&&definition.HasLight){f.LastLightKey=definition.InventoryKey;f.LightRound=combat.Round;}
         bool busy=summonActing;summonActing=true;

@@ -103,6 +103,10 @@ public sealed partial class TrainingGame
         int distance=BattleMap.BodyDistance(from,n,to,m);
         if(actor==-1)return combat.MonsterCanAct&&combat.MonsterActionAvailable&&MonsterMeleeAttack&&MonsterCanCastAttack&&
             monsterActions.Enabled((int)MonsterActionKind.CustomAttack)&&distance<=MonsterAttackReach&&MonsterShellAttackAllowed(target);
+        return CanForceSummonMelee(actor,target,distance);
+    }
+    bool CanForceSummonMelee(int actor,int target,int distance)
+    {
         var unit=FindSummon(actor);
         if(unit==null||!unit.TurnActive||!unit.ActionAvailable||ControlledSteed&&unit==steed)return false;
         var profile=ProfileFor(unit);

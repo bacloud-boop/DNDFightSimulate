@@ -219,10 +219,12 @@ public sealed class CombatState
     public int PlayerHp { get; private set; } = 10;
     public int Round { get; private set; } = 1;
     public bool BattleStarted { get; private set; }
+    public Func<bool,bool> SpellConfusion;
+    public bool Confused(bool player)=>SpellConfusion?.Invoke(player)==true;
     public Func<bool,bool> SpellSlow;
     public bool Slowed(bool player)=>SpellSlow?.Invoke(player)==true;
-    bool playerReactionAvailable=true;public bool PlayerReactionAvailable {get=>playerReactionAvailable&&!Slowed(true)&&!ConditionIncapacitated(true);private set=>playerReactionAvailable=value;}
-    bool monsterReactionAvailable=true;public bool MonsterReactionAvailable {get=>monsterReactionAvailable&&!Slowed(false)&&!ConditionIncapacitated(false);private set=>monsterReactionAvailable=value;}
+    bool playerReactionAvailable=true;public bool PlayerReactionAvailable {get=>playerReactionAvailable&&!Confused(true)&&!Slowed(true)&&!ConditionIncapacitated(true);private set=>playerReactionAvailable=value;}
+    bool monsterReactionAvailable=true;public bool MonsterReactionAvailable {get=>monsterReactionAvailable&&!Confused(false)&&!Slowed(false)&&!ConditionIncapacitated(false);private set=>monsterReactionAvailable=value;}
     public bool TryUseReaction(bool player) {
         if(player) {if(!PlayerCanAct||PlayerReactionsBlocked||!PlayerReactionAvailable)return false;PlayerReactionAvailable=false;}
         else {if(!MonsterCanAct||MonsterReactionsBlocked||!MonsterReactionAvailable)return false;MonsterReactionAvailable=false;}
@@ -236,7 +238,7 @@ public sealed class CombatState
     public bool TryUseDamageReaction(){if(!CanPlayerDamageReact)return false;PlayerReactionAvailable=false;BattleStarted=true;return true;}
     bool monsterActionAvailable=true;public bool MonsterActionAvailable {get=>monsterActionAvailable&&(!Slowed(false)||monsterBonusAvailable)&&!ActionsBlocked(false);private set=>monsterActionAvailable=value;}
     public bool TryUseMonsterAction(){if(!MonsterCanAct||!MonsterActionAvailable)return false;MonsterActionAvailable=false;BattleStarted=true;return true;}
-    bool monsterBonusAvailable=true;public bool MonsterBonusActionAvailable {get=>monsterBonusAvailable&&(!Slowed(false)||monsterActionAvailable)&&!ActionsBlocked(false);private set=>monsterBonusAvailable=value;}
+    bool monsterBonusAvailable=true;public bool MonsterBonusActionAvailable {get=>monsterBonusAvailable&&!Confused(false)&&(!Slowed(false)||monsterActionAvailable)&&!ActionsBlocked(false);private set=>monsterBonusAvailable=value;}
     public bool TryUseMonsterBonusAction(){if(!MonsterCanAct||!MonsterBonusActionAvailable)return false;MonsterBonusActionAvailable=false;BattleStarted=true;return true;}
     public bool MonsterDodging{get;private set;}
     public bool MonsterDodgeActive=>MonsterDodging&&Hp>0&&!MonsterBanished&&!MonsterDeparted&&!MonsterParalyzed&&!MonsterFeignDeath&&MonsterSleepStage==0&&!ConditionIncapacitated(false)&&MonsterSpeed>0;
@@ -260,7 +262,7 @@ public sealed class CombatState
     public bool AftermathActionAvailable=>!ActionsBlocked(true)&&Aftermath&&AftermathPlayerTurn&&PlayerHp>0&&!PlayerDead&&!PlayerParalyzed&&!PlayerFeignDeath&&ActionsRemaining>RestrictedActionsRemaining;
     public bool TryUseAftermathMagicAction(){if(!Aftermath)return TryUseMagicAction();if(!AftermathMagicActionAvailable)return false;actionsRemaining--;BattleStarted=true;return true;}
     public bool ActionAvailable => !ActionsBlocked(true)&&PlayerCanAct&&ActionsRemaining>0;
-    bool bonusAvailable=true;public bool BonusActionAvailable {get=>bonusAvailable&&(!Slowed(true)||actionsRemaining==ActionsThisRound)&&!ActionsBlocked(true);private set=>bonusAvailable=value;}
+    bool bonusAvailable=true;public bool BonusActionAvailable {get=>bonusAvailable&&!Confused(true)&&(!Slowed(true)||actionsRemaining==ActionsThisRound)&&!ActionsBlocked(true);private set=>bonusAvailable=value;}
     public bool TryUseAction() {
         if(!ActionAvailable) return false;
         BattleStarted=true;actionsRemaining--;if(RestrictedActionsRemaining>0)RestrictedActionsRemaining--;return true;

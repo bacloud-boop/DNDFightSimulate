@@ -20,6 +20,68 @@ public sealed partial class TrainingGame
         if(flow.GetType().Name.Contains("<PresentRoll>")||flow.GetType().Name.Contains("<AnimateMonsterMovement>"))return;
         while(flow.MoveNext())if(flow.Current is IEnumerator nested)RunHide(nested);
     }
+    static void CheckConfusion()
+    {
+        var g=MindGame();
+        var point=new Vector2Int(4,0);
+        AssertHide(!g.ConfusionTargets(point,4).Contains(-1)&&g.ConfusionTargets(point,5).Contains(-1)&&
+            !g.ConfusionTargets(point,5).Contains(0)&&g.ConfusionTargets(point,6).Contains(0),"confusion radius");
+        g.results.Enqueue(1);g.results.Enqueue(1);
+        g.RunHide(g.CastConfusion(point,5,6));
+        AssertHide(g.Confused(-1)&&g.Confused(0)&&!g.combat.PlayerReactionAvailable&&!g.combat.MonsterReactionAvailable&&
+            !g.combat.BonusActionAvailable&&!g.combat.MonsterBonusActionAvailable,"confusion resource locks");
+        g.results.Enqueue(9);
+        var turn=new CommandResolution();
+        g.RunHide(g.FollowCommand(-1,turn));
+        AssertHide(!turn.Consumed&&g.combat.MonsterActionAvailable&&!g.combat.MonsterBonusActionAvailable,"free turn still lacks bonus");
+        g.RunHide(g.FollowConfusion(-1,turn));
+        AssertHide(g.results.Count==0,"one roll per turn");
+        g.results.Enqueue(20);
+        g.RunHide(g.EndDaggersTurn(0));
+        AssertHide(!g.Confused(0)&&g.Confused(-1)&&g.combat.PlayerReactionAvailable&&g.IsConcentrating,"only one recovers");
+        g.terrainTurn++;
+        g.combat.BlockOpportunity(true);
+        g.map.StartMonsterMovementTurn(10);
+        g.results.Enqueue(1);g.results.Enqueue(2);
+        turn=new CommandResolution();
+        g.RunHide(g.FollowCommand(-1,turn));
+        AssertHide(turn.Consumed&&g.map.Monster==new Vector2Int(3,0)&&g.map.MonsterMovementRemaining==0,"random east movement");
+        g.terrainTurn++;g.results.Enqueue(3);
+        turn=new CommandResolution();
+        g.RunHide(g.FollowCommand(-1,turn));
+        AssertHide(turn.Consumed&&g.map.Monster==new Vector2Int(3,0),"confused does nothing");
+        g.terrainTurn++;g.results.Enqueue(7);
+        turn=new CommandResolution();
+        g.RunHide(g.FollowCommand(-1,turn));
+        AssertHide(turn.Consumed&&g.map.Monster==new Vector2Int(3,0),"no random target in reach");
+        g.results.Enqueue(20);
+        g.RunHide(g.EndDaggersTurn(-1));
+        AssertHide(!g.Confused(-1)&&!g.IsConcentrating&&g.combat.MonsterBonusActionAvailable,"last confusion save ends focus");
+        g=MindGame();
+        g.steedRules=new OtherworldlySteedRules(2,(SteedKind)0);
+        var unit=g.steed=g.steedRules.CreateUnit(8);
+        AssertHide(g.map.AddSummon(unit,new Vector2Int(2,0)),"confusion random victim");
+        g.results.Enqueue(1);
+        g.RunHide(g.CastConfusion(point,5,4));
+        AssertHide(g.Confused(8)&&!unit.ReactionAvailable,"confused summon");
+        AssertHide(g.ConfusionVictim(-1,0)&&g.ConfusionVictim(-1,8)&&!g.ConfusionVictim(-1,-1),"random victims include allies but not self");
+        g.EndConcentration("test");
+        AssertHide(!g.Confused(8),"confusion cleanup");
+        g=WallGame();
+        g.steedRules=new OtherworldlySteedRules(2,(SteedKind)0);
+        unit=g.steed=g.steedRules.CreateUnit(8);
+        AssertHide(g.map.AddSummon(unit,new Vector2Int(0,1))&&g.ConfusionVictim(0,8),"ally is the only melee victim");
+        int hp=unit.Hp,monsterHp=g.combat.Hp;
+        unit.IntrinsicResistance=type=>true;
+        g.results.Enqueue(2);
+        g.RunHide(g.StrikeAlliedSummon(unit));
+        AssertHide(unit.Hp==hp&&g.results.Count==0,"summon AC");
+        g.results.Enqueue(20);g.results.Enqueue(3);g.results.Enqueue(5);
+        g.RunHide(g.ConfusionStrike(0));
+        AssertHide(unit.Hp==hp-4&&g.combat.Hp==monsterHp&&!g.combat.ActionAvailable&&g.results.Count==0,
+            "one action and critical damage halved by actual target resistance");
+        Console.WriteLine("PASS: Confusion area, constraints, turn rolls, friendly fire, AC, resistance and expiry");
+    }
     static void CheckAppearances()
     {
         var g=MindGame();
@@ -176,6 +238,7 @@ public sealed partial class TrainingGame
     }
     public static void Main()
     {
+        CheckConfusion();
         CheckAppearances();
         CheckCrown();
         CheckDomination();

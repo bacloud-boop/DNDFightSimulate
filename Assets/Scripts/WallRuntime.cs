@@ -26,7 +26,7 @@ public sealed partial class TrainingGame
         if(!HasSolidWalls&&!PrismBlocksSpells || name=="Misty Step" || name=="Dimension Door" || name=="Thunder Step")return false;
         var spell=DirectSpell.Find(name);
         if(actor==0){
-            if(name=="Zone of Truth"||name=="Nondetection"||name==MaskSpell||name=="Arcane Eye"||name=="Clairvoyance"||name=="Contagion"||name=="Grasping Vine"||name=="Maze"||name=="Steel Wind Strike"||name=="Conjure Celestial"||name=="Conjure Elemental"||name=="Summon Undead"||name=="Summon Fiend"||name=="Giant Insect"||name=="Summon Dragon"||name=="Summon Construct"||name=="Summon Aberration"||name=="Summon Celestial"||name=="Summon Fey"||name=="Summon Elemental"||name==HoundName||name=="Guardian of Faith"||name=="Mind Blank"||name=="Otto’s Irresistible Dance"||name=="Prismatic Spray"||name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
+            if(name=="Dominate Beast"||name=="Dominate Person"||name=="Dominate Monster"||name=="Crown of Madness"||name=="Seeming"||name=="Zone of Truth"||name=="Nondetection"||name==MaskSpell||name=="Arcane Eye"||name=="Clairvoyance"||name=="Contagion"||name=="Grasping Vine"||name=="Maze"||name=="Steel Wind Strike"||name=="Conjure Celestial"||name=="Conjure Elemental"||name=="Summon Undead"||name=="Summon Fiend"||name=="Giant Insect"||name=="Summon Dragon"||name=="Summon Construct"||name=="Summon Aberration"||name=="Summon Celestial"||name=="Summon Fey"||name=="Summon Elemental"||name==HoundName||name=="Guardian of Faith"||name=="Mind Blank"||name=="Otto’s Irresistible Dance"||name=="Prismatic Spray"||name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
             if(spell!=null&&spell.BurstRadius>0||wallPointSpells.Contains(name))
                 return VisionPoint(out var center)&&WallBetween(map.Player,map.PlayerSpaces,center,1);
             if(name=="True Strike")return WallAttackBlocked(0,-1);
@@ -35,7 +35,7 @@ public sealed partial class TrainingGame
         return WallAttackBlocked(actor,target,spell:true);
     }
     static readonly HashSet<string> wallPointSpells=new HashSet<string>{
-        "Fog Cloud","Silence","Darkness","Daylight","Web","Slow","Hypnotic Pattern","Evard’s Black Tentacles",
+        "Fog Cloud","Silence","Darkness","Daylight","Web","Confusion","Slow","Hypnotic Pattern","Evard’s Black Tentacles",
         "Entangle","Grease","Spike Growth","Sleet Storm","Stinking Cloud","Sleep","Insect Plague","Cloudkill",
         "Incendiary Cloud","Moonbeam","Cloud of Daggers","Hunger of Hadar","Flaming Sphere","Acid Splash"};
     bool WallAt(Vector2Int cell,int n)=>GuardAt(cell,n)||walls.Exists(w=>LiveWall(w)&&w.Solid&&w.Cuts(cell,n));

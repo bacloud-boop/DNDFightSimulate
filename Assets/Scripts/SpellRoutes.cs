@@ -125,6 +125,8 @@ public sealed partial class TrainingGame
                 (q,choice)=>CastDomination(rule,choice.target,q.Caster,q.Slot,choice.fighting),aftermath:true,startFocus:true);
         routes.Coroutine("Compulsion", DrawCompulsion, q=>CompulsionError(),
             ()=>new List<int>(compulsionTargets),(q,targets)=>CastCompulsion(q.Caster,targets),aftermath:true,startFocus:true);
+        routes.Coroutine("Confusion",DrawConfusion,q=>ConfusionError(),()=>SelectedSpellPoint(),
+            (q,point)=>CastConfusion(point,q.Caster,q.Slot),startFocus:true);
         routes.Coroutine("Slow", DrawSlowChoices, q => SlowError(),
             () => (point: SelectedSpellPoint(), targets: new List<int>(slowTargets)),
             (q, choice) => CastSlow(choice.point, choice.targets, q.Caster), startFocus: true);

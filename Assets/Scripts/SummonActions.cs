@@ -54,7 +54,7 @@ public sealed partial class TrainingGame
         if(opportunity&&ranged)yield break;
         if(!ShellAttackAllowed(unit.Id,targetId,range,ranged:ranged,targetAt:targetAt)){history.Insert(0,"生命之壳阻止召唤物穿过壳面攻击，未消耗动作。");yield break;}
         if(!opportunity&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces)>range)yield break;
-        if(!opportunity&&(!unit.TurnActive||(!Dominated(unit.Id)&&!CrownActive(unit.Id)&&unit.Orders.Kind!=SummonCommandKind.AssistCombat)||!(hasteAttack?SpendHaste(unit.Id):unit.Attack())))yield break;
+        if(!opportunity&&(!unit.TurnActive||(!Dominated(unit.Id)&&!CrownActive(unit.Id)&&!Confused(unit.Id)&&unit.Orders.Kind!=SummonCommandKind.AssistCombat)||!(hasteAttack?SpendHaste(unit.Id):unit.Attack())))yield break;
         bool previousBusy=summonActing;summonActing=true;
         try{
             var sanctuary=new SanctuaryPlan(targetId,"本次召唤物攻击");yield return CheckSanctuary(unit.Id,sanctuary,(id,index)=>id!=unit.Id&&ShellAttackAllowed(unit.Id,id,range,ranged:ranged,targetAt:opportunity?targetAt:null)&&(opportunity?id==targetId:SanctuaryLegal(unit.Id,id,range)),redirect:!opportunity);if(!sanctuary.Accepted)yield break;targetId=sanctuary.Targets[0];if(!SummonTarget(targetId,out cell,out spaces,out target))yield break;

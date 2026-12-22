@@ -123,7 +123,17 @@ public sealed partial class TrainingGame
     {
         RefreshSteed();
         if(ControlledSteed&&CompulsionPending(steed.Id)&&commandEffect.Next(steed.Id)==null)yield return FollowCompulsion(steed.Id);
-        if(ControlledSteed&&(commandEffect.Next(steed.Id)!=null||FearSpellActive(steed.Id)||Dominated(steed.Id))){var mounted=new CommandResolution();yield return FollowCommand(steed.Id,mounted);if(steed.Alive)yield return FinishSummonPassiveEffects(steed);steed.EndTurn();}
+        if(ControlledSteed&&(commandEffect.Next(steed.Id)!=null||FearSpellActive(steed.Id)||Dominated(steed.Id)||Confused(steed.Id))){
+            var mount=steed;
+            var mounted=new CommandResolution();
+            bool confusedAtStart=Confused(mount.Id);
+            yield return FollowCommand(mount.Id,mounted);
+            // A 9 or 10 leaves the controlled steed available during the rider's turn.
+            if(!confusedAtStart||mounted.Consumed){
+                if(mount.Alive)yield return FinishSummonPassiveEffects(mount);
+                mount.EndTurn();
+            }
+        }
         var result=new CommandResolution();yield return FollowCommand(0,result);if(!result.Consumed)yield break;
         if(combat.Aftermath){yield return EndAftermathTurn();yield break;}
         if(combat.BattleFinished)yield break;

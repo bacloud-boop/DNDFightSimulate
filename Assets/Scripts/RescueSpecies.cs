@@ -8,10 +8,11 @@ public sealed partial class RescueCarrier
     public int ProficiencyBonus {get;private set;}
     public readonly SpeciesAbilityState SpeciesAbilities=new SpeciesAbilityState();
     public readonly SpeciesSpellUses SpeciesSpells=new SpeciesSpellUses();
-    bool bonusAvailable=true;public bool BonusActionAvailable {get=>bonusAvailable&&(!Slowed||actionBudget>0)&&!ConditionIncapacitated&&!(ActionBlock!=null&&ActionBlock());private set=>bonusAvailable=value;}
+    bool bonusAvailable=true;public bool BonusActionAvailable {get=>bonusAvailable&&SpellConfusion?.Invoke()!=true&&(!Slowed||actionBudget>0)&&!ConditionIncapacitated&&!(ActionBlock!=null&&ActionBlock());private set=>bonusAvailable=value;}
+    public System.Func<bool> SpellConfusion;
     public System.Func<bool> SpellSlow;
     public bool Slowed=>SpellSlow?.Invoke()==true;
-    bool reactionAvailable=true;public bool ReactionAvailable {get=>reactionAvailable&&!Slowed&&!ConditionIncapacitated;private set=>reactionAvailable=value;}
+    bool reactionAvailable=true;public bool ReactionAvailable {get=>reactionAvailable&&SpellConfusion?.Invoke()!=true&&!Slowed&&!ConditionIncapacitated;private set=>reactionAvailable=value;}
     int temporaryHp;public long TemporaryHpRevision {get;private set;}
     public int TemporaryHp {get=>temporaryHp;private set{if(value==0)TemporaryHpRevision++;temporaryHp=value;}}
     public void ChooseTemporaryHp(int amount,bool takeNew){if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));if(!Dead&&takeNew){TemporaryHpRevision++;TemporaryHp=amount;}}

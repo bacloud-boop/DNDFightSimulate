@@ -82,6 +82,7 @@ public sealed partial class TrainingGame
   if(compelledMoves.ContainsKey(actor))yield return FollowCompulsion(actor);
   if(FearSpellActive(actor)&&commandEffect.Next(actor)!=null){yield return ChooseFearCommandOrder();if(fearFirst)yield return FollowFear(actor);yield return FollowCommandOnly(actor,result);yield break;}
   yield return FollowFear(actor);yield return FollowCommandOnly(actor,result);
+  if(!result.Consumed&&Confused(actor))yield return FollowConfusion(actor,result);
   if(!result.Consumed&&crown!=null)yield return FollowCrown(actor);
   if(!result.Consumed&&domination!=null)yield return FollowDomination(actor,result);
  }

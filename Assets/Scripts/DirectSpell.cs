@@ -33,6 +33,7 @@ public sealed class DirectSpell
         new DirectSpell("Aura of Life","生命灵光","1动作 · 自身 · 声音。30尺内自己和盟友获得死灵抗性，生命上限不能被削减。存活的盟友以0HP开始回合时恢复1HP。",4,0,0,duration:"专注，至多10分钟。"),
         new DirectSpell("Greater Restoration","高等复原术","1动作 · 接触 · 声音、姿势。任选一项：力竭减少1级、解除魅惑或石化、解除一项诅咒、恢复属性值或生命上限削减。也能解除摧心术。",5,5,0),
         new DirectSpell("Befuddlement","摧心术","1动作 · 150尺 · 声音、姿势。可见生物智力豁免失败受到10d12心灵伤害，不能施法或使用魔法动作，每30天重试。医疗术、高等复原术或祈愿术可解除。豁免成功只受半伤。",8,150,12,save:4,damageType:"心灵",baseDice:10,halfSave:true),
+        new DirectSpell("Confusion","困惑术","1动作 · 90尺 · 声音、姿势。半径10尺，每升环增加5尺。感知豁免失败不能使用附赠动作与反应，回合开始掷1d10决定行为，回合末再豁免。",4,90,20,duration:"专注，至多1分钟。"),
         new DirectSpell("Slow","缓慢术","1动作 · 120尺 · 声音、姿势。40尺立方内至多6名生物感知豁免失败后速度减半，AC与敏捷豁免−2，不能反应。每回合只能用一个动作或一个附赠动作，攻击动作限一次攻击，不能动作如潮。姿势施法先掷1d4，出1失败。每回合末再豁免，成功解除自身效果。",3,120,0,duration:"专注，至多1分钟。"),
         new DirectSpell("Weird","怪影杀手","1动作 · 120尺 · 声音、姿势。选择指定点30尺半径内的生物，感知豁免失败受到10d10心灵伤害并恐慌，成功只受半伤。恐慌者每回合末重新豁免，失败受5d10心灵伤害，成功解除自身效果。",9,120,10,save:3,damageType:"心灵",baseDice:10,halfSave:true,duration:"专注，至多1分钟。"),
         new DirectSpell("Phantasmal Killer","魅影杀手","1动作 · 120尺 · 声音、姿势。可见生物感知豁免，成功仅受半伤，失败受4d10心灵伤害，攻击与属性检定具有劣势。每回合末重试，失败再次受伤，成功结束。每升环增加1d10。",4,120,10,save:3,damageType:"心灵",baseDice:4,upcastDice:1,halfSave:true,duration:"专注，至多1分钟。"),

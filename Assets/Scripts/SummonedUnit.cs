@@ -45,9 +45,10 @@ public sealed class SummonedUnit
     bool banished;public bool Banished {get=>banished;set{banished=value;if(value){Dodging=false;AttacksRemaining=0;}}}
     public bool Alive=>Hp>0;
     public bool TurnActive {get;private set;}
+    public System.Func<bool> SpellConfusion;
     public System.Func<bool> SpellSlow;
     public bool Slowed=>SpellSlow?.Invoke()==true;
-    bool reactionAvailable;public bool ReactionAvailable {get=>reactionAvailable&&!Slowed&&!ConditionIncapacitated;private set=>reactionAvailable=value;}
+    bool reactionAvailable;public bool ReactionAvailable {get=>reactionAvailable&&SpellConfusion?.Invoke()!=true&&!Slowed&&!ConditionIncapacitated;private set=>reactionAvailable=value;}
     long movementSpent;
     int dashes;
     public bool FeignDeath,FeignBlind;
@@ -110,7 +111,7 @@ public sealed class SummonedUnit
     public bool Dodging {get;private set;}
     public void CancelDodge(){Dodging=false;}
     public bool Disengaged {get;private set;}
-    bool bonusAvailable;public bool BonusAvailable {get=>bonusAvailable&&(!Slowed||actionAvailable)&&!ActionsBlocked;private set=>bonusAvailable=value;}
+    bool bonusAvailable;public bool BonusAvailable {get=>bonusAvailable&&SpellConfusion?.Invoke()!=true&&(!Slowed||actionAvailable)&&!ActionsBlocked;private set=>bonusAvailable=value;}
     public bool TryUseBonus(){if(Banished||!ControllerReady||!Alive||!TurnActive||FeignDeath||SleepStage>0||!BonusAvailable)return false;BonusAvailable=false;return true;}
     public bool Disengage(){if(!TryUseAction())return false;GrantDisengage();return true;}
     public void GrantDisengage(){Disengaged=true;}
