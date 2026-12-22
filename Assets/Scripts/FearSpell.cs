@@ -69,10 +69,17 @@ public sealed partial class TrainingGame
    history.Insert(0,TransitActorName(actor)+"完成恐惧术逃离；其他未消耗的资源保留。");
   }finally{ObserveForcedSharedStop(actor);commandActor=oldActor;rolling=busy;}
  }
+ bool choosingCompulsion;
  IEnumerator ChooseFearCommandOrder(){fearOrderChoice=0;fearOrderPending=true;try{while(fearOrderChoice==0)yield return null;fearFirst=fearOrderChoice==1;}finally{fearOrderPending=false;}}
- void DrawFearCommandOrder(){Surface(new Rect(430,220,740,430),paperTexture);GUILayout.BeginArea(new Rect(460,250,680,370));GUILayout.Label("恐惧术与命令术 · 选择先后",heading);GUILayout.Label("先执行恐惧术会先疾走逃离，再执行命令；先执行命令术会按命令跳过该回合剩余操作。",small);if(GUILayout.Button("先恐惧术，再命令术",button))fearOrderChoice=1;if(GUILayout.Button("先命令术，跳过剩余操作",button))fearOrderChoice=2;GUILayout.EndArea();}
+ void DrawFearCommandOrder(){Surface(new Rect(430,220,740,430),paperTexture);GUILayout.BeginArea(new Rect(460,250,680,370));GUILayout.Label(choosingCompulsion?"强迫术与命令术 · 选择先后":"恐惧术与命令术 · 选择先后",heading);GUILayout.Label(choosingCompulsion?"先执行强迫术会先按指定方向移动；命令术优先时跳过其余操作。":"先执行恐惧术会先疾走逃离，再执行命令；先执行命令术会按命令跳过该回合剩余操作。",small);if(GUILayout.Button(choosingCompulsion?"先强迫术，再命令术":"先恐惧术，再命令术",button))fearOrderChoice=1;if(GUILayout.Button("先命令术，跳过剩余操作",button))fearOrderChoice=2;GUILayout.EndArea();}
  IEnumerator FollowCommand(int actor,CommandResolution result)
  {
+  if(CompulsionPending(actor)&&commandEffect.Next(actor)!=null){
+   choosingCompulsion=true;
+   try{yield return ChooseFearCommandOrder();}finally{choosingCompulsion=false;}
+   if(!fearFirst){compelledMoves.Remove(actor);yield return FollowCommandOnly(actor,result);yield break;}
+  }
+  if(compelledMoves.ContainsKey(actor))yield return FollowCompulsion(actor);
   if(FearSpellActive(actor)&&commandEffect.Next(actor)!=null){yield return ChooseFearCommandOrder();if(fearFirst)yield return FollowFear(actor);yield return FollowCommandOnly(actor,result);yield break;}
   yield return FollowFear(actor);yield return FollowCommandOnly(actor,result);
  }

@@ -4,6 +4,9 @@ using System.Collections.Generic;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
+ readonly Dictionary<int,Vector2Int> compelledMoves=new Dictionary<int,Vector2Int>();
+ bool CompulsionPending(int actor)=>false;
+ IEnumerator FollowCompulsion(int actor){yield break;}
  sealed class CommandResolution {public bool Consumed;}
  readonly CommandEffect commandEffect=new CommandEffect();readonly VisionState vision=new VisionState();
  readonly List<int[]> fearSaveDice=new List<int[]>();readonly List<int> fearDrops=new List<int>();readonly List<string> fearCommands=new List<string>();

@@ -17,11 +17,51 @@ public sealed partial class TrainingGame
     static void AssertHide(bool value,string message){if(!value)throw new Exception(message);}
     void RunHide(IEnumerator flow)
     {
-        if(flow.GetType().Name.Contains("<PresentRoll>"))return;
+        if(flow.GetType().Name.Contains("<PresentRoll>")||flow.GetType().Name.Contains("<AnimateMonsterMovement>"))return;
         while(flow.MoveNext())if(flow.Current is IEnumerator nested)RunHide(nested);
+    }
+    static void CheckCompulsion()
+    {
+        var detour=FearRoute.Plan(4,0,3,(a,b)=>a==0&&b!=4?int.MaxValue:1,
+            c=>10*(c%4)-c/4,(a,b)=>0,c=>true,c=>c%4);
+        AssertHide(detour.Count==3&&detour[0]==4&&detour[2]==2,"compulsion can sidestep an obstruction");
+        var g=MindGame();
+        AssertHide(g.CompulsionError()=="","compulsion target");
+        g.results.Enqueue(1);
+        g.RunHide(g.CastCompulsion(5,new List<int>{-1}));
+        AssertHide(g.CompelledNow(-1)&&!g.CompulsionPending(-1)&&g.combat.BonusActionAvailable,"charm without direction");
+        g.NoteCharmDamage(-1,0,4);
+        AssertHide(g.CharmedBy(-1,0)&&!g.CharmFriendly(-1,0),"damage does not break compulsion");
+        g.DirectCompulsion(4);
+        g.DirectCompulsion(6);
+        AssertHide(!g.combat.BonusActionAvailable&&g.compelledMoves[-1]==new Vector2Int(1,0),"one direction per bonus action");
+        g.combat.BlockOpportunity(true);
+        g.combat.StartMonsterTurn(false);
+        g.map.StartMonsterMovementTurn(15);
+        g.results.Enqueue(20);
+        var turn=new CommandResolution();
+        g.RunHide(g.FollowCommand(-1,turn));
+        AssertHide(g.map.Monster==new Vector2Int(4,0)&&g.map.MonsterMovementRemaining==0,"compelled movement");
+        AssertHide(!turn.Consumed&&g.combat.MonsterActionAvailable&&g.combat.MonsterBonusActionAvailable,"compulsion preserves actions");
+        AssertHide(!g.CompelledNow(-1)&&!g.IsConcentrating&&g.results.Count==0,"success ends the last effect");
+
+        g=MindGame();
+        g.results.Enqueue(1);g.results.Enqueue(1);
+        g.RunHide(g.CastCompulsion(5,new List<int>{-1,0}));
+        AssertHide(g.compelled.Count==2,"independent compulsion saves");
+        g.DirectCompulsion(6);
+        g.combat.BlockOpportunity(true);
+        g.map.StartMonsterMovementTurn(10);
+        g.results.Enqueue(20);
+        g.RunHide(g.FollowCompulsion(-1));
+        AssertHide(g.CompulsionPending(0)&&!g.CompelledNow(-1)&&g.IsConcentrating,"successful save only releases that target");
+        g.worldRounds+=10;
+        g.RefreshCompulsion();
+        AssertHide(!g.IsConcentrating&&g.compelledMoves.Count==0&&!g.CharmedBy(0,0),"compulsion expires");
     }
     public static void Main()
     {
+        CheckCompulsion();
         CheckMindAndRays();
         CheckPrisms();
         CheckDoors();

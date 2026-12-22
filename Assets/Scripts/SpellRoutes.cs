@@ -112,6 +112,8 @@ public sealed partial class TrainingGame
             routes.Coroutine(name, () => DrawSpiritualWeaponChoices(name), q => SpiritualWeaponError(name),
                 () => { SpiritualInput(out var point); return (point: point, target: spiritualTarget, attack: name==SpiritualWeaponEffect.Sword||spiritualAttack, host: SpiritualCreationHost(point)); },
                 (q, choice) => CastSpiritualWeapon(choice.point, q.Caster, q.Slot, choice.target, choice.attack, choice.host, name), startFocus: true);
+        routes.Coroutine("Compulsion", DrawCompulsion, q=>CompulsionError(),
+            ()=>new List<int>(compulsionTargets),(q,targets)=>CastCompulsion(q.Caster,targets),aftermath:true,startFocus:true);
         routes.Coroutine("Slow", DrawSlowChoices, q => SlowError(),
             () => (point: SelectedSpellPoint(), targets: new List<int>(slowTargets)),
             (q, choice) => CastSlow(choice.point, choice.targets, q.Caster), startFocus: true);
