@@ -24,7 +24,7 @@ public sealed partial class TrainingGame
     string imageDescription="",imageSound="";
     bool imageOpaque,continuousSound=true;
     int imageSize=1,minorMode;
-    static int ImageLimit(string name)=>name==MinorImage?1:name==SilentImage?3:4;
+    static int ImageLimit(string name)=>name==ProgramName?6:name==MinorImage?1:name==SilentImage?3:4;
     static bool ImageFocus(string name,int slot)=>name==SilentImage||name==MajorImage&&slot<4;
     Projection ImageDraft(string name)
     {
@@ -32,7 +32,7 @@ public sealed partial class TrainingGame
         bool audio=name==MinorImage&&minorMode==1;
         return new Projection{Name=name,Scene=map.SceneOf(0),Cell=p,Size=Mathf.Clamp(imageSize,1,ImageLimit(name)),
             Description=audio?"":imageDescription.Trim(),Opaque=!audio&&imageOpaque,
-            Sound=audio||name==MajorImage?imageSound.Trim():"",Continuous=continuousSound};
+            Sound=audio||name==MajorImage||name==ProgramName?imageSound.Trim():"",Continuous=name==ProgramName||continuousSound};
     }
     string ImagePlacement(Projection image,Vector2Int cell,bool moving)
     {
@@ -80,10 +80,11 @@ public sealed partial class TrainingGame
     }
     void ResetImages()
     {
+        ResetPerformances();
         focusedImage=examiningImage=null;projections.Clear();
         imageDescription=imageSound="";imageOpaque=false;continuousSound=true;minorMode=0;imageSize=1;
     }
-    void RefreshImages()=>projections.RemoveAll(i=>i.Expires<=worldRounds);
+    void RefreshImages(){projections.RemoveAll(i=>i.Expires<=worldRounds);RefreshPerformances();}
     static string ImagePosition(Projection image)=>"("+ (image.Cell.x+1)+", "+(image.Cell.y+1)+")";
     bool RecognizesImage(int actor,Projection image)=>actor==0||
         image.Known.TryGetValue(actor,out object body)&&ReferenceEquals(body,FriendsIdentity(actor));
@@ -103,6 +104,7 @@ public sealed partial class TrainingGame
     }
     void ObserveImageContact(int actor,Vector2Int from,Vector2Int to,int size,bool landing)
     {
+        CueMovement(actor,from,to,size,landing);
         if(projections.Count==0)return;
         foreach(var image in projections){
             if(image.SoundOnly||RecognizesImage(actor,image)||image.Scene!=map.SceneOf(actor))continue;
@@ -149,7 +151,7 @@ public sealed partial class TrainingGame
     {
         var listeners=new List<string>();
         foreach(int actor in BreathActors())if(HearsImage(actor,image))
-            listeners.Add(TransitActorName(actor)+(RecognizesImage(actor,image)?image.Name==ProjectName?"（空洞）":"（微弱）":""));
+            listeners.Add(TransitActorName(actor)+(image.Name!=MouthName&&RecognizesImage(actor,image)?image.Name==ProjectName||image.Name==ProgramName?"（空洞）":"（微弱）":""));
         history.Insert(0,image.Title+" · "+image.Sound+" · "+(listeners.Count==0?"无人听见":string.Join("、",listeners)));
     }
     bool CanStudyImage(int actor,Projection image)
@@ -180,7 +182,7 @@ public sealed partial class TrainingGame
         !rolling&&!reactionPending&&!summonTurns.Active&&image.Expires>worldRounds&&projections.Contains(image);
     bool MoveImage(Projection image,Vector2Int cell,string description)
     {
-        if(image.IsDouble||!CanControlImage(image)||image.Name==MinorImage||ImagePlacement(image,cell,true)!=""||
+        if(image.IsDouble||image.Name==ProgramName||!CanControlImage(image)||image.Name==MinorImage||ImagePlacement(image,cell,true)!=""||
             !combat.TryUseAftermathMagicAction())return false;
         image.Cell=cell;
         if(!string.IsNullOrWhiteSpace(description))image.Description=description.Trim();

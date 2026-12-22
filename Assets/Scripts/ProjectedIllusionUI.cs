@@ -16,14 +16,14 @@ public sealed partial class TrainingGame
             imageSize=1+GUILayout.SelectionGrid(Mathf.Clamp(imageSize,1,limit)-1,sizes,limit,button);
         }
         if(!audio){
-            GUILayout.Label(name==MajorImage?"外观、气味及温度描述":"影像外观",small);
+            GUILayout.Label(name==ProgramName?"预设表演内容与外观":name==MajorImage?"外观、气味及温度描述":"影像外观",small);
             imageDescription=GUILayout.TextField(imageDescription,100,fieldStyle);
             imageOpaque=GUILayout.Toggle(imageOpaque,"填满区域并遮挡未识破者的视线",label);
         }
-        if(audio||name==MajorImage){
+        if(audio||name==MajorImage||name==ProgramName){
             GUILayout.Label(audio?"声音内容与音量（耳语至尖叫）":"附加声音（可留空）",small);
             imageSound=GUILayout.TextField(imageSound,100,fieldStyle);
-            continuousSound=GUILayout.Toggle(continuousSound,"持续发声（取消后可在法术面板逐次发声）",label);
+            if(name!=ProgramName)continuousSound=GUILayout.Toggle(continuousSound,"持续发声（取消后可在法术面板逐次发声）",label);
         }
         if(name==MajorImage&&directSlotLevel>=4)GUILayout.Label("本次无需专注，持续至解除。",small);
     }
@@ -36,7 +36,7 @@ public sealed partial class TrainingGame
             GUI.Label(rect,image.IsDouble?"影":image.SoundOnly?"声":"幻",centered);
         }
         if(panel!="spells"||!VisionPoint(out var cell)||
-            selectedSpellName!=MinorImage&&selectedSpellName!=SilentImage&&selectedSpellName!=MajorImage)return;
+            selectedSpellName!=MinorImage&&selectedSpellName!=SilentImage&&selectedSpellName!=MajorImage&&selectedSpellName!=ProgramName)return;
         var draft=ImageDraft(selectedSpellName);
         if(cell.x+draft.Size<=map.Size&&cell.y+draft.Size<=map.Size)
             Fill(BodyRect(board,cell,draft.Size),new Color(.68f,.54f,.98f,.42f));
@@ -44,7 +44,7 @@ public sealed partial class TrainingGame
     void DrawImageControls()
     {
         if(projections.Count==0)return;
-        if(projections.Exists(i=>!i.IsDouble&&i.Name!=MinorImage)){
+        if(projections.Exists(i=>i.Name==SilentImage||i.Name==MajorImage)){
             GUILayout.Label("幻影移动 · 目标列／行及新外观（留空保持）",small);
             visionColumn=IntegerField(visionColumn,false);visionRow=IntegerField(visionRow,false);
             nextImageLook=GUILayout.TextField(nextImageLook,100,fieldStyle);
@@ -53,6 +53,7 @@ public sealed partial class TrainingGame
             string duration=image.Expires==long.MaxValue?"持续至解除":"剩余 "+(image.Expires-worldRounds)+" 轮";
             GUILayout.Label(image.Title+" "+ImagePosition(image)+" · "+duration+" · "+
                 (image.SoundOnly?image.Sound:image.Description)+(RecognizesImage(-1,image)?" · 木桩已识破":""),small);
+            if(image.Name==ProgramName)continue;
             if(image.IsDouble){DrawDoubleActions(image);continue;}
             bool old=GUI.enabled;
             if(image.Name!=MinorImage){

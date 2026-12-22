@@ -115,7 +115,7 @@ public sealed partial class TrainingGame
     string HidingStatus(int actor)=>hiding.Hidden(actor)?" · 躲藏／发现DC "+hiding.Dc(actor):"";
     void HiddenVoice(int actor,string spell)
     {
-        var info=SpellInfo(spell);if(info!=null&&Array.IndexOf(info.components,"声音")>=0)RevealHiding(actor,"声音施法");
+        var info=SpellInfo(spell);if(info?.components!=null&&Array.IndexOf(info.components,"声音")>=0){RevealHiding(actor,"声音施法");CueSpeech(actor);}
     }
     IEnumerator SearchForHidden(int actor,Func<bool> pay)
     {

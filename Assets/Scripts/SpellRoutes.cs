@@ -127,6 +127,10 @@ public sealed partial class TrainingGame
         foreach(string name in new[]{WhisperSpell,SendingSpell,MindLinkSpell,GroupLinkSpell})
             routes.Coroutine(name,()=>DrawCommunication(name),q=>CommunicationError(name),()=>CaptureCommunication(name),
                 (q,plan)=>CastCommunication(plan),aftermath:true);
+        routes.Instant("Programmed Illusion",()=>DrawPerformance(false),q=>PerformanceError(false),()=>CapturePerformance(false),
+            (q,effect)=>PlaceProgram(effect,q.Caster),aftermath:true);
+        routes.Instant("Magic Mouth",()=>DrawPerformance(true),q=>PerformanceError(true),()=>CapturePerformance(true),
+            (q,effect)=>StartMinuteCasting(MouthName,()=>PlaceMouth(effect)),aftermath:true,startFocus:true);
         routes.Instant("Mislead",()=>DrawDoubleChoices(true),q=>DoubleError(true),()=>CaptureDouble(true),
             (q,image)=>CastDouble(image,q.Caster),aftermath:true,startFocus:true);
         routes.Instant("Project Image",()=>DrawDoubleChoices(false),q=>DoubleError(false),()=>CaptureDouble(false),

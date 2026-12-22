@@ -109,6 +109,7 @@ public sealed partial class TrainingGame
                 if(Confused(actor))GUILayout.Label(TransitActorName(actor)+" · 困惑 · 无附赠动作与反应",small);
         }
         DrawAppearanceReport();
+        DrawPerformances();
         DrawImageControls();
         DrawPhantasmControls();
         DrawThoughtControls();

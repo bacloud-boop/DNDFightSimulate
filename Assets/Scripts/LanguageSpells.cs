@@ -74,7 +74,7 @@ public sealed partial class TrainingGame
     void SpeakAloud(int actor)
     {
         if(actor==0)PlayerVoiceWhileSubmerged("开口交谈");else WhisperBreath(actor);
-        RevealHiding(actor,"开口交谈");
+        RevealHiding(actor,"开口交谈");CueSpeech(actor);
     }
     void Say(int from,int to,bool sign)
     {

@@ -182,6 +182,52 @@ public sealed partial class TrainingGame
         AssertHide(g.channels.Count==0&&!g.CanTransmit(bond),"expiry");
         Console.WriteLine("PASS: whisper, sending, interplanar delivery, blocks and telepathic channels");
     }
+    static void CheckPerformances()
+    {
+        var g=WallGame();
+        g.imageSize=6;g.visionColumn="1";g.visionRow="1";g.imageDescription="石门";g.imageSound="隆隆声";
+        g.cueRounds="51";
+        AssertHide(g.PerformanceError(false)!="","program time cap");
+        g.cueRounds="50";
+        AssertHide(g.PerformanceError(false)=="","maximum program");
+        var effect=g.CapturePerformance(false);
+        g.PlaceProgram(effect,5);
+        AssertHide(g.projections.Count==0&&!g.IsConcentrating,"dormant until triggered");
+        AssertHide(!g.CueReaches(effect,Cue.Movement,1,new Vector2Int(4,0),1)&&
+            !g.CueReaches(effect,Cue.Movement,0,new Vector2Int(12,0),1)&&
+            g.CueReaches(effect,Cue.Movement,0,new Vector2Int(11,0),1),"30 feet from edge and same scene");
+        AssertHide(g.map.MoveMonster(new Vector2Int(7,0))&&g.projections.Count==1&&effect.Ends==50,"movement starts performance");
+        AssertHide(!g.MoveImage(effect.Image,g.map.Player,"other")&&g.combat.ActionAvailable,"cannot rewrite a script");
+        g.worldRounds=50;g.RefreshImages();
+        AssertHide(g.projections.Count==0&&effect.Ready==150,"disappears for 10 minutes");
+        g.worldRounds=149;
+        AssertHide(!g.StartPerformance(effect,Cue.Movement,0,g.map.Monster,1),"still dormant");
+        g.worldRounds++;
+        AssertHide(g.StartPerformance(effect,Cue.Movement,0,g.map.Monster,1)&&g.projections.Count==1,"re-armed");
+        g.ResetImages();
+        AssertHide(g.performances.Count==0&&g.projections.Count==0,"reset clears triggers");
+        g=OrderGame();g.PrepareSurvey();
+        var gear=g.observations.Find(t=>t.Item);
+        AssertHide(gear!=null,"real equipment for Magic Mouth");
+        g.mouthItem=gear.Id;g.cueMode=1;g.cueRounds="100";g.imageSound=new string('声',26);
+        AssertHide(g.PerformanceError(true)!="","mouth word limit");
+        g.imageSound="请止步";
+        AssertHide(g.PerformanceError(true)=="","visible mouth item");
+        var mouth=g.CapturePerformance(true);
+        g.RunHide(g.PlaceMouth(mouth));
+        g.silence.Begin(0,0,0);g.CueSpeech(-1);
+        AssertHide(mouth.Ends==0&&g.ObjectAura(mouth.Object).Contains("幻术"),"silence prevents sound trigger");
+        g.silence.Clear();g.HiddenVoice(-1,GeasName);
+        AssertHide(mouth.Ends==100&&g.history[0].Contains("请止步"),"voice starts message");
+        g.worldRounds=100;g.RefreshImages();
+        AssertHide(g.performances.Count==0&&!g.ObjectAura(mouth.Object).Contains("幻术"),"one-shot expires");
+        g.mouthRepeats=true;g.cueRounds="1";g.cueMode=3;g.cueCondition="银铃响起";
+        mouth=g.CapturePerformance(true);
+        g.RunHide(g.PlaceMouth(mouth));
+        AssertHide(g.StartPerformance(mouth,Cue.Sound,0,g.map.Monster,1)&&!g.StartPerformance(mouth,Cue.Sound,0,g.map.Monster,1),"no overlapping playback");
+        g.worldRounds++;g.RefreshImages();
+        AssertHide(g.performances.Count==1&&g.StartPerformance(mouth,Cue.Sound,0,g.map.Monster,1),"repeating mouth");
+    }
     static void CheckDoubles()
     {
         var g=WallGame();
@@ -622,6 +668,7 @@ public sealed partial class TrainingGame
         CheckInterview();
         CheckLanguages();
         CheckLinks();
+        CheckPerformances();
         CheckDoubles();
         CheckImages();
         CheckConfusion();

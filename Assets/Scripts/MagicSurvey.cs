@@ -10,6 +10,7 @@ public sealed partial class TrainingGame
         if(sign?.ProtectedUntil>worldRounds)return "";
         if(sign!=null&&sign.HasAura(worldRounds))return sign.Appearance==0?"":AuraSchools[sign.Appearance];
         var schools=new List<string>();
+        if(performances.Exists(e=>e.Object==item&&(e.Repeat||e.Ends==0||worldRounds<e.Ends)))schools.Add("幻术");
         if(continualFlame.Effective(item.Id)!=null||objectLight.Active(worldRounds)&&objectLight.ObjectId==item.Id)
             schools.Add("塑能");
         if(EnchantedWeaponAttack(item.Id)>0||heatMetal.Active(worldRounds)&&heatMetal.ObjectId==item.Id||
