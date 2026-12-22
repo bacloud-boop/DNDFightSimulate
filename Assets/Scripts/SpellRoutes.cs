@@ -112,6 +112,8 @@ public sealed partial class TrainingGame
             routes.Coroutine(name, () => DrawSpiritualWeaponChoices(name), q => SpiritualWeaponError(name),
                 () => { SpiritualInput(out var point); return (point: point, target: spiritualTarget, attack: name==SpiritualWeaponEffect.Sword||spiritualAttack, host: SpiritualCreationHost(point)); },
                 (q, choice) => CastSpiritualWeapon(choice.point, q.Caster, q.Slot, choice.target, choice.attack, choice.host, name), startFocus: true);
+        routes.Coroutine("Crown of Madness",DrawCrown,q=>CrownError(),()=>crownTarget,
+            (q,id)=>CastCrown(id,q.Caster),aftermath:true,startFocus:true);
         foreach(var rule in DominationRules)
             routes.Coroutine(rule.Name,()=>DrawDomination(rule),q=>DominationError(rule,q.Slot),
                 ()=>(target:dominationTarget,fighting:DominationEngaged(dominationTarget)),

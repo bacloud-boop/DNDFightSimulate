@@ -75,6 +75,7 @@ public sealed partial class TrainingGame
         if(spiritualWeapon.Active(worldRounds)&&GUILayout.Button("操控"+SpiritualWeaponEffect.Title(spiritualWeapon.Name)+"（附赠动作）",button))OpenSpiritualWeaponControl();
         if(witchBolt.Active(worldRounds)&&concentrationSpell=="巫术箭"&&GUILayout.Button("巫术箭放电（附赠动作）",button))selectedSpellName="Witch Bolt";
         if(VampiricTouchActive&&GUILayout.Button("使用现存吸血之触（魔法动作）",button))selectedSpellName="Vampiric Touch";
+        if(crown!=null)DrawCrownMaintenance();
         if(domination!=null)DrawDominationOrders();
         if(concentrationSpell==CompulsionTitle)DrawCompulsionDirection();
         if(IsConcentrating&&GUILayout.Button("结束专注："+concentrationSpell,button))EndConcentration("玩家主动结束");

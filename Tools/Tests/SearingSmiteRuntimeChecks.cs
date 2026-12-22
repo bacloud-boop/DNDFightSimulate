@@ -59,6 +59,9 @@ public sealed partial class TrainingGame
  IEnumerator ResolvePillar(StartStatus entry){yield break;}
  const int ElementTrigger=28;
  IEnumerator ResolveElement(StartStatus entry){yield break;}
+ const int CrownSaveKind=36;
+ void FinishCrownMaintenance(){}
+ IEnumerator RepeatCrownSave(int actor,long revision){yield break;}
  const int SpiritStartKind=35;
  IEnumerator ResolveSpiritStart(StartStatus entry){yield break;}
  const int HoundTrigger=34;

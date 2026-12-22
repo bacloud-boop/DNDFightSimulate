@@ -20,6 +20,46 @@ public sealed partial class TrainingGame
         if(flow.GetType().Name.Contains("<PresentRoll>")||flow.GetType().Name.Contains("<AnimateMonsterMovement>"))return;
         while(flow.MoveNext())if(flow.Current is IEnumerator nested)RunHide(nested);
     }
+    static void CheckCrown()
+    {
+        var g=MindGame();
+        g.results.Enqueue(1);
+        g.RunHide(g.CastCrown(-1,5));
+        AssertHide(g.CrownActive(-1)&&!g.CrownNeedsAction&&g.MonsterAvoidsTarget(0),"crown first turn");
+        g.NoteCharmDamage(-1,0,1);
+        AssertHide(g.CrownActive(-1)&&!g.PendingDamageEffects,"crown persists through damage");
+        g.RunHide(g.FollowCrown(-1));
+        AssertHide(g.combat.MonsterActionAvailable&&!g.crownPrompt,"no target permits normal action");
+        var ally=new SummonedUnit(8,"ally",20,10,30,1,1);
+        AssertHide(g.map.AddSummon(ally,new Vector2Int(2,0)),"adjacent melee target");
+        var attack=g.FollowCrown(-1);
+        AssertHide(attack.MoveNext()&&g.crownPrompt&&g.crownChoices.Count==1&&g.crownChoices[0]==8,"choose only legal victim");
+        g.crownChoice=0;
+        g.RunHide(attack);
+        AssertHide(g.combat.MonsterActionAvailable&&!g.crownPrompt,"decline forced attack");
+        attack=g.FollowCrown(-1);
+        AssertHide(attack.MoveNext(),"another prompt");
+        g.crownChoice=1;
+        AssertHide(attack.MoveNext()&&!g.combat.MonsterActionAvailable&&attack.Current is IEnumerator,"forced strike spends action");
+        g.results.Enqueue(1);
+        g.RunHide(g.EndDaggersTurn(-1));
+        AssertHide(g.results.Count==0&&g.CrownActive(-1)&&!g.CrownSaveAvailable(-1),"single crown end save");
+        long expiration=g.crown.Expires;
+        g.worldRounds++;
+        AssertHide(g.CanMaintainCrown,"subsequent turn maintenance");
+        g.MaintainCrown();
+        AssertHide(!g.CrownNeedsAction&&!g.combat.MagicActionAvailable&&g.crown.Expires==expiration,"maintain consumes action without refreshing duration");
+        g.FinishCrownMaintenance();
+        g.terrainTurn++;
+        g.results.Enqueue(20);
+        g.RunHide(g.EndDaggersTurn(-1));
+        AssertHide(g.crown==null&&!g.IsConcentrating,"successful crown repeat");
+        g.results.Enqueue(1);
+        g.RunHide(g.CastCrown(-1,5));
+        g.worldRounds++;
+        g.FinishCrownMaintenance();
+        AssertHide(g.crown==null&&!g.IsConcentrating,"skipped maintenance");
+    }
     static void CheckDomination()
     {
         var beast=DominationRules[0];var person=DominationRules[1];var monster=DominationRules[2];
@@ -102,6 +142,7 @@ public sealed partial class TrainingGame
     }
     public static void Main()
     {
+        CheckCrown();
         CheckDomination();
         CheckCompulsion();
         CheckMindAndRays();

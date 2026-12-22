@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
+ object crown,domination; IEnumerator FollowCrown(int actor){yield break;}
  IEnumerator FollowDomination(int actor,CommandResolution result){yield break;}
  readonly Dictionary<int,Vector2Int> compelledMoves=new Dictionary<int,Vector2Int>();
  bool CompulsionPending(int actor)=>false;

@@ -65,6 +65,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator RepeatSensorySaves(bool player)
     {
+        if(player)FinishCrownMaintenance();
         if(PendingTerrainCount>0)yield return DrainGreaseEntries();
         if(player?combat.PlayerDead:combat.Hp==0)yield break;
         bool sleepPending=!player&&combat.MonsterSleepStage==1&&combat.Round>=sleepRepeatRound;
