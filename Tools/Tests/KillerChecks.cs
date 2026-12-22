@@ -2,6 +2,35 @@ using System;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
+    static void CheckPhantasm()
+    {
+        var g=WallGame();g.visionColumn="7";g.visionRow="1";g.dangerousPhantasm=true;
+        g.phantasmDescription="热浪与火墙";g.opaquePhantasm=true;g.apparentDamage="火焰";
+        AssertHide(g.PhantasmError()=="","visible phantasm target");
+        var image=g.CapturePhantasm();
+        g.results.Enqueue(20);
+        g.RunHide(g.CastPhantasm(image,5));
+        AssertHide(!g.IsConcentrating,"initial intelligence save");
+        g.results.Enqueue(1);
+        g.RunHide(g.CastPhantasm(image,5));
+        AssertHide(g.BelievesPhantasm(-1)&&!g.MonsterSeesPlayer&&g.PlayerSeesMonster&&g.PhantasmCanHurt(),"target-only and five-foot edge");
+        g.ObserveImageContact(-1,new Vector2Int(8,0),new Vector2Int(5,0),1,false);
+        AssertHide(g.BelievesPhantasm(-1),"physical contact cannot disprove the mental image");
+        int hp=g.combat.Hp;
+        g.results.Enqueue(2);g.results.Enqueue(8);
+        g.RunHide(g.HarmWithPhantasm());g.RunHide(g.HarmWithPhantasm());
+        AssertHide(g.combat.Hp==hp-10&&g.combat.ActionAvailable&&!g.PhantasmCanHurt(),"one free 2d8 per player turn");
+        g.worldRounds++;
+        AssertHide(g.PhantasmCanHurt(),"new player turn");
+        image.Origin=new Vector2Int(5,0);
+        AssertHide(!g.PhantasmCanHurt(),"out of range");
+        g.results.Enqueue(1);
+        g.RunHide(g.InvestigatePhantasm(-1));
+        AssertHide(g.IsConcentrating&&!g.combat.MonsterActionAvailable,"failed study consumes action");
+        g.combat.StartMonsterTurn(false);g.results.Enqueue(20);
+        g.RunHide(g.InvestigatePhantasm(-1));
+        AssertHide(g.phantasm==null&&!g.IsConcentrating&&g.MonsterSeesPlayer&&g.results.Count==0,"successful study");
+    }
     static void CheckWeird()
     {
         var g=new TrainingGame();

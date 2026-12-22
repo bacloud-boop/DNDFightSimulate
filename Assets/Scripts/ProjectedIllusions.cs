@@ -119,14 +119,21 @@ public sealed partial class TrainingGame
         exit=System.Math.Min(exit,System.Math.Max(x,y));
         return enter<exit;
     }
+    static bool IntersectsImage(Vector2Int cell,int size,double ax,double ay,double bx,double by,out double enter)
+    {
+        double left=cell.x*5-2.5,top=cell.y*5-2.5,exit=1;
+        enter=0;
+        return ImageSlab(ax,bx,left,left+size*5,ref enter,ref exit)&&ImageSlab(ay,by,top,top+size*5,ref enter,ref exit);
+    }
     bool ImageBlocksSight(int actor,double ax,double ay,double bx,double by,bool trueSight=false)
     {
+        if(phantasm!=null&&phantasm.Opaque&&phantasm.Scene==map.SceneOf(actor)&&BelievesPhantasm(actor)&&
+            IntersectsImage(phantasm.Origin,phantasm.Size,ax,ay,bx,by,out _))return true;
         if(actor==0||projections.Count==0)return false;
         foreach(var image in projections){
             if(!image.Opaque||image==examiningImage||image.Expires<=worldRounds||
                image.Scene!=map.SceneOf(actor)||RecognizesImage(actor,image))continue;
-            double left=image.Cell.x*5-2.5,top=image.Cell.y*5-2.5,span=image.Size*5,enter=0,exit=1;
-            if(!ImageSlab(ax,bx,left,left+span,ref enter,ref exit)||!ImageSlab(ay,by,top,top+span,ref enter,ref exit))continue;
+            if(!IntersectsImage(image.Cell,image.Size,ax,ay,bx,by,out double enter))continue;
             if(trueSight&&VisionState.Distance(ax,ay,ax+(bx-ax)*enter,ay+(by-ay)*enter)<=120)continue;
             return true;
         }

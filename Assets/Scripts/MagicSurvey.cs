@@ -22,8 +22,8 @@ public sealed partial class TrainingGame
     {
         if(ConcealedFromSensor(actor))return "";
         var schools=new HashSet<string>();
-        if(Signature(actor)?.HasAura(worldRounds)==true||IntrinsicInvisible(actor)||VisibleLook(actor)!=null)schools.Add("幻术");
-        if(TonguesActive(actor)||actor==0&&SpeaksToAnimals||Foresight(actor)||channels.Exists(c=>c.Until>worldRounds&&c.Members.Exists(m=>m.Id==actor&&SameContact(m))))schools.Add("预言");
+        if(Signature(actor)?.HasAura(worldRounds)==true||IntrinsicInvisible(actor)||BelievesPhantasm(actor)||VisibleLook(actor)!=null)schools.Add("幻术");
+        if(TonguesActive(actor)||actor==0&&(SpeaksToAnimals||ThoughtsActive)||Foresight(actor)||channels.Exists(c=>c.Until>worldRounds&&c.Members.Exists(m=>m.Id==actor&&SameContact(m))))schools.Add("预言");
         if(MovementFreedom(actor))schools.Add("防护");
         if(Muddled(actor)||Befuddled(actor)||CharmedBy(actor,0))schools.Add("附魔");
         if(infections.Exists(x=>x.Actor==actor&&InfectionPresent(x))||Feigning(actor))schools.Add("死灵");

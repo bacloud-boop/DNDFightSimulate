@@ -109,6 +109,8 @@ public sealed partial class TrainingGame
         }
         DrawAppearanceReport();
         DrawImageControls();
+        DrawPhantasmControls();
+        DrawThoughtControls();
         DrawMindChannels();
         DrawLanguages();
         DrawInterviews();

@@ -34,6 +34,7 @@ public sealed partial class TrainingGame
                 DrawVineEscape(unit.Id);
                 DrawMazeEscape(unit.Id);
                 DrawLookInvestigation(unit.Id);
+                DrawMentalCounter(unit.Id);
                 DrawDanceEscape(unit.Id);
                 if(Laughing(unit.Id))GUILayout.Label("狂笑：倒地／失能，仍可爬行；回合末及受伤重复感知豁免。",small);
                 var hitPool=ActorHitDice(unit.Id);GUILayout.Label("生命骰："+hitPool.Remaining+" / "+hitPool.Count+" d"+hitPool.Sides,small);

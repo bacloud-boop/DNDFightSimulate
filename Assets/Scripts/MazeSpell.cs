@@ -44,19 +44,20 @@ public sealed partial class TrainingGame
         if(GUILayout.Button("研究迷宫 · 智力（调查）DC 20（1动作）",button))StartCoroutine(StudyMaze(actor));
         GUI.enabled=prior;
     }
-    long MazeBonus(int actor)
+    long MentalCheckBonus(int actor,int skill)
     {
         var animal=CurrentAnimalShapeStats(actor);
-        int penalty=actor==-1?combat.MonsterRevivalPenalty+monsterBreathing.D20Penalty:FindSummon(actor)?.Breathing.D20Penalty??0;
-        if(animal!=null)return animal.Skill(Investigation)+penalty;
-        if(actor==-1)
-        {
-            if(MonsterPolymorphed)return polymorph.Skill(Investigation,4)+penalty;
-            return AcidSplash.Modifier(EffectiveMonsterAbility(4))+(long)EffectiveMonsterSkillTier(Investigation)*combat.MonsterProficiencyBonus+penalty;
+        int penalty=actor==-1?combat.MonsterRevivalPenalty+monsterBreathing.D20Penalty:
+            actor==BattleMap.RescueId?rescueCarrier.RevivalPenalty+rescueCarrier.Breathing.D20Penalty:FindSummon(actor)?.Breathing.D20Penalty??0;
+        if(animal!=null)return animal.Skill(skill)+penalty;
+        if(actor==BattleMap.RescueId)return rescueCarrier.SkillCheckModifier(skill,4);
+        if(actor==-1){
+            if(MonsterPolymorphed)return polymorph.Skill(skill,4)+penalty;
+            return AcidSplash.Modifier(EffectiveMonsterAbility(4))+(long)EffectiveMonsterSkillTier(skill)*combat.MonsterProficiencyBonus+penalty;
         }
         var body=CurrentBeastBody(actor);
-        if(body?.skillModifiers!=null&&body.skillModifiers.Length==18&&body.skillModifiers[Investigation]>-999)
-            return body.skillModifiers[Investigation]+penalty;
+        if(body?.skillModifiers!=null&&body.skillModifiers.Length==18&&body.skillModifiers[skill]>-999)
+            return body.skillModifiers[skill]+penalty;
         return AcidSplash.Modifier(SummonAbility(FindSummon(actor),4))+penalty;
     }
     IEnumerator StudyMaze(int actor)
@@ -69,7 +70,7 @@ public sealed partial class TrainingGame
         SyncTimedBuffs();
         if(PendingTerrainCount>0)yield return DrainGreaseEntries();
     }
-    IEnumerator StudyInvestigation(int actor,long dc,string study,System.Action<bool> complete)
+    IEnumerator StudyInvestigation(int actor,long dc,string study,System.Action<bool> complete,int skill=Investigation)
     {
         bool busy=rolling,acting=summonActing;
         try
@@ -78,24 +79,24 @@ public sealed partial class TrainingGame
             if(actor==0)
             {
                 if(!PlayerTurnAllowed)yield break;
-                yield return RollSkillCheck(dc,resolved:result=>success=result,forcedSkill:Investigation);
+                yield return RollSkillCheck(dc,resolved:result=>success=result,forcedSkill:skill);
             }
             else
             {
                 var unit=FindSummon(actor);
-                if(actor==-1?!combat.TryUseMonsterAction():unit==null||!unit.TryUseAction())yield break;
+                if(actor==-1?!combat.TryUseMonsterAction():actor==BattleMap.RescueId?!rescueCarrier.UseAction():unit==null||!unit.TryUseAction())yield break;
                 rolling=true;
                 summonActing=unit!=null;
                 bool advantage=Foresight(actor)||actor==-1&&checkBuff.Advantage(false,4,worldRounds);
                 bool disadvantage=MentalDisadvantage(actor)||HeatDisadvantage(actor)||
-                    (actor==-1?combat.MonsterPoisoned||mark.CheckDisadvantage(false,4):unit.Poisoned?.Invoke()==true);
+                    (actor==-1?combat.MonsterPoisoned||mark.CheckDisadvantage(false,4):unit?.Poisoned?.Invoke()==true);
                 int first=Random.Range(1,21),second=advantage==disadvantage?0:Random.Range(1,21);
                 int die=SkillCheckRules.SelectDie(first,second,advantage,disadvantage);
-                long modifier=MazeBonus(actor);
+                long modifier=MentalCheckBonus(actor,skill);
                 int staticDie=StaticPenalty(actor);
                 if(staticDie>0){modifier-=staticDie;yield return ShowStaticPenalty(actor,staticDie);}
                 success=die+modifier>=dc;
-                string message=TransitActorName(actor)+study+" · 智力（调查）"+die+" + "+modifier+" / DC "+dc+(success?" 成功":" 失败");
+                string message=TransitActorName(actor)+study+" · 智力（"+SkillCheckRules.Names[skill]+"）"+die+" + "+modifier+" / DC "+dc+(success?" 成功":" 失败");
                 history.Insert(0,message);
                 yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},message);
             }

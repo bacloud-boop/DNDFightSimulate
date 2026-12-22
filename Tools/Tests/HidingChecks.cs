@@ -20,6 +20,45 @@ public sealed partial class TrainingGame
         if(flow.GetType().Name.Contains("<PresentRoll>")||flow.GetType().Name.Contains("<AnimateMonsterMovement>"))return;
         while(flow.MoveNext())if(flow.Current is IEnumerator nested)RunHide(nested);
     }
+    static void CheckThoughts()
+    {
+        var g=MindGame();
+        g.vision.BaseLight=2;
+        AssertHide(!g.CanReadThought(-1),"unseen thoughts require initial detection");
+        g.CastThoughts(5,g.CaptureThoughts(0));
+        AssertHide(g.CanReadThought(-1)&&!g.CanReadThought(-1,false)&&g.ThoughtError(1,true)!="","sensing, no double use or new cast carryover");
+        g.worldRounds++;
+        g.surfaceThought="北门";
+        g.RunHide(g.ContinueThoughts(1));
+        AssertHide(g.FocusedOn(-1)&&!g.CanResistProbe(-1)&&!g.combat.ActionAvailable&&
+            g.reading.Report.Contains("北门"),"study surface of unseen target");
+        g.combat.EndRound(false);g.worldRounds++;
+        g.deepThought="守门";
+        g.results.Enqueue(1);
+        g.RunHide(g.ContinueThoughts(2));
+        AssertHide(g.CanResistProbe(-1)&&g.reading.Report.Contains("守门"),"failed wisdom save allows insight");
+        g.results.Enqueue(20);
+        g.RunHide(g.ResistThoughtProbe(-1));
+        AssertHide(!g.IsConcentrating&&!g.combat.MonsterActionAvailable,"arcana ends focus");
+        g=MindGame();
+        g.CastThoughts(5,g.CaptureThoughts(1));
+        g.worldRounds++;
+        g.results.Enqueue(20);
+        g.RunHide(g.ContinueThoughts(2));
+        AssertHide(!g.IsConcentrating&&!g.combat.ActionAvailable,"deep save success");
+        g=MindGame();
+        g.CastThoughts(5,g.CaptureThoughts(1));
+        g.worldRounds+=2;
+        AssertHide(g.ThoughtError(2,true)!=""&&g.combat.ActionAvailable,"missed probe window");
+        g.thinkingActors[-1]=(g.FriendsIdentity(-1),false);
+        g.RunHide(g.ContinueThoughts(0));
+        AssertHide(g.reading.Detected.Count==0&&!g.FocusedOn(-1),"no eligible mind");
+        g.thinkingActors.Clear();
+        g.mindWards[-1]=(g.FriendsIdentity(-1),600);
+        AssertHide(!g.CanReadThought(-1),"mind blank");
+        g=WallGame();
+        AssertHide(!g.ThoughtInRange(-1),"thought range");
+    }
     static void CheckInterview()
     {
         var g=MindGame();
@@ -398,6 +437,7 @@ public sealed partial class TrainingGame
     }
     public static void Main()
     {
+        CheckThoughts();
         CheckInterview();
         CheckLanguages();
         CheckLinks();
@@ -420,6 +460,7 @@ public sealed partial class TrainingGame
         CheckCloudkill();
         CheckWoodland();
         CheckSunburst();
+        CheckPhantasm();
         CheckKiller();
         CheckLifeAura();
         CheckRestoration();

@@ -105,13 +105,13 @@ public sealed partial class TrainingGame
         }
         yield return NightmareDamage(effect.Title,actors,failed,weird?10:slot);
     }
-    IEnumerator NightmareDamage(string title,IList<int> actors,HashSet<int> failed,int count)
+    IEnumerator NightmareDamage(string title,IList<int> actors,HashSet<int> failed,int count,int sides=10)
     {
         int sum=0;
         var rolls=new int[count];
-        for(int i=0;i<rolls.Length;i++){rolls[i]=Random.Range(1,11);sum+=rolls[i];}
+        for(int i=0;i<rolls.Length;i++){rolls[i]=Random.Range(1,sides+1);sum+=rolls[i];}
         dice=title+" · 心灵伤害";
-        yield return PresentRoll(10,rolls,count+"d10 = "+sum);
+        yield return PresentRoll(sides,rolls,count+"d"+sides+" = "+sum);
         var reduced=new RayDamage();
         yield return ReduceRayDamage(true,sum,"心灵",title,reduced);
         int self=0;
@@ -122,7 +122,7 @@ public sealed partial class TrainingGame
                 var packet=new long[13];packet[10]=saved?reduced.Amount/2:reduced.Amount;
                 int dealt=ApplyMappedDamagePacket(actor,0,packet);
                 if(actor==0)self=dealt;
-                history.Insert(0,title+" · "+TransitActorName(actor)+(saved?"首次豁免成功，半伤后结束":"感知豁免失败")+"，受到"+dealt+"点心灵伤害。");
+                history.Insert(0,title+" · "+TransitActorName(actor)+(title==PhantasmTitle?"":saved?"首次豁免成功，半伤后结束":"感知豁免失败")+"，受到"+dealt+"点心灵伤害。");
             }
             yield return MaintainConcentration(self);
             RefreshUndeadFollowers();RefreshBestialSpirit();ReconcileFallenRescue();RefreshNightmare();RefreshHiding();

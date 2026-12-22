@@ -31,10 +31,12 @@ public sealed partial class TrainingGame
         EndSlow();
         EndConfusion();
         EndFocusedImage();
+        phantasm=null;reading=null;
         vision.ClearLightGroup(SunbeamGroup);ResetMoonlight();
     }
     void RefreshConcentration()
     {
+        if(phantasm!=null&&!BelievesPhantasm(phantasm.Actor))EndConcentration("魅影失效");
         RefreshNightmare();RefreshEnsnaring();RefreshLaughter();RefreshBestialSpirit();RefreshSleepConcentration();
         if(!IsConcentrating||resolvingHoldPerson)return;
         if(dance!=null&&!DanceActive(dance.Actor)){EndConcentration("迷舞失效");return;}

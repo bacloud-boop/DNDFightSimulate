@@ -147,6 +147,7 @@ public sealed partial class TrainingGame
     IEnumerator MonsterExamineLook()
     {
         if(!investigateLooks)yield break;
+        if(BelievesPhantasm(-1)){yield return InvestigatePhantasm(-1);yield break;}
         foreach(var image in projections)
             if(!image.Examined&&CanStudyImage(-1,image)){
                 yield return StudyImage(-1,image);

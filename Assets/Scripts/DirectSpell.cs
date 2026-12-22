@@ -38,6 +38,8 @@ public sealed class DirectSpell
         new DirectSpell("Weird","怪影杀手","1动作 · 120尺 · 声音、姿势。选择指定点30尺半径内的生物，感知豁免失败受到10d10心灵伤害并恐慌，成功只受半伤。恐慌者每回合末重新豁免，失败受5d10心灵伤害，成功解除自身效果。",9,120,10,save:3,damageType:"心灵",baseDice:10,halfSave:true,duration:"专注，至多1分钟。"),
         new DirectSpell("Phantasmal Killer","魅影杀手","1动作 · 120尺 · 声音、姿势。可见生物感知豁免，成功仅受半伤，失败受4d10心灵伤害，攻击与属性检定具有劣势。每回合末重试，失败再次受伤，成功结束。每升环增加1d10。",4,120,10,save:3,damageType:"心灵",baseDice:4,upcastDice:1,halfSave:true,duration:"专注，至多1分钟。"),
         new DirectSpell("Haste","加速术","1动作、30尺、声音与姿势。一名可见的自愿生物速度翻倍，护甲等级+2，敏捷豁免具有优势。每回合可额外攻击一次、疾走、撤离、躲藏或使用物件。结束时失能且速度为0，直到其下回合结束。",3,30,0,duration:"专注，至多1分钟。"),
+        new DirectSpell("Detect Thoughts","侦测思想","1动作 · 自身 · 声音、姿势。感应30尺内的思想或读取可见目标，后续回合可用魔法动作再次激活。读取的下一回合可深入探查，感知豁免成功或事后奥秘检定成功则法术结束。",2,0,20,duration:"专注，至多1分钟。"),
+        new DirectSpell("Phantasmal Force","魅影之力","1动作 · 60尺 · 声音、姿势。可见目标智力豁免失败，仅其感知至多10尺见方的魅影。危险魅影每个玩家回合可对范围内及5尺内的目标造成2d8心灵伤害。研究动作调查成功可结束。",2,60,20,duration:"专注，至多1分钟。"),
         new DirectSpell("Speak with Dead","死者交谈","1动作 · 10尺 · 声音、姿势。选择有嘴的遗体，最多询问5个问题。死亡时为亡灵或10天内已接受本法术则失败。",3,10,0,duration:"10分钟。"),
         new DirectSpell("Speak with Animals","动物交谈","1动作 · 自身 · 声音、姿势。与野兽口头交流，可询问目击情况或用影响动作检定。",1,0,0,duration:"10分钟。"),
         new DirectSpell("Tongues","巧言术","1动作 · 触及 · 声音。目标可理解听到的口语和看到的手语。有语言能力的生物也能理解其可感知的口语或手语。",3,5,0,duration:"1小时。"),
