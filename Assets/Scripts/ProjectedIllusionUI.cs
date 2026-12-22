@@ -31,10 +31,12 @@ public sealed partial class TrainingGame
     {
         foreach(var image in projections){
             if(image.Scene!=map.Scene||image.Expires<=worldRounds)continue;
+            if(image.Land!=null){DrawLandscape(board,image,false);continue;}
             var rect=BodyRect(board,image.Cell,image.Size);
             Fill(rect,image.SoundOnly?new Color(.92f,.69f,.26f,.44f):new Color(.45f,.3f,.85f,image.Opaque?.55f:.31f));
             GUI.Label(rect,image.IsDouble?"影":image.SoundOnly?"声":"幻",centered);
         }
+        DrawLandscapePreview(board);
         if(panel!="spells"||!VisionPoint(out var cell)||
             selectedSpellName!=MinorImage&&selectedSpellName!=SilentImage&&selectedSpellName!=MajorImage&&selectedSpellName!=ProgramName)return;
         var draft=ImageDraft(selectedSpellName);
@@ -53,6 +55,11 @@ public sealed partial class TrainingGame
             string duration=image.Expires==long.MaxValue?"持续至解除":"剩余 "+(image.Expires-worldRounds)+" 轮";
             GUILayout.Label(image.Title+" "+ImagePosition(image)+" · "+duration+" · "+
                 (image.SoundOnly?image.Sound:image.Description)+(RecognizesImage(-1,image)?" · 木桩已识破":""),small);
+            if(image.Land!=null){
+                GUILayout.Label("场内"+image.Land.Cells.Count+"格 · "+(image.Land.Obvious?"触感明显":"可调查")+
+                    (image.Sound==""?"":" · "+image.Sound),small);
+                continue;
+            }
             if(image.Name==ProgramName)continue;
             if(image.IsDouble){DrawDoubleActions(image);continue;}
             bool old=GUI.enabled;

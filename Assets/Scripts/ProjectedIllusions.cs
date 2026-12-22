@@ -11,6 +11,7 @@ public sealed partial class TrainingGame
         public int Scene,Size;
         public Vector2Int Cell;
         public bool Opaque,Examined,Continuous;
+        public Landscape Land;
         public long Dc,Expires;
         public readonly Dictionary<int,object> Known=new Dictionary<int,object>();
         public string Title=>DirectSpell.Find(Name).Chinese;
@@ -81,6 +82,7 @@ public sealed partial class TrainingGame
     void ResetImages()
     {
         ResetPerformances();
+        terrainCorner=terrainLook=0;terrainObvious=false;terrainDetail=terrainSound="";
         focusedImage=examiningImage=null;projections.Clear();
         imageDescription=imageSound="";imageOpaque=false;continuousSound=true;minorMode=0;imageSize=1;
     }
@@ -95,7 +97,8 @@ public sealed partial class TrainingGame
         history.Insert(0,TransitActorName(actor)+"通过"+reason+"识破"+image.Title+"。");
     }
     bool TouchesImage(Projection image,int actor,Vector2Int cell,int size)=>!image.SoundOnly&&
-        image.Scene==map.SceneOf(actor)&&image.Expires>worldRounds&&BattleMap.Overlap(image.Cell,image.Size,cell,size);
+        image.Scene==map.SceneOf(actor)&&image.Expires>worldRounds&&
+        (image.Land!=null?image.Land.Obvious&&image.Land.Covers(cell,size):BattleMap.Overlap(image.Cell,image.Size,cell,size));
     void RevealImageContact(Projection image)
     {
         if(image.SoundOnly)return;
@@ -145,6 +148,11 @@ public sealed partial class TrainingGame
     bool HearsImage(int actor,Projection image)
     {
         if(image.Sound==""||image.Scene!=map.SceneOf(actor)||!map.SceneBody(actor,out var p,out int n)||ActorDeafened(actor))return false;
+        if(image.Land!=null){
+            foreach(var cell in image.Land.Cells)
+                if(!silence.BlocksSound(p.x+(n-1)*.5,p.y+(n-1)*.5,cell.x,cell.y,worldRounds))return true;
+            return false;
+        }
         return !silence.BlocksSound(p.x+(n-1)*.5,p.y+(n-1)*.5,image.Cell.x,image.Cell.y,worldRounds);
     }
     void EmitImageSound(Projection image)
@@ -158,6 +166,7 @@ public sealed partial class TrainingGame
     {
         if(image.Name==MisleadName||image.Expires<=worldRounds||image.Scene!=map.SceneOf(actor)||RecognizesImage(actor,image))return false;
         if(actor==-1?!combat.MonsterActionAvailable||!combat.MonsterCanAct:FindSummon(actor)?.ActionAvailable!=true)return false;
+        if(image.Land!=null)return CanStudyLandscape(actor,image);
         if(image.Audible&&HearsImage(actor,image))return true;
         if(image.SoundOnly)return false;
         examiningImage=image;
@@ -182,7 +191,7 @@ public sealed partial class TrainingGame
         !rolling&&!reactionPending&&!summonTurns.Active&&image.Expires>worldRounds&&projections.Contains(image);
     bool MoveImage(Projection image,Vector2Int cell,string description)
     {
-        if(image.IsDouble||image.Name==ProgramName||!CanControlImage(image)||image.Name==MinorImage||ImagePlacement(image,cell,true)!=""||
+        if(image.Land!=null||image.IsDouble||image.Name==ProgramName||!CanControlImage(image)||image.Name==MinorImage||ImagePlacement(image,cell,true)!=""||
             !combat.TryUseAftermathMagicAction())return false;
         image.Cell=cell;
         if(!string.IsNullOrWhiteSpace(description))image.Description=description.Trim();

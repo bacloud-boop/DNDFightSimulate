@@ -182,6 +182,27 @@ public sealed partial class TrainingGame
         AssertHide(g.channels.Count==0&&!g.CanTransmit(bond),"expiry");
         Console.WriteLine("PASS: whisper, sending, interplanar delivery, blocks and telepathic channels");
     }
+    static void CheckLandscape()
+    {
+        var g=WallGame(true);
+        g.visionColumn="6";g.visionRow="1";g.terrainLook=1;
+        AssertHide(g.LandscapeError()=="","valid terrain origin");
+        var image=g.CaptureLandscape();
+        g.RunHide(g.CastLandscape(image,5));
+        AssertHide(image.Land.Cells.Count==300&&image.Land.Covers(g.map.Monster,1)&&!image.Land.Covers(g.map.Player,1)&&
+            g.map.IsWater(new Vector2Int(4,1))&&!g.map.IsWater(g.map.Monster),"terrain bounded and no real water edits");
+        AssertHide(!g.RecognizesImage(-1,image)&&g.CanStudyImage(-1,image)&&!g.IsConcentrating,"no auto reveal on subtle contact");
+        g.results.Enqueue(20);
+        g.RunHide(g.StudyImage(-1,image));
+        AssertHide(g.RecognizesImage(-1,image)&&!g.combat.MonsterActionAvailable&&!g.MoveImage(image,g.map.Player,""),"study reveals fixed landscape");
+        g.worldRounds=14400;g.RefreshImages();
+        AssertHide(g.projections.Count==0,"landscape expires in one day");
+        g.terrainObvious=true;g.terrainCorner=1;
+        image=g.CaptureLandscape();g.RunHide(g.CastLandscape(image,5));
+        AssertHide(image.Land.Cells.Count==120&&!g.RecognizesImage(-1,image),"opposite direction");
+        g.ObserveImageContact(-1,g.map.Monster,new Vector2Int(5,0),1,false);
+        AssertHide(g.RecognizesImage(-1,image),"obvious tactile mismatch");
+    }
     static void CheckWritingAndLore()
     {
         var g=OrderGame();
@@ -699,6 +720,7 @@ public sealed partial class TrainingGame
         CheckInterview();
         CheckLanguages();
         CheckLinks();
+        CheckLandscape();
         CheckWritingAndLore();
         CheckPerformances();
         CheckDoubles();
