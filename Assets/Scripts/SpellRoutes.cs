@@ -328,6 +328,10 @@ public sealed partial class TrainingGame
         routes.Coroutine("Grasping Vine",DrawVineChoices,q=>VineError(),
             ()=>(p:SelectedSpellPoint(),id:vineTarget),(q,choice)=>CastVine(choice.p,choice.id,q.Caster,q.Slot),startFocus:true);
         routes.Instant("Arcane Eye",()=>DrawSensor(false),q=>SensorError(false),SelectedSpellPoint,(q,p)=>StartSensor(p,false,false),aftermath:true,startFocus:true);
+        routes.Instant("Legend Lore",DrawLegend,q=>LegendError(),()=>(topic:LegendTopic(),famous:legendary),
+            (q,choice)=>StartMinuteCasting(LegendName,()=>ResolveLegend(choice.topic,choice.famous),minutes:10),aftermath:true,startFocus:true);
+        routes.Instant("Illusory Script",DrawLetter,q=>LetterError(),CaptureLetter,
+            (q,letter)=>StartMinuteCasting(ScriptName,()=>WriteLetter(letter)),aftermath:true,startFocus:true);
         routes.Instant("Augury", ()=>DrawOracle(AuguryName), q=>OracleError(AuguryName),
             CaptureOracle, (q,query)=>BeginOracle(AuguryName,query), aftermath:true, startFocus:true);
         routes.Coroutine("Divination", ()=>DrawOracle(DivinationName), q=>OracleError(DivinationName),

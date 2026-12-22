@@ -182,6 +182,37 @@ public sealed partial class TrainingGame
         AssertHide(g.channels.Count==0&&!g.CanTransmit(bond),"expiry");
         Console.WriteLine("PASS: whisper, sending, interplanar delivery, blocks and telepathic channels");
     }
+    static void CheckWritingAndLore()
+    {
+        var g=OrderGame();
+        g.scriptBody="渡口";g.substituteText=true;g.scriptDecoy="山谷";g.scriptLanguage="通用语";
+        AssertHide(g.LetterError()!="","decoy requires known language");
+        g.knownScriptLanguage=true;g.scriptHand="圆体";
+        AssertHide(g.LetterError()=="","valid script");
+        var letter=g.CaptureLetter();
+        g.designatedReaders.Add(-1);
+        var authorized=g.CaptureLetter();
+        g.RunHide(g.WriteLetter(letter));g.RunHide(g.WriteLetter(authorized));
+        AssertHide(g.ReadLetter(letter,0)=="渡口"&&g.ReadLetter(authorized,-1)=="渡口"&&
+            g.ReadLetter(letter,-1).Contains("山谷"),"recipient list captured separately");
+        g.senses.TrueSeeing(false,0);
+        AssertHide(g.ReadLetter(letter,-1)=="渡口","true sight reads original");
+        g.worldRounds=144000;
+        AssertHide(g.ReadLetter(letter,-1)=="渡口","original remains after natural expiry");
+        g.ResetLetters();
+        AssertHide(g.letters.Count==0,"letters reset");
+        g=OrderGame();
+        g.StartMinuteCasting(LegendName,()=>g.ResolveLegend("ancient archive",true),minutes:10);
+        var clock=g.minuteCast.Clock;
+        AssertHide(clock.Finish==100&&g.minuteCast.Required==100,"ten minutes");
+        for(int i=1;i<100;i++)AssertHide(clock.Continue(i+1,i),"maintain Legend Lore");
+        g.worldRounds=99;g.RunHide(g.FinishMinuteCasting());
+        AssertHide(g.oracleSessions.Count==0,"early completion prevented");
+        g.worldRounds=100;g.RunHide(g.FinishMinuteCasting());
+        AssertHide(!g.IsConcentrating&&g.oracleSessions.Count==1&&g.RecordOracleAnswer(g.oracleSessions[0],"archive history"),"one lore result");
+        g.RunHide(g.ResolveLegend("unknown",false));
+        AssertHide(g.oracleSessions.Count==0&&g.history[0].Contains("长号"),"no lore for unknown subject");
+    }
     static void CheckPerformances()
     {
         var g=WallGame();
@@ -668,6 +699,7 @@ public sealed partial class TrainingGame
         CheckInterview();
         CheckLanguages();
         CheckLinks();
+        CheckWritingAndLore();
         CheckPerformances();
         CheckDoubles();
         CheckImages();

@@ -8,20 +8,22 @@ public sealed partial class TrainingGame
     sealed class MinuteCasting
     {
         public string Name,Title,Subject;
+        public int Required;
         public Func<IEnumerator> Resolve;
         public AnimateDeadCasting Clock;
     }
     MinuteCasting minuteCast;
 
-    void StartMinuteCasting(string spell,Func<IEnumerator> resolve,string subject="")
+    void StartMinuteCasting(string spell,Func<IEnumerator> resolve,string subject="",int minutes=1)
     {
-        if(!PlayerCanSustainCast||worldRounds>long.MaxValue-11)return;
+        int required=minutes*10;
+        if(!PlayerCanSustainCast||minutes<1||worldRounds>long.MaxValue-required-1)return;
         var title=DirectSpell.Find(spell).Chinese;
         minuteCast=new MinuteCasting{Name=spell,Title=title,Subject=subject,Resolve=resolve,
-            Clock=new AnimateDeadCasting(combat.Round,worldRounds)};
+            Required=required,Clock=new AnimateDeadCasting(combat.Round,worldRounds,required)};
         concentrationSpell=title+"（施法中）";
         concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=minuteCast.Clock.Finish+1;
-        history.Insert(0,"开始"+title+"，每回合须消耗魔法动作继续施法，持续1分钟。");
+        history.Insert(0,"开始"+title+"，每回合须消耗魔法动作继续施法，持续"+minutes+"分钟。");
     }
     bool CanContinueMinute()=>minuteCast!=null&&!rolling&&PlayerTurnAllowed&&PlayerCanSustainCast&&
         playerResurrectionCaster.CanCast&&minuteCast.Clock.CanContinue(combat.Round,worldRounds)&&
@@ -31,7 +33,7 @@ public sealed partial class TrainingGame
     {
         var cast=minuteCast;
         if(cast==null)return;
-        GUILayout.Label(cast.Title+cast.Subject+" · 已施法"+cast.Clock.Actions+"/10回合",small);
+        GUILayout.Label(cast.Title+cast.Subject+" · 已施法"+cast.Clock.Actions+"/"+cast.Required+"回合",small);
         bool old=GUI.enabled;
         GUI.enabled=old&&CanContinueMinute();
         if(GUILayout.Button("继续"+cast.Title+"（魔法动作）",button))StartCoroutine(ContinueMinute());

@@ -28,9 +28,9 @@ public sealed partial class TrainingGame
     }
     void ResetOracles()
     {
-        RestoreOracleUses();oracleSessions.Clear();oracleText="";oracleMinutes="0";
+        RestoreOracleUses();oracleSessions.Clear();legendSubject=legendClues="";legendary=false;legendKind=0;oracleText="";oracleMinutes="0";
     }
-    static bool OracleInstantReply(string name)=>name==AuguryName||name==DivinationName;
+    static bool OracleInstantReply(string name)=>name==AuguryName||name==DivinationName||name==LegendName;
     int SilenceQuarters(string name)=>oracleUses.TryGetValue(name,out int count)?count:0;
     OracleQuery CaptureOracle()
     {
@@ -131,7 +131,7 @@ public sealed partial class TrainingGame
                     if(GUILayout.Button(omen,button))RecordOracleAnswer(session,omen);
                 GUILayout.EndHorizontal();
             }else{
-                GUILayout.Label(session.Name==DivinationName?"真实答复或隐语":"答复一个词，必要时可用短语，也可填“不清楚”",small);
+                GUILayout.Label(session.Name==LegendName?"填写与已知线索相符的传说":session.Name==DivinationName?"真实答复或隐语":"答复一个词，必要时可用短语，也可填“不清楚”",small);
                 session.Answer=GUILayout.TextField(session.Answer,fieldStyle);
                 if(GUILayout.Button("记录本次问答",button))RecordOracleAnswer(session,session.Answer);
             }
