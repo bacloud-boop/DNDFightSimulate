@@ -112,7 +112,9 @@ public sealed partial class TrainingGame
         DrawImageControls();
         DrawPhantasmControls();
         DrawThoughtControls();
+        DrawMinuteCasting();
         DrawSpokenOrders();
+        DrawOracleSessions();
         DrawMindChannels();
         DrawLanguages();
         DrawInterviews();

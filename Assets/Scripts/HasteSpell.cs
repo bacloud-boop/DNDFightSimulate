@@ -20,9 +20,9 @@ public sealed partial class TrainingGame
         var transit = map.CreatureIncapacitated;
         var monsterSpeed = combat.MonsterSpeedTransform;
         var rescueSpeed = rescueCarrier.SpeedTransform;
-        combat.ExtraIncapacitated = player => haste.Exhausted(player ? 0 : -1) || condition?.Invoke(player) == true;
+        combat.ExtraIncapacitated = player => player&&contactIncapacitated || haste.Exhausted(player ? 0 : -1) || condition?.Invoke(player) == true;
         rescueCarrier.ExtraIncapacitated = () => haste.Exhausted(BattleMap.RescueId) || rescueCondition?.Invoke() == true;
-        map.CreatureIncapacitated = actor => haste.Exhausted(actor) || transit?.Invoke(actor) == true;
+        map.CreatureIncapacitated = actor => actor==0&&contactIncapacitated || haste.Exhausted(actor) || transit?.Invoke(actor) == true;
         combat.MonsterSpeedTransform = speed => TimeSpellSpeed(-1, monsterSpeed?.Invoke(speed) ?? speed);
         rescueCarrier.SpeedTransform = speed => TimeSpellSpeed(BattleMap.RescueId, rescueSpeed?.Invoke(speed) ?? speed);
         combat.ExtraArmor = player => TimeSpellArmor(player ? 0 : -1);

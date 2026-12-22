@@ -435,6 +435,60 @@ public sealed partial class TrainingGame
         g.RefreshCompulsion();
         AssertHide(!g.IsConcentrating&&g.compelledMoves.Count==0&&!g.CharmedBy(0,0),"compulsion expires");
     }
+    static void CheckOracles()
+    {
+        var g=OrderGame();
+        g.oracleText="向前探索";g.oracleMinutes="30";
+        AssertHide(g.OracleError(AuguryName)=="","Augury 30 minutes");
+        var q=g.CaptureOracle();
+        g.oracleMinutes="31";
+        AssertHide(g.OracleError(AuguryName)!=""&&g.OracleError(DivinationName)=="","Augury time window");
+        g.oracleMinutes="10080";
+        AssertHide(g.OracleError(DivinationName)=="","Divination seven days");
+        g.oracleMinutes="10081";
+        AssertHide(g.OracleError(DivinationName)!="","Divination outside seven days");
+        g.BeginOracle(AuguryName,q);
+        g.EndConcentration("test");
+        AssertHide(g.minuteCast==null&&g.SilenceQuarters(AuguryName)==0,"interruption not counted");
+        g.RunHide(g.ResolveOracle(AuguryName,q));
+        var reply=g.oracleSessions[0];
+        AssertHide(g.RecordOracleAnswer(reply,"吉")&&!g.RecordOracleAnswer(reply,"凶"),"one omen");
+        g.results.Enqueue(1);
+        g.RunHide(g.ResolveOracle(AuguryName,q));
+        AssertHide(g.oracleSessions.Count==0&&g.SilenceQuarters(AuguryName)==2,"25 percent no answer");
+        g.results.Enqueue(3);
+        g.RunHide(g.ResolveOracle(AuguryName,q));
+        AssertHide(g.oracleSessions.Count==1,"50 percent answered");
+        g.results.Enqueue(3);
+        g.RunHide(g.ResolveOracle(AuguryName,q));g.RunHide(g.ResolveOracle(AuguryName,q));
+        AssertHide(g.oracleSessions.Count==1&&g.SilenceQuarters(AuguryName)==4&&g.results.Count==0,"75 then 100 percent silence");
+        g.RunHide(g.ResolveOracle(DivinationName,q));
+        AssertHide(g.oracleSessions.Count==2&&g.SilenceQuarters(DivinationName)==1,"separate counters");
+        g.RunHide(g.ResolveOracle(CommuneName,null));
+        var session=g.oracleSessions[2];
+        for(int i=0;i<3;i++){
+            session.Question="第"+i+"问";
+            AssertHide(g.RecordOracleAnswer(session,"是"),"Commune question");
+        }
+        AssertHide(!g.oracleSessions.Contains(session),"three answers");
+        g.results.Enqueue(20);
+        g.RunHide(g.ResolveOracle(ContactName,null));
+        session=g.oracleSessions[2];session.Question="test";
+        AssertHide(session.Remaining==5&&g.RecordOracleAnswer(session,"yes"),"five questions");
+        g.worldRounds=10;session.Question="late";
+        AssertHide(!g.RecordOracleAnswer(session,"yes"),"contact timeout");
+        for(int i=0;i<2;i++){
+            g.combat.GrantPlayerTemporaryHp(6);
+            g.results.Enqueue(1);
+            for(int die=0;die<6;die++)g.results.Enqueue(1);
+            g.RunHide(g.ResolveOracle(ContactName,null));
+            AssertHide(g.combat.PlayerTemporaryHp==0&&g.combat.ConditionIncapacitated(true)&&
+                !g.combat.MagicActionAvailable&&!g.combat.PlayerReactionAvailable&&g.results.Count==0,"contact 6d6 and incapacitation");
+            if(i==0)g.ApplyGreaterRestoration(0,RestorationChoice.Contact);else g.RestoreOracleUses();
+            AssertHide(g.combat.MagicActionAvailable&&g.combat.PlayerReactionAvailable,"restoration or rest ends contact penalty");
+        }
+        AssertHide(g.SilenceQuarters(AuguryName)==0&&g.SilenceQuarters(DivinationName)==0,"rest resets all counters");
+    }
     static TrainingGame OrderGame()
     {
         var g=MindGame();
@@ -448,22 +502,22 @@ public sealed partial class TrainingGame
         AssertHide(g.OrderError(GeasName,slot)==""&&g.combat.TryUseMagicAction(),"Geas prerequisites");
         g.BeginGeas(g.CaptureOrder(GeasName),5,slot);
         for(int i=1;i<=10;i++){
-            AssertHide(g.geasChannel!=null&&g.geasChannel.Clock.Actions==i&&!g.CanContinueGeas()&&
+            AssertHide(g.minuteCast!=null&&g.minuteCast.Clock.Actions==i&&!g.CanContinueMinute()&&
                 !g.combat.MagicActionAvailable,"Geas payment "+i);
-            g.EndGeasCastingTurn();
+            g.EndMinuteCastingTurn();
             g.combat.EndRound();g.worldRounds++;
-            if(i<10)g.RunHide(g.ContinueGeas());
+            if(i<10)g.RunHide(g.ContinueMinute());
         }
-        g.RunHide(g.FinishPendingGeas());
-        AssertHide(!g.IsConcentrating&&g.geasChannel==null&&!g.rolling,"Geas channel complete");
+        g.RunHide(g.FinishMinuteCasting());
+        AssertHide(!g.IsConcentrating&&g.minuteCast==null&&!g.rolling,"Geas channel complete");
     }
     static void CheckOrders()
     {
         var g=OrderGame();
         g.BeginGeas(g.CaptureOrder(GeasName),5,5);
         g.combat.EndRound();g.worldRounds++;
-        g.EndGeasCastingTurn();
-        AssertHide(!g.IsConcentrating&&g.geasChannel==null,"missed magic action cancels");
+        g.EndMinuteCastingTurn();
+        AssertHide(!g.IsConcentrating&&g.minuteCast==null,"missed magic action cancels");
         g=OrderGame();g.orderLanguage[-1]=1;
         AssertHide(g.OrderError(SingleSuggestion,2)!="","language barrier");
         CastGeasRounds(g,5);
@@ -553,6 +607,7 @@ public sealed partial class TrainingGame
         CheckCloudkill();
         CheckWoodland();
         CheckSunburst();
+        CheckOracles();
         CheckOrders();
         CheckPhantasm();
         CheckKiller();

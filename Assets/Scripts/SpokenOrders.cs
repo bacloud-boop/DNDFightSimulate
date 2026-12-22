@@ -61,7 +61,7 @@ public sealed partial class TrainingGame
     string OrderError(string name,int slot)
     {
         bool geas=name==GeasName;
-        if(geas&&geasChannel!=null)return "指使术施法中，请继续或取消。";
+        if(geas&&minuteCast?.Name==GeasName)return "指使术施法中，请继续或取消。";
         var request=CaptureOrder(name);
         if(request.Actors.Count<1||request.Actors.Count>12)return "请选择1至12名目标。";
         if(request.Text=="")return "请填写口头指令。";
@@ -148,7 +148,6 @@ public sealed partial class TrainingGame
     }
     void DrawSpokenOrders()
     {
-        DrawGeasChannel();
         if(spokenOrders.Count==0)return;
         foreach(var order in spokenOrders.ToArray()){
             var charm=order.Charm;
@@ -167,7 +166,7 @@ public sealed partial class TrainingGame
     }
     void ResetOrders()
     {
-        geasChannel=null;spokenOrders.Clear();geasDamage.Clear();orderLanguage.Clear();massListeners.Clear();
+        spokenOrders.Clear();geasDamage.Clear();orderLanguage.Clear();massListeners.Clear();
         orderListener=-1;orderText="";orderAchievable=orderFatal=false;curseTarget=0;
     }
 }

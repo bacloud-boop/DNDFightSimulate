@@ -37,6 +37,6 @@ public sealed partial class TrainingGame
         if(!aftermathAdvanceCompleted||combat.PlayerHp<=0||combat.PlayerDead||RestDamageVersion(0)!=damageVersion){restMessage="休息被中断，未获得休息收益。";yield break;}
         combat.ClearShortDurationEffects();UpdateStableRecovery();
         if(!longRest){GrantShortRest(0);restMessage="短休完成，已恢复已接入的短休次数；可消耗生命骰治疗。";yield break;}
-        lastLongRestStart=start;hasLongRest=true;combat.CompleteLongRest(true);playerResurrectionCaster.CompleteLongRest(start,worldRounds,duration);fighter.LongRest();druid.LongRest();playerSpeciesAbilities.LongRest();playerSpeciesSpellUses.LongRest();highElfCantripReplacement=true;if(steedRules!=null)steedRules.LongRest();EndWildShape("长休");combat.ClearPlayerTemporaryHp();knownFormReplacement=true;combat.HealPlayer(int.MaxValue);ResetRestResources();restMessage="长休完成，生命、生命骰及已接入的长休资源恢复。";
+        lastLongRestStart=start;hasLongRest=true;RestoreOracleUses();combat.CompleteLongRest(true);playerResurrectionCaster.CompleteLongRest(start,worldRounds,duration);fighter.LongRest();druid.LongRest();playerSpeciesAbilities.LongRest();playerSpeciesSpellUses.LongRest();highElfCantripReplacement=true;if(steedRules!=null)steedRules.LongRest();EndWildShape("长休");combat.ClearPlayerTemporaryHp();knownFormReplacement=true;combat.HealPlayer(int.MaxValue);ResetRestResources();restMessage="长休完成，生命、生命骰及已接入的长休资源恢复。";
     }
 }

@@ -320,6 +320,14 @@ public sealed partial class TrainingGame
         routes.Coroutine("Grasping Vine",DrawVineChoices,q=>VineError(),
             ()=>(p:SelectedSpellPoint(),id:vineTarget),(q,choice)=>CastVine(choice.p,choice.id,q.Caster,q.Slot),startFocus:true);
         routes.Instant("Arcane Eye",()=>DrawSensor(false),q=>SensorError(false),SelectedSpellPoint,(q,p)=>StartSensor(p,false,false),aftermath:true,startFocus:true);
+        routes.Instant("Augury", ()=>DrawOracle(AuguryName), q=>OracleError(AuguryName),
+            CaptureOracle, (q,query)=>BeginOracle(AuguryName,query), aftermath:true, startFocus:true);
+        routes.Coroutine("Divination", ()=>DrawOracle(DivinationName), q=>OracleError(DivinationName),
+            CaptureOracle, (q,query)=>ResolveOracle(DivinationName,query), aftermath:true);
+        routes.Instant("Commune", ()=>DrawOracle(CommuneName), q=>OracleError(CommuneName),
+            q=>BeginOracle(CommuneName,null), aftermath:true, startFocus:true);
+        routes.Instant("Contact Other Plane", ()=>DrawOracle(ContactName), q=>OracleError(ContactName),
+            q=>BeginOracle(ContactName,null), aftermath:true, startFocus:true);
         routes.Instant("Scrying", DrawScry, q=>ScryError(), CaptureScry,
             (q,target)=>BeginScry(target,q.Caster), aftermath:true, startFocus:true);
         routes.Instant("Clairvoyance",()=>DrawSensor(true),q=>SensorError(true),()=>(p:SelectedSpellPoint(),hearing:chooseHearing),
