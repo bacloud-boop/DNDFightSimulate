@@ -108,6 +108,7 @@ public sealed partial class TrainingGame
                 if(Confused(actor))GUILayout.Label(TransitActorName(actor)+" · 困惑 · 无附赠动作与反应",small);
         }
         DrawAppearanceReport();
+        DrawImageControls();
         DrawSurveyReport();
         DrawWallTargets();
         foreach(var spell in SpellBook.spells){
@@ -392,7 +393,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Produce Flame")EndProduceFlame();
         if(spell.Name=="Light")EndLightSpell("再次施放光亮术");
         bool slowAtCast=Slowed(0);
-        if (route?.StartFocus == true || spell.Name == AlterSelfName || spell.Name == ForesightName ||
+        if (route?.StartFocus == true || ImageFocus(spell.Name,slotLevel) || spell.Name == AlterSelfName || spell.Name == ForesightName ||
             spell.Name == FriendsName || spell.Name == "Calm Emotions" || spell.Name == "Fear" ||
             spell.Name == "Gust of Wind" || spell.Name == "Dancing Lights" || spell.Name == "Spike Growth" ||
             spell.Name == "Entangle" || spell.Name == "Enlarge/Reduce" || spell.Name == "Ray of Enfeeblement")

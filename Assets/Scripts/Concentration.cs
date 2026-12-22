@@ -30,6 +30,7 @@ public sealed partial class TrainingGame
         EndSurfaceHazard();
         EndSlow();
         EndConfusion();
+        EndFocusedImage();
         vision.ClearLightGroup(SunbeamGroup);ResetMoonlight();
     }
     void RefreshConcentration()

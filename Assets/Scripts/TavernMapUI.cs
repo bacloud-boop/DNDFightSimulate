@@ -45,7 +45,7 @@ public sealed partial class TrainingGame
                 paintEvent.Use();
             }
         }
-        DrawAnimalShapesPreview(board);DrawFireStormPreview(board);DrawMeteorPreview(board);DrawFlameStrikePreview(board);DrawVolleyPreview(board);DrawIceStormArea(board);DrawSlowArea(board);DrawConfusionArea(board);DrawVitriolicSpherePreview(board);DrawAuraVitalityArea(board);DrawSpikeGrowthArea(board);DrawEntangleArea(board);DrawGreaseArea(board);
+        DrawAnimalShapesPreview(board);DrawFireStormPreview(board);DrawMeteorPreview(board);DrawFlameStrikePreview(board);DrawVolleyPreview(board);DrawIceStormArea(board);DrawSlowArea(board);DrawConfusionArea(board);DrawProjectedImages(board);DrawVitriolicSpherePreview(board);DrawAuraVitalityArea(board);DrawSpikeGrowthArea(board);DrawEntangleArea(board);DrawGreaseArea(board);
         if(breathResolving)DrawBreathArea(board,activeBreath,activeBreathCaster);
         if(burningPreview)DrawBreathArea(board,burningTemplate,burningSource);
         var playerRect=BodyRect(board,map.Player,map.PlayerSpaces);var monsterRect=BodyRect(board,map.Monster,map.MonsterSpaces);

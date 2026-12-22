@@ -20,6 +20,43 @@ public sealed partial class TrainingGame
         if(flow.GetType().Name.Contains("<PresentRoll>")||flow.GetType().Name.Contains("<AnimateMonsterMovement>"))return;
         while(flow.MoveNext())if(flow.Current is IEnumerator nested)RunHide(nested);
     }
+    static void CheckImages()
+    {
+        var g=WallGame();
+        g.visionColumn="5";g.visionRow="1";g.imageDescription="石壁";g.imageOpaque=true;
+        AssertHide(g.ImageError(MinorImage,0)==""&&g.MonsterSeesPlayer,"legal projection");
+        var first=g.ImageDraft(MinorImage);
+        g.CastImage(first,5,0);
+        AssertHide(!g.MonsterSeesPlayer&&g.PlayerSeesMonster&&!g.IsConcentrating,"opaque illusion observer");
+        AssertHide(!g.ImageBlocksSight(-1,0,2.5,40,2.5)&&!g.WallAttackBlocked(-1,0),"grazing ray and no solid cover");
+        g.results.Enqueue(20);g.RunHide(g.StudyImage(-1,first));
+        AssertHide(g.MonsterSeesPlayer&&!g.combat.MonsterActionAvailable&&g.results.Count==0,"study reveals without ending");
+        g.minorMode=1;g.imageSound="钟声";
+        var audio=g.ImageDraft(MinorImage);
+        g.CastImage(audio,5,0);
+        AssertHide(g.projections.Count==1&&g.HearsImage(-1,audio)&&g.MonsterSeesPlayer,"recast replaces old projection");
+        g.silence.Begin(5,0,0);
+        AssertHide(!g.HearsImage(-1,audio),"silence blocks projected sound");
+        g.worldRounds=10;g.RefreshImages();
+        AssertHide(g.projections.Count==0,"minor illusion expires");
+        g.imageSize=3;
+        var silent=g.ImageDraft(SilentImage);
+        g.CastImage(silent,5,1);
+        AssertHide(g.IsConcentrating&&silent.Size==3&&!g.MonsterSeesPlayer,"silent image");
+        AssertHide(!g.MoveImage(silent,new Vector2Int(19,19),"")&&g.combat.ActionAvailable,"invalid move costs nothing");
+        AssertHide(g.MoveImage(silent,new Vector2Int(3,0),"木门")&&!g.combat.ActionAvailable&&silent.Description=="木门","magic action move");
+        g.ObserveImageContact(-1,new Vector2Int(8,0),new Vector2Int(2,0),1,false);
+        AssertHide(g.RecognizesImage(-1,silent)&&g.MonsterSeesPlayer,"physical contact along path");
+        g.imageSize=4;g.visionColumn="8";g.visionRow="2";
+        var major=g.ImageDraft(MajorImage);
+        g.CastImage(major,5,4);
+        AssertHide(g.focusedImage==silent&&major.Size==4&&major.Expires==long.MaxValue,"upcast needs no concentration");
+        g.EndConcentration("test");g.worldRounds=1000;g.RefreshImages();
+        AssertHide(g.projections.Count==1&&g.projections[0]==major&&ImageFocus(MajorImage,3)&&!ImageFocus(MajorImage,4),"permanent survives");
+        g.ResetImages();
+        AssertHide(g.projections.Count==0,"battle reset");
+        Console.WriteLine("PASS: projections, perception, investigation, sound, movement, duration and concentration");
+    }
     static void CheckConfusion()
     {
         var g=MindGame();
@@ -238,6 +275,7 @@ public sealed partial class TrainingGame
     }
     public static void Main()
     {
+        CheckImages();
         CheckConfusion();
         CheckAppearances();
         CheckCrown();

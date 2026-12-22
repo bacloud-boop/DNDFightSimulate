@@ -35,7 +35,7 @@ public sealed partial class TrainingGame
         return WallAttackBlocked(actor,target,spell:true);
     }
     static readonly HashSet<string> wallPointSpells=new HashSet<string>{
-        "Fog Cloud","Silence","Darkness","Daylight","Web","Confusion","Slow","Hypnotic Pattern","Evard’s Black Tentacles",
+        "Fog Cloud","Silence","Darkness","Daylight","Web",MinorImage,SilentImage,MajorImage,"Confusion","Slow","Hypnotic Pattern","Evard’s Black Tentacles",
         "Entangle","Grease","Spike Growth","Sleet Storm","Stinking Cloud","Sleep","Insect Plague","Cloudkill",
         "Incendiary Cloud","Moonbeam","Cloud of Daggers","Hunger of Hadar","Flaming Sphere","Acid Splash"};
     bool WallAt(Vector2Int cell,int n)=>GuardAt(cell,n)||walls.Exists(w=>LiveWall(w)&&w.Solid&&w.Cuts(cell,n));

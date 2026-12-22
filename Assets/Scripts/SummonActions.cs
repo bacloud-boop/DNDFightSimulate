@@ -26,7 +26,8 @@ public sealed partial class TrainingGame
         bool devil=HasDevilSight(unit);
         for(int dy=0;dy<unit.Spaces;dy++)for(int dx=0;dx<unit.Spaces;dx++)
         for(int y=0;y<targetSpaces;y++)for(int x=0;x<targetSpaces;x++)
-            if(!WallSight((fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5)&&!CloudBlocks(unit.Id,(fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5)&&(hadar.Scene!=map.SceneOf(unit.Id)||!hadar.Blocks((fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5,worldRounds))&&(map.SceneOf(unit.Id)>0?0:vision.Quality((fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5,range,worldRounds,blind,false,devil))<2)return true;
+            if(!ImageBlocksSight(unit.Id,(fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5)&&
+                !WallSight((fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5)&&!CloudBlocks(unit.Id,(fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5)&&(hadar.Scene!=map.SceneOf(unit.Id)||!hadar.Blocks((fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5,worldRounds))&&(map.SceneOf(unit.Id)>0?0:vision.Quality((fromX+dx)*5,(fromY+dy)*5,(targetX+x)*5,(targetY+y)*5,range,worldRounds,blind,false,devil))<2)return true;
         return false;
     }
     bool TargetSeesSpirit(int target,SummonedUnit attacker)

@@ -63,6 +63,12 @@ public sealed partial class TrainingGame
             if(details==null)return true;
             if(ItemVisible(item,pose))details.Add(item.Name+" #"+item.Id+" · "+aura);
         }
+        foreach(var image in projections){
+            if(image.Scene!=map.Scene||image.Expires<=worldRounds||!SurveyRange(image.Cell,image.Size))continue;
+            any=true;
+            if(details==null)return true;
+            if(!image.SoundOnly&&VisibilityAt(true,image.Cell,image.Size)<2)details.Add(image.Title+ImagePosition(image)+" · 幻术");
+        }
         var origin=P.Center(map.Player,map.PlayerSpaces);
         if(walls.Exists(w=>LiveWall(w)&&!w.Permanent&&w.Edges.Exists(e=>e.Distance(origin)<=6+w.Half)))any=true;
         if(map.Scene==0&&vision.Zones.Exists(z=>z.End>worldRounds&&VisionState.Distance(z.X,z.Y,(origin.X-.5)*5,(origin.Y-.5)*5)<=30+z.Radius))any=true;

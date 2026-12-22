@@ -147,6 +147,11 @@ public sealed partial class TrainingGame
     IEnumerator MonsterExamineLook()
     {
         if(!investigateLooks)yield break;
+        foreach(var image in projections)
+            if(!image.Examined&&CanStudyImage(-1,image)){
+                yield return StudyImage(-1,image);
+                yield break;
+            }
         foreach(var effect in appearances)
             if(!effect.ExaminedByMonster&&CanExamine(-1,effect)){
                 yield return ExamineLook(-1,effect);
@@ -155,16 +160,19 @@ public sealed partial class TrainingGame
     }
     void DrawLookInvestigation(int actor)
     {
-        if(appearances.Count==0||summonActing||reactionPending||combat.Aftermath)return;
+        if(summonActing||reactionPending||combat.Aftermath)return;
+        foreach(var image in projections)
+            if(CanStudyImage(actor,image)&&GUILayout.Button("调查 "+image.Title+ImagePosition(image)+"（动作）",button))
+                StartCoroutine(StudyImage(actor,image));
         foreach(var effect in appearances)
             if(CanExamine(actor,effect)&&GUILayout.Button("调查 "+TransitActorName(effect.Look.Actor)+" 的外观（动作）",button))
                 StartCoroutine(ExamineLook(actor,effect));
     }
     void DrawAppearanceReport()
     {
-        if(appearances.Count==0)return;
+        if(appearances.Count==0&&projections.Count==0)return;
         GUILayout.Label("外观幻术 · 触碰不能产生对应的实体触感",small);
-        investigateLooks=GUILayout.Toggle(investigateLooks,"木桩优先调查每个可见假象一次（动作）",label);
+        investigateLooks=GUILayout.Toggle(investigateLooks,"木桩优先调查每个可感知幻象一次（动作）",label);
         foreach(var effect in appearances){
             var look=effect.Look;
             bool visible=VisibleLook(look.Actor)==effect;
