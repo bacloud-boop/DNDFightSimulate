@@ -7,6 +7,7 @@ public sealed partial class TrainingGame
         DrawVineEscape(0);
         DrawMazeEscape(0);
         DrawDanceEscape(0);
+        DrawBreakIce(0);
         DrawTentaclesEscape(0);
         if(MovementFreedom(0)||!web.Restrained(0,worldRounds))return;bool old=GUI.enabled;
         GUI.enabled=old&&!rolling&&!reactionPending&&!spellTargeting&&(combat.Aftermath?combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerFeignDeath&&!combat.PlayerParalyzed&&combat.ActionsRemaining>0:combat.ActionAvailable);
@@ -16,6 +17,8 @@ public sealed partial class TrainingGame
     void DrawRescueWebEscape()
     {
         DrawDanceEscape(BattleMap.RescueId);
+        DrawBreakIce(BattleMap.RescueId);
+        DrawGlobeControls(BattleMap.RescueId);
         DrawTentaclesEscape(BattleMap.RescueId);
         if(MovementFreedom(BattleMap.RescueId)||!web.Restrained(BattleMap.RescueId,worldRounds))return;bool old=GUI.enabled;
         GUI.enabled=old&&!rolling&&rescueCarrier.Conscious&&rescueCarrier.TurnActive&&rescueCarrier.ActionsRemaining>0;

@@ -67,6 +67,10 @@ public sealed partial class TrainingGame
     }
     void Update()
     {
+        if(!rolling){
+            RefreshGlobes();RefreshIce();
+            if(globeBursts.Count>0&&!drainingGlobes)StartCoroutine(DrainGlobes());
+        }
         if(!rolling&&!drainingResistance&&resistanceRolls.Count>0)StartCoroutine(DrainResistanceRolls());
         if(!rolling&&!drainingFingerRaises&&fingerReady.Count>0)StartCoroutine(DrainFingerRaising());
         if(!rolling&&!drainingDamageEffects&&PendingDamageEffects)StartCoroutine(DrainDamageEffects());
@@ -219,7 +223,7 @@ public sealed partial class TrainingGame
         if(combat.MonsterSleepStage>0&&Btn(new Rect(1015,450,205,32),"摇醒木桩 · 1动作",canAct&&map.DistanceFeet<=5&&combat.ActionAvailable))WakeMonster();
         if(combat.PlayerProne&&Btn(new Rect(1015,485,205,36),"起身 · 半速移动",PlayerTurnAllowed&&!spellTargeting&&!rolling&&panel==""&&draggingToken<0&&combat.PlayerMovementReady&&!combat.ConditionProne(true)&&map.PlayerSpeed>0&&map.MovementRemaining>=map.PlayerSpeed/2)&&map.SpendPlayerMovement(map.PlayerSpeed/2)){combat.PlayerProne=false;combat.MarkBattleStarted();history.Insert(0,"玩家花费半速移动起身。");}
         bool canChangeWaterLayer=!spellTargeting&&!rolling&&panel==""&&draggingToken<0;
-        if(map.WaterCells(map.Player,map.PlayerSpaces)>0&&Btn(new Rect(1015,520,205,30),(map.PlayerAquatic.Submerged?"浮出水面 · ":"潜入水下 · ")+WaterLayerCost(0),canChangeWaterLayer&&PlayerCanSwitchWaterLayer()&&(map.PlayerAquatic.Submerged||AquaticState.FullyInWater(map.WaterCells(map.Player,map.PlayerSpaces),map.PlayerSpaces*map.PlayerSpaces)))&&map.SwitchWaterState(true,!map.PlayerAquatic.Submerged)){combat.MarkBattleStarted();ObserveWaterBreathing();history.Insert(0,(map.PlayerAquatic.Submerged?"玩家潜入水下":"玩家浮出水面")+"，消耗"+WaterLayerCost(0)+"。");}
+        if(map.WaterCells(map.Player,map.PlayerSpaces)>0&&Btn(new Rect(1015,520,205,30),UnderIce(0)?"冰层阻止升降":(map.PlayerAquatic.Submerged?"浮出水面 · ":"潜入水下 · ")+WaterLayerCost(0),!UnderIce(0)&&canChangeWaterLayer&&PlayerCanSwitchWaterLayer()&&(map.PlayerAquatic.Submerged||AquaticState.FullyInWater(map.WaterCells(map.Player,map.PlayerSpaces),map.PlayerSpaces*map.PlayerSpaces)))&&map.SwitchWaterState(true,!map.PlayerAquatic.Submerged)){combat.MarkBattleStarted();ObserveWaterBreathing();history.Insert(0,(map.PlayerAquatic.Submerged?"玩家潜入水下":"玩家浮出水面")+"，消耗"+WaterLayerCost(0)+"。");}
         bool attackInRange=AlterAttackSelected||PlayerInBeastForm?map.DistanceFeet<=(AlterAttackSelected?5:PlayerNaturalReach):(fighter.AttacksRemaining>0?actionWeapon:selectedWeapon).CanReach(map.DistanceFeet);
         bool bonusInRange=selectedWeapon.CanReach(map.DistanceFeet);
         bool wallBlocked=WallAttackBlocked(0,-1);if(wallBlocked)attackInRange=bonusInRange=false;

@@ -11,10 +11,10 @@ try {
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $options=@('-nologo','-nostdlib+','-main:TrainingGame',('-out:"'+$out+'"'))
     Get-ChildItem $engine,"$UnityData/NetStandard/ref/2.1.0" -Filter '*.dll' | ForEach-Object {$options+='-r:"'+$_.FullName+'"'}
-    $diceSources=@('OracleSpells','MentalCommunication','ConfusionSpell','ConfusionMelee','UndeadSpirit','FiendSpirit','DragonBreathSpell','ConstructSpirit','SpiritProfileActions','CrusaderMantleSpell','SummonActions','MarksAndBane','MonsterAreaSpells','FaithfulHoundSpell','FountOfMoonlightSpell','RadianceStormSpell','SynapticStaticSpell','ContagionSpell','GraspingVineSpell','MazeSpell','SteelWindStrikeSpell','ConjureCelestialSpell','MinorElementalsSpell','ConjureElementalSpell','PrismaticSpraySpell','PrismaticWallSpell','DisintegrateSpell','DimensionDoorSpell','WallRuntime','WallAttacks','ResurrectionRuntime','WoodlandBeingsSpell','SurfaceHazardSpell','SunbeamSpell','MeteorSwarmSpell','SlowSpell','SunburstSpell','PhantasmalKillerSpell','BefuddlementSpell','RescueLifeRuntime','SavingThrowEffects','EnfeeblementSpell')
+    $diceSources=@('SpellGlobes','OracleSpells','MentalCommunication','ConfusionSpell','ConfusionMelee','UndeadSpirit','FiendSpirit','DragonBreathSpell','ConstructSpirit','SpiritProfileActions','CrusaderMantleSpell','SummonActions','MarksAndBane','MonsterAreaSpells','FaithfulHoundSpell','FountOfMoonlightSpell','RadianceStormSpell','SynapticStaticSpell','ContagionSpell','GraspingVineSpell','MazeSpell','SteelWindStrikeSpell','ConjureCelestialSpell','MinorElementalsSpell','ConjureElementalSpell','PrismaticSpraySpell','PrismaticWallSpell','DisintegrateSpell','DimensionDoorSpell','WallRuntime','WallAttacks','ResurrectionRuntime','WoodlandBeingsSpell','SurfaceHazardSpell','SunbeamSpell','MeteorSwarmSpell','SlowSpell','SunburstSpell','PhantasmalKillerSpell','BefuddlementSpell','RescueLifeRuntime','SavingThrowEffects','EnfeeblementSpell')
     foreach($file in Get-ChildItem Assets/Scripts -Filter '*.cs'){
         $path=$file.FullName
-        if($file.BaseName -in @('TrainingGame','RangedSpellAttack','HidingRuntime','SkillUI','HidingAuxiliaryActions') -or $file.BaseName -in $diceSources){
+        if($file.BaseName -in @('TrainingGame','RangedSpellAttack','HidingRuntime','SkillUI','HidingAuxiliaryActions','BlackTentaclesEscape') -or $file.BaseName -in $diceSources){
             # Keep real field initializers and rules, bypass the native scene constructor and feed deterministic dice.
             $source=Get-Content $path -Raw -Encoding utf8
             if($file.BaseName -eq 'TrainingGame'){$source=$source.Replace('TrainingGame : MonoBehaviour','TrainingGame : UnityEngine.Object')}
@@ -27,7 +27,7 @@ try {
     }
     $response=Join-Path $dir 'compile.rsp'
     [IO.File]::WriteAllLines($response,[string[]]$options,[Text.UTF8Encoding]::new($true))
-    & $mono $csc -noconfig "@$response" Tools/Tests/HidingChecks.cs Tools/Tests/WallChecks.cs Tools/Tests/SpiritChecks.cs Tools/Tests/DoorChecks.cs Tools/Tests/PrismChecks.cs Tools/Tests/MindAndRayChecks.cs Tools/Tests/WoodlandChecks.cs Tools/Tests/CloudkillChecks.cs Tools/Tests/InsectPlagueChecks.cs Tools/Tests/SunbeamChecks.cs Tools/Tests/MeteorSwarmChecks.cs Tools/Tests/HasteChecks.cs Tools/Tests/SlowSpellChecks.cs Tools/Tests/SunburstChecks.cs Tools/Tests/KillerChecks.cs Tools/Tests/LifeAuraChecks.cs Tools/Tests/BefuddlementChecks.cs
+    & $mono $csc -noconfig "@$response" Tools/Tests/HidingChecks.cs Tools/Tests/WallChecks.cs Tools/Tests/SpiritChecks.cs Tools/Tests/DoorChecks.cs Tools/Tests/PrismChecks.cs Tools/Tests/MindAndRayChecks.cs Tools/Tests/WoodlandChecks.cs Tools/Tests/CloudkillChecks.cs Tools/Tests/InsectPlagueChecks.cs Tools/Tests/SunbeamChecks.cs Tools/Tests/MeteorSwarmChecks.cs Tools/Tests/HasteChecks.cs Tools/Tests/SlowSpellChecks.cs Tools/Tests/SunburstChecks.cs Tools/Tests/KillerChecks.cs Tools/Tests/LifeAuraChecks.cs Tools/Tests/BefuddlementChecks.cs Tools/Tests/GlobeChecks.cs
     if($LASTEXITCODE -ne 0){throw 'Hiding compilation failed'}
     $env:MONO_PATH=$engine
     & $mono $out

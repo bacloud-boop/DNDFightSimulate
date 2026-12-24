@@ -87,7 +87,7 @@ public sealed partial class TrainingGame
     void DropUndeadItem(UndeadFollower follower,UndeadItem item)
     {
         if(item.Ground.Dropped)return;var unit=follower.Unit;
-        bool water=WeaponFallsInWater(new Vector2Int(unit.X,unit.Y),unit.Spaces);
+        bool water=unit.Aquatic.Submerged||WeaponFallsInWater(new Vector2Int(unit.X,unit.Y),unit.Spaces);
         bool done=item.Inventory!=null?carriedWeapons.FollowerDrop(item.Inventory.Key,unit.Id,unit.X,unit.Y,water):item.Ground.Drop(unit.X,unit.Y,1,water);
         if(done&&follower.Equipped==item){follower.Equipped=null;follower.Grip.DropHeld();}
     }

@@ -64,6 +64,12 @@ public sealed partial class TrainingGame
             if(details==null)return true;
             if(ItemVisible(item,pose))details.Add(item.Name+" #"+item.Id+" · "+aura);
         }
+        foreach(var g in globes){
+            if(g.Scene!=map.Scene||g.Until<=worldRounds||!SurveyRange(g.Cell,1))continue;
+            any=true;
+            if(details==null)return true;
+            if(g.Inside==InsideActor(map,0)&&VisibilityAt(true,g.Cell,1)<2)details.Add(g.Title+" · 塑能");
+        }
         foreach(var a in audiences){
             if(a.Scene!=map.Scene||a.Until<=worldRounds)continue;
             foreach(var cell in a.Vegetation)if(SurveyRange(cell,1)){any=true;break;}

@@ -7,9 +7,9 @@ public sealed partial class TrainingGame
     readonly FlameBladeEffect flameBlade=new FlameBladeEffect();int flameBladeTarget=-1;
     bool FlameBladeHeld=>flameBlade.Held&&flameBlade.Active(worldRounds)&&!PlayerInBeastForm;
     bool PlayerOrdinaryWeaponHeld=>!weaponGrip.Stowed&&carriedWeapons.Carried(selectedWeapon.Name);
-    bool PlayerFreeHand=>!PlayerInBeastForm&&FlameBladeEffect.FreeHand(PlayerOrdinaryWeaponHeld,PlayerHasShield,FlameBladeHeld);
-    bool PlayerCanDrawOrdinaryWeapon=>FlameBladeEffect.CanDraw(PlayerHasShield,FlameBladeHeld);
-    bool PlayerReloadHandFree=>FlameBladeEffect.CanReload(PlayerHasShield,FlameBladeHeld);
+    bool PlayerFreeHand=>SparePlayerHands>0;
+    bool PlayerCanDrawOrdinaryWeapon=>PlayerOrdinaryWeaponHeld||SparePlayerHands>0;
+    bool PlayerReloadHandFree=>HeldGlobes(0)==0&&FlameBladeEffect.CanReload(PlayerHasShield,FlameBladeHeld);
     void EndFlameBlade(){flameBlade.Clear();vision.ClearLightGroup(FlameBladeLightGroup);}
     void ReleaseFlameBlade(string reason){if(!flameBlade.Held)return;flameBlade.LetGo();vision.ClearLightGroup(FlameBladeLightGroup);history.Insert(0,"焰刃消失："+reason+"；专注与持续时间保留，可在满足空手条件后以附赠动作重召。");}
     void RefreshFlameBlade()

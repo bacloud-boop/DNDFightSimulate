@@ -29,6 +29,7 @@ public sealed partial class TrainingGame
             }else if(summonTurns.Current==unit||!phase&&ControlledSteed&&unit==steed){
                 DrawAnimalExitControl(unit.Id,unit.BonusAvailable&&unit.TurnActive,unit.TryUseBonus);
                 DrawNativeLeapControl(unit.Id);
+                DrawGlobeControls(unit.Id);
                 if(!IsSteed(unit)||!ControlledSteed)DrawSummonWakeOptions(unit);
                 if(Undead(unit)!=null&&CurrentBeastBody(unit.Id)==null)DrawUndeadEquipment(Undead(unit));
                 DrawVineEscape(unit.Id);
@@ -69,7 +70,8 @@ public sealed partial class TrainingGame
                 DrawEnsnaringHelpButton(unit.Id);if(CurrentBeastBody(unit.Id)==null)DrawSteedSpecial(unit);DrawDragonBreathActionButton(unit.Id,"summons");
                 GUI.enabled=!summonActing;
                 int water=map.WaterCells(new Vector2Int(unit.X,unit.Y),unit.Spaces);
-                if(water>0&&GUILayout.Button((unit.Aquatic.Submerged?"浮出水面 · ":"潜入水下 · ")+WaterLayerCost(unit.Id),button)){map.SwitchSummonWaterState(unit.Id,!unit.Aquatic.Submerged);ObserveWaterBreathing();}
+                if(water>0&&UnderIce(unit.Id))GUILayout.Label("冰层阻止升降",small);
+                else if(water>0&&GUILayout.Button((unit.Aquatic.Submerged?"浮出水面 · ":"潜入水下 · ")+WaterLayerCost(unit.Id),button)){map.SwitchSummonWaterState(unit.Id,!unit.Aquatic.Submerged);ObserveWaterBreathing();}
                 if(phase&&GUILayout.Button("结束召唤物回合",button))summonEndRequested=true;
                 GUI.enabled=old;
             }

@@ -25,7 +25,7 @@ public sealed partial class TrainingGame
         var entry = SpellInfo(spell);
         return entry == null || Array.IndexOf(entry.components, "姿势") < 0;
     }
-    string WeaponHandError(Weapon weapon)=>ObjectWeaponDestroyed(0,weapon.InventoryKey)?"武器已毁坏，不能攻击。":!carriedWeapons.Carried(weapon.Name)?"武器未携带或已掉落。":!FlameBladeEffect.CanAttack(weapon.RequiresTwoHands,PlayerHasShield,FlameBladeHeld)?"盾牌或焰刃占手，无法使用所选武器攻击。":!ammunition.CanFire(weapon.Name,PlayerReloadHandFree)?"武器未装填；需要空手才能随攻击装填。":"";
+    string WeaponHandError(Weapon weapon)=>ObjectWeaponDestroyed(0,weapon.InventoryKey)?"武器已毁坏，不能攻击。":!carriedWeapons.Carried(weapon.Name)?"武器未携带或已掉落。":(SparePlayerHands+(PlayerOrdinaryWeaponHeld?1:0)<(weapon.RequiresTwoHands?2:1))?"盾牌、焰刃或冰封法球占手，无法使用所选武器攻击。":!ammunition.CanFire(weapon.Name,PlayerReloadHandFree)?"武器未装填；需要空手才能随攻击装填。":"";
     sealed class ArmorSaveRoll {public int Value;public int[] Dice;}
     ArmorSaveRoll RollArmorSave(bool player,int ability,bool disadvantage=false,bool avoidsOrEndsPoisoned=false,bool avoidsOrEndsCharmed=false,bool avoidsOrEndsFrightened=false,bool advantage=false,bool magical=true)
     {
@@ -53,7 +53,7 @@ public sealed partial class TrainingGame
     {
         if(combat.ConditionIncapacitated(true)||!PlayerTurnAllowed||rolling||spellTargeting||reactionPending||PlayerInBeastForm||combat.PlayerHp<=0||combat.PlayerDead||combat.PlayerParalyzed||combat.PlayerFeignDeath||summonTurns.Active)return;
         bool preparation=page=="deployment"||!map.Locked;
-        bool stow=!weaponGrip.Stowed;if(!stow&&!PlayerCanDrawOrdinaryWeapon){dice="盾牌与焰刃占用双手，请先放开焰刃。";return;}if(!stow&&!carriedWeapons.Carried(selectedWeapon.Name)){dice="武器未携带或已掉落，无法取出。";return;}
+        bool stow=!weaponGrip.Stowed;if(!stow&&!PlayerCanDrawOrdinaryWeapon){dice="双手已占用，请先腾出一只手。";return;}if(!stow&&!carriedWeapons.Carried(selectedWeapon.Name)){dice="武器未携带或已掉落，无法取出。";return;}
         if(!weaponGrip.TrySetStowed(stow,combat.Round,worldRounds,PayEquipmentAction,preparation)){dice="本回合自由交互已用，且没有可用动作收起／取出武器。";return;}
         if(!preparation)combat.MarkBattleStarted();RefreshShillelagh();
         history.Insert(0,(stow?"收起":"取出")+selectedWeapon.Name+"。每回合一次自由物件交互，额外操作消耗动作；攻击动作还可使用自身的装备操作额度。");

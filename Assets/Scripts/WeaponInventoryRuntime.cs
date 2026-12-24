@@ -7,7 +7,10 @@ public sealed partial class TrainingGame
  readonly WeaponInventory carriedWeapons=new WeaponInventory(Weapon.Available.Select(w=>w.Name),Weapon.Available[0].Name);
  readonly GroundWeaponState monsterGroundWeapon=new GroundWeaponState(-1);
  bool PlayerWeaponLoadFits(long ounces)=>EquipmentLoadRules.AllowedOunces(attributes[0],CarryingCreatureSize(true),((long)playerWeight.Weight.EquipmentPounds+playerWeight.Weight.ArmorPounds)*16+ounces+playerWeight.Weight.StoredGearOunces);
- bool WeaponFallsInWater(Vector2Int cell,int spaces)=>map.IsWater(new Vector2Int(cell.x+spaces/2,cell.y+spaces/2));
+ bool WeaponFallsInWater(Vector2Int cell,int spaces){
+  var p=new Vector2Int(cell.x+spaces/2,cell.y+spaces/2);
+  return map.IsWater(p)&&(!FrozenCell(p)||cell==map.Player&&map.PlayerAquatic.Submerged||cell==map.Monster&&map.MonsterAquatic.Submerged);
+ }
  void DropSleepingMonsterWeapon(){if(!MonsterInBeastForm&&combat.MonsterAttackIsWeapon&&combat.MonsterWeaponIsHeld)monsterGroundWeapon.Drop(map.Monster.x,map.Monster.y,map.MonsterSpaces,WeaponFallsInWater(map.Monster,map.MonsterSpaces),WeaponContainer(false));}
  void SyncWeaponInventory()
  {

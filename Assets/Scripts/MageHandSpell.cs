@@ -35,7 +35,7 @@ public sealed partial class TrainingGame
         var ground=h.Load;
         if(ground.Dropped&&ground.Unavailable&&!ground.ContainedBy.HasValue&&AnimationGround(h.Item)==ground){
             if(h.Item.Integrity.Destroyed&&h.Item.Integrity.Breaks.Count==0){h.Load=null;h.Item=null;return;}
-            ground.MoveReserved(h.Cell.x,h.Cell.y,h.Scene,drop?h.Scene==0&&map.TrainingWater(h.Cell):h.Underwater);
+            ground.MoveReserved(h.Cell.x,h.Cell.y,h.Scene,drop?h.Scene==0&&map.TrainingWater(h.Cell)&&(h.Underwater||!FrozenCell(h.Cell)):h.Underwater);
             if(h.Item.Owner==0){
                 var weapon=carriedWeapons.Find(h.Item.InventoryKey);
                 weapon.X=h.Cell.x;weapon.Y=h.Cell.y;
@@ -90,6 +90,7 @@ public sealed partial class TrainingGame
         if(WallBetween(h?.Cell??map.Player,casting?map.PlayerSpaces:1,c.Cell,1))return "路径被墙体阻挡。";
         if(c.Dive&&!map.IsWater(c.Cell))return "仅水域可潜水。";
         if(!casting){
+            if(h.Underwater!=c.Dive&&FrozenCell(c.Dive?c.Cell:h.Cell))return "冰层阻止法师之手升降。";
             if(HandCost(c)>30)return "移动及升降合计不能超过30尺。";
             if(h.Underwater&&c.Dive)foreach(var p in BattleMap.MovementAnchors(h.Cell,c.Cell))
                 if(!map.IsWater(p))return "水下路线中有陆地，请先上浮。";

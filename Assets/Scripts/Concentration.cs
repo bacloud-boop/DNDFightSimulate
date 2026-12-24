@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
     bool IsConcentrating => concentrationSpell!="";
     void EndConcentration(string reason)
     {
-        if(!IsConcentrating)return;tracking=default;sensor=null;EndRadianceStorm();EndVine();EndPillar();EndElement();EndAntilifeShell();EndAlterSelf();foresightChannel=null;EndDuel();EndFriends();EndEvilGoodProtection();EndHypnotic();EndBlackTentacles();EndAnimatedObjects();EndEnthrall();EndCompulsion();EndDomination();EndCrown();EndCalmEmotions();EndFearSpell();EndEyebite();EndHadar();EndEnsnaring();prayerChannel=null;EndLaughter();resistanceSpell.Clear();EndMoonbeam();EndGustWind();EndStinkingCloud();EndGuardians();EndSleetStorm();callLightning.Clear();EndAnimalPack();elementalWeapon.Clear();EndFlameBlade();EndSpiritualWeapon();EndShiningSmite();regenerateChannel=null;minuteCast=null;ReleaseSuggestion();witchBolt.Clear();EndBanishment();vampiricTouch.Clear();dragonBreath.Clear();CancelAnimateDead();
+        if(!IsConcentrating)return;EndFireBead();tracking=default;sensor=null;EndRadianceStorm();EndVine();EndPillar();EndElement();EndAntilifeShell();EndAlterSelf();foresightChannel=null;EndDuel();EndFriends();EndEvilGoodProtection();EndHypnotic();EndBlackTentacles();EndAnimatedObjects();EndEnthrall();EndCompulsion();EndDomination();EndCrown();EndCalmEmotions();EndFearSpell();EndEyebite();EndHadar();EndEnsnaring();prayerChannel=null;EndLaughter();resistanceSpell.Clear();EndMoonbeam();EndGustWind();EndStinkingCloud();EndGuardians();EndSleetStorm();callLightning.Clear();EndAnimalPack();elementalWeapon.Clear();EndFlameBlade();EndSpiritualWeapon();EndShiningSmite();regenerateChannel=null;minuteCast=null;ReleaseSuggestion();witchBolt.Clear();EndBanishment();vampiricTouch.Clear();dragonBreath.Clear();CancelAnimateDead();
         EndPassTrace();EndBeaconHope();EndAuraVitality();EndFlamingSphere();heatMetal.Clear();EndHeroism();ClearStoneskin();ClearSleepEffects();EndFaerieFire();EndDancingLights();
         EndCloudDaggers();EndWeb();spikeGrowth.Clear();spikeEntries.Clear();EndEntangle();EndSizeChange();EndPolymorph();mindSpike.Clear();DismissBestialSpirit();
         enfeeblement.Clear();detectEvilGood.Clear();
@@ -59,7 +59,7 @@ public sealed partial class TrainingGame
         int result=modifier+((classes.SavingThrowProficient(ability)||beastProficient)?classes.ProficiencyBonus:0);
         return beastProficient?Mathf.Max(result,wildForm.saves[ability]):result;
     }
-    IEnumerator MaintainConcentration(int damage){yield return DrainResistanceRolls();yield return DrainDamageEffects();yield return MaintainConcentrationCore(damage);}
+    IEnumerator MaintainConcentration(int damage){yield return DrainResistanceRolls();yield return DrainDamageEffects();yield return MaintainConcentrationCore(damage);if(globeBursts.Count>0)yield return DrainGlobes();}
     IEnumerator MaintainConcentrationCore(int damage)
     {
         if(!IsConcentrating||damage<=0)yield break;

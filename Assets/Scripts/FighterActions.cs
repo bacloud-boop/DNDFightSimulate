@@ -33,6 +33,7 @@ public sealed partial class TrainingGame
         if(rolling || panel!="" || draggingToken>=0)return;
         ClearSpiritActions();
         dustBodies.Clear();dustChoice=null;
+        ResetGlobes();
         ResetWalls();
         EndWoodland();
         EndSurfaceHazard();

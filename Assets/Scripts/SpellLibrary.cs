@@ -126,6 +126,7 @@ public sealed partial class TrainingGame
         DrawPerformances();
         DrawActiveWonders();
         DrawHandControls();
+        DrawGlobeControls(0);
         DrawImageControls();
         if(GazeActive)DrawGazeChoices(true);
         DrawPhantasmControls();
@@ -427,6 +428,10 @@ public sealed partial class TrainingGame
             spell.Name == "Gust of Wind" || spell.Name == "Dancing Lights" || spell.Name == "Spike Growth" ||
             spell.Name == "Entangle" || spell.Name == "Enlarge/Reduce" || spell.Name == "Ray of Enfeeblement")
             EndConcentration("开始新的专注法术");
+        if(globeBursts.Count>0){
+            yield return DrainGlobes();
+            if(combat.PlayerDead||combat.PlayerHp==0||!combat.PlayerCanAct&&!combat.Aftermath){if(!embedded)rolling=false;yield break;}
+        }
         if(deathThroes.Count>0){
             yield return DrainDamageEffects();
             if(!combat.PlayerCanAct){if(!embedded)rolling=false;yield break;}

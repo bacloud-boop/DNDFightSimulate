@@ -19,7 +19,14 @@ public sealed partial class TrainingGame
     }
     void ApplySharedTurnEnd(int actor)
     {
-        if(actor==0)EndWonderTurn();
+        if(actor==0){
+            EndWonderTurn();
+            if(bead!=null&&worldRounds<bead.Until&&bead.LastCharge!=terrainTurn){
+                bead.LastCharge=terrainTurn;
+                bead.Dice++;
+                history.Insert(0,"延迟爆裂火球蓄能 · "+bead.Dice+"d6。");
+            }
+        }
         EndFeyStepTurn(actor);
         EndDanceTurn(actor);
         if(haste.FinishTurn(actor))SyncTimedBuffs();

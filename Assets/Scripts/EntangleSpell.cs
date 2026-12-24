@@ -3,10 +3,10 @@ using UnityEngine;
 public sealed partial class TrainingGame
 {
     readonly EntangleEffect entangle=new EntangleEffect();
-    bool CanEscapeRestraint(int id)=>MagicalRestraint(id)&&(Tentacled(id)||Ensnared(id)||
+    bool CanEscapeRestraint(int id)=>MagicalRestraint(id)&&(BindingIce(id)!=null||Tentacled(id)||Ensnared(id)||
         entangle.Restrained(id,worldRounds)||web.Restrained(id,worldRounds));
     bool Entangled(bool player)=>MagicalRestraint(player?0:-1);
-    void InitializeEntangle(){map.DifficultTerrain=FullDifficultTerrain;map.EnemyTerrain=MinorTerrain;map.RestrainedActor=Entangled;}
+    void InitializeEntangle(){map.FrozenCell=FrozenCell;map.DifficultTerrain=FullDifficultTerrain;map.EnemyTerrain=MinorTerrain;map.RestrainedActor=Entangled;}
     void SyncEntangleActors(){combat.MonsterRestrained=Entangled(false);rescueCarrier.Restrained=MagicalRestraint(BattleMap.RescueId);foreach(var unit in map.Summons)unit.Restrained=MagicalRestraint(unit.Id);}
     void EndEntangle(){entangle.Clear();SyncEntangleActors();}
     string EntangleError(){Vector2Int cell;if(!VisionPoint(out cell))return "纠缠区域左上格必须位于地图内。";if(map.DistanceToCell(true,cell)>90)return "纠缠区域起点超出90尺。";return worldRounds<0||worldRounds>long.MaxValue-10?"世界时间超出范围。":"";}
@@ -54,6 +54,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator EscapeSpiritEntangle(SummonedUnit unit,bool useWeb=false,bool useEnsnare=false)
     {
+        if(!useWeb&&!useEnsnare&&unit!=null&&BindingIce(unit.Id)!=null){yield return BreakIce(unit.Id);yield break;}
         if(!useWeb&&!useEnsnare&&unit!=null&&Tentacled(unit.Id)){yield return EscapeBlackTentacles(unit.Id);yield break;}
         if(!useWeb&&!useEnsnare&&unit!=null&&Ensnared(unit.Id)){yield return EscapeSpiritEntangle(unit,false,true);yield break;}
         if(!useEnsnare&&!useWeb&&unit!=null&&!entangle.Restrained(unit.Id,worldRounds)&&web.Restrained(unit.Id,worldRounds)){yield return EscapeSpiritEntangle(unit,true);yield break;}

@@ -34,7 +34,7 @@ public sealed partial class TrainingGame
                 var commanded=new CommandResolution();yield return FollowCommand(BattleMap.RescueId,commanded);if(commanded.Consumed){yield return EndAftermathTurn();yield break;}
                 if(!automaticAftermathAdvance)history.Insert(0,"战后切换至救援者回合；世界时间尚未推进，玩家主动操作暂停。");
             }else{
-                AdvanceAftermathClock(1);yield return RepeatBefuddlementSaves();combat.EndRound(false);fighter.EndRound();lightAttacksThisTurn.Clear();actionWeapon=null;map.RefreshMovement();
+                AdvanceAftermathClock(1);yield return AdvanceGlobes();yield return RepeatBefuddlementSaves();combat.EndRound(false);fighter.EndRound();lightAttacksThisTurn.Clear();actionWeapon=null;map.RefreshMovement();
                 yield return FinishPendingRegenerate();yield return FinishMinuteCasting();yield return FinishPendingForesight();yield return FinishPendingPrayer();FinishSensor();if(ScryDue)yield return FinishScry();yield return RunAftermathPassiveTurns();StartWebTurn(0);if(PendingTerrainCount>0)yield return DrainGreaseEntries();NoticeCastingInterruption();yield return PlayerDeathSave();
                 if(!automaticAftermathAdvance)history.Insert(0,"战后双方回合结束，推进6秒并开始下一玩家回合；救援者资源在其回合开始时刷新。");
             }
@@ -43,7 +43,7 @@ public sealed partial class TrainingGame
     IEnumerator AdvanceAftermathRounds(long rounds,Func<bool> canContinue=null)
     {
         aftermathAdvanceCompleted=false;if(rounds<0||worldRounds>long.MaxValue-rounds)yield break;
-        if(!combat.Aftermath){AdvanceAftermathClock(rounds);yield return RepeatBefuddlementSaves();aftermathAdvanceCompleted=true;yield break;}
+        if(!combat.Aftermath){AdvanceAftermathClock(rounds);yield return AdvanceGlobes();yield return RepeatBefuddlementSaves();aftermathAdvanceCompleted=true;yield break;}
         bool busy=rolling,previousAutomatic=automaticAftermathAdvance;string savedPanel=panel,savedPage=page;panel="";page="battle";rolling=true;automaticAftermathAdvance=true;long finish=worldRounds+rounds;
         try{
             while(worldRounds<finish){

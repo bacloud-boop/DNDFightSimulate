@@ -122,6 +122,12 @@ public sealed partial class TrainingGame
         routes.Instant(DeadSpeechSpell,DrawDeadSpeech,q=>DeadSpeechError(),
             ()=>(actor:interviewTarget,mouth:mouthPresent,generation:CurrentCorpse(interviewTarget).Generation),
             (q,choice)=>CastDeadSpeech(choice.actor,choice.mouth,choice.generation),aftermath:true);
+        foreach(string name in new[]{DelayedName,FreezingName}){
+            bool fire=name==DelayedName;
+            routes.Coroutine(name,()=>DrawGlobeCast(fire),q=>GlobeError(fire,SelectedSpellPoint(),!fire&&storeGlobe),
+                ()=>(cell:SelectedSpellPoint(),hold:!fire&&storeGlobe,corner:freezeCorner),
+                (q,c)=>CastGlobe(fire,c.cell,c.hold,c.corner,q.Caster,q.Slot),startFocus:fire);
+        }
         routes.Instant("Mage Hand",()=>DrawHandChoices(true),q=>HandError(CaptureHand(true),true),()=>CaptureHand(true),
             (q,c)=>UseMageHand(c,true),aftermath:true);
         routes.Instant("Mending",DrawMending,q=>MendingError(),()=>(item:mendObject,damage:mendBreak),
