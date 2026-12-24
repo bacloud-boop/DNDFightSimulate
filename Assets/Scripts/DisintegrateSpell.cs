@@ -77,8 +77,8 @@ public sealed partial class TrainingGame
     void DustItem(EquipmentObjectRecord item,int section)
     {
         if(DustProtected(item))return;
-        if(section<0)for(int i=0;i<item.Integrity.Sections.Count;i++)item.Integrity.ApplySection(i,int.MaxValue);
-        else item.Integrity.ApplySection(section,int.MaxValue);
+        if(section<0)for(int i=0;i<item.Integrity.Sections.Count;i++)item.Integrity.Disintegrate(i);
+        else item.Integrity.Disintegrate(section);
         if(!item.Destroyed)return;
         if(item.Owner!=0&&item.Owner!=-1)return;
         SaveUndeadEquipmentReset(item.Owner);

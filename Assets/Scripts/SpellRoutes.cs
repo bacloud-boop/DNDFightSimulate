@@ -122,6 +122,8 @@ public sealed partial class TrainingGame
         routes.Instant(DeadSpeechSpell,DrawDeadSpeech,q=>DeadSpeechError(),
             ()=>(actor:interviewTarget,mouth:mouthPresent,generation:CurrentCorpse(interviewTarget).Generation),
             (q,choice)=>CastDeadSpeech(choice.actor,choice.mouth,choice.generation),aftermath:true);
+        routes.Instant("Mending",DrawMending,q=>MendingError(),()=>(item:mendObject,damage:mendBreak),
+            (q,c)=>StartMinuteCasting(MendingName,()=>MendEquipment(c.item,c.damage),c.item.Name),aftermath:true,startFocus:true);
         routes.Instant(PlantSpeechSpell,DrawPlantSpeech,q=>PlantSpeechError(),PlanPlantSpeech,
             (q,area)=>StartPlantSpeech(area),aftermath:true);
         foreach(string name in new[]{AnimalSpeechSpell,TonguesSpell}){

@@ -714,6 +714,37 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckMending()
+    {
+        var g=OrderGame();g.PrepareSurvey();
+        var item=g.equipmentObjects.Find(g.observations.Find(t=>t.Item).Id);
+        var hp=item.Integrity;
+        int max=hp.MaxHp;
+        hp.ApplySection(0,1);
+        hp.ApplySection(0,int.MaxValue);
+        hp.ApplySection(0,5);
+        AssertHide(hp.Destroyed&&hp.Breaks.Count==2&&hp.Breaks[1].LostHp==max-1,"actual loss only");
+        g.mendObject=item;g.mendBreak=hp.Breaks[0];
+        AssertHide(g.MendingError()!="","confirm crack size first");
+        g.mendConfirmed=true;
+        AssertHide(g.MendingError()=="","can mend a fragment");
+        var q=new SpellInput(false,5,0);
+        var cast=g.SpellRoutes.Find(MendingName).Prepare(q);
+        g.mendBreak=hp.Breaks[1];
+        cast(q);
+        AssertHide(g.minuteCast.Required==10&&hp.Hp==0,"one minute cast");
+        for(int i=1;i<10;i++)AssertHide(g.minuteCast.Clock.Continue(i+1,i),"continue mending");
+        g.worldRounds=10;g.RunHide(g.FinishMinuteCasting());
+        AssertHide(!hp.Destroyed&&hp.Hp==1&&hp.Breaks.Count==1,"frozen damage record and restored usability");
+        var last=hp.Breaks[0];
+        hp.Disintegrate(0);
+        AssertHide(hp.Destroyed&&!hp.Mend(last)&&hp.Breaks.Count==0,"ash cannot be repaired");
+        var large=new ObjectIntegrity(5,ObjectMaterial.Iron);
+        large.ApplySection(0,3);large.ApplySection(1,4);
+        var retained=large.Breaks[1];
+        large.Disintegrate(0);
+        AssertHide(large.Mend(retained)&&!large.Mend(retained)&&large.Sections[0].Hp==0,"independent sections, no double repair");
+    }
     static void CheckPlantSpeech()
     {
         var g=MindGame();
@@ -865,6 +896,7 @@ public sealed partial class TrainingGame
     {
         foreach(string name in new[]{"Astral Projection","Etherealness","Teleportation Circle","Transport via Plants","Word of Recall","Teleport","Plane Shift","Gate"})
             AssertHide(LearningOnly.Contains(name)&&DirectSpell.Find(name)==null&&LearningScopeSummary(name).Contains("位面旅行"),"learning-only travel "+name);
+        CheckMending();
         CheckPlantSpeech();
         CheckMinorWonders();
         CheckEyebite();
