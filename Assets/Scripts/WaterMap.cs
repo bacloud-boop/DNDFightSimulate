@@ -67,7 +67,8 @@ public sealed partial class BattleMap
         foreach(var unit in summons)unit.Aquatic.ObservePosition(ActorWaterCells(unit.Id,new Vector2Int(unit.X,unit.Y),unit.Spaces),unit.Spaces*unit.Spaces);SyncRiderWater();
     }
     public void RestoreSceneWater(int actor,bool submerged){Vector2Int p;int n;if(SceneBody(actor,out p,out n)){var state=ActorAquatic(actor);if(state!=null)state.TrySetSubmerged(submerged,ActorWaterCells(actor,p,n),n*n);}}
-    public bool IsWater(Vector2Int cell)=>Scene==0&&Inside(cell,1)&&water[Selected,cell.x,cell.y];
+    public bool TrainingWater(Vector2Int cell)=>Inside(cell,1)&&water[Selected,cell.x,cell.y];
+    public bool IsWater(Vector2Int cell)=>Scene==0&&TrainingWater(cell);
     public bool SetWater(Vector2Int cell,bool value){if(Locked||!Inside(cell,1))return false;water[Selected,cell.x,cell.y]=value;return true;}
     public bool ClearWater(){if(Locked)return false;for(int y=0;y<Size;y++)for(int x=0;x<Size;x++)water[Selected,x,y]=false;return true;}
     public int ActorWaterCells(int actor,Vector2Int anchor,int spaces)=>SceneOf(actor)==0?BaseWaterCells(anchor,spaces):0;

@@ -714,6 +714,40 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckMageHand()
+    {
+        var g=new TrainingGame();
+        g.page="battle";g.InitializeGrease();g.InitializeWalls();g.map.Select(2);
+        var lake=new Vector2Int(2,0);
+        AssertHide(g.map.SetWater(lake,true)&&g.map.Lock(),"hand lake");
+        g.SyncEquipmentObjects();
+        var monster=g.equipmentObjects.Weapon(-1,"custom","木桩武器",2,false);
+        g.combat.MonsterWeaponIsHeld=true;
+        AssertHide(g.monsterGroundWeapon.Drop(2,0,1,true),"enemy drop");
+        var pick=new HandPlan{Mode=1,Cell=lake,Item=monster};
+        AssertHide(!g.UseMageHand(pick,true),"cannot lift a sunken weapon from the surface");
+        pick.Dive=true;
+        g.combat.MonsterWeaponOunces=161;
+        AssertHide(!g.UseMageHand(pick,true),"hand weight cap");
+        g.combat.MonsterWeaponOunces=160;
+        AssertHide(g.UseMageHand(pick,true)&&!g.map.PlayerAquatic.Submerged&&g.monsterGroundWeapon.Unavailable,"independent dive and lift");
+        AssertHide(!g.monsterGroundWeapon.WithinReach(2,0,1)&&!g.AnimationObjectReady(monster),"no duplicate pickup or animation");
+        var put=new HandPlan{Mode=2,Cell=new Vector2Int(0,0)};
+        AssertHide(!g.UseMageHand(put,false)&&g.HandCost(put)==15,"no repeat during turn of creation");
+        g.terrainActor=0;g.terrainTurn++;
+        AssertHide(g.UseMageHand(put,false)&&!g.combat.ActionAvailable,"later action includes surface and move");
+        AssertHide(!g.monsterGroundWeapon.Submerged&&g.monsterGroundWeapon.Owner==-1&&g.monsterGroundWeapon.WithinReach(0,0,1),"released in owner's name");
+        pick.Cell=put.Cell;pick.Dive=false;
+        AssertHide(g.UseMageHand(pick,true),"recast");
+        g.ObserveHandRange(0,put.Cell,new Vector2Int(7,0),1,1,true);
+        AssertHide(g.spectralHand==null&&g.monsterGroundWeapon.AccessibleFrom(null),"beyond 30 feet force release");
+        g.monsterGroundWeapon.Reset();
+        AssertHide(g.monsterGroundWeapon.Drop(2,0,1,true),"repeat enemy drop");
+        pick.Cell=lake;pick.Dive=true;
+        AssertHide(g.UseMageHand(pick,true),"lift at lake");
+        g.worldRounds=10;g.RefreshMageHand();
+        AssertHide(g.spectralHand==null&&g.monsterGroundWeapon.Submerged&&!g.monsterGroundWeapon.Unavailable,"expire and sink");
+    }
     static void CheckMending()
     {
         var g=OrderGame();g.PrepareSurvey();
@@ -896,6 +930,7 @@ public sealed partial class TrainingGame
     {
         foreach(string name in new[]{"Astral Projection","Etherealness","Teleportation Circle","Transport via Plants","Word of Recall","Teleport","Plane Shift","Gate"})
             AssertHide(LearningOnly.Contains(name)&&DirectSpell.Find(name)==null&&LearningScopeSummary(name).Contains("位面旅行"),"learning-only travel "+name);
+        CheckMageHand();
         CheckMending();
         CheckPlantSpeech();
         CheckMinorWonders();
