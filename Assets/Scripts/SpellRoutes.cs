@@ -133,6 +133,8 @@ public sealed partial class TrainingGame
             (q,effect)=>PlaceProgram(effect,q.Caster),aftermath:true);
         routes.Instant("Magic Mouth",()=>DrawPerformance(true),q=>PerformanceError(true),()=>CapturePerformance(true),
             (q,effect)=>StartMinuteCasting(MouthName,()=>PlaceMouth(effect)),aftermath:true,startFocus:true);
+        routes.Coroutine("Eyebite",()=>DrawGazeChoices(false),q=>GazeError(gazeTarget,false),
+            ()=>(id:gazeTarget,mode:gazeMode),(q,choice)=>CastEyebite(choice.id,choice.mode,q.Caster),startFocus:true);
         routes.Instant("Mislead",()=>DrawDoubleChoices(true),q=>DoubleError(true),()=>CaptureDouble(true),
             (q,image)=>CastDouble(image,q.Caster),aftermath:true,startFocus:true);
         routes.Instant("Project Image",()=>DrawDoubleChoices(false),q=>DoubleError(false),()=>CaptureDouble(false),

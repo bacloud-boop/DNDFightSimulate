@@ -714,8 +714,53 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckEyebite()
+    {
+        var g=MindGame();
+        g.InitializeStinkingCloud();
+        g.combat.MonsterDamaged=g.WakeSleepMonster;
+        g.vision.BaseLight=2;
+        AssertHide(g.GazeError(-1,false)!="","gaze must see target");
+        g.vision.BaseLight=0;
+        g.results.Enqueue(20);
+        g.RunHide(g.CastEyebite(-1,1,5));
+        AssertHide(g.GazeActive&&g.GazeError(-1,true)!=""&&g.GazeError(-1,false)=="","gaze resistance per casting");
+        g.RunHide(g.RepeatGaze(-1,0));
+        AssertHide(g.combat.MagicActionAvailable,"resisted gaze does not spend action");
+        g.EndConcentration("test");
+        g.results.Enqueue(1);
+        g.RunHide(g.CastEyebite(-1,0,5));
+        AssertHide(g.combat.MonsterSleepStage==2&&g.combat.MonsterProne,"gaze immediate sleep");
+        g.combat.ApplyDamage(0);
+        AssertHide(g.combat.MonsterSleepStage==2,"zero damage");
+        g.combat.ApplyDamage(1);
+        AssertHide(g.combat.MonsterSleepStage==0&&g.combat.MonsterProne&&g.GazeActive,"damage wakes, gaze remains");
+        g.terrainActor=0;
+        g.results.Enqueue(1);
+        g.RunHide(g.RepeatGaze(-1,2));
+        AssertHide(g.combat.MonsterPoisoned&&!g.combat.MagicActionAvailable&&g.gazeTurn==g.terrainTurn,"poison gaze costs magic action");
+        g.combat.ClearPoison(false);
+        AssertHide(!g.combat.MonsterPoisoned&&g.GazeActive,"cure leaves focus");
+        g.results.Enqueue(1);g.RunHide(g.ResolveGaze(-1,2));
+        g.turnConditions.Add(0,-1,3,g.worldRounds);
+        g.EndConcentration("test");
+        AssertHide(g.combat.MonsterPoisoned,"other poison survives");
+        g.worldRounds+=2;
+        AssertHide(!g.combat.MonsterPoisoned,"no lingering gaze poison");
+        g.results.Enqueue(1);
+        g.RunHide(g.CastEyebite(-1,1,5));
+        g.vision.BaseLight=2;
+        AssertHide(g.FearSpellActive(-1)&&!g.FearEndAvailable(-1),"panic does not use Fear end save");
+        g.ObservePanicEscape(-1,new Vector2Int(10,0),new Vector2Int(11,0),1,1,false);
+        AssertHide(g.FearSpellActive(-1),"panic persists at 55 feet");
+        g.ObservePanicEscape(-1,new Vector2Int(11,0),new Vector2Int(12,0),1,1,false);
+        AssertHide(!g.FearSpellActive(-1)&&g.GazeActive,"panic ends at 60 feet out of sight");
+        g.EndConcentration("test");
+        AssertHide(!g.fearSpell.Panic&&g.gazeSaved.Count==0,"end gaze");
+    }
     public static void Main()
     {
+        CheckEyebite();
         CheckThoughts();
         CheckInterview();
         CheckLanguages();

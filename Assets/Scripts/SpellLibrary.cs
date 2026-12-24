@@ -112,6 +112,7 @@ public sealed partial class TrainingGame
         DrawAppearanceReport();
         DrawPerformances();
         DrawImageControls();
+        if(GazeActive)DrawGazeChoices(true);
         DrawPhantasmControls();
         DrawThoughtControls();
         DrawMinuteCasting();

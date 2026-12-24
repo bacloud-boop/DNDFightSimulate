@@ -8,7 +8,6 @@ public sealed partial class TrainingGame
     int legendKind;
     string legendSubject="",legendClues="";
     bool legendary;
-    AudioClip failedLegend;
     void DrawLegend()
     {
         legendKind=GUILayout.SelectionGrid(legendKind,legendKinds,3,button);
@@ -27,30 +26,9 @@ public sealed partial class TrainingGame
     {
         if(!famous){
             history.Insert(0,"通晓传奇 · "+topic+"没有名望，只听到悲伤的长号声。");
-            if(!ReferenceEquals(sfx,null)&&!ActorDeafened(0)){
-                if(failedLegend==null)failedLegend=FallingBrass();
-                sfx.pitch=1;sfx.PlayOneShot(failedLegend);
-            }
             yield break;
         }
         oracleSessions.Add(new OracleSession{Name=LegendName,Title="通晓传奇",Question=topic,Remaining=1,Until=long.MaxValue});
         history.Insert(0,"通晓传奇 · "+topic+"，请在法术面板记录获得的传说。");
-    }
-    static AudioClip FallingBrass()
-    {
-        const int rate=44100;
-        var data=new float[rate*2];
-        var notes=new[]{207.65f,196f,185f,164.81f};
-        float phase=0;
-        for(int i=0;i<data.Length;i++){
-            float t=i/(float)rate;
-            int k=Mathf.Min(3,(int)(t/.4f));
-            float elapsed=t-k*.4f;
-            float gain=Mathf.Min(1,elapsed*40)*Mathf.Min(1,((k==3?.8f:.4f)-elapsed)*12);
-            float pitch=notes[k]-(k==3?elapsed*19+2*Mathf.Sin(28*t):0);
-            phase+=2*Mathf.PI*pitch/rate;
-            data[i]=gain*(.15f*Mathf.Sin(phase)+.08f*Mathf.Sin(2*phase)+.045f*Mathf.Sin(3*phase)+.025f*Mathf.Sin(4*phase));
-        }
-        var clip=AudioClip.Create("Legend",data.Length,1,rate,false);clip.SetData(data,0);return clip;
     }
 }

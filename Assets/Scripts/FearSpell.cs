@@ -31,7 +31,7 @@ public sealed partial class TrainingGame
    foreach(int actor in failed)if(LaughterAlive(actor)){if(!NewFearImmune(actor,0))fearSpell.Add(actor);CommandDrop(actor);if(actor==0&&FlameBladeHeld)ReleaseFlameBlade("恐惧术丢弃手持物");if(actor>0){var follower=Undead(FindSummon(actor));if(follower!=null&&follower.Equipped!=null)DropUndeadItem(follower,follower.Equipped);}history.Insert(0,"恐惧术："+TransitActorName(actor)+(NewFearImmune(actor,0)?"感知失败，丢弃手持物；免疫恐慌。":"感知失败，丢弃手持物并恐慌；每回合自动疾走并沿风险路段最少的路线逃离。"));}
   }finally{fearCasting=false;RefreshFearSpell();}
  }
- bool FearEndAvailable(int actor)=>fearSpell.Available(actor,terrainTurn,false,worldRounds)&&LaughterAlive(actor)&&!FearSourceSeen(actor);
+ bool FearEndAvailable(int actor)=>!fearSpell.Panic&&fearSpell.Available(actor,terrainTurn,false,worldRounds)&&LaughterAlive(actor)&&!FearSourceSeen(actor);
  void QueueFearEnd(int actor){if(FearEndAvailable(actor)&&fearSpell.Claim(actor,terrainTurn,false,worldRounds))startStatuses.Add(new StartStatus{Actor=actor,Kind=12,Revision=fearSpell.Revision});}
  IEnumerator RepeatFearSave(int actor,long revision)
  {
@@ -55,8 +55,10 @@ public sealed partial class TrainingGame
   if(!FearSpellActive(actor)||!CommandCanMove(actor)||!fearSpell.Claim(actor,terrainTurn,true,worldRounds))yield break;
   int oldActor=commandActor;bool busy=rolling;commandActor=actor;rolling=true;
   try{
-   if(actor==0)yield break;
-   int potential=(int)Math.Min(int.MaxValue,(long)CommandBudget(actor)+WhispersSpeed(actor));if(PlanFearRoute(actor,potential).Count==0){history.Insert(0,TransitActorName(actor)+"恐惧术：无处可逃，未额外消耗动作。");yield break;}
+   if(actor==0){if(fearSpell.Panic)FearDash(actor);yield break;}
+   int potential=(int)Math.Min(int.MaxValue,(long)CommandBudget(actor)+WhispersSpeed(actor));if(PlanFearRoute(actor,potential).Count==0){
+    if(fearSpell.Panic)FearDash(actor);
+    history.Insert(0,TransitActorName(actor)+(fearSpell.Panic?"摄心目光：尝试疾走，无路可逃。":"恐惧术：无处可逃，未额外消耗动作。"));yield break;}
    FearDash(actor);CommandStand(actor);var route=PlanFearRoute(actor,CommandBudget(actor));
    foreach(int step in route){
     Vector2Int before;int n;if(!FearSpellActive(actor)||!CommandCanMove(actor)||!CommandBody(actor,out before,out n))break;var cell=new Vector2Int(step%map.Size,step/map.Size);bool prone=ActorProne(actor);int cost=map.CommandStepCost(actor,before,cell);if(cost<1||cost==int.MaxValue||cost>CommandBudget(actor))break;
@@ -66,7 +68,7 @@ public sealed partial class TrainingGame
     if(actor==-1&&!prone&&ActorProne(actor))CommandStand(actor);
     Vector2Int actual;int m;if(!CommandBody(actor,out actual,out m)||actual!=cell||m!=n||!prone&&ActorProne(actor))break;
    }
-   history.Insert(0,TransitActorName(actor)+"完成恐惧术逃离；其他未消耗的资源保留。");
+   history.Insert(0,TransitActorName(actor)+(fearSpell.Panic?"完成摄心目光的逃离移动。":"完成恐惧术逃离；其他未消耗的资源保留。"));
   }finally{ObserveForcedSharedStop(actor);commandActor=oldActor;rolling=busy;}
  }
  bool choosingCompulsion;
