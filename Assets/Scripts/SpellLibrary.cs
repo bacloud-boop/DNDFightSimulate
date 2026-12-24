@@ -34,14 +34,27 @@ public sealed partial class TrainingGame
     {
         "Fly", "Levitate", "Feather Fall", "Gaseous Form", "Wind Walk", "Comprehend Languages",
         "Arcane Lock", "Animal Messenger", "Alarm", "Goodberry", "Find Familiar", "Teleport",
-        "Plane Shift", "Gate", "Spider Climb", "Control Water"
+        "Plane Shift", "Gate", "Spider Climb", "Control Water",
+        "Astral Projection", "Etherealness", "Teleportation Circle", "Transport via Plants", "Word of Recall"
     };
     static readonly HashSet<string> ReactionSpells = new HashSet<string>(StringComparer.Ordinal)
     {
         "Shield", "Counterspell", "Hellish Rebuke"
     };
 
-    static string LearningScopeSummary(string name){string effect;switch(name){
+    static string LearningScopeSummary(string name)
+    {
+        const string travel="\n训练场外目的地与位面旅行暂缓。可在战斗前学习，不能实际施放。";
+        string effect;
+        switch(name){
+        case "Astral Projection":return "自己与10尺内至多8名自愿生物投射至星界，原身体暂停活动。银索被明确切断会致死，原身或投影生命降至0将结束该目标的投影。"+travel;
+        case "Etherealness":return "进入以太边境，能感知原位面60尺内的情况。回归时若位置被占，挪至最近空位，每挪动1尺受2点力场伤害。升环可带自愿同伴。"+travel;
+        case "Teleportation Circle":return "在地面绘制半径5尺的法阵，链接同位面已知符印的永久法阵。传送门维持至施法者下回合结束。连续365天在同处施放可建永久法阵。"+travel;
+        case "Transport via Plants":return "将附近大型或更大的非活化植物，与同位面见过或触摸过的目的植物连接。持续期间生物可花5尺移动力穿行。"+travel;
+        case "Word of Recall":return "先施法指定庇护所。之后可带5尺内至多5名自愿生物回到指定位置附近空位。未指定庇护所时无效。"+travel;
+        case "Teleport":return "传送自己和至多8名可见的自愿生物，或传送一件大型及以下的可见物件，到同位面已知地点。熟悉程度决定偏差与意外风险。"+travel;
+        case "Plane Shift":return "与至多8名自愿生物牵手围成一圈，前往另一位面的指定地点附近，或前往符印已知的传送法阵。"+travel;
+        case "Gate":return "在可见空位开启直径5至20尺的圆形传送门，连接另一位面的精确地点。可看见对面，从正面穿过才能传送。"+travel;
         case "Fly":effect="接触自愿目标，获得60尺飞行速度与悬浮，专注至多10分钟；每升环可多选1名目标，法术结束时仍在空中者可能坠落。";break;
         case "Levitate":effect="60尺内可见生物或至多500磅的非固定物件可垂直升起至多20尺；不自愿生物体质豁免。维持专注并控制高度，结束时缓缓落地。";break;
         case "Feather Fall":effect="坠落触发的反应，可影响60尺内至多5名坠落生物，使下降速度变为每回合60尺；持续期间落地不受坠落伤害。";break;

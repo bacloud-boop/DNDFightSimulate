@@ -383,7 +383,7 @@
       "duration": "直到被解除",
       "concentration": false,
       "source": "https://5echm.kagangtuya.top/topics/%E7%8E%A9%E5%AE%B6%E6%89%8B%E5%86%8C2024/%E6%B3%95%E6%9C%AF%E8%AF%A6%E8%BF%B0/9%E7%8E%AF.htm#Astral_Projection",
-      "implementation": "not_implemented"
+      "implementation": "learning_only"
     },
     {
       "name": "Augury",
@@ -2566,7 +2566,7 @@
       "duration": "8小时",
       "concentration": false,
       "source": "https://5echm.kagangtuya.top/topics/%E7%8E%A9%E5%AE%B6%E6%89%8B%E5%86%8C2024/%E6%B3%95%E6%9C%AF%E8%AF%A6%E8%BF%B0/7%E7%8E%AF.htm#Etherealness",
-      "implementation": "not_implemented"
+      "implementation": "learning_only"
     },
     {
       "name": "Evard’s Black Tentacles",
@@ -7178,7 +7178,7 @@
       "duration": "1轮",
       "concentration": false,
       "source": "https://5echm.kagangtuya.top/topics/%E7%8E%A9%E5%AE%B6%E6%89%8B%E5%86%8C2024/%E6%B3%95%E6%9C%AF%E8%AF%A6%E8%BF%B0/5%E7%8E%AF.htm#Teleportation_Circle",
-      "implementation": "not_implemented"
+      "implementation": "learning_only"
     },
     {
       "name": "Tenser’s Floating Disk",
@@ -7377,7 +7377,7 @@
       "duration": "1分钟",
       "concentration": false,
       "source": "https://5echm.kagangtuya.top/topics/%E7%8E%A9%E5%AE%B6%E6%89%8B%E5%86%8C2024/%E6%B3%95%E6%9C%AF%E8%AF%A6%E8%BF%B0/6%E7%8E%AF.htm#Transport_via_Plants",
-      "implementation": "not_implemented"
+      "implementation": "learning_only"
     },
     {
       "name": "Tree Stride",
@@ -7899,7 +7899,7 @@
       "duration": "立即",
       "concentration": false,
       "source": "https://5echm.kagangtuya.top/topics/%E7%8E%A9%E5%AE%B6%E6%89%8B%E5%86%8C2024/%E6%B3%95%E6%9C%AF%E8%AF%A6%E8%BF%B0/6%E7%8E%AF.htm#Word_of_Recall",
-      "implementation": "not_implemented"
+      "implementation": "learning_only"
     },
     {
       "name": "Wrathful Smite",

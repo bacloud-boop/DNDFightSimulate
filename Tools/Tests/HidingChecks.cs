@@ -863,6 +863,8 @@ public sealed partial class TrainingGame
     }
     public static void Main()
     {
+        foreach(string name in new[]{"Astral Projection","Etherealness","Teleportation Circle","Transport via Plants","Word of Recall","Teleport","Plane Shift","Gate"})
+            AssertHide(LearningOnly.Contains(name)&&DirectSpell.Find(name)==null&&LearningScopeSummary(name).Contains("位面旅行"),"learning-only travel "+name);
         CheckPlantSpeech();
         CheckMinorWonders();
         CheckEyebite();
