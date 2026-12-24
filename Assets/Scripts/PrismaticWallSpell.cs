@@ -104,6 +104,7 @@ public sealed partial class TrainingGame
     }
     void PrismDepart(int id,bool spray=false)
     {
+        if(PlanarWard(id)){history.Insert(0,"私人密室阻止了位面旅行。");return;}
         if(map.SceneOf(id)<0)return;
         if(map.HasContainedCreature&&(id==0||id==-1))
         {

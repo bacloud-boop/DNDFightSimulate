@@ -5,9 +5,9 @@ public sealed partial class TrainingGame
  readonly EvilGoodProtectionEffect evilGoodProtection=new EvilGoodProtectionEffect();int evilGoodTarget;bool evilGoodWilling;
  int ProtectionSourceType(int actor)=>MagicalType(actor);
  bool EvilGoodOpposes(int target,int source)=>evilGoodProtection.Opposes(target,ProtectionSourceType(source),worldRounds);
- bool EvilGoodAttackPenalty(int source,int target)=>BestowAttackPenalty(source,target)||target==0&&DispelEvilActive&&DispelEvilType(source)||VineHeld(source)||source!=target&&HolyAura(target)||DancePenalty(source)||EvilGoodOpposes(target,source)||DuelAttackPenalty(source,target)||ForesightAttackPenalty(source,target);
- bool NewCharmImmune(int target,int source)=>CharmConditionImmune(target)||EvilGoodOpposes(target,source);
- bool NewFearImmune(int target,int source)=>FearConditionImmune(target)||EvilGoodOpposes(target,source);
+ bool EvilGoodAttackPenalty(int source,int target)=>CircleProtects(target,source)||BestowAttackPenalty(source,target)||target==0&&DispelEvilActive&&DispelEvilType(source)||VineHeld(source)||source!=target&&HolyAura(target)||DancePenalty(source)||EvilGoodOpposes(target,source)||DuelAttackPenalty(source,target)||ForesightAttackPenalty(source,target);
+ bool NewCharmImmune(int target,int source)=>CircleProtects(target,source)||CharmConditionImmune(target)||EvilGoodOpposes(target,source);
+ bool NewFearImmune(int target,int source)=>CircleProtects(target,source)||FearConditionImmune(target)||EvilGoodOpposes(target,source);
  void EndEvilGoodProtection()=>evilGoodProtection.Clear();
  void RefreshEvilGoodProtection(){if(concentrationSpell==EvilGoodTitle&&(!evilGoodProtection.Active(evilGoodProtection.Target,worldRounds)||!LaughterAlive(evilGoodProtection.Target)))EndConcentration("防护善恶到期或目标死亡");}
  bool EvilGoodTouch(int target)=>LaughterAlive(target)&&HealingHandsCanTouch(0,target);

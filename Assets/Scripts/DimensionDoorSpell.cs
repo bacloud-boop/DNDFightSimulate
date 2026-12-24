@@ -47,6 +47,7 @@ public sealed partial class TrainingGame
         var cell=new Vector2Int(x-1,y-1);
         if(!map.Inside(cell,n)||BattleMap.FeetBetween(map.Player,cell)>500||!map.DoorAllowed(0,cell))
             return Fail("请选择500尺内的地图落点并满足移动限制。");
+        if(!ScreenTeleportAllowed(0,cell,n))return Fail("魔邓肯私人密室阻止玩家穿过边界传送。");
         plan.Moves[0]=cell;
         if(doorFriend==0)return plan;
         if(!DoorWillingCandidate(doorFriend)||!map.MovementBody(doorFriend,out _,out int m))return Fail("同行者须在5尺内。");
@@ -57,6 +58,7 @@ public sealed partial class TrainingGame
             var dest=new Vector2Int(x-1,y-1);
             if(!map.Inside(dest,m)||BattleMap.BodyDistance(cell,n,dest,m)>5||BattleMap.Overlap(cell,n,dest,m)||
                 !map.DoorAllowed(doorFriend,dest))return Fail("同行者落点须在玩家落点5尺内且两者不重叠。");
+            if(!ScreenTeleportAllowed(doorFriend,dest,m))return Fail("魔邓肯私人密室阻止同行者传送。");
             plan.Moves[doorFriend]=dest;
         }
         return plan;

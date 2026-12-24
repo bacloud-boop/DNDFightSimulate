@@ -88,6 +88,10 @@ public sealed partial class TrainingGame
     IEnumerator CageEscape(int actor,Vector2Int to,int n,HashSet<int> failed)
     {
         if(!map.MovementBody(actor,out var from,out int size))yield break;
+        if(siteWards.Count>0){
+            yield return WardTeleportSave(actor,from,size,to,n,failed);
+            if(failed.Contains(actor))yield break;
+        }
         foreach(var w in walls.ToArray())
         {
             if(!LiveWall(w)||!w.Cage||!w.Encloses(from,size)||w.Encloses(to,n))continue;

@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
     {
         public Vector2Int Cell;
         public int Scene;
-        public bool Fixed,Hearing;
+        public bool Fixed,Hearing,Positioned;
         public int? Animal;
         public ScryTarget Scry;
         public Projection Double;
@@ -23,6 +23,7 @@ public sealed partial class TrainingGame
     {
         if(worldRounds>long.MaxValue-600)return "世界时间超出范围。";
         if(!VisionPoint(out var p)||!map.OnScene(0)||map.IsContained(true))return "请指定场内的格子。";
+        if(SensorShield(p)||moving&&sensor!=null&&SensorCrossing(sensor.Cell,p))return "私人密室阻挡预言感官。";
         if(fixedPoint)return WardAt(p)?"该地点受回避侦测保护。":"";
         if(moving&&(!SensorReady||sensor.Fixed))return "当前没有可移动的秘法眼。";
         var from=moving?sensor.Cell:map.Player;
@@ -53,7 +54,7 @@ public sealed partial class TrainingGame
     void FinishSensor()
     {
         if(sensor?.Casting==null||sensor.Scry!=null||worldRounds<sensor.Casting.Finish)return;
-        if(!sensor.Casting.Ready(worldRounds)||sensor.Scene!=map.SceneOf(0)||WardAt(sensor.Cell)||!PlayerCanSustainCast){
+        if(!sensor.Casting.Ready(worldRounds)||sensor.Scene!=map.SceneOf(0)||WardAt(sensor.Cell)||SensorShield(sensor.Cell)||!PlayerCanSustainCast){
             EndConcentration("鹰眼术中断");return;
         }
         concentrationExpiresWorld=sensor.Casting.Finish+100;
@@ -113,14 +114,14 @@ public sealed partial class TrainingGame
             (sensor.Hearing?SensorHears(id):SensorSight(p.x,p.y,n,ActorInvisible(id),id)<2))
             GUILayout.Label((sensor.Hearing?"听见":"看见")+TransitActorName(id)+(sensor.Hearing?"":" · "+GridName(p)),small);
     }
-    bool SensorHears(int id)=>SensorReady&&!ConcealedFromSensor(id)&&
+    bool SensorHears(int id)=>SensorReady&&!HiddenFromRemoteView(id)&&
         (sensor.Animal.HasValue?sensor.Animal.Value!=0&&AnimalSensing(sensor.Animal.Value)&&HidingCanHear(sensor.Animal.Value,id):
         (sensor.Hearing||sensor.Scry!=null||sensor.Double!=null)&&!ActorDeafened(0)
         &&map.OnScene(id)&&map.SceneBody(id,out var p,out int n)
         &&!silence.BlocksSound(sensor.Cell.x,sensor.Cell.y,p.x+(n-1)*.5,p.y+(n-1)*.5,worldRounds));
     int SensorSight(double x,double y,int size,bool invisible,int? actor=null)
     {
-        if(!SensorReady||sensor.Hearing||actor.HasValue&&ConcealedFromSensor(actor.Value))return 2;
+        if(!SensorReady||sensor.Hearing||actor.HasValue&&HiddenFromRemoteView(actor.Value))return 2;
         if(sensor.Animal.HasValue)return AnimalSight(sensor.Animal.Value,x,y,size,invisible,actor);
         if(sensor.Fixed&&ActorOtherBlinded(0))return 2;
         int best=2;

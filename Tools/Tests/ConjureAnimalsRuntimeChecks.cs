@@ -26,6 +26,8 @@ public sealed partial class TrainingGame
     bool ContagionPenalty(int actor,int ability)=>false;
     bool CursedAbility(int actor,int ability)=>false;
     bool PlayerDodgeActive=>false;
+    bool Nondetected(int actor)=>false;
+    bool CircleProtects(int target,int source)=>false;
     bool BestowAttackPenalty(int source,int target)=>false;
     long[] WithCurseDamage(int actor,long[] raw,bool critical=false)=>raw;
     bool DancePenalty(int actor)=>false;

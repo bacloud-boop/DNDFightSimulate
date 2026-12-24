@@ -26,7 +26,7 @@ public sealed partial class TrainingGame
         if(!HasSolidWalls&&!PrismBlocksSpells || name=="Misty Step" || name=="Dimension Door" || name=="Thunder Step")return false;
         var spell=DirectSpell.Find(name);
         if(actor==0){
-            if(name==TerrainImageName||name==ProgramName||name==MouthName||name==ProjectName||name==FindPathName||name=="Find Traps"||IsOrder(name)||name=="Remove Curse"||name==PhantasmName||name==DeadSpeechSpell||name==TonguesSpell||name==WhisperSpell||name==GroupLinkSpell||name=="Dominate Beast"||name=="Dominate Person"||name=="Dominate Monster"||name=="Crown of Madness"||name=="Seeming"||name=="Zone of Truth"||name=="Nondetection"||name==MaskSpell||name=="Arcane Eye"||name=="Clairvoyance"||name==BestowName||name=="Contagion"||name=="Grasping Vine"||name=="Maze"||name=="Steel Wind Strike"||name=="Conjure Celestial"||name=="Conjure Elemental"||name=="Summon Undead"||name=="Summon Fiend"||name=="Giant Insect"||name=="Summon Dragon"||name=="Summon Construct"||name=="Summon Aberration"||name=="Summon Celestial"||name=="Summon Fey"||name=="Summon Elemental"||name==HoundName||name=="Guardian of Faith"||name=="Mind Blank"||name=="Otto’s Irresistible Dance"||name=="Prismatic Spray"||name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
+            if(name==TerrainImageName||name==ProgramName||name==MouthName||name==ProjectName||name==CircleName||name==SanctumName||name==FindPathName||name=="Find Traps"||IsOrder(name)||name=="Remove Curse"||name==PhantasmName||name==DeadSpeechSpell||name==TonguesSpell||name==WhisperSpell||name==GroupLinkSpell||name=="Dominate Beast"||name=="Dominate Person"||name=="Dominate Monster"||name=="Crown of Madness"||name=="Seeming"||name=="Zone of Truth"||name=="Nondetection"||name==MaskSpell||name=="Arcane Eye"||name=="Clairvoyance"||name==BestowName||name=="Contagion"||name=="Grasping Vine"||name=="Maze"||name=="Steel Wind Strike"||name=="Conjure Celestial"||name=="Conjure Elemental"||name=="Summon Undead"||name=="Summon Fiend"||name=="Giant Insect"||name=="Summon Dragon"||name=="Summon Construct"||name=="Summon Aberration"||name=="Summon Celestial"||name=="Summon Fey"||name=="Summon Elemental"||name==HoundName||name=="Guardian of Faith"||name=="Mind Blank"||name=="Otto’s Irresistible Dance"||name=="Prismatic Spray"||name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
             if(spell!=null&&spell.BurstRadius>0||wallPointSpells.Contains(name))
                 return VisionPoint(out var center)&&WallBetween(map.Player,map.PlayerSpaces,center,1);
             if(name=="True Strike")return WallAttackBlocked(0,-1);
@@ -41,7 +41,7 @@ public sealed partial class TrainingGame
     bool WallAt(Vector2Int cell,int n)=>GuardAt(cell,n)||walls.Exists(w=>LiveWall(w)&&w.Solid&&w.Cuts(cell,n));
     bool PhysicalWall(Vector2Int a,Vector2Int b,int n)=>CrossGuard(a,b,n)||walls.Exists(w=>LiveWall(w)&&w.Solid&&
         w.Cross(P.Center(a,n),P.Center(b,n),n*.5));
-    bool WallSight(double ax,double ay,double bx,double by)=>walls.Exists(w=>LiveWall(w)&&w.Opaque&&
+    bool WallSight(double ax,double ay,double bx,double by)=>ScreenBetween(SiteWard.Screen.Sight,ax/5,ay/5,bx/5,by/5)||walls.Exists(w=>LiveWall(w)&&w.Opaque&&
         w.Cross(new P(ax/5+.5,ay/5+.5),new P(bx/5+.5,by/5+.5)));
     bool WallBlocks(P a,P b)=>walls.Exists(w=>LiveWall(w)&&(w.Solid&&!w.Bars||w.Prism&&w.Layer<=5)&&w.Cross(a,b));
     static P BodyPoint(CreatureCover.Body b)=>new P(b.X+b.Size*.5,b.Y+b.Size*.5);
@@ -68,6 +68,7 @@ public sealed partial class TrainingGame
     }
     void InitializeWalls()
     {
+        InitializeSiteWards();
         playerWeight.Weight.StoneBody=()=>Petrified(0);
         monsterWeight.Weight.StoneBody=()=>Petrified(-1);
         rescueCarrier.Weight.StoneBody=()=>Petrified(BattleMap.RescueId);

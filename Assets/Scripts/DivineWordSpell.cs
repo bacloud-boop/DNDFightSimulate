@@ -81,6 +81,7 @@ public sealed partial class TrainingGame
     }
     void SendToHomePlane(int actor,bool prohibitReturn)
     {
+        if(PlanarWard(actor)){history.Insert(0,"私人密室阻止了位面旅行。");return;}
         int departedPlane=map.SceneOf(actor);if(departedPlane<0||OnNativePlane(actor))return;
         var travelers=new HashSet<int>{actor};
         if(map.HasContainedCreature&&actor==(map.IsContained(true)?-1:0))travelers.Add(actor==0?-1:0);

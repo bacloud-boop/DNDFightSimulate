@@ -36,8 +36,9 @@ public sealed partial class TrainingGame
         if(signs.TryGetValue(id,out var s)&&ReferenceEquals(s.Identity,identity))return s;
         return create?signs[id]=new MagicalSignature{Identity=identity}:null;
     }
-    bool Nondetected(int actor)=>Signature(actor)?.ProtectedUntil>worldRounds;
+    bool Nondetected(int actor)=>Signature(actor)?.ProtectedUntil>worldRounds||ScreenOnActor(SiteWard.Screen.Divination,actor);
     bool ConcealedFromSensor(int actor)=>Nondetected(actor)||MindBlank(actor);
+    bool HiddenFromRemoteView(int actor)=>Signature(actor)?.ProtectedUntil>worldRounds||MindBlank(actor);
     bool WardAt(Vector2Int cell)=>shieldedPlaces.Exists(p=>p.Scene==map.Scene&&worldRounds<p.Until
         &&cell.x>=p.Choice.Cell.x&&cell.y>=p.Choice.Cell.y&&cell.x<p.Choice.Cell.x+p.Choice.Width&&cell.y<p.Choice.Cell.y+p.Choice.Height);
     int RealType(int actor)=>CurrentBeastBody(actor)!=null?1:actor==-1?monsterProfile.TypeIndex:
@@ -128,9 +129,15 @@ public sealed partial class TrainingGame
         int id=player?0:-1;
         switch(name){
             case "Foresight":id=foresightTarget;break;
+            case "Beast Sense":id=sharedBeast;break;
+            case "Augury":case "Commune":case "Commune with Nature":case "Contact Other Plane":
+            case "Detect Evil and Good":case "Detect Magic":case "Detect Poison and Disease":case "Detect Thoughts":
+            case "Divination":case "Find the Path":case "Legend Lore":case "Locate Animals or Plants":
+            case "Locate Creature":case "Locate Object":case "See Invisibility":case "Speak with Animals":
+            case "True Strike":return ScreenOnActor(SiteWard.Screen.Divination,0)?"私人密室阻止以自身为目标的预言法术。":"";
             case "Hunter's Mark":case "Mind Spike":case "True Seeing":case "Guidance":break;
             default:return "";
         }
-        return Nondetected(id)?"受回避侦测保护，无法成为预言法术的目标。":"";
+        return Nondetected(id)?"目标受到保护，无法成为预言法术的目标。":"";
     }
 }

@@ -16,7 +16,7 @@ public sealed partial class BattleMap
     }
     public bool CanMoveRescue(Vector2Int cell)
     {
-        if(shapeNotificationPending||!Locked||!RescuePosition.HasValue||cell==RescuePosition.Value||!RescueDestinationClear(cell))return false;
+        if(shapeNotificationPending||!Locked||!RescuePosition.HasValue||cell==RescuePosition.Value||OrdinaryStepAllowed?.Invoke(RescueId,cell)==false||!RescueDestinationClear(cell))return false;
         var from=RescuePosition.Value;
         return CreaturePathClear(RescueId,from,cell,RescueSpaces)&&RescueRecoveryPathSafe(from,cell);
     }

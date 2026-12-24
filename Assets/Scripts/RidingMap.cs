@@ -58,7 +58,7 @@ public sealed partial class BattleMap
     public void SyncRiderWater(){var unit=RiderMount;if(unit!=null)PlayerAquatic.TrySetSubmerged(unit.Aquatic.Submerged,WaterCells(Player,PlayerSpaces),PlayerSpaces*PlayerSpaces);}
     public bool CanTeleportSummon(int id,Vector2Int cell,int range)
     {
-        foreach(var u in summons)if(u.Id==id&&u.Alive){var from=new Vector2Int(u.X,u.Y);if(!VoluntaryMovementAllowed(id,cell)||FeetBetween(from,cell)>range||!CanPlaceSummon(cell,u.Spaces,id))return false;int x=u.X,y=u.Y;var p=Player;try{u.X=cell.x;u.Y=cell.y;SyncRiderToMount(u);return RecoverySafe(Player,Monster);}finally{u.X=x;u.Y=y;Player=p;}}return false;
+        foreach(var u in summons)if(u.Id==id&&u.Alive){var from=new Vector2Int(u.X,u.Y);if(!VoluntaryMovementAllowed(id,cell)||TeleportBoundaryAllowed?.Invoke(id,cell,u.Spaces)==false||FeetBetween(from,cell)>range||!CanPlaceSummon(cell,u.Spaces,id))return false;int x=u.X,y=u.Y;var p=Player;try{u.X=cell.x;u.Y=cell.y;SyncRiderToMount(u);return RecoverySafe(Player,Monster);}finally{u.X=x;u.Y=y;Player=p;}}return false;
     }
     public bool TeleportSummon(int id,Vector2Int cell,int range)
     {

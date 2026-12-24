@@ -11,6 +11,7 @@ public sealed partial class TrainingGame
     string MazeError(int actor)
     {
         if(worldRounds>long.MaxValue-100||nextDemiplane==int.MaxValue)return "世界时间或场景编号超出范围。";
+        if(PlanarWard(actor))return "私人密室阻止了位面旅行。";
         if(planarHomes.Count!=0)return "请先结束当前半位面法术。";
         if(CharmBlocksHarm(0,actor))return CharmTargetError;
         if(actor==BattleMap.RescueId||!PowerStunTargetLegal(actor,0)||WallAttackBlocked(0,actor,spell:true))

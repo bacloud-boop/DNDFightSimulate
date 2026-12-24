@@ -20,7 +20,7 @@ public sealed partial class BattleMap
             else if(actor==-1){if(IsContained(false)||IsCarried(false)||ActorRestrained(false))return int.MaxValue;Monster=from;spaces=MonsterSpaces;swim=MonsterSwimmingSpeed;prone=MonsterCrawling;}
             else if(actor==RescueId){if(!RescuePosition.HasValue)return int.MaxValue;RescuePosition=from;spaces=RescueSpaces;swim=RescueSwimmingSpeed;prone=RescueCrawling;}
             else {if(unit==null||unit.Restrained)return int.MaxValue;unit.X=from.x;unit.Y=from.y;SyncRiderToMount(unit);spaces=unit.Spaces;swim=unit.SwimSpeed;prone=unit.Prone;}
-            if(!Inside(from,spaces)||!VoluntaryMovementAllowed(actor,to)||!CanOccupyForMove(actor,from,to,spaces)||!CreaturePathClear(actor,from,to,spaces))return int.MaxValue;
+            if(!Inside(from,spaces)||!VoluntaryMovementAllowed(actor,to)||OrdinaryStepAllowed?.Invoke(actor,to)==false||!CanOccupyForMove(actor,from,to,spaces)||!CreaturePathClear(actor,from,to,spaces))return int.MaxValue;
             if(actor==0||actor==-1){if(!RecoveryPathSafe(actor==0,from,to))return int.MaxValue;}
             else if(actor==RescueId){if(!RescueDestinationClear(to))return int.MaxValue;}
             else {unit.X=to.x;unit.Y=to.y;SyncRiderToMount(unit);if(!RecoverySafe(Player,Monster))return int.MaxValue;}

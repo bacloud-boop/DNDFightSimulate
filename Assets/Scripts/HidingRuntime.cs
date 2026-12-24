@@ -60,7 +60,7 @@ public sealed partial class TrainingGame
             for(int y=0;y<a;y++)for(int x=0;x<a;x++)for(int ty=0;ty<b;ty++)for(int tx=0;tx<b;tx++){
                 double ax=(from.x+x)*5,ay=(from.y+y)*5,bx=(to.x+tx)*5,by=(to.y+ty)*5;
                 bool blocked=hadar.Scene==map.SceneOf(viewer)&&hadar.Blocks(ax,ay,bx,by,worldRounds)||sleetStorm.Scene==map.SceneOf(viewer)&&sleetStorm.Blocks(ax,ay,bx,by,worldRounds)||StinkingBlocksActor(viewer,ax,ay,bx,by);
-                if(!blocked&&!ImageBlocksSight(viewer,ax,ay,bx,by)&&(map.SceneOf(viewer)>0?0:vision.Quality(ax,ay,bx,by,range,worldRounds,blind,false))<2)return 0;
+                if(!blocked&&!WallSight(ax,ay,bx,by)&&!ImageBlocksSight(viewer,ax,ay,bx,by)&&(map.SceneOf(viewer)>0?0:vision.Quality(ax,ay,bx,by,range,worldRounds,blind,false))<2)return 0;
             }return 2;
         }
         var unit=FindSummon(viewer);return unit!=null&&SpiritSeesAt(unit,target,from.x,from.y,to.x,to.y,b,ignoreHiding:true)?0:2;

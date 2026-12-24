@@ -56,7 +56,7 @@ public sealed partial class TrainingGame
         if(scryLocation){
             if(!VisionPoint(out var p)||!(SeenScryPlace(p)||CanRecordPlace()&&VisibilityAt(true,p,1)<2))
                 return "只能指定在当前位面见过的地点。";
-            return WardAt(p)?"该地点受回避侦测保护。":"";
+            return SensorShield(p)||WardAt(p)?"该地点受预言防护。":"";
         }
         if(ScryLocked(scryActor))return "目标上次成功豁免后尚未满24小时。";
         return ScrySubject(scryActor)?"":"请选择同位面且未受预言防护的生物。";
@@ -103,7 +103,7 @@ public sealed partial class TrainingGame
         var target=eye.Scry;
         if(target.Place){
             eye.Cell=target.Cell;
-            return !WardAt(eye.Cell);
+            return !WardAt(eye.Cell)&&!SensorShield(eye.Cell);
         }
         int actor=target.Actor;
         if(!ReferenceEquals(target.Identity,FriendsIdentity(actor))||!ScrySubject(actor)||
@@ -112,7 +112,9 @@ public sealed partial class TrainingGame
         int step=dx*dy!=0?1:target.Distance;
         int x=p.x+(dx==0?(size-1)/2:dx<0?-step:size-1+step);
         int y=p.y+(dy==0?(size-1)/2:dy<0?-step:size-1+step);
-        eye.Cell=new Vector2Int(Math.Max(0,Math.Min(x,map.Size-1)),Math.Max(0,Math.Min(y,map.Size-1)));
+        var next=new Vector2Int(Math.Max(0,Math.Min(x,map.Size-1)),Math.Max(0,Math.Min(y,map.Size-1)));
+        if(SensorShield(next)||eye.Positioned&&SensorCrossing(eye.Cell,next))return false;
+        eye.Cell=next;eye.Positioned=true;
         return true;
     }
     bool ScryDue=>sensor?.Scry!=null&&sensor.Casting!=null&&worldRounds>=sensor.Casting.Finish;

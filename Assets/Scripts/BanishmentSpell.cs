@@ -15,6 +15,7 @@ public sealed partial class TrainingGame
     int BanishType(int actor)=>MagicalType(actor);
     string BanishTargetError(int actor)
     {
+        if(PlanarWard(actor))return "私人密室阻止了位面旅行。";
         Vector2Int p;int n;string name;if(!BanishLiving(actor)||!map.SameScene(0,actor)||!HealingHandsTarget(actor,out p,out n,out name))return "目标不在同一场景，或已经死亡／消失。";
         if(BattleMap.BodyDistance(map.Player,map.PlayerSpaces,p,n)>30)return "目标超出30尺。";
         if(actor==0&&!CanSeeOwnBody()||actor==-1&&!PlayerSeesMonster||actor>0&&VisibilityAt(true,p,n)>=2)return "放逐术必须能看见目标。";
@@ -47,7 +48,7 @@ public sealed partial class TrainingGame
     {
         long starts=startedAt??worldRounds;
         if(targets==null||targets.Count==0||nextDemiplane==int.MaxValue||!BanishmentEffect.ValidTime(starts)||worldRounds<starts||worldRounds>=starts+10)return false;
-        foreach(var target in targets){Vector2Int body;int spaces;if(target==null||!BanishLiving(target.Actor)||!map.SameScene(0,target.Actor)||!map.SceneBody(target.Actor,out body,out spaces))return false;}
+        foreach(var target in targets){Vector2Int body;int spaces;if(target==null||PlanarWard(target.Actor)||!BanishLiving(target.Actor)||!map.SameScene(0,target.Actor)||!map.SceneBody(target.Actor,out body,out spaces))return false;}
         if(!banishment.Begin(caster,slot,starts,targets,allowPermanent,maze))return false;
         int scene=nextDemiplane++;var travelers=new HashSet<int>(targets.Select(t=>t.Actor));
         if(map.HasContainedCreature){int host=map.IsContained(true)?-1:0,passenger=host==0?-1:0;if(travelers.Contains(host))travelers.Add(passenger);}

@@ -15,7 +15,7 @@ public sealed partial class BattleMap
     public bool CanNativeLeap(int actor,Vector2Int target,bool tactical=false)
     {
         Vector2Int from;int spaces;
-        if(shapeNotificationPending||!Locked||!OnScene(actor)||!MovementBody(actor,out from,out spaces)||!VoluntaryMovementAllowed(actor,target)||
+        if(shapeNotificationPending||!Locked||!OnScene(actor)||!MovementBody(actor,out from,out spaces)||!VoluntaryMovementAllowed(actor,target)||OrdinaryStepAllowed?.Invoke(actor,target)==false||
             !PhysicalPathClear(actor,from,target,spaces)||NativeLeapEnvironmentAllowed?.Invoke(actor)==false||ActorAquatic(actor)?.Submerged==true)return false;
         int cost=NativeLeapCost(actor,target);if(cost==int.MaxValue)return false;
         if(actor==0||actor==-1)

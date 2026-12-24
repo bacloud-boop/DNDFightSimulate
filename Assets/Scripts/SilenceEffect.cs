@@ -14,8 +14,10 @@ public sealed class SilenceEffect
         if(spaces<1||!Active(now))return false;
         return Contains(x,y,now)&&Contains(x+spaces-1,y,now)&&Contains(x,y+spaces-1,now)&&Contains(x+spaces-1,y+spaces-1,now);
     }
+    public System.Func<double,double,double,double,bool> PerimeterBlocked;
     public bool BlocksSound(double ax,double ay,double bx,double by,long now)
     {
+        if(PerimeterBlocked?.Invoke(ax,ay,bx,by)==true)return true;
         if(!Active(now))return false;
         double dx=bx-ax,dy=by-ay,length=dx*dx+dy*dy;
         double t=length==0?0:Math.Max(0,Math.Min(1,((X-ax)*dx+(Y-ay)*dy)/length));

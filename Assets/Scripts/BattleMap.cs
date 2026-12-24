@@ -10,6 +10,9 @@ public sealed partial class BattleMap
     public void ViewScene(int scene){if(scene>=0)Scene=scene;}
     public void ViewActorScene(int actor){ViewScene(SceneOf(actor));}
     public System.Func<int,int,bool> PlaneEntryAllowed;
+    public System.Func<Vector2Int,int,bool> PlaneLandingAllowed;
+    public System.Func<int,Vector2Int,int,bool> TeleportBoundaryAllowed;
+    public System.Func<int,Vector2Int,bool> OrdinaryStepAllowed;
     public bool SetActorScene(int actor,int scene){if(scene>=0&&PlaneEntryAllowed!=null&&!PlaneEntryAllowed(actor,scene))return false;if(scene==0)actorScenes.Remove(actor);else actorScenes[actor]=scene;return true;}
     public void ClearScenes(){actorScenes.Clear();Scene=0;}
     public System.Collections.Generic.IEnumerable<SummonedUnit> SceneSummons {get{foreach(var u in summons)if(OnScene(u.Id))yield return u;}}
@@ -27,11 +30,19 @@ public sealed partial class BattleMap
         int viewed=Scene;Scene=scene;Vector2Int landing=home;long best=long.MaxValue;
         try{
             for(int y=0;y<=Size-n;y++)for(int x=0;x<=Size-n;x++){
-                var cell=new Vector2Int(x,y);if(!CanPlaceSummon(cell,n,actor))continue;
+                var cell=new Vector2Int(x,y);if(PlaneLandingAllowed?.Invoke(cell,n)==false||!CanPlaceSummon(cell,n,actor))continue;
                 long dx=x-home.x,dy=y-home.y,d=dx*dx+dy*dy;
                 if(d<best){best=d;landing=cell;}
             }
-            if(best==long.MaxValue){landing=new Vector2Int(System.Math.Max(0,System.Math.Min(Size-n,home.x)),System.Math.Max(0,System.Math.Min(Size-n,home.y)));shared=true;}
+            if(best==long.MaxValue){
+                shared=true;
+                for(int y=0;y<=Size-n;y++)for(int x=0;x<=Size-n;x++){
+                    var cell=new Vector2Int(x,y);if(PlaneLandingAllowed?.Invoke(cell,n)==false)continue;
+                    long dx=x-home.x,dy=y-home.y,d=dx*dx+dy*dy;
+                    if(d<best){best=d;landing=cell;}
+                }
+                if(best==long.MaxValue)return false;
+            }
             SetActorScene(actor,scene);
             if(actor==0)Player=landing;else if(actor==-1)Monster=landing;else if(actor==RescueId)RescuePosition=landing;
             else foreach(var u in summons)if(u.Id==actor){u.X=landing.x;u.Y=landing.y;break;}
@@ -189,15 +200,15 @@ public sealed partial class BattleMap
         recoverySizeIndices.Remove(player?0:-1);recoverySizeMasks.Remove(player?0:-1);shapeRecoveryProfiles.Remove(player?0:-1);SyncWaterPositions();
         MovementObserved?.Invoke(player?0:-1,observedFrom,anchor,observedSpaces,player?PlayerSpaces:MonsterSpaces,true);return true;
     }
-    public bool CanMoveTo(Vector2Int cell,bool tactical=false) => OnScene(0)&&Locked&&VoluntaryMovementAllowed(0,cell)&&!Riding&&!ActorRestrained(true)&&!IsContained(true)&&cell!=Player&&MovementBudget(tactical)>0&&CanOccupyForMove(0,Player,cell,PlayerSpaces)&&RecoveryPathSafe(true,Player,cell)&&PlayerMovementCost(cell)<=MovementBudget(tactical)&&CreaturePathClear(0,Player,cell,PlayerSpaces);
+    public bool CanMoveTo(Vector2Int cell,bool tactical=false) => OnScene(0)&&Locked&&VoluntaryMovementAllowed(0,cell)&&OrdinaryStepAllowed?.Invoke(0,cell)!=false&&!Riding&&!ActorRestrained(true)&&!IsContained(true)&&cell!=Player&&MovementBudget(tactical)>0&&CanOccupyForMove(0,Player,cell,PlayerSpaces)&&RecoveryPathSafe(true,Player,cell)&&PlayerMovementCost(cell)<=MovementBudget(tactical)&&CreaturePathClear(0,Player,cell,PlayerSpaces);
     public bool MovePlayer(Vector2Int cell,bool tactical=false) {
         if(!CanMoveTo(cell,tactical))return false;
         if(tactical)TacticalMovementRemaining-=PlayerMovementCost(cell);else {int cost=PlayerMovementCost(cell);MovementSpent+=cost;MovementRemaining-=cost;}
         var observedFrom=Player;Player=cell;SyncWaterWalkRoute(0,observedFrom,cell,PlayerSpaces);SyncContainedPosition();MovementObserved?.Invoke(0,observedFrom,cell,PlayerSpaces,PlayerSpaces,false);return true;
     }
-    public bool CanTeleportPlayer(Vector2Int cell,int range)=>Locked&&VoluntaryMovementAllowed(0,cell)&&!IsContained(true)&&Inside(cell,playerBodySpaces)&&SummonFootprintClear(cell,playerBodySpaces)&&!Overlap(cell,playerBodySpaces,Monster,OccupiedSpaces(false))&&RecoverySafe(cell,Monster)&&FeetBetween(Player,cell)<=range;
+    public bool CanTeleportPlayer(Vector2Int cell,int range)=>Locked&&VoluntaryMovementAllowed(0,cell)&&TeleportBoundaryAllowed?.Invoke(0,cell,playerBodySpaces)!=false&&!IsContained(true)&&Inside(cell,playerBodySpaces)&&SummonFootprintClear(cell,playerBodySpaces)&&!Overlap(cell,playerBodySpaces,Monster,OccupiedSpaces(false))&&RecoverySafe(cell,Monster)&&FeetBetween(Player,cell)<=range;
     public bool TeleportPlayer(Vector2Int cell,int range){if(!CanTeleportPlayer(cell,range))return false;var observedFrom=Player;int old=PlayerSpaces;riderMountId=0;Player=cell;SyncContainedPosition();MovementObserved?.Invoke(0,observedFrom,cell,old,PlayerSpaces,true);return true;}
-    public bool CanMoveMonsterTo(Vector2Int cell) =>OnScene(-1)&& Locked&&VoluntaryMovementAllowed(-1,cell)&&!ActorRestrained(false)&&!IsContained(false)&&cell!=Monster&&CanOccupyForMove(-1,Monster,cell,MonsterSpaces)&&RecoveryPathSafe(false,Monster,cell)&&MonsterMovementCost(cell)<=MonsterMovementRemaining&&CreaturePathClear(-1,Monster,cell,MonsterSpaces);
+    public bool CanMoveMonsterTo(Vector2Int cell) =>OnScene(-1)&& Locked&&VoluntaryMovementAllowed(-1,cell)&&OrdinaryStepAllowed?.Invoke(-1,cell)!=false&&!ActorRestrained(false)&&!IsContained(false)&&cell!=Monster&&CanOccupyForMove(-1,Monster,cell,MonsterSpaces)&&RecoveryPathSafe(false,Monster,cell)&&MonsterMovementCost(cell)<=MonsterMovementRemaining&&CreaturePathClear(-1,Monster,cell,MonsterSpaces);
     public bool MoveMonster(Vector2Int cell) {if(!CanMoveMonsterTo(cell))return false;SpendMonsterMovement(MonsterMovementCost(cell));var observedFrom=Monster;Monster=cell;SyncWaterWalkRoute(-1,observedFrom,cell,MonsterSpaces);SyncContainedPosition();MovementObserved?.Invoke(-1,observedFrom,cell,MonsterSpaces,MonsterSpaces,false);return true;}
     public void RefreshMovement() {DashesThisTurn=0;MovementSpent=0;MovementRemaining=PlayerSpeed;TacticalMovementRemaining=0;RoundStartPlayer=Player;}
     public int DistanceFeet => !SameScene(0,-1)?int.MaxValue:HasContainedCreature?0:BodyDistance(Player,PlayerSpaces,Monster,MonsterSpaces);

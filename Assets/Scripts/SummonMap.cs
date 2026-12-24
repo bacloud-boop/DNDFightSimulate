@@ -50,7 +50,7 @@ public sealed partial class BattleMap
     }
     public bool CanMoveSummon(int id,Vector2Int cell)
     {
-        if(!Locked||!VoluntaryMovementAllowed(id,cell))return false;
+        if(!Locked||!VoluntaryMovementAllowed(id,cell)||OrdinaryStepAllowed?.Invoke(id,cell)==false)return false;
         foreach(var unit in summons)if(unit.Id==id&&unit.Alive){
             var from=new Vector2Int(unit.X,unit.Y);
             if(!CanOccupyForMove(id,from,cell,unit.Spaces)||!CreaturePathClear(id,from,cell,unit.Spaces)||!unit.CanSpendMovement(WaterMovementCost(from,cell,unit.Spaces,unit.SwimSpeed,unit.Prone,unit.Id)))return false;
