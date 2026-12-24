@@ -29,7 +29,7 @@ if($HailThorns){
  $a=$weapon.IndexOf('        if(hailHit.Before)yield return ResolveHailThorns(hailHit);')
  $b=$weapon.IndexOf('        dice=hitLabel+', $a)
  if($a -lt 0 -or $b -lt 0){throw 'Production Hail/weapon damage dispatch not found'}
- $adapter+='IEnumerator ProductionHailOrder(HailHit hailHit,int damage){var ensnaringHit=new EnsnaringHit();var weaponTypes=combat.CaptureAdjustedDamage(false);var reduced=new RayDamage{Raw=weaponTypes};if(reduced.Raw==null){reduced.Raw=new long[14];reduced.Raw[13]=damage;}'+$weapon.Substring($a,$b-$a)+'yield break;}'
+ $adapter+='IEnumerator ProductionHailOrder(HailHit hailHit,int damage){bool critical=false;(int HpBefore,int HpAfter) searingHit=(0,0);var ensnaringHit=new EnsnaringHit();var weaponTypes=combat.CaptureAdjustedDamage(false);var reduced=new RayDamage{Raw=weaponTypes};if(reduced.Raw==null){reduced.Raw=new long[14];reduced.Raw[13]=damage;}'+$weapon.Substring($a,$b-$a)+'yield break;}'
 }
 if($SleetStorm -or $Hadar -or $Tentacles){
  # These isolated terrain fixtures have no Blade Barrier walls.
@@ -60,7 +60,7 @@ if($Ensnaring){
  $adapter+=$entangle.Substring($a,$b-$a)
  $weapon=Get-Content Assets/Scripts/TrainingGame.cs -Raw -Encoding utf8
  $a=$weapon.IndexOf('        if(ensnaringHit.Before)yield return ResolveEnsnaringHit(ensnaringHit);');$b=$weapon.IndexOf('        dice=hitLabel+', $a)
- $adapter+='IEnumerator ProductionEnsnaringOrder(EnsnaringHit ensnaringHit,int damage){(int HpBefore,int HpAfter) searingHit=(0,0);var hailHit=new HailHit();long[] weaponTypes=null;var reduced=new RayDamage{Raw=new long[13]};reduced.Raw[0]=damage;'+$weapon.Substring($a,$b-$a)+'yield break;}'
+ $adapter+='IEnumerator ProductionEnsnaringOrder(EnsnaringHit ensnaringHit,int damage){bool critical=false;(int HpBefore,int HpAfter) searingHit=(0,0);var hailHit=new HailHit();long[] weaponTypes=null;var reduced=new RayDamage{Raw=new long[13]};reduced.Raw[0]=damage;'+$weapon.Substring($a,$b-$a)+'yield break;}'
 }
 if($LightningArrow){
  $weapon=Get-Content Assets/Scripts/TrainingGame.cs -Raw -Encoding utf8

@@ -27,7 +27,7 @@ public sealed partial class TrainingGame
         if(TonguesActive(actor)||actor==0&&(SpeaksToAnimals||ThoughtsActive)||Foresight(actor)||channels.Exists(c=>c.Until>worldRounds&&c.Members.Exists(m=>m.Id==actor&&SameContact(m))))schools.Add("预言");
         if(MovementFreedom(actor))schools.Add("防护");
         if(Muddled(actor)||Befuddled(actor)||CharmedBy(actor,0))schools.Add("附魔");
-        if(GazeAura(actor)||infections.Exists(x=>x.Actor==actor&&InfectionPresent(x))||Feigning(actor))schools.Add("死灵");
+        if(GazeAura(actor)||LeadingCurse(actor)!=null||infections.Exists(x=>x.Actor==actor&&InfectionPresent(x))||Feigning(actor))schools.Add("死灵");
         if(actor==0&&activeWonders.Exists(w=>w.Option.OnCaster&&LiveWonder(w))||regeneration.Active(actor,worldRounds)||Petrified(actor)||FormReplacesStatistics(actor)||
             FindSummon(actor)?.WaterBreathingExpires>worldRounds)schools.Add("变化");
         if(actor==0||actor==-1){

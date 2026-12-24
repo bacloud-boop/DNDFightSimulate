@@ -44,7 +44,7 @@ public sealed partial class TrainingGame
         if(!combat.TryUseMonsterAction())yield break;long dc=useEnsnare?ensnare.Dc:useWeb?web.Dc:entangle.Dc;
         int tier=MonsterPolymorphed?0:EffectiveMonsterSkillTier(0);long modifier=AcidSplash.Modifier(EffectiveMonsterAbility(0))+(long)tier*combat.MonsterProficiencyBonus+combat.MonsterRevivalPenalty+monsterBreathing.D20Penalty;
         if(MonsterPolymorphed)modifier=polymorph.Skill(0,0)+combat.MonsterRevivalPenalty+monsterBreathing.D20Penalty;
-        bool advantage=Foresight(-1)||SizeStrengthAdvantage(false,0)||checkBuff.Advantage(false,0,worldRounds),disadvantage=HeatDisadvantage(-1)||MentalDisadvantage(false)||SizeStrengthDisadvantage(false,0)||RayStrengthDisadvantage(false,0)||ArmorD20Disadvantage(false,0)||combat.MonsterPoisoned||mark.CheckDisadvantage(false,0);
+        bool advantage=Foresight(-1)||SizeStrengthAdvantage(false,0)||checkBuff.Advantage(false,0,worldRounds),disadvantage=CursedAbility(-1,0)||HeatDisadvantage(-1)||MentalDisadvantage(false)||SizeStrengthDisadvantage(false,0)||RayStrengthDisadvantage(false,0)||ArmorD20Disadvantage(false,0)||combat.MonsterPoisoned||mark.CheckDisadvantage(false,0);
         int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0,value=second==0?first:advantage?System.Math.Max(first,second):System.Math.Min(first,second);
         int staticDie=StaticPenalty(-1);
         if(staticDie>0){modifier-=staticDie;yield return ShowStaticPenalty(-1,staticDie);}
@@ -60,7 +60,7 @@ public sealed partial class TrainingGame
         if(!useEnsnare&&!useWeb&&unit!=null&&!entangle.Restrained(unit.Id,worldRounds)&&web.Restrained(unit.Id,worldRounds)){yield return EscapeSpiritEntangle(unit,true);yield break;}
         if(unit==null||!(useEnsnare?Ensnared(unit.Id):useWeb?web.Restrained(unit.Id,worldRounds):entangle.Restrained(unit.Id,worldRounds))||!unit.TryUseAction())yield break;long dc=useEnsnare?ensnare.Dc:useWeb?web.Dc:entangle.Dc;
         summonActing=true;try{
-            var roll=RollSavingThrowDice(Foresight(unit.Id),MentalDisadvantage(unit.Id));int value=roll.Value,modifier=AcidSplash.Modifier(SummonAbility(unit,0))+unit.Breathing.D20Penalty;
+            var roll=RollSavingThrowDice(Foresight(unit.Id),CursedAbility(unit.Id,0)||MentalDisadvantage(unit.Id));int value=roll.Value,modifier=AcidSplash.Modifier(SummonAbility(unit,0))+unit.Breathing.D20Penalty;
             int staticDie=StaticPenalty(unit.Id);
             if(staticDie>0){modifier-=staticDie;yield return ShowStaticPenalty(unit.Id,staticDie);}
             yield return PresentRoll(20,roll.Dice,unit.Name+"脱困 · 力量（运动）："+value+" + "+modifier+" / DC "+dc);

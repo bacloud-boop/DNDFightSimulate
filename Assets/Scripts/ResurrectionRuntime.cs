@@ -7,10 +7,10 @@ public sealed partial class TrainingGame
     ArmorSaveRoll RollD20Test(bool player,bool advantage=false,bool disadvantage=false,int ability=-1)
     {
         advantage|=HolyAura(player?0:-1)||Foresight(player?0:-1)||ability==1&&haste.Active(player?0:-1);
-        advantage|=!player&&ability==1&&combat.MonsterDodgeActive;
+        advantage|=ability==1&&(player?PlayerDodgeActive:combat.MonsterDodgeActive);
         advantage|=player&&ability==0&&PackStrengthAdvantage;
         advantage|=SpeciesSaveAdvantage(player,ability)||ability==3&&BeaconHope(player?0:-1);
-        disadvantage|=ContagionPenalty(player?0:-1,ability)||ResurrectionD20Disadvantage(player)||ability==1&&DancePenalty(player?0:-1);
+        disadvantage|=CursedAbility(player?0:-1,ability)||ContagionPenalty(player?0:-1,ability)||ResurrectionD20Disadvantage(player)||ability==1&&DancePenalty(player?0:-1);
         return RollSavingThrowDice(advantage,disadvantage);
     }
     ArmorSaveRoll RollSavingThrowDice(bool advantage,bool disadvantage)

@@ -78,7 +78,7 @@ public sealed partial class TrainingGame
         if(actor==BattleMap.RescueId?!rescueCarrier.UseAction():unit==null||!unit.TryUseAction())yield break;
         bool busy=rolling,wasSummonActing=summonActing;rolling=true;summonActing=unit!=null;
         try{
-            bool disadvantage=HeatDisadvantage(actor)||MentalDisadvantage(actor)||(unit!=null&&unit.Poisoned!=null&&unit.Poisoned());
+            bool disadvantage=CursedAbility(actor,0)||HeatDisadvantage(actor)||MentalDisadvantage(actor)||(unit!=null&&unit.Poisoned!=null&&unit.Poisoned());
             bool advantage=Foresight(actor);int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
             long modifier=actor==BattleMap.RescueId?rescueCarrier.SkillCheckModifier(0,0):AcidSplash.Modifier(SummonAbility(unit,0))+unit.Breathing.D20Penalty;
             int staticDie=StaticPenalty(actor);

@@ -14,6 +14,7 @@ public sealed partial class TrainingGame {
  sealed class CarriedStub {public bool Present=true;public bool Carried(string name)=>Present;}sealed class ResurrectionCasterStub {public bool CanCast=true;}
  readonly CarriedStub carriedWeapons=new CarriedStub();readonly ResurrectionCasterStub playerResurrectionCaster=new ResurrectionCasterStub();readonly WeaponGripState weaponGrip=new WeaponGripState();readonly AmmunitionState ammunition=new AmmunitionState();readonly VisionState vision=new VisionState{BaseLight=2};Weapon selectedWeapon=new Weapon();
  bool ObjectWeaponDestroyed(int owner,string key)=>false;
+ int HeldGlobes(int actor)=>0;
  bool PlayerHasShield=false,PlayerInBeastForm=false,PlayerArmorUntrained=false,voiceAllowed=true;
  SpellMetadataSet spellMetadata=new SpellMetadataSet{spells=new[]{new SpellMetadata{name="Shield",components=new[]{"声音","姿势"}},new SpellMetadata{name="Divine Smite",components=new[]{"声音"}}}};
  SpellMetadata SpellInfo(string name) => spellMetadata.spells.FirstOrDefault(spell => spell.name == name);

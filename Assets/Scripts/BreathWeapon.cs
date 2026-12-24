@@ -78,7 +78,7 @@ public sealed partial class TrainingGame
             int playerDamage=0;
             foreach(int id in targets){
                 int amount=failed.Contains(id)?damage:damage/2;
-                int applied=ApplyMappedAreaDamage(id,caster,amount,type,"龙裔吐息",failed.Contains(id));if(id==0)playerDamage=applied;
+                int applied=ApplyMappedAreaDamage(id,caster,amount,type,"龙裔吐息",failed.Contains(id),spellDamage:false);if(id==0)playerDamage=applied;
             }
             if(playerDamage>0)yield return MaintainConcentration(playerDamage);
             RefreshBestialSpirit();ReconcileFallenRescue();dice="龙裔吐息 · "+targets.Count+"名目标结算完成";

@@ -200,7 +200,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(ensnaringHit.Before)yield return ResolveEnsnaringHit(ensnaringHit);
         if(hailHit.Before)yield return ResolveHailThorns(hailHit);
         searingHit.HpBefore=combat.Hp;
-        if(combat.Hp>0){damage=combat.AdjustIncomingDamagePacket(false,reduced.Raw);weaponTypes=combat.CaptureAdjustedDamage(false);combat.ApplyDamage(damage,resolvedTypes:weaponTypes);}else damage=0;
+        if(combat.Hp>0){damage=combat.AdjustIncomingDamagePacket(false,WithCurseDamage(-1,reduced.Raw,critical));weaponTypes=combat.CaptureAdjustedDamage(false);combat.ApplyDamage(damage,resolvedTypes:weaponTypes);}else damage=0;
         searingHit.HpAfter=combat.Hp;
         if(!hailHit.Before)yield return ResolveHailThorns(hailHit);
         if(!ensnaringHit.Before)yield return ResolveEnsnaringHit(ensnaringHit);

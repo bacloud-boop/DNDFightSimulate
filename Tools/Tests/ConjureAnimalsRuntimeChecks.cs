@@ -24,6 +24,10 @@ public sealed partial class TrainingGame
     bool PowerBenefits(int actor)=>false;
     bool PurityBenefits(int actor)=>false;
     bool ContagionPenalty(int actor,int ability)=>false;
+    bool CursedAbility(int actor,int ability)=>false;
+    bool PlayerDodgeActive=>false;
+    bool BestowAttackPenalty(int source,int target)=>false;
+    long[] WithCurseDamage(int actor,long[] raw,bool critical=false)=>raw;
     bool DancePenalty(int actor)=>false;
 
  sealed class BodyView {public int blindsight;}BodyView CurrentBeastBody(int actor)=>null;int BodyDarkvision(int actor,int original,int spell)=>Math.Max(original,spell);
@@ -138,7 +142,7 @@ public sealed partial class TrainingGame
  result.Amount=Math.Max(0,amount-arrowRayPenalty);arrowReductionCalls++;
 #endif
  yield break;}
- int ApplyMappedAreaDamage(int actor,int caster,int amount,int type,string title){order.Add("pack");damageActors.Add(actor);var raw=new long[13];raw[type]=amount;var packet=combat.ResolveIncomingPacket(actor==0,raw);int value=(int)packet[type];if(actor==0)combat.ApplyPlayerDamage(value,sourcePlayer:true);else if(actor==-1)combat.ApplyDamage(value);return value;}
+ int ApplyMappedAreaDamage(int actor,int caster,int amount,int type,string title,bool? failed=null){order.Add("pack");damageActors.Add(actor);var raw=new long[13];raw[type]=amount;var packet=combat.ResolveIncomingPacket(actor==0,raw);int value=(int)packet[type];if(actor==0)combat.ApplyPlayerDamage(value,sourcePlayer:true);else if(actor==-1)combat.ApplyDamage(value);return value;}
  IEnumerator MaintainConcentration(int damage){if(combat.PlayerHp<=0){
 #if MOONBEAM_RUNTIME
  EndMoonbeam();

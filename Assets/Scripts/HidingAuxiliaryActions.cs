@@ -23,7 +23,7 @@ public sealed partial class TrainingGame
         if(!(payment!=null?HasteReady(actor):AuxiliaryHideReady(actor))||HideError(actor)!=""||!(payment!=null?payment():PayAuxiliaryHideAction(actor)))yield break;
         bool oldBusy=rolling,oldActing=summonActing;rolling=true;if(actor>0)summonActing=true;
         try{
-            bool advantage=Foresight(actor),disadvantage=HeatDisadvantage(actor)||MentalDisadvantage(actor)||actor==BattleMap.RescueId&&rescueCarrier.RevivalPenalty<0||FindSummon(actor)?.Poisoned?.Invoke()==true;
+            bool advantage=Foresight(actor),disadvantage=CursedAbility(actor,1)||HeatDisadvantage(actor)||MentalDisadvantage(actor)||actor==BattleMap.RescueId&&rescueCarrier.RevivalPenalty<0||FindSummon(actor)?.Poisoned?.Invoke()==true;
             int a=UnityEngine.Random.Range(1,21),b=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,die=SkillCheckRules.SelectDie(a,b,advantage,disadvantage);
             long bonus=AuxiliaryStealthBonus(actor)+passTrace.CheckBonus(actor,1,3,BeaconHopeTarget(actor),worldRounds);
             int staticDie=StaticPenalty(actor);

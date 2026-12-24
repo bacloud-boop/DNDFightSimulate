@@ -14,7 +14,7 @@ public sealed partial class TrainingGame
     {
         advantage|=PowerBenefits(BattleMap.RescueId)||HolyAura(BattleMap.RescueId)||Foresight(BattleMap.RescueId)||ability==1&&haste.Active(BattleMap.RescueId);
         advantage|=ability==3&&BeaconHope(BattleMap.RescueId);
-        disadvantage|=ContagionPenalty(BattleMap.RescueId,ability)||ability==1&&(rescueCarrier.Restrained||DancePenalty(BattleMap.RescueId));
+        disadvantage|=CursedAbility(BattleMap.RescueId,ability)||ContagionPenalty(BattleMap.RescueId,ability)||ability==1&&(rescueCarrier.Restrained||DancePenalty(BattleMap.RescueId));
         return RollSavingThrowDice(advantage,disadvantage);
     }
     void InitializeWeb()
@@ -45,7 +45,7 @@ public sealed partial class TrainingGame
         powerWordStun.StartTurn(actor);if(actor==-1)combat.EndMonsterDodge();map.ViewActorScene(actor);acidArrows.StartTurn(actor);if(actor==0){StartFingerCasterTurn();heatMetal.CasterTurnStarts();}
         bool shared=!independent&&actor>0&&IsSteed(FindSummon(actor))&&ControlledSteed;
         if(!shared){terrainActor=actor;terrainTurn++;}if(actor==0)animalPack.StartPlayerTurn(terrainTurn);RegenerationTurnStarts(actor,terrainTurn);QueueSearingStart(actor);QueueEnsnaringStart(actor);web.StartTurn(actor);SyncWeb();
-        StartTruth(actor);ElementStart(actor);GuardTurnStart(actor);HoundTurnStart(actor);SpiritTurnStart(actor);QueuePrismStart(actor);QueueCloudDrift(actor);QueueHadar(actor,true);QueueStinkingStart(actor);QueueSleetStart(actor);QueueWebEntry(actor,true);QueueHeroismStart(actor);QueueAuraVitalityStart(actor);SyncTimedBuffs();
+        StartBestowTurn(actor);StartTruth(actor);ElementStart(actor);GuardTurnStart(actor);HoundTurnStart(actor);SpiritTurnStart(actor);QueuePrismStart(actor);QueueCloudDrift(actor);QueueHadar(actor,true);QueueStinkingStart(actor);QueueSleetStart(actor);QueueWebEntry(actor,true);QueueHeroismStart(actor);QueueAuraVitalityStart(actor);SyncTimedBuffs();
     }
     void QueueWebEntry(int actor,bool starting)
     {

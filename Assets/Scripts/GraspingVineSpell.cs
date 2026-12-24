@@ -159,7 +159,7 @@ public sealed partial class TrainingGame
         try
         {
             bool adv=Foresight(actor)||actor==-1&&(SizeStrengthAdvantage(false,skill)||checkBuff.Advantage(false,skill,worldRounds));
-            bool dis=HeatDisadvantage(actor)||MentalDisadvantage(actor)||(actor==-1?
+            bool dis=CursedAbility(actor,skill)||HeatDisadvantage(actor)||MentalDisadvantage(actor)||(actor==-1?
                 ArmorD20Disadvantage(false,skill)||SizeStrengthDisadvantage(false,skill)||RayStrengthDisadvantage(false,skill)
                 ||mark.CheckDisadvantage(false,skill)||combat.MonsterPoisoned:unit.Poisoned?.Invoke()==true);
             var roll=RollSavingThrowDice(adv,dis);

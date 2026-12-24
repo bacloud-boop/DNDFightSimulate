@@ -259,6 +259,9 @@ public sealed partial class TrainingGame
             () => CaptureOrder(SingleSuggestion), (q, request) => CastSuggestion(SingleSuggestion,request,q.Caster,q.Slot), aftermath:true, startFocus:true);
         routes.Coroutine("Mass Suggestion", () => DrawOrder(MassSuggestion), q => OrderError(MassSuggestion,q.Slot),
             () => CaptureOrder(MassSuggestion), (q, request) => CastSuggestion(MassSuggestion,request,q.Caster,q.Slot), aftermath:true);
+        routes.Coroutine("Bestow Curse",DrawBestow,q=>BestowError(bestowTarget,q.Slot),
+            ()=>(target:bestowTarget,mode:bestowMode,ability:bestowAbility),
+            (q,c)=>CastBestow(c.target,c.mode,c.ability,q.Caster,q.Slot),aftermath:true);
         routes.Instant("Remove Curse", DrawRemoveCurse, q => CurseTouchError(curseTarget),
             () => curseTarget, (q, actor) => RemoveCreatureCurses(actor), aftermath:true);
         routes.Instant("Regenerate", DrawRegenerateChoices, q => RegenerateError(),

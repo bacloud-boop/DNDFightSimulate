@@ -33,7 +33,7 @@ public sealed partial class TrainingGame
         }
         for(int i=0;i<count;i++){
             var reduced=new RayDamage();yield return ReduceRayDamage(true,rolls[i]+1,"力场","魔法飞弹第"+(i+1)+"枚",reduced);
-            damages[i]=targets[i]&&combat.ShieldActive?0:ResolveRayPacket(targets[i],reduced.Raw);resolvedPackets[i]=targets[i]&&combat.ShieldActive?new long[13]:combat.CaptureAdjustedDamage(targets[i]);
+            damages[i]=targets[i]&&combat.ShieldActive?0:ResolveRayPacket(targets[i],WithCurseDamage(targets[i]?0:-1,reduced.Raw));resolvedPackets[i]=targets[i]&&combat.ShieldActive?new long[13]:combat.CaptureAdjustedDamage(targets[i]);
         }
         int playerDamage=0,monsterDamage=0;
         for(int i=0;i<count;i++){

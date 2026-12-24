@@ -3,8 +3,8 @@ using UnityEngine;
 
 public sealed partial class TrainingGame
 {
-    enum RestorationChoice { Exhaustion, Charm, Curse, MaximumHp, Befuddlement, Petrification, Geas, Contact }
-    static readonly string[] greaterRestorationLabels={"力竭降低1级","解除魅惑","解除脆弱诅咒","恢复生命上限","解除摧心术","解除石化","解除指使术","解除异界探知失能"};
+    enum RestorationChoice { Exhaustion, Charm, Curse, MaximumHp, Befuddlement, Petrification, Geas, Contact, Bestow }
+    static readonly string[] greaterRestorationLabels={"力竭降低1级","解除魅惑","解除脆弱诅咒","恢复生命上限","解除摧心术","解除石化","解除指使术","解除异界探知失能","解除当前降咒"};
     int greaterTarget;
     RestorationChoice greaterChoice;
     string GreaterError(int actor)=>HealingHandsCanTouch(0,actor)?"":"须接触同一场景中尚未死亡的目标（5尺内）。";
@@ -48,6 +48,8 @@ public sealed partial class TrainingGame
             case RestorationChoice.Contact:
                 if(actor==0&&contactIncapacitated){contactIncapacitated=false;changed=true;}
                 break;
+            case RestorationChoice.Bestow:
+                changed=RemoveBestow(actor,false);break;
             case RestorationChoice.Geas:
                 changed=LiftGeas(actor,"高等复原术");
                 break;

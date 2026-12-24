@@ -36,7 +36,7 @@ public sealed partial class TrainingGame
             var reduction=new RayDamage();yield return ReduceRayPacket(true,DestructiveWaveRules.Packet(thunder,other,necrotic),true,"湮灭波合并伤害",reduction);
             int playerDamage=0;
             foreach(int id in targets){string name=SpellTargetName(id);bool knocked=failed.Contains(id);var raw=!knocked&&PowerBenefits(id)?new long[13]:DestructiveWaveRules.AfterSave(reduction.Raw,!knocked);int damage;
-                if(id==0||id==-1){damage=ResolveRayPacket(id==0,raw);if(id==0){playerDamage=damage;combat.ApplyPlayerDamage(damage,sourcePlayer:true);if(knocked)combat.PlayerProne=true;}else{combat.ApplyDamage(damage);if(knocked)combat.MonsterProne=true;}}
+                if(id==0||id==-1){damage=ResolveRayPacket(id==0,WithCurseDamage(id,raw));if(id==0){playerDamage=damage;combat.ApplyPlayerDamage(damage,sourcePlayer:true);if(knocked)combat.PlayerProne=true;}else{combat.ApplyDamage(damage);if(knocked)combat.MonsterProne=true;}}
                 else {var unit=FindSummon(id);if(unit==null)continue;damage=ApplyMappedDamagePacket(id,0,raw);if(knocked)unit.Prone=true;}
                 history.Insert(0,"湮灭波："+name+"承受 "+damage+" 点混合伤害"+(knocked?"，豁免失败并倒地。":"，豁免成功不倒地。"));
             }

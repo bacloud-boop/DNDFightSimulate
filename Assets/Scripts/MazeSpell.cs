@@ -88,7 +88,7 @@ public sealed partial class TrainingGame
                 rolling=true;
                 summonActing=unit!=null;
                 bool advantage=Foresight(actor)||actor==-1&&checkBuff.Advantage(false,4,worldRounds);
-                bool disadvantage=MentalDisadvantage(actor)||HeatDisadvantage(actor)||
+                bool disadvantage=CursedAbility(actor,4)||MentalDisadvantage(actor)||HeatDisadvantage(actor)||
                     (actor==-1?combat.MonsterPoisoned||mark.CheckDisadvantage(false,4):unit?.Poisoned?.Invoke()==true);
                 int first=Random.Range(1,21),second=advantage==disadvantage?0:Random.Range(1,21);
                 int die=SkillCheckRules.SelectDie(first,second,advantage,disadvantage);

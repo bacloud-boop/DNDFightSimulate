@@ -85,6 +85,7 @@ public sealed partial class TrainingGame
         if(primary){var extra=new ExtraMarkDamage();yield return RollMarkDamage(player,critical,extra);if(extra.Raw>0)packet[mark.DamageType]+=extra.Raw;}
         var reduced=new RayDamage();yield return ReduceRayPacket(true,packet,true,attackName+"",reduced);
         if(bindGlow)BindStarryWisp(0,target);
+        reduced.Raw=WithCurseDamage(target,reduced.Raw,critical);
         if(primary){int amount=ResolveRayPacket(player,reduced.Raw);if(player){combat.ApplyPlayerDamage(amount,critical,sourcePlayer:true);yield return MaintainConcentration(amount);}else combat.ApplyDamage(amount);history.Insert(0,attackName+"对"+name+"造成 "+amount+" 点结算伤害。");}
         else {reduced.Raw=unit.PrepareIncomingDamage(reduced.Raw);int amount=0;for(int i=0;i<reduced.Raw.Length;i++)amount+=(int)Math.Min(int.MaxValue-amount,(unit.ResistsType(i)||i==5&&unit.Aquatic.Submerged)?reduced.Raw[i]/2:reduced.Raw[i]);var resolved=(long[])reduced.Raw.Clone();for(int i=0;i<resolved.Length;i++)if(unit.ResistsType(i)||i==5&&unit.Aquatic.Submerged)resolved[i]/=2;unit.Damage(amount,type:DamageTypes.Index(damageType),resolvedTypes:resolved,critical:critical,prepared:true,sourceActor:0);history.Insert(0,attackName+"对"+name+"造成 "+amount+" "+damageType+"伤害。");}
         RefreshStarryWisp();CheckBattleOutcome();

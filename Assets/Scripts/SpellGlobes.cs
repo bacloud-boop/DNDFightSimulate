@@ -27,8 +27,6 @@ public sealed partial class TrainingGame
         int count=0;foreach(var g in globes)if(g.Holder==actor)count++;
         return count;
     }
-    int SparePlayerHands=>(PlayerInBeastForm?0:2)-(PlayerHasShield?1:0)-(PlayerOrdinaryWeaponHeld?1:0)-
-        (FlameBladeHeld?1:0)-HeldGlobes(0);
     void ResetGlobes()
     {
         globes.Clear();globeBursts.Clear();bead=null;iceSheets.Clear();globeGrips.Clear();

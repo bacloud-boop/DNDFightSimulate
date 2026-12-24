@@ -13,7 +13,7 @@ public sealed partial class TrainingGame
         advantage|=magical&&unit.MagicResistance;
         advantage|=HolyAura(unit.Id)||Foresight(unit.Id)||ability==1&&haste.Active(unit.Id);
         advantage|=ability==1&&unit.Dodging&&unit.EffectiveSpeed>0||ability==3&&BeaconHope(unit.Id);
-        disadvantage|=ContagionPenalty(unit.Id,ability)||ability==1&&(unit.Restrained||DancePenalty(unit.Id))||CurrentBeastBody(unit.Id)==null&&Undead(unit)!=null&&Undead(unit).ArmorIndex>0&&(ability==0||ability==1);
+        disadvantage|=CursedAbility(unit.Id,ability)||ContagionPenalty(unit.Id,ability)||ability==1&&(unit.Restrained||DancePenalty(unit.Id))||CurrentBeastBody(unit.Id)==null&&Undead(unit)!=null&&Undead(unit).ArmorIndex>0&&(ability==0||ability==1);
         return RollSavingThrowDice(advantage,disadvantage);
     }
     IEnumerator RollSummonSave(SummonedUnit unit,int ability,int dc,Vector2Int center,SummonSave result,int? sourceId=null)
@@ -28,6 +28,12 @@ public sealed partial class TrainingGame
     int ApplySummonSpellDamage(SummonedUnit unit,int raw,string type,bool? sourcePlayer=true,string context="",int? sourceActor=null)
     {
         int damage=SilenceUnitImmune(unit,type)?0:raw;
+        if(!sourceActor.HasValue&&sourcePlayer==true&&damage>0&&CurseDamageReady(unit.Id)){
+            int before=unit.Hp;
+            int total=ApplyMappedDamagePacket(unit.Id,0,SingleSpellPacket(damage,DamageTypes.Index(type)));
+            history.Insert(0,unit.Name+"承受共"+total+"点伤害。");
+            return before-unit.Hp;
+        }
         int actual=unit.Damage(damage,DamageTypes.Index(type),sourceActor:sourceActor??(sourcePlayer.HasValue?(int?)(sourcePlayer.Value?0:-1):null));damage=unit.LastDamageReceived;if(damage>0&&sourcePlayer.HasValue)BreakOrdinaryInvisibility(sourcePlayer.Value,"造成伤害");
         history.Insert(0,(context==""?"":context+"：")+unit.Name+"承受 "+damage+" "+type+"伤害（扣除HP "+actual+"）。");return actual;
     }

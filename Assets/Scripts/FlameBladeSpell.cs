@@ -7,6 +7,8 @@ public sealed partial class TrainingGame
     readonly FlameBladeEffect flameBlade=new FlameBladeEffect();int flameBladeTarget=-1;
     bool FlameBladeHeld=>flameBlade.Held&&flameBlade.Active(worldRounds)&&!PlayerInBeastForm;
     bool PlayerOrdinaryWeaponHeld=>!weaponGrip.Stowed&&carriedWeapons.Carried(selectedWeapon.Name);
+    int SparePlayerHands=>(PlayerInBeastForm?0:2)-(PlayerHasShield?1:0)-(PlayerOrdinaryWeaponHeld?1:0)-
+        (FlameBladeHeld?1:0)-HeldGlobes(0);
     bool PlayerFreeHand=>SparePlayerHands>0;
     bool PlayerCanDrawOrdinaryWeapon=>PlayerOrdinaryWeaponHeld||SparePlayerHands>0;
     bool PlayerReloadHandFree=>HeldGlobes(0)==0&&FlameBladeEffect.CanReload(PlayerHasShield,FlameBladeHeld);

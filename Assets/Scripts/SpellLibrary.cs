@@ -15,6 +15,7 @@ public sealed partial class TrainingGame
             case ScriptName:return 0;
             case "Beast Sense":return sharedBeast;
             case "Nondetection":case MaskSpell:return wardDraft.Mode==0?wardDraft.Actor:0;
+            case BestowName:return bestowTarget;
             case "Contagion":return contagionTarget;
             case "Mind Blank":return mindTarget;
             case "Greater Restoration":return greaterTarget;
@@ -127,6 +128,10 @@ public sealed partial class TrainingGame
         DrawActiveWonders();
         DrawHandControls();
         DrawGlobeControls(0);
+        foreach(int id in BreathActors()){
+            var curse=LeadingCurse(id);
+            if(curse!=null)GUILayout.Label(TransitActorName(id)+" · 降咒 · "+BestowDescription(curse),small);
+        }
         DrawImageControls();
         if(GazeActive)DrawGazeChoices(true);
         DrawPhantasmControls();
@@ -423,7 +428,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Produce Flame")EndProduceFlame();
         if(spell.Name=="Light")EndLightSpell("再次施放光亮术");
         bool slowAtCast=Slowed(0);
-        if (route?.StartFocus == true || ImageFocus(spell.Name,slotLevel) || spell.Name == AlterSelfName || spell.Name == ForesightName ||
+        if (route?.StartFocus == true || spell.Name==BestowName&&slotLevel<5 || ImageFocus(spell.Name,slotLevel) || spell.Name == AlterSelfName || spell.Name == ForesightName ||
             spell.Name == FriendsName || spell.Name == "Calm Emotions" || spell.Name == "Fear" ||
             spell.Name == "Gust of Wind" || spell.Name == "Dancing Lights" || spell.Name == "Spike Growth" ||
             spell.Name == "Entangle" || spell.Name == "Enlarge/Reduce" || spell.Name == "Ray of Enfeeblement")
@@ -570,7 +575,7 @@ public sealed partial class TrainingGame
             if(spell.Attack){var extra=new ExtraMarkDamage();yield return RollMarkDamage(targetPlayer,critical,extra);if(extra.Raw>0)raw[mark.DamageType]+=extra.Raw;}
             var reduced=new RayDamage();yield return ReduceRayPacket(true,raw,true,spell.Chinese,reduced);
             if(saveSucceeded&&spell.HalfSave)for(int i=0;i<reduced.Raw.Length;i++)reduced.Raw[i]/=2;
-            amount=ResolveRayPacket(targetPlayer,reduced.Raw);
+            amount=ResolveRayPacket(targetPlayer,WithCurseDamage(targetPlayer?0:-1,reduced.Raw,critical));
         }
         if(spell.Healing){amount=RollHealingAmount(targetPlayer?0:-1,amount,(long)count*damageSides+modifier);amount=targetPlayer?combat.HealPlayer(amount):combat.HealMonster(amount);if(targetPlayer)ApplySteedLifeBond(amount,spell.Level);}
         else if(targetPlayer){combat.ApplyPlayerDamage(amount,critical,sourcePlayer:true);if(selfHitRetaliation!=null)yield return ResolveHitRetaliation(0,selfHitRetaliation);yield return MaintainConcentration(amount);if(selfHitRetaliation!=null)yield return MaintainRetaliationConcentration(selfHitRetaliation);}else combat.ApplyDamage(amount);

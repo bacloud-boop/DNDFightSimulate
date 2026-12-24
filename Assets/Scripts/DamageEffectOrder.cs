@@ -5,7 +5,7 @@ public sealed partial class TrainingGame
 {
     bool drainingDamageEffects,damageOrderPending;int damageOrderChoice=-1;
     readonly List<int> damageOrderKeys=new List<int>();readonly List<string> damageOrderLabels=new List<string>();
-    bool PendingDamageEffects=>dominationSaves.Count>0||deathThroes.Count>0||clayReactions.Count>0||objectOverflows.Count>0||laughterSaves.Count>0||undeadSaves.Count>0||moonDamage.Count>0||hellishDamage.Count>0||bondConcentration.Count>0;
+    bool PendingDamageEffects=>curseRolls.Count>0||dominationSaves.Count>0||deathThroes.Count>0||clayReactions.Count>0||objectOverflows.Count>0||laughterSaves.Count>0||undeadSaves.Count>0||moonDamage.Count>0||hellishDamage.Count>0||bondConcentration.Count>0;
     IEnumerator DrainDamageEffects()
     {
         if(drainingDamageEffects||!PendingDamageEffects)yield break;
@@ -13,6 +13,7 @@ public sealed partial class TrainingGame
         try{while(PendingDamageEffects){
             // Reduction and fortitude rolls are already resolved numerically;
             // show those first. Only unresolved consequences need an order choice.
+            if(curseRolls.Count>0)yield return ShowCurseRolls();
             yield return DrainObjectOverflows();yield return DrainResistanceRolls();yield return DrainUndeadSaves();
             damageOrderKeys.Clear();damageOrderLabels.Clear();
             while(laughterSaves.Count>0&&(laughterSaves.Peek().Revision!=laughter.Revision||!Laughing(laughterSaves.Peek().Actor)||!LaughterAlive(laughterSaves.Peek().Actor)))laughterSaves.Dequeue();
