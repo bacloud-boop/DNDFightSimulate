@@ -714,6 +714,67 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckMinorWonders()
+    {
+        var g=MindGame();
+        const string miracle="Thaumaturgy",trick="Prestidigitation",nature="Druidcraft",elements="Elementalism";
+        var q=new SpellInput(false,5,0);
+        foreach(string name in new[]{miracle,trick,nature,elements}){
+            var route=g.SpellRoutes.Find(name);
+            AssertHide(route!=null&&route.Aftermath&&!route.StartFocus&&route.Error(q)=="","wonder route "+name);
+        }
+        g.ChooseWonder(miracle,1);
+        var prepared=g.SpellRoutes.Find(miracle).Prepare(q);
+        g.ChooseWonder(miracle,0);
+        prepared(q);
+        AssertHide(g.BoomingVoice&&g.BodyAura(0).Contains("变化"),"captured booming voice");
+        g.results.Enqueue(1);g.results.Enqueue(19);
+        bool pass=false;
+        g.RunHide(g.RollSkillCheck(15,forcedSkill:15,resolved:value=>pass=value));
+        AssertHide(pass&&g.results.Count==0,"Intimidation with advantage");
+        g.CastWonder(g.CaptureWonder(miracle));
+        g.ChooseWonder(miracle,5);g.CastWonder(g.CaptureWonder(miracle));
+        AssertHide(g.activeWonders.Count==3&&g.WonderError(g.CaptureWonder(miracle))!="","three spell limit");
+        g.ChooseWonder(miracle,4);
+        AssertHide(g.WonderError(g.CaptureWonder(miracle))=="","instantaneous effects do not count");
+        g.ChooseWonder(miracle,5);g.wonderReplace=g.activeWonders[0];g.CastWonder(g.CaptureWonder(miracle));
+        AssertHide(g.activeWonders.Count==3&&!g.BoomingVoice,"choose replaced effect");
+        g.ChooseWonder(trick,6);
+        g.visionColumn="4";
+        AssertHide(g.WonderError(g.CaptureWonder(trick))!="","ten foot limit");
+        g.visionColumn="3";g.CastWonder(g.CaptureWonder(trick));
+        AssertHide(g.activeWonders.Count==4,"separate spell limits");
+        g.ApplySharedTurnEnd(0);g.ApplySharedTurnEnd(-1);
+        AssertHide(g.activeWonders.Count==4,"trinket survives other turns");
+        g.ApplySharedTurnEnd(0);
+        AssertHide(g.activeWonders.Count==3,"trinket expires on second player turn end");
+        g.ChooseWonder(elements,4);g.CastWonder(g.CaptureWonder(elements));
+        g.ChooseWonder(elements,5);g.CastWonder(g.CaptureWonder(elements));
+        g.ChooseWonder(nature,0);g.CastWonder(g.CaptureWonder(nature));
+        AssertHide(g.activeWonders.Count==6,"water, sculpt and forecast");
+        g.worldRounds=1;g.RefreshWonders();
+        AssertHide(g.activeWonders.Count==5,"forecast expires after one round");
+        g.worldRounds=10;g.RefreshWonders();
+        AssertHide(g.activeWonders.Count==1,"minute effects expire");
+        g.worldRounds=600;g.RefreshWonders();
+        AssertHide(g.activeWonders.Count==0,"sculpt expires");
+        g=OrderGame();g.PrepareSurvey();
+        var gear=g.observations.Find(t=>t.Item);
+        g.ChooseWonder(trick,5);
+        g.wonderItem=g.equipmentObjects.Find(gear.Id);
+        g.CastWonder(g.CaptureWonder(trick));
+        AssertHide(g.ObjectAura(g.wonderItem).Contains("变化"),"detect mark on equipment");
+        g.mouthItem=gear.Id;g.cueMode=3;g.cueCondition="鸣钟";g.cueRounds="1";g.imageSound="开门";
+        var mouth=g.CapturePerformance(true);
+        g.RunHide(g.PlaceMouth(mouth));
+        g.ChooseWonder(miracle,4);g.wonderText="鸣钟";
+        g.silence.Begin(0,0,0);g.CastWonder(g.CaptureWonder(miracle));
+        AssertHide(mouth.Ends==0&&g.history[0].Contains("无人听见"),"silence prevents phantom sound trigger");
+        g.silence.Clear();g.CastWonder(g.CaptureWonder(miracle));
+        AssertHide(mouth.Ends==1,"phantom sound triggers mouth");
+        g.ResetWonders();
+        AssertHide(g.activeWonders.Count==0&&g.wonderItem==null,"reset minor wonders");
+    }
     static void CheckEyebite()
     {
         var g=MindGame();
@@ -760,6 +821,7 @@ public sealed partial class TrainingGame
     }
     public static void Main()
     {
+        CheckMinorWonders();
         CheckEyebite();
         CheckThoughts();
         CheckInterview();

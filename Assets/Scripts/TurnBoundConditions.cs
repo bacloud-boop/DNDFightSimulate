@@ -32,6 +32,8 @@ public sealed class TurnBoundConditions
         effects.Add(new Effect{Source=source,Caster=caster,Target=target,Condition=condition,
             Begins=now,EndWorld=until,EndTurn=long.MaxValue});
     }
+    public bool From(string source,int target,long now)
+        =>effects.Exists(e=>e.Source==source&&e.Target==target&&Active(e,now));
     public void Release(string source,int caster,int? target=null)
         =>effects.RemoveAll(e=>e.Source==source&&source!=null&&e.Caster==caster&&(!target.HasValue||target==e.Target));
     public bool StartTurn(int caster)=>effects.RemoveAll(e=>e.UntilStart&&e.Caster==caster)>0;

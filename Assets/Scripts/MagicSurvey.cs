@@ -13,7 +13,7 @@ public sealed partial class TrainingGame
         if(performances.Exists(e=>e.Object==item&&(e.Repeat||e.Ends==0||worldRounds<e.Ends)))schools.Add("幻术");
         if(continualFlame.Effective(item.Id)!=null||objectLight.Active(worldRounds)&&objectLight.ObjectId==item.Id)
             schools.Add("塑能");
-        if(EnchantedWeaponAttack(item.Id)>0||heatMetal.Active(worldRounds)&&heatMetal.ObjectId==item.Id||
+        if(activeWonders.Exists(w=>w.Item==item&&LiveWonder(w))||EnchantedWeaponAttack(item.Id)>0||heatMetal.Active(worldRounds)&&heatMetal.ObjectId==item.Id||
             item.Owner==0&&item.Kind==EquipmentObjectKind.Weapon&&shillelagh.Applies(item.InventoryKey,worldRounds))
             schools.Add("变化");
         if(schools.Count==0&&item.PermanentMagic)return "魔法物品";
@@ -27,8 +27,8 @@ public sealed partial class TrainingGame
         if(TonguesActive(actor)||actor==0&&(SpeaksToAnimals||ThoughtsActive)||Foresight(actor)||channels.Exists(c=>c.Until>worldRounds&&c.Members.Exists(m=>m.Id==actor&&SameContact(m))))schools.Add("预言");
         if(MovementFreedom(actor))schools.Add("防护");
         if(Muddled(actor)||Befuddled(actor)||CharmedBy(actor,0))schools.Add("附魔");
-        if(infections.Exists(x=>x.Actor==actor&&InfectionPresent(x))||Feigning(actor))schools.Add("死灵");
-        if(regeneration.Active(actor,worldRounds)||Petrified(actor)||FormReplacesStatistics(actor)||
+        if(GazeAura(actor)||infections.Exists(x=>x.Actor==actor&&InfectionPresent(x))||Feigning(actor))schools.Add("死灵");
+        if(actor==0&&activeWonders.Exists(w=>w.Option.OnCaster&&LiveWonder(w))||regeneration.Active(actor,worldRounds)||Petrified(actor)||FormReplacesStatistics(actor)||
             FindSummon(actor)?.WaterBreathingExpires>worldRounds)schools.Add("变化");
         if(actor==0||actor==-1){
             bool player=actor==0;
@@ -63,6 +63,11 @@ public sealed partial class TrainingGame
             any=true;
             if(details==null)return true;
             if(ItemVisible(item,pose))details.Add(item.Name+" #"+item.Id+" · "+aura);
+        }
+        foreach(var w in activeWonders){
+            if(w.Item!=null||w.Option.OnCaster||!LiveWonder(w)||w.Scene!=map.Scene||!SurveyRange(w.Cell,1))continue;
+            any=true;
+            if(details==null)return true;
         }
         foreach(var image in projections){
             if(image.Scene!=map.Scene||image.Expires<=worldRounds||!SurveyRange(image.Cell,image.Size))continue;

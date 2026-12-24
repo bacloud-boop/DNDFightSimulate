@@ -11,6 +11,8 @@ public sealed partial class TrainingGame
     long gazeTurn=-1;
 
     bool GazeActive=>concentrationSpell==GazeTitle&&worldRounds<concentrationExpiresWorld;
+    bool GazeAura(int actor)=>GazeActive&&(actor==0||FearSpellActive(actor)||turnConditions.From(GazeTitle,actor,worldRounds)||
+        (actor==-1?combat.MonsterSleepStage==2:FindSummon(actor)?.SleepStage==2));
     bool GazePassed(int actor)=>gazeSaved.TryGetValue(actor,out var who)&&ReferenceEquals(who,FriendsIdentity(actor));
     string GazeError(int actor,bool repeat)
     {
