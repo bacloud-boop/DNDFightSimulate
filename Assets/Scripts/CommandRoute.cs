@@ -3,9 +3,9 @@ using System.Collections.Generic;
 // Weighted shortest paths on the current board. Planning never moves a real unit.
 public static class CommandRoute
 {
-    public static List<int> Plan(int width,int start,int budget,bool flee,Func<int,int,int> stepCost,Func<int,int> distance,Func<int,bool> canEnd=null)
+    public static List<int> Plan(int width,int start,int budget,bool flee,Func<int,int,int> stepCost,Func<int,int> distance,Func<int,bool> canEnd=null,int arriveWithin=5)
     {
-        var path=new List<int>();if(width<1||start<0||start>=width*width||budget<=0||!flee&&distance(start)<=5)return path;
+        var path=new List<int>();if(width<1||start<0||start>=width*width||budget<=0||!flee&&distance(start)<=arriveWithin)return path;
         int count=width*width;var costs=new long[count];var previous=new int[count];var done=new bool[count];
         for(int i=0;i<count;i++){costs[i]=long.MaxValue;previous[i]=-1;}costs[start]=0;
         for(int pass=0;pass<count;pass++){
@@ -22,7 +22,7 @@ public static class CommandRoute
             if(costs[i]==long.MaxValue||flee&&costs[i]>budget||canEnd!=null&&!canEnd(i))continue;
             int d=distance(i),old=distance(best);
             if(flee?(d>old||d==old&&costs[i]<costs[best]):
-                (d<=5?(old>5||costs[i]<costs[best]):old>5&&(d<old||d==old&&costs[i]<costs[best])))best=i;
+                (d<=arriveWithin?(old>arriveWithin||costs[i]<costs[best]):old>arriveWithin&&(d<old||d==old&&costs[i]<costs[best])))best=i;
         }
         while(best!=start&&best>=0){path.Add(best);best=previous[best];}path.Reverse();
         long spent=0;int from=start,keep=0,index=0;foreach(int to in path){spent+=stepCost(from,to);if(spent>budget)break;index++;if(canEnd==null||canEnd(to))keep=index;from=to;}

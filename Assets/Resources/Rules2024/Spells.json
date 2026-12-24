@@ -1905,7 +1905,7 @@
       "duration": "1小时",
       "concentration": false,
       "source": "https://5echm.kagangtuya.top/topics/%E7%8E%A9%E5%AE%B6%E6%89%8B%E5%86%8C2024/%E6%B3%95%E6%9C%AF%E8%AF%A6%E8%BF%B0/8%E7%8E%AF.htm#Demiplane",
-      "implementation": "not_implemented"
+      "implementation": "learning_only"
     },
     {
       "name": "Destructive Wave",
@@ -2830,7 +2830,7 @@
       "duration": "专注，至多1日",
       "concentration": true,
       "source": "https://5echm.kagangtuya.top/topics/%E7%8E%A9%E5%AE%B6%E6%89%8B%E5%86%8C2024/%E6%B3%95%E6%9C%AF%E8%AF%A6%E8%BF%B0/6%E7%8E%AF.htm#Find_the_Path",
-      "implementation": "not_implemented"
+      "implementation": "combat_implemented"
     },
     {
       "name": "Finger of Death",
@@ -4156,7 +4156,7 @@
       "duration": "立即",
       "concentration": false,
       "source": "https://5echm.kagangtuya.top/topics/%E7%8E%A9%E5%AE%B6%E6%89%8B%E5%86%8C2024/%E6%B3%95%E6%9C%AF%E8%AF%A6%E8%BF%B0/2%E7%8E%AF.htm#Knock",
-      "implementation": "not_implemented"
+      "implementation": "learning_only"
     },
     {
       "name": "Legend Lore",
@@ -4196,7 +4196,7 @@
       "duration": "直至解除",
       "concentration": false,
       "source": "https://5echm.kagangtuya.top/topics/%E7%8E%A9%E5%AE%B6%E6%89%8B%E5%86%8C2024/%E6%B3%95%E6%9C%AF%E8%AF%A6%E8%BF%B0/4%E7%8E%AF.htm#Leomund's_Secret_Chest",
-      "implementation": "not_implemented"
+      "implementation": "learning_only"
     },
     {
       "name": "Leomund’s Tiny Hut",
@@ -5021,7 +5021,7 @@
       "duration": "24小时",
       "concentration": false,
       "source": "https://5echm.kagangtuya.top/topics/%E7%8E%A9%E5%AE%B6%E6%89%8B%E5%86%8C2024/%E6%B3%95%E6%9C%AF%E8%AF%A6%E8%BF%B0/7%E7%8E%AF.htm#Mordenkainen's_Magnificent_Mansion",
-      "implementation": "not_implemented"
+      "implementation": "learning_only"
     },
     {
       "name": "Mordenkainen’s Private Sanctum",
@@ -5983,7 +5983,7 @@
       "duration": "1小时",
       "concentration": false,
       "source": "https://5echm.kagangtuya.top/topics/%E7%8E%A9%E5%AE%B6%E6%89%8B%E5%86%8C2024/%E6%B3%95%E6%9C%AF%E8%AF%A6%E8%BF%B0/2%E7%8E%AF.htm#Rope_Trick",
-      "implementation": "not_implemented"
+      "implementation": "learning_only"
     },
     {
       "name": "Sacred Flame",

@@ -926,10 +926,43 @@ public sealed partial class TrainingGame
         g.EndConcentration("test");
         AssertHide(!g.fearSpell.Panic&&g.gazeSaved.Count==0,"end gaze");
     }
+    static void CheckPathGuidance()
+    {
+        foreach(var name in new[]{"Demiplane","Leomund’s Secret Chest","Mordenkainen’s Magnificent Mansion","Rope Trick","Knock","Arcane Lock"})
+            AssertHide(LearningOnly.Contains(name)&&DirectSpell.Find(name)==null&&LearningScopeSummary(name).Length>46,"study scope "+name);
+        var g=WallGame();
+        var route=g.SpellRoutes.Find(FindPathName);
+        var q=new SpellInput(true,1,6);
+        g.visionColumn="9";g.visionRow="1";
+        AssertHide(route.Aftermath&&route.StartFocus&&route.Prepare(q)==null,"require known place");
+        g.pathFamiliar=true;g.pathPlace="Bridge";
+        var start=route.Prepare(q);
+        g.visionColumn="2";g.pathPlace="changed";start(q);
+        AssertHide(g.minuteCast.Required==10&&!g.Guiding,"one minute before guidance");
+        for(int i=1;i<10;i++)AssertHide(g.minuteCast.Clock.Continue(i+1,i),"maintain path casting");
+        g.worldRounds=10;g.RunHide(g.FinishMinuteCasting());
+        AssertHide(g.Guiding&&g.guidingTo.Name=="Bridge"&&g.pathDistance==40&&g.pathCells.Count==8&&
+            g.pathCells[7]==new Vector2Int(8,0)&&g.concentrationExpiresWorld==14410,"fixed destination and full route");
+        var wall=new WallGeometry("Wall of Force"){Scene=0,Slot=5,Dc=12,Expires=100};
+        wall.Line(new WallGeometry.Point(4.5,.5),new WallGeometry.Point(4.5,4.5));
+        g.walls.Add(wall);g.ComputeGuidancePath();
+        AssertHide(g.pathDistance>40&&g.pathCells.Exists(p=>p.y>=5)&&g.map.Player==Vector2Int.zero,"non-mutating physical detour");
+        g.walls.Clear();wall=new WallGeometry("Wall of Force"){Scene=0,Slot=5,Expires=100};
+        wall.Line(new WallGeometry.Point(4,0),new WallGeometry.Point(4,20));
+        g.walls.Add(wall);g.ComputeGuidancePath();
+        AssertHide(g.pathCells.Count==0&&g.Guiding,"no false route to unreachable place");
+        g.map.SetActorScene(0,1);g.map.ViewScene(1);g.ComputeGuidancePath();
+        AssertHide(!g.SamePathScene&&g.Guiding,"different plane suspends guidance");
+        g.map.SetActorScene(0,0);g.map.ViewScene(0);g.worldRounds=100;g.ComputeGuidancePath();
+        AssertHide(g.pathDistance==40&&g.Guiding,"return and wall expiry");
+        g.worldRounds=14410;g.RefreshConcentration();
+        AssertHide(!g.Guiding&&g.guidingTo==null&&!g.IsConcentrating,"one day expires");
+    }
     public static void Main()
     {
         foreach(string name in new[]{"Astral Projection","Etherealness","Teleportation Circle","Transport via Plants","Word of Recall","Teleport","Plane Shift","Gate"})
             AssertHide(LearningOnly.Contains(name)&&DirectSpell.Find(name)==null&&LearningScopeSummary(name).Contains("位面旅行"),"learning-only travel "+name);
+        CheckPathGuidance();
         CheckBestowCurse();
         CheckGlobes();
         CheckMageHand();

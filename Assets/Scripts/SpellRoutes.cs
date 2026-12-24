@@ -253,6 +253,8 @@ public sealed partial class TrainingGame
         routes.Coroutine("Witch Bolt", DrawWitchBoltChoices, q => WitchBoltError(),
             () => witchTarget,
             (q, choice) => CastWitchBolt(q.Caster, q.Slot, choice), startFocus: true);
+        routes.Instant("Find the Path",DrawPathChoice,q=>FindPathError(),CapturePlace,
+            (q,c)=>StartMinuteCasting(FindPathName,()=>RevealPath(c)," · "+c.Name),aftermath:true,startFocus:true);
         routes.Instant("Geas", () => DrawOrder(GeasName), q => OrderError(GeasName,q.Slot),
             () => CaptureOrder(GeasName), (q, request) => BeginGeas(request,q.Caster,q.Slot), aftermath:true, startFocus:true);
         routes.Coroutine("Suggestion", () => DrawOrder(SingleSuggestion), q => OrderError(SingleSuggestion,q.Slot),

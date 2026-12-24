@@ -36,7 +36,8 @@ public sealed partial class TrainingGame
         "Fly", "Levitate", "Feather Fall", "Gaseous Form", "Wind Walk", "Comprehend Languages",
         "Arcane Lock", "Animal Messenger", "Alarm", "Goodberry", "Find Familiar", "Teleport",
         "Plane Shift", "Gate", "Spider Climb", "Control Water",
-        "Astral Projection", "Etherealness", "Teleportation Circle", "Transport via Plants", "Word of Recall"
+        "Astral Projection", "Etherealness", "Teleportation Circle", "Transport via Plants", "Word of Recall",
+        "Knock", "Demiplane", "Leomund’s Secret Chest", "Mordenkainen’s Magnificent Mansion", "Rope Trick"
     };
     static readonly HashSet<string> ReactionSpells = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -48,6 +49,12 @@ public sealed partial class TrainingGame
         const string travel="\n训练场外目的地与位面旅行暂缓。可在战斗前学习，不能实际施放。";
         string effect;
         switch(name){
+        case "Arcane Lock":return "接触关闭的门窗、容器或舱盖并施加魔法锁。施法者可指定能正常开启的生物及临时解锁的口令。训练场暂无可上锁物件，仅供学习。";
+        case "Knock":return "指定60尺内可见的封闭物件，每次开启一把普通锁、解除卡住或闩住的状态，或压制秘法锁10分钟。敲击声可传至300尺。训练场暂无门锁和容器，仅供学习。";
+        case "Demiplane":return "在60尺内可见的坚实平面开启通往30尺见方房间的门，可新建或重连半位面。1小时后门消失，物件留在其中，生物可选择返回门旁空位并倒地。"+travel;
+        case "Leomund’s Secret Chest":return "将箱子及至多12立方尺的非生物物品藏入以太位面。用魔法动作取回或送回，取回时出现在5尺内地面空位。60天后每日失效概率累加5个百分点。"+travel;
+        case "Mordenkainen’s Magnificent Mansion":return "开启通往异次元住所的门，持续24小时。施法时指定入内者，30尺内可自由开关，关闭后无法察觉。住所提供食物和无法攻击的仆役。"+travel;
+        case "Rope Trick":return "绳子竖起，顶部出现通向异次元空间的隐形入口。攀入后可收绳，最多容纳8名中型或更小生物。内部可向外看，攻击与法术无法穿过。1小时后内部事物落出。"+travel;
         case "Astral Projection":return "自己与10尺内至多8名自愿生物投射至星界，原身体暂停活动。银索被明确切断会致死，原身或投影生命降至0将结束该目标的投影。"+travel;
         case "Etherealness":return "进入以太边境，能感知原位面60尺内的情况。回归时若位置被占，挪至最近空位，每挪动1尺受2点力场伤害。升环可带自愿同伴。"+travel;
         case "Teleportation Circle":return "在地面绘制半径5尺的法阵，链接同位面已知符印的永久法阵。传送门维持至施法者下回合结束。连续365天在同处施放可建永久法阵。"+travel;
@@ -136,6 +143,7 @@ public sealed partial class TrainingGame
         if(GazeActive)DrawGazeChoices(true);
         DrawPhantasmControls();
         DrawThoughtControls();
+        if(Guiding){UpdateGuidancePath();GUILayout.Label(PathReport(),small);}
         DrawMinuteCasting();
         DrawSpokenOrders();
         DrawOracleSessions();
