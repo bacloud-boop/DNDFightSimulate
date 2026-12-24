@@ -136,6 +136,7 @@ public sealed partial class TrainingGame
         DrawHandControls();
         DrawGlobeControls(0);
         DrawWardReport();
+        DrawForbidReport();
         foreach(int id in BreathActors()){
             var curse=LeadingCurse(id);
             if(curse!=null)GUILayout.Label(TransitActorName(id)+" · 降咒 · "+BestowDescription(curse),small);

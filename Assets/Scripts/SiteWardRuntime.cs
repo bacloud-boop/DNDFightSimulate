@@ -10,7 +10,7 @@ public sealed partial class TrainingGame
         silence.PerimeterBlocked=(ax,ay,bx,by)=>ScreenBetween(ScreenRule.Sound,ax,ay,bx,by);
         map.OrdinaryStepAllowed=CircleWalkAllowed;
         map.TeleportBoundaryAllowed=ScreenTeleportAllowed;
-        map.PlaneLandingAllowed=(p,n)=>!ScreenAt(ScreenRule.Planes,map.Scene,p,n);
+        map.PlaneLandingAllowed=(p,n)=>!ScreenAt(ScreenRule.Planes,map.Scene,p,n)&&!ForbidLanding(map.Scene,p,n);
     }
     bool ScreenAt(ScreenRule rule,int scene,Vector2Int p,int size)
     {
@@ -30,6 +30,7 @@ public sealed partial class TrainingGame
     }
     bool ScreenTeleportAllowed(int actor,Vector2Int to,int spaces)
     {
+        if(ForbidLanding(map.SceneOf(actor),to,spaces))return false;
         if(siteWards.Count==0)return true;
         if(!map.MovementBody(actor,out var from,out int size))return false;
         foreach(var w in siteWards)
@@ -75,7 +76,7 @@ public sealed partial class TrainingGame
     IEnumerator WardTeleportSave(int actor,Vector2Int from,int size,Vector2Int to,int n,HashSet<int> failed)
     {
         if(!ScreenTeleportAllowed(actor,to,n)){
-            failed.Add(actor);history.Insert(0,"魔邓肯私人密室阻止了传送。");yield break;
+            failed.Add(actor);history.Insert(0,"区域防护阻止了传送。");yield break;
         }
         SiteWard best=null;
         foreach(var w in siteWards){

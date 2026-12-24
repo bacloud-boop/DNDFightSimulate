@@ -54,6 +54,7 @@ public sealed partial class TrainingGame
  const int TruthSaveKind=31;
  System.Collections.IEnumerator ResolveTruth(StartStatus entry){yield break;}
  const int ContagionTrigger=30;
+ const int ForbidTrigger=39; IEnumerator ResolveForbid(StartStatus entry){yield break;}
  const int CurseStartKind=38;
  IEnumerator ResolveCurseTurn(StartStatus entry){yield break;}
  System.Collections.IEnumerator RepeatInfection(StartStatus entry){yield break;}

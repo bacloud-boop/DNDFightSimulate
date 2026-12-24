@@ -133,6 +133,8 @@ public sealed partial class TrainingGame
             routes.Instant(name,()=>DrawWardChoices(isCircle),q=>DraftWardError(isCircle,q.Slot),
                 ()=>CaptureSiteWard(isCircle),(q,w)=>BeginSiteWard(w,q.Caster,q.Slot),aftermath:true,startFocus:true);
         }
+        routes.Instant("Forbiddance",DrawForbidChoices,q=>ForbidError(CopyForbid()),CopyForbid,
+            (q,w)=>StartMinuteCasting(ForbidName,()=>FinishForbid(w),minutes:10),aftermath:true,startFocus:true);
         routes.Instant("Mage Hand",()=>DrawHandChoices(true),q=>HandError(CaptureHand(true),true),()=>CaptureHand(true),
             (q,c)=>UseMageHand(c,true),aftermath:true);
         routes.Instant("Mending",DrawMending,q=>MendingError(),()=>(item:mendObject,damage:mendBreak),

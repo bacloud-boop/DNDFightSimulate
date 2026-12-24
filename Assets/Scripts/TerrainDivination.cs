@@ -142,6 +142,12 @@ public sealed partial class TrainingGame
     {
         if(!map.OnScene(0)||map.IsContained(true))return "未感知到陷阱。";
         var hazards=new List<string>();
+        foreach(var area in prohibitions){
+            if(!area.Here(map.Scene,worldRounds))continue;
+            foreach(var cell in area.Cells)if(TrapInSight(cell)){
+                hazards.Add("进入或停留时可能受到"+DamageTypes.Names[area.Damage]+"伤害");break;
+            }
+        }
         foreach(var field in cordon.Fields){
             if(field.Scene!=map.Scene||!field.Active(worldRounds))continue;
             if(Array.Exists(field.Arrows,a=>!a.Spent&&TrapInSight(new Vector2Int(a.X,a.Y)))){

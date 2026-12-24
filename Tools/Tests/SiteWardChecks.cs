@@ -12,8 +12,64 @@ public sealed partial class TrainingGame
         worldRounds=rounds;RunHide(FinishMinuteCasting());
         AssertHide(!IsConcentrating&&siteWards.Count==1,"ward remains without concentration");
     }
+    static void CheckForbiddance()
+    {
+        var g=WallGame(true);
+        var route=g.SpellRoutes.Find(ForbidName);
+        var q=new SpellInput(false,1,6);
+        AssertHide(route.StartFocus&&route.Aftermath&&route.Prepare(q)==null,"forbiddance requires type and cells");
+        g.monsterProfile.TryApply(13,2);
+        g.forbidDraft.Types=1<<13;
+        var water=new Vector2Int(4,1);
+        var edge=new Vector2Int(4,0);
+        var outside=new Vector2Int(5,0);
+        g.forbidDraft.Cells.Add(edge);
+        AssertHide(route.Prepare(q)==null,"must touch part of area");
+        for(int x=0;x<4;x++)g.forbidDraft.Cells.Add(new Vector2Int(x,0));
+        g.forbidDraft.Cells.Add(water);
+        AssertHide(route.Prepare(q)==null,"water unsupported");
+        g.forbidDraft.Cells.Remove(water);
+        var cast=route.Prepare(q);
+        AssertHide(cast!=null,"forbiddance: "+route.Error(q));
+        g.forbidDraft.Cells.Clear();cast(q);
+        AssertHide(g.minuteCast.Required==100,"ten minute channel");
+        for(int i=1;i<100;i++)AssertHide(g.minuteCast.Clock.Continue(i+1,i),"channel");
+        g.worldRounds=100;g.RunHide(g.FinishMinuteCasting());
+        AssertHide(!g.IsConcentrating&&g.prohibitions.Count==1,"ward without concentration");
+        var w=g.prohibitions[0];
+        AssertHide(w.Cells.Count==5&&w.Until==100+DayRounds,"forbiddance snapshot");
+        g.forbidDraft.Cells.UnionWith(w.Cells);
+        AssertHide(route.Prepare(q)==null,"overlap");
+        AssertHide(!g.map.CanTeleportPlayer(edge,30)&&g.map.CanTeleportPlayer(outside,30),"no teleport in, teleport out allowed");
+        AssertHide(!g.map.PlaneLandingAllowed(edge,1)&&g.map.PlaneLandingAllowed(outside,1),"planar entry");
+        AssertHide(g.ForbidPath(outside,new Vector2Int(1,0),1)&&g.TrapReport().Contains("光耀"),"path and detection");
+        g.map.StartMonsterMovementTurn(60);
+        AssertHide(g.map.MoveMonster(edge)&&g.startStatuses.Count==1,"entry");
+        g.GlobeDice(5);g.RunHide(g.ResolveStartStatus());
+        AssertHide(g.combat.Hp==995&&g.results.Count==0,"radiant 5d10");
+        AssertHide(g.map.MoveMonster(outside)&&g.map.MoveMonster(edge)&&g.startStatuses.Count==0,"no repeated entry");
+        g.GlobeDice(5);g.RunHide(g.EndDaggersTurn(-1));
+        AssertHide(g.combat.Hp==990&&!g.ForbidEnd(-1,false),"one end trigger independent of entry");
+        w.Password="pass";w.Authorized[-1]=g.FriendsIdentity(-1);
+        g.terrainTurn++;
+        AssertHide(g.map.MoveMonster(outside)&&g.map.MoveMonster(edge)&&g.startStatuses.Count==0&&
+            !g.ForbidEnd(-1,false)&&w.Admitted.ContainsKey(-1),"password covers this visit");
+        g.terrainTurn++;g.silence.Begin(4,0,g.worldRounds);
+        AssertHide(g.map.MoveMonster(outside)&&g.map.MoveMonster(edge)&&g.startStatuses.Count==1&&!w.Admitted.ContainsKey(-1),"silenced on re-entry");
+        g.GlobeDice(5);g.RunHide(g.ResolveStartStatus());
+        for(int i=1;i<30;i++){
+            g.worldRounds=100+i*DayRounds;
+            AssertHide(g.map.PlaneLandingAllowed(edge,1),"expiry before recast");
+            g.RunHide(g.FinishForbid(g.CopyForbid()));
+        }
+        AssertHide(g.prohibitions.Count==1&&g.prohibitions[0].Until==long.MaxValue,"thirty distinct days");
+        g.ClearProhibitions();
+        AssertHide(g.forbidDays.Count==0&&g.map.PlaneLandingAllowed(edge,1),"reset");
+        Console.WriteLine("PASS: Forbiddance entry, password, end of turn and permanence");
+    }
     static void CheckSiteWards()
     {
+        CheckForbiddance();
         var g=WallGame();
         g.visionColumn="3";g.visionRow="1";
         var route=g.SpellRoutes.Find(CircleName);

@@ -17,7 +17,7 @@ public sealed partial class TrainingGame
         return !((actor==0||actor==-1)&&map.IsContained(actor==0));
     }
     bool InDaggers(int actor){Vector2Int p;int n;return DaggersBody(actor,out p,out n)&&cloudDaggers.Intersects(p.x,p.y,n,worldRounds);}
-    bool DaggersEndAvailable(int actor)=>StormEndAvailable(actor)||Muddled(actor)||HasRepeatInfection(actor)||PillarEndAvailable(actor)||IndigoBound(actor)||WallEndAvailable(actor)||WoodlandEndAvailable(actor)||SurfaceEndAvailable(actor)||Slowed(actor)||NightmareActive(actor)||SunburstBlind(actor)||powerWordStun.Stunned(actor)||TentaclesEndAvailable(actor)||ConfusionEndAvailable(actor)||CrownSaveAvailable(actor)||FearEndAvailable(actor)||HadarEndAvailable(actor)||CordonEndAvailable(actor)||Laughing(actor)||MoonbeamEndAvailable(actor)||GustEndAvailable(actor)||GuardianEndAvailable(actor)||PackEndAvailable(actor)||InDaggers(actor)&&cloudDaggers.Available(actor,terrainTurn,worldRounds);
+    bool DaggersEndAvailable(int actor)=>ForbidEnd(actor,false)||StormEndAvailable(actor)||Muddled(actor)||HasRepeatInfection(actor)||PillarEndAvailable(actor)||IndigoBound(actor)||WallEndAvailable(actor)||WoodlandEndAvailable(actor)||SurfaceEndAvailable(actor)||Slowed(actor)||NightmareActive(actor)||SunburstBlind(actor)||powerWordStun.Stunned(actor)||TentaclesEndAvailable(actor)||ConfusionEndAvailable(actor)||CrownSaveAvailable(actor)||FearEndAvailable(actor)||HadarEndAvailable(actor)||CordonEndAvailable(actor)||Laughing(actor)||MoonbeamEndAvailable(actor)||GustEndAvailable(actor)||GuardianEndAvailable(actor)||PackEndAvailable(actor)||InDaggers(actor)&&cloudDaggers.Available(actor,terrainTurn,worldRounds);
     void RefreshCloudDaggers(){if(daggersInsideMonster&&(combat.Hp==0||!cloudDaggers.Intersects(map.Monster.x,map.Monster.y,map.MonsterSpaces,worldRounds)))daggersInsideMonster=false;}
     void EndCloudDaggers(){cloudDaggers.Clear();daggerEntries.Clear();daggersInsideMonster=false;}
     string CloudDaggersError()
@@ -41,7 +41,7 @@ public sealed partial class TrainingGame
         daggerEntries.Enqueue(new DaggersEntry{Revision=cloudDaggers.Revision,Count=cloudDaggers.Dice,Actors=targets,Reason=reason,MoveEvent=moveEvent,MoveStep=moveStep});
     }
     void QueueDaggersArea(string reason){RefreshCloudDaggers();var ids=new List<int>();foreach(int actor in BreathActors())if(InDaggers(actor))ids.Add(actor);QueueDaggers(ids,reason);}
-    IEnumerator EndDaggersTurn(int actor){if(DaggersEndAvailable(actor)){if(StormEndAvailable(actor))QueueStorm(actor);QueueStaticSaves(actor);QueueInfections(actor,false);if(InDaggers(actor))QueueDaggers(new[]{actor},"回合末");QueueTentacles(actor);QueuePackEntry(actor,"回合末");QueueGuardianEnd(actor);QueueWoodlandEnd(actor);QueuePillar(actor);QueuePrismEnd(actor);QueueWallEnd(actor);QueueGustEnd(actor);QueueMoonbeamEnd(actor);QueueCordonEnd(actor);QueueHadar(actor,false);QueueConfusionSave(actor);QueueCrownSave(actor);QueueFearEnd(actor);QueuePowerStunEnd(actor);QueueSunburstSaves(actor);QueueKillerSave(actor);QueueSlowSave(actor);if(SurfaceEndAvailable(actor))QueueSurfaceSave(actor);if(Laughing(actor))startStatuses.Add(new StartStatus{Actor=actor,Kind=7,Revision=laughter.Revision});if(PendingTerrainCount>0)yield return DrainGreaseEntries();}}
+    IEnumerator EndDaggersTurn(int actor){if(DaggersEndAvailable(actor)){ForbidEnd(actor,true);if(StormEndAvailable(actor))QueueStorm(actor);QueueStaticSaves(actor);QueueInfections(actor,false);if(InDaggers(actor))QueueDaggers(new[]{actor},"回合末");QueueTentacles(actor);QueuePackEntry(actor,"回合末");QueueGuardianEnd(actor);QueueWoodlandEnd(actor);QueuePillar(actor);QueuePrismEnd(actor);QueueWallEnd(actor);QueueGustEnd(actor);QueueMoonbeamEnd(actor);QueueCordonEnd(actor);QueueHadar(actor,false);QueueConfusionSave(actor);QueueCrownSave(actor);QueueFearEnd(actor);QueuePowerStunEnd(actor);QueueSunburstSaves(actor);QueueKillerSave(actor);QueueSlowSave(actor);if(SurfaceEndAvailable(actor))QueueSurfaceSave(actor);if(Laughing(actor))startStatuses.Add(new StartStatus{Actor=actor,Kind=7,Revision=laughter.Revision});if(PendingTerrainCount>0)yield return DrainGreaseEntries();}}
     void ObserveDaggersMovement(int actor,Vector2Int from,Vector2Int to,int oldSpaces,int spaces,bool landing)
     {
         if(actor==BattleMap.RescueId&&map.RescueCargoPlayer.HasValue){bool player=map.RescueCargoPlayer.Value;var cargo=player?map.Player:map.Monster;int size=player?map.PlayerSpaces:map.MonsterSpaces;ObserveDaggersMovement(player?0:-1,new Vector2Int(cargo.x-(to.x-from.x),cargo.y-(to.y-from.y)),cargo,size,size,landing);}
@@ -52,7 +52,7 @@ public sealed partial class TrainingGame
     }
     bool DaggersPathNeeded(Vector2Int from,Vector2Int to,int spaces)
     {
-        if(CordonPathNeeded(from,to,spaces)||PackPathNeeded(from,to,spaces))return true;if(!cloudDaggers.Active(worldRounds))return false;foreach(var p in BattleMap.MovementAnchors(from,to))if(cloudDaggers.Intersects(p.x,p.y,spaces,worldRounds))return true;return false;
+        if(ForbidPath(from,to,spaces)||CordonPathNeeded(from,to,spaces)||PackPathNeeded(from,to,spaces))return true;if(!cloudDaggers.Active(worldRounds))return false;foreach(var p in BattleMap.MovementAnchors(from,to))if(cloudDaggers.Intersects(p.x,p.y,spaces,worldRounds))return true;return false;
     }
     IEnumerator ResolveDaggersEntry(DaggersEntry entry)
     {
