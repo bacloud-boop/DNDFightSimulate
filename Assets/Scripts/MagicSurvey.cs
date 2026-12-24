@@ -64,6 +64,10 @@ public sealed partial class TrainingGame
             if(details==null)return true;
             if(ItemVisible(item,pose))details.Add(item.Name+" #"+item.Id+" · "+aura);
         }
+        foreach(var a in audiences){
+            if(a.Scene!=map.Scene||a.Until<=worldRounds)continue;
+            foreach(var cell in a.Vegetation)if(SurveyRange(cell,1)){any=true;break;}
+        }
         foreach(var w in activeWonders){
             if(w.Item!=null||w.Option.OnCaster||!LiveWonder(w)||w.Scene!=map.Scene||!SurveyRange(w.Cell,1))continue;
             any=true;

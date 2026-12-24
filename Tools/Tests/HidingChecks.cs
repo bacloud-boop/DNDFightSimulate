@@ -714,6 +714,48 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckPlantSpeech()
+    {
+        var g=MindGame();
+        AssertHide(g.monsterProfile.TryApply(12,2)&&!g.UnderstandsSpeech(0,-1,false,false,false),"plant speech starts inactive");
+        g.plantRequest=2;
+        var hole=new Vector2Int(2,1);
+        g.barrenCells.Add(hole);
+        var area=g.PlanPlantSpeech();
+        AssertHide(area.Area.Contains(new Vector2Int(6,0))&&!area.Area.Contains(new Vector2Int(7,0))&&
+            area.Area.Contains(hole)&&!area.Vegetation.Contains(hole),"plant speech range and exclusions");
+        g.StartPlantSpeech(area);
+        AssertHide(g.UnderstandsSpeech(0,-1,false,false,false)&&g.UnderstandsSpeech(-1,0,false,false,false),"speak with a Plant");
+        AssertHide(g.FullDifficultTerrain(1,0,1)&&!g.FullDifficultTerrain(1,0,2),"all footprint must be difficult");
+        g.silence.Begin(0,0,0);
+        AssertHide(!g.PlantsHear(area)&&!g.UnderstandsSpeech(-1,0,false,false,false),"speech blocked by silence");
+        g.silence.Clear();
+        g.AskPlants(area,false);
+        AssertHide(g.history[0].Contains("木桩")&&g.combat.ActionAvailable,"plant sightings");
+        g.plantRequest=1;
+        g.entangle.Begin(0,0,18,g.worldRounds);g.entangle.Bind(-1,g.worldRounds);
+        g.StartPlantSpeech(g.PlanPlantSpeech());
+        AssertHide(!g.FullDifficultTerrain(1,0,1)&&g.entangle.Restrained(-1,0),"remove plant terrain without ending restraint");
+        g.grease.Add(1,0,15,18,0);
+        AssertHide(g.FullDifficultTerrain(1,0,1),"independent grease terrain");
+        g.worldRounds=100;
+        AssertHide(!g.InPlantAudience(-1)&&!g.FullDifficultTerrain(1,0,1),"ten minute expiry");
+        g.ResetLanguage();
+        AssertHide(g.audiences.Count==0&&g.plantVisits.Count==0&&g.barrenCells.Count==0,"clear plant speech");
+        g=WallGame();
+        g.monsterProfile.TryApply(12,2);
+        g.RecordPlantTravel(-1,new Vector2Int(6,0),new Vector2Int(8,0),1,1,false);
+        g.worldRounds=14399;
+        area=g.PlanPlantSpeech();g.StartPlantSpeech(area);
+        AssertHide(!g.InPlantAudience(-1),"no speech to plants outside area");
+        g.AskPlants(area,false);
+        AssertHide(g.history[0].Contains("木桩"),"past visitor in fixed area");
+        g.worldRounds++;
+        g.AskPlants(area,false);
+        AssertHide(!g.history[0].Contains("木桩"),"one day boundary");
+        g.map.SetActorScene(-1,1);
+        AssertHide(!g.InPlantAudience(-1),"different scene");
+    }
     static void CheckMinorWonders()
     {
         var g=MindGame();
@@ -821,6 +863,7 @@ public sealed partial class TrainingGame
     }
     public static void Main()
     {
+        CheckPlantSpeech();
         CheckMinorWonders();
         CheckEyebite();
         CheckThoughts();

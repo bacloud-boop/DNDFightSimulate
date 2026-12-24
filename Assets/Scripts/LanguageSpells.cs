@@ -51,6 +51,7 @@ public sealed partial class TrainingGame
     }
     void ResetLanguage()
     {
+        ResetPlantSpeech();
         tongues.Clear();sightings.Clear();animalSpeechUntil=0;tonguesTarget=0;listener=-1;
         dialogueMode=animalSkill=animalAttitude=0;playerSpeaking=otherLanguage=true;
         sharedLanguage=false;dialogueText=influenceDc="";
@@ -65,6 +66,7 @@ public sealed partial class TrainingGame
     bool UnderstandsSpeech(int from,int to,bool sign,bool knowsLanguage,bool shared)
     {
         if(!CanPerceiveSpeech(from,to,sign))return false;
+        if(from==0&&InPlantAudience(to)||to==0&&InPlantAudience(from))return true;
         if(!sign&&SpeaksToAnimals&&(from==0&&CharmBeast(to)||to==0&&CharmBeast(from)))return true;
         // The caster speaks at least one language. The other participant's
         // language ability is entered for this exchange.
@@ -126,7 +128,8 @@ public sealed partial class TrainingGame
     }
     void DrawLanguages()
     {
-        bool any=SpeaksToAnimals;
+        DrawPlantDialogue();
+        bool any=SpeaksToAnimals||audiences.Exists(a=>a.Scene==map.SceneOf(0)&&worldRounds<a.Until);
         foreach(int id in Correspondents())if(TonguesActive(id)){
             GUILayout.Label(TransitActorName(id)+" · 巧言术剩余 "+(tongues[id].Until-worldRounds)+" 轮",small);any=true;
         }

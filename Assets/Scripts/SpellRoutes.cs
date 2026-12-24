@@ -122,6 +122,8 @@ public sealed partial class TrainingGame
         routes.Instant(DeadSpeechSpell,DrawDeadSpeech,q=>DeadSpeechError(),
             ()=>(actor:interviewTarget,mouth:mouthPresent,generation:CurrentCorpse(interviewTarget).Generation),
             (q,choice)=>CastDeadSpeech(choice.actor,choice.mouth,choice.generation),aftermath:true);
+        routes.Instant(PlantSpeechSpell,DrawPlantSpeech,q=>PlantSpeechError(),PlanPlantSpeech,
+            (q,area)=>StartPlantSpeech(area),aftermath:true);
         foreach(string name in new[]{AnimalSpeechSpell,TonguesSpell}){
             bool animal=name==AnimalSpeechSpell;
             routes.Instant(name,()=>DrawLanguageChoice(animal),q=>LanguageError(animal),()=>tonguesTarget,

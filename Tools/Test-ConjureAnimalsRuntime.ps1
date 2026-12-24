@@ -36,7 +36,11 @@ if($SleetStorm -or $Hadar -or $Tentacles){
  $adapter+='bool BladeTerrain(int x,int y)=>false;'
  if($Hadar){$adapter+='bool FeyShadowBlocks(double ax,double ay,double bx,double by,long now)=>false;'}
  $grease=Get-Content Assets/Scripts/GreaseSpell.cs -Raw -Encoding utf8
- $adapter+=[regex]::Match($grease,'bool FullDifficultTerrain\([^\r\n]+').Value
+ # No Speak with Plants casting in these isolated fixtures.
+ $adapter+='bool PlantDifficulty(int x,int y)=>entangle.FullFootprint(x,y,1,worldRounds)||spikeGrowth.Cell(x,y,worldRounds);'
+ $a=$grease.IndexOf(' bool FullDifficultTerrain(');$b=$grease.IndexOf(' void ObserveGreaseMovement(')
+ if($a -lt 0 -or $b -le $a){throw 'Production terrain adapter not found'}
+ $adapter+=$grease.Substring($a,$b-$a)
 }
 if($SleetStorm){
  $vision=Get-Content Assets/Scripts/VisionSystem.cs -Raw -Encoding utf8

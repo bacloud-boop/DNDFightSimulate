@@ -80,6 +80,7 @@ public sealed partial class TrainingGame
             foreach(var pair in plan.Moves)Fill(CellRect(board,pair.Value),new Color(.1f,1,.65f,.55f));
         }
         DrawPlants(board);
+        DrawPlantAudiences(board);
     }
 
     void DrawWallShape(Rect board,WallGeometry wall,bool preview)

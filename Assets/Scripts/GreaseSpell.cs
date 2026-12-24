@@ -8,7 +8,16 @@ public sealed partial class TrainingGame
  sealed class GreaseEntry {public int Actor;public GreaseField Field;public long MoveEvent;public int MoveStep;}
  readonly Queue<GreaseEntry> greaseEntries=new Queue<GreaseEntry>();
  void InitializeGrease(){map.MovementObserved=ObserveGreaseMovement;map.SwimmingTerrain=(cell,spaces)=>map.WaterCells(cell,spaces)==spaces*spaces;}
- bool FullDifficultTerrain(int x,int y,int spaces){for(int j=0;j<spaces;j++)for(int i=0;i<spaces;i++)if(!BladeTerrain(x+i,y+j)&&!TentaclesCell(x+i,y+j)&&!entangle.FullFootprint(x+i,y+j,1,worldRounds)&&!grease.Cell(x+i,y+j,worldRounds,map.Scene)&&!spikeGrowth.Cell(x+i,y+j,worldRounds)&&!web.Cell(x+i,y+j,worldRounds)&&!iceStorm.Cell(x+i,y+j,worldRounds,map.Scene)&&!SleetLandCell(x+i,y+j)&&!HadarCell(x+i,y+j))return false;return spaces>0;}
+ bool FullDifficultTerrain(int x,int y,int spaces)
+ {
+  for(int j=0;j<spaces;j++)for(int i=0;i<spaces;i++){
+   int u=x+i,v=y+j;
+   if(!BladeTerrain(u,v)&&!TentaclesCell(u,v)&&!PlantDifficulty(u,v)&&!grease.Cell(u,v,worldRounds,map.Scene)&&
+      !web.Cell(u,v,worldRounds)&&!iceStorm.Cell(u,v,worldRounds,map.Scene)&&!SleetLandCell(u,v)&&!HadarCell(u,v))
+       return false;
+  }
+  return spaces>0;
+ }
  void ObserveGreaseMovement(int actor,Vector2Int from,Vector2Int to,int oldSpaces,int spaces,bool landing)
  {
   ObserveImageContact(actor,from,to,spaces,landing);
