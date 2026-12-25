@@ -67,6 +67,7 @@ public sealed partial class TrainingGame
     }
     void Update()
     {
+        CheckMinuteContact();
         if(!rolling){
             RefreshGlobes();RefreshIce();
             if(globeBursts.Count>0&&!drainingGlobes)StartCoroutine(DrainGlobes());

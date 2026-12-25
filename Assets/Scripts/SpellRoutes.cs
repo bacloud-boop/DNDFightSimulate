@@ -137,6 +137,8 @@ public sealed partial class TrainingGame
             (q,w)=>StartMinuteCasting(ForbidName,()=>FinishForbid(w),minutes:10),aftermath:true,startFocus:true);
         routes.Instant("Mage Hand",()=>DrawHandChoices(true),q=>HandError(CaptureHand(true),true),()=>CaptureHand(true),
             (q,c)=>UseMageHand(c,true),aftermath:true);
+        routes.Instant("Identify",DrawIdentify,q=>IdentifyError(),()=>identifyChoice,
+            (q,target)=>BeginIdentify(target),aftermath:true,startFocus:true);
         routes.Instant("Mending",DrawMending,q=>MendingError(),()=>(item:mendObject,damage:mendBreak),
             (q,c)=>StartMinuteCasting(MendingName,()=>MendEquipment(c.item,c.damage),c.item.Name),aftermath:true,startFocus:true);
         routes.Instant(PlantSpeechSpell,DrawPlantSpeech,q=>PlantSpeechError(),PlanPlantSpeech,

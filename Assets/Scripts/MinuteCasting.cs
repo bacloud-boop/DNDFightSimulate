@@ -10,20 +10,28 @@ public sealed partial class TrainingGame
         public string Name,Title,Subject;
         public int Required;
         public Func<IEnumerator> Resolve;
+        public Func<string> ContactError;
         public AnimateDeadCasting Clock;
     }
     MinuteCasting minuteCast;
 
-    void StartMinuteCasting(string spell,Func<IEnumerator> resolve,string subject="",int minutes=1)
+    void StartMinuteCasting(string spell,Func<IEnumerator> resolve,string subject="",int minutes=1,Func<string> contact=null)
     {
         int required=minutes*10;
         if(!PlayerCanSustainCast||minutes<1||worldRounds>long.MaxValue-required-1)return;
         var title=DirectSpell.Find(spell).Chinese;
-        minuteCast=new MinuteCasting{Name=spell,Title=title,Subject=subject,Resolve=resolve,
+        minuteCast=new MinuteCasting{Name=spell,Title=title,Subject=subject,Resolve=resolve,ContactError=contact,
             Required=required,Clock=new AnimateDeadCasting(combat.Round,worldRounds,required)};
         concentrationSpell=title+"（施法中）";
         concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=minuteCast.Clock.Finish+1;
         history.Insert(0,"开始"+title+"，每回合须消耗魔法动作继续施法，持续"+minutes+"分钟。");
+    }
+    void CheckMinuteContact()
+    {
+        var cast=minuteCast;
+        if(cast?.ContactError==null)return;
+        string error=cast.ContactError();
+        if(error!="")EndConcentration(cast.Title+"中断 · "+error);
     }
     bool CanContinueMinute()=>minuteCast!=null&&!rolling&&PlayerTurnAllowed&&PlayerCanSustainCast&&
         playerResurrectionCaster.CanCast&&minuteCast.Clock.CanContinue(combat.Round,worldRounds)&&
@@ -43,6 +51,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ContinueMinute()
     {
+        CheckMinuteContact();
         if(!CanContinueMinute()||!(combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()))yield break;
         var cast=minuteCast;
         cast.Clock.Continue(combat.Round,worldRounds);
@@ -56,10 +65,12 @@ public sealed partial class TrainingGame
     }
     void EndMinuteCastingTurn()
     {
+        CheckMinuteContact();
         if(minuteCast!=null&&!minuteCast.Clock.EndTurn(combat.Round))EndConcentration("本回合未继续"+minuteCast.Title);
     }
     IEnumerator FinishMinuteCasting()
     {
+        CheckMinuteContact();
         var cast=minuteCast;
         if(cast==null||worldRounds<cast.Clock.Finish)yield break;
         bool busy=rolling;

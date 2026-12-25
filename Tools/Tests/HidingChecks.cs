@@ -748,6 +748,62 @@ public sealed partial class TrainingGame
         g.worldRounds=10;g.RefreshMageHand();
         AssertHide(g.spectralHand==null&&g.monsterGroundWeapon.Submerged&&!g.monsterGroundWeapon.Unavailable,"expire and sink");
     }
+    void FinishIdentifyTest()
+    {
+        AssertHide(minuteCast!=null&&minuteCast.Required==10&&minuteCast.ContactError()=="","ten rounds in contact");
+        for(int i=1;i<10;i++)AssertHide(minuteCast.Clock.Continue(i+1,i),"continue identification");
+        worldRounds=10;RunHide(FinishMinuteCasting());
+        AssertHide(!IsConcentrating&&minuteCast==null&&identifyReport!="","identify finished");
+    }
+    static void CheckIdentify()
+    {
+        var g=MindGame();
+        var q=new SpellInput(false,1,1);
+        var route=g.SpellRoutes.Find(IdentifyName);
+        AssertHide(route.StartFocus&&route.Aftermath&&route.Prepare(q)==null,"must choose a target");
+        g.identifyChoice=g.IdentifyBody(-1);
+        g.mageArmor.Grant(false,0);g.jumpEffect.Grant(false,0);
+        g.deathWard.Cast(true,0);
+        var cast=route.Prepare(q);
+        AssertHide(cast!=null,"identify adjacent actor: "+route.Error(q));
+        g.identifyChoice=g.IdentifyBody(0);cast(q);
+        g.timedBuffs.Longstrider(false,1);
+        g.FinishIdentifyTest();
+        AssertHide(g.identifyReport.Contains("法师护甲")&&g.identifyReport.Contains("大步奔行")&&
+            !g.identifyReport.Contains("防死结界")&&!g.identifyReport.Contains("跳跃术"),"read current effects of original body");
+        g=MindGame();
+        g.identifyChoice=g.IdentifyBody(-1);
+        g.BeginIdentify(g.identifyChoice);
+        g.map.StartMonsterMovementTurn(30);
+        AssertHide(g.map.MoveMonster(new Vector2Int(2,0))&&g.minuteCast==null&&!g.IsConcentrating,"broken touch");
+        AssertHide(g.map.MoveMonster(new Vector2Int(1,0))&&g.identifyReport==""&&g.minuteCast==null,"no revival of interrupted cast");
+        g.Signature(-1,false,true).ProtectedUntil=55;
+        AssertHide(g.IdentifyError()!="","nondetection");
+        g=OrderGame();g.PrepareSurvey();
+        var item=g.equipmentObjects.Find(g.observations.Find(t=>t.Item).Id);
+        g.identifyChoice=g.IdentifyGear(item);
+        g.Signature(item.Id,true,true).Cast(0,0);
+        g.equipmentObjects.SetMagic(item.Id,true);
+        g.timedBuffs.MagicWeapon(item.Name,3,0,item.Id);
+        AssertHide(g.objectLight.Cast(item.Id,255,255,255,0)&&g.ObjectAura(item)=="","false aura hides from survey");
+        var gear=g.SpellRoutes.Find(IdentifyName).Prepare(q);
+        AssertHide(gear!=null,"identify gear: "+g.IdentifyError());
+        gear(q);g.FinishIdentifyTest();
+        AssertHide(g.identifyReport.Contains("魔化武器")&&g.identifyReport.Contains("各+2")&&
+            g.identifyReport.Contains("光亮术")&&g.identifyReport.Contains("涅斯图魔法灵光")&&
+            g.identifyReport.Contains("永久魔法装备"),"identify spells, not apparent aura");
+        g.Signature(item.Id,true,true).ProtectedUntil=20;
+        AssertHide(g.IdentifyError()!="","warded equipment blocked");
+        g.ResetIdentify();
+        AssertHide(g.identifyChoice==null&&g.identifyReport=="","reset identify");
+        g=MindGame();
+        var letter=new Letter{Original="secret",Until=100};
+        g.letters.Add(letter);
+        g.BeginIdentify(new IdentifySubject{Manuscript=letter,Name="手稿"});
+        g.FinishIdentifyTest();
+        AssertHide(g.identifyReport.Contains("迷幻手稿")&&!g.identifyReport.Contains("secret"),"identify does not reveal contents");
+        Console.WriteLine("PASS: Identify continuous contact, live body effects, wards, equipment and letters");
+    }
     static void CheckMending()
     {
         var g=OrderGame();g.PrepareSurvey();
@@ -968,6 +1024,7 @@ public sealed partial class TrainingGame
         CheckGlobes();
         CheckMageHand();
         CheckMending();
+        CheckIdentify();
         CheckPlantSpeech();
         CheckMinorWonders();
         CheckEyebite();

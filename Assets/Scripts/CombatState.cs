@@ -67,7 +67,8 @@ public sealed class CombatState
     public void ApplyPoison(bool player){if(player?PlayerFeignDeath:MonsterFeignDeath)return;if(player)playerPoisonUntil=Round+1;else monsterPoisonUntil=Round+1;}
     int playerSliverUntil,monsterSliverUntil;
     public void ApplySliver(bool player){if(player)playerSliverUntil=Round+1;else monsterSliverUntil=Round+1;}
-    public bool ConsumeSliver(bool player){bool active=player?playerSliverUntil>0:monsterSliverUntil>0;if(player)playerSliverUntil=0;else monsterSliverUntil=0;return active;}
+    public bool HasMindSliver(bool player)=>(player?playerSliverUntil:monsterSliverUntil)>0;
+    public bool ConsumeSliver(bool player){bool active=HasMindSliver(player);if(player)playerSliverUntil=0;else monsterSliverUntil=0;return active;}
     public bool MonsterAttackIsMelee {get;set;}=true;
     public bool MonsterRestrained {get;set;}
     public bool MonsterAttackIsWeapon {get;set;}=true;
@@ -135,7 +136,8 @@ public sealed class CombatState
     }
     int playerGuidedUntil,monsterGuidedUntil;
     public void ApplyGuidingLight(bool player){if(player)playerGuidedUntil=Round+1;else monsterGuidedUntil=Round+1;}
-    public bool ConsumeGuidingLight(bool player){bool active=player?playerGuidedUntil>0:monsterGuidedUntil>0;if(player)playerGuidedUntil=0;else monsterGuidedUntil=0;return active;}
+    public bool HasGuidingLight(bool player)=>(player?playerGuidedUntil:monsterGuidedUntil)>0;
+    public bool ConsumeGuidingLight(bool player){bool active=HasGuidingLight(player);if(player)playerGuidedUntil=0;else monsterGuidedUntil=0;return active;}
     int playerMockeryUntil;bool monsterMockery;
     public void ApplyMockery(bool player){if(player)playerMockeryUntil=Round+1;else monsterMockery=true;}
     public bool ConsumeMockery(bool player){bool active=player?playerMockeryUntil>0:monsterMockery;if(player)playerMockeryUntil=0;else monsterMockery=false;return active;}

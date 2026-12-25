@@ -52,6 +52,7 @@ public sealed partial class TrainingGame
     }
     bool DaggersPathNeeded(Vector2Int from,Vector2Int to,int spaces)
     {
+        if(minuteCast?.ContactError!=null)return true;
         if(ForbidPath(from,to,spaces)||CordonPathNeeded(from,to,spaces)||PackPathNeeded(from,to,spaces))return true;if(!cloudDaggers.Active(worldRounds))return false;foreach(var p in BattleMap.MovementAnchors(from,to))if(cloudDaggers.Intersects(p.x,p.y,spaces,worldRounds))return true;return false;
     }
     IEnumerator ResolveDaggersEntry(DaggersEntry entry)
