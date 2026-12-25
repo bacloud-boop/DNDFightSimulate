@@ -748,6 +748,53 @@ public sealed partial class TrainingGame
         g.worldRounds=10;g.RefreshMageHand();
         AssertHide(g.spectralHand==null&&g.monsterGroundWeapon.Submerged&&!g.monsterGroundWeapon.Unavailable,"expire and sink");
     }
+    static void CheckPlanarBinding()
+    {
+        var g=OrderGame();
+        var q=new SpellInput(false,1,5);
+        var route=g.SpellRoutes.Find(BindingName);
+        AssertHide(route.Aftermath&&route.StartFocus&&route.Prepare(q)==null,"humanoid excluded");
+        int[] days={1,10,30,180,366};
+        for(int i=0;i<5;i++)AssertHide(ServiceDuration(i+5)==days[i]*DayRounds,"planar binding duration");
+        g.monsterProfile.TryApply(7,2);
+        var cast=route.Prepare(q);
+        AssertHide(cast!=null,"fiend is eligible: "+route.Error(q));
+        g.bindingChoice=0;cast(q);
+        AssertHide(!g.CanAdvanceMinute()&&g.minuteCast.Required==600,"no combat automation");
+        for(int i=1;i<600;i++)AssertHide(g.minuteCast.Clock.Continue(i+1,i),"full hour");
+        g.worldRounds=600;g.results.Enqueue(1);g.RunHide(g.FinishMinuteCasting());
+        var bound=g.ActiveService(-1);
+        AssertHide(bound!=null&&bound.Until==600+DayRounds&&!g.CharmedBy(-1,0)&&!g.IsConcentrating,"bound without charm");
+        g.GiveServiceOrder(bound,ServiceOrder.Move,new Vector2Int(3,0));
+        AssertHide(g.MonsterAvoidsTarget(0)&&bound.Order==ServiceOrder.Move,"spoken order");
+        g.combat.BlockOpportunity(true);
+        for(int i=0;i<2;i++){
+            g.combat.StartMonsterTurn(false);g.map.StartMonsterMovementTurn(10);
+            var turn=new CommandResolution();
+            g.RunHide(g.FollowCommand(-1,turn));
+            AssertHide(turn.Consumed&&g.combat.MonsterDodging,"service consumes turn");
+            AssertHide(i==0?g.map.Monster==new Vector2Int(3,0)&&bound.Order==ServiceOrder.Report:
+                g.map.Monster==new Vector2Int(1,0)&&bound.Order==ServiceOrder.Wait,"complete and return");
+        }
+        g.silence.Begin(0,0,g.worldRounds);
+        g.GiveServiceOrder(bound,ServiceOrder.Defend);
+        AssertHide(bound.Order==ServiceOrder.Wait,"silence blocks new spoken order");
+        g.worldRounds=bound.Until;g.RefreshServices();
+        AssertHide(!g.FollowingService(-1)&&g.services.Count==0&&!g.MonsterAvoidsTarget(0),"expired service");
+        g=WallGame();g.monsterProfile.TryApply(6,2);
+        g.BeginBinding(-1,g.FriendsIdentity(-1),6,1);
+        g.map.StartMonsterMovementTurn(30);
+        AssertHide(g.map.MoveMonster(new Vector2Int(13,0))&&!g.IsConcentrating&&g.minuteCast==null,"sixty foot limit");
+        g=OrderGame();g.monsterProfile.TryApply(2,2);
+        g.combat.Aftermath=true;g.EnsureAftermathTurns();
+        AssertHide(g.combat.TryUseAftermathMagicAction(),"first action");
+        g.BeginBinding(-1,g.FriendsIdentity(-1),9,1);
+        AssertHide(g.CanAdvanceMinute(),"auto channel available");
+        g.results.Enqueue(20);g.RunHide(g.AdvanceMinuteCasting());
+        AssertHide(g.worldRounds==600&&g.combat.Round==601&&g.minuteCast==null&&!g.rolling&&!g.advancingMinute&&
+            g.services.Count==0&&g.results.Count==0,"six hundred actual rounds and successful save");
+        Console.WriteLine("PASS: Planar Binding, spell duration, spoken orders, return and automatic post-battle casting");
+    }
     void FinishIdentifyTest()
     {
         AssertHide(minuteCast!=null&&minuteCast.Required==10&&minuteCast.ContactError()=="","ten rounds in contact");
@@ -1025,6 +1072,7 @@ public sealed partial class TrainingGame
         CheckMageHand();
         CheckMending();
         CheckIdentify();
+        CheckPlanarBinding();
         CheckPlantSpeech();
         CheckMinorWonders();
         CheckEyebite();

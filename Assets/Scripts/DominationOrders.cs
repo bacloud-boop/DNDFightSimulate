@@ -87,6 +87,19 @@ public sealed partial class TrainingGame
         var unit=FindSummon(actor);
         return SummonNaturalAttack(unit)?.Reach??(Undead(unit)!=null?UndeadReach(Undead(unit)):SpiritAttackRange(unit));
     }
+    IEnumerator DirectedStrike(int actor,int victim,CommandResolution result)
+    {
+        if(actor==-1){
+            if(monsterActions.Enabled((int)MonsterActionKind.CustomAttack)&&MonsterCanCastAttack&&
+                MonsterShellAttackAllowed(victim)&&combat.TryUseMonsterAction()){
+                result.Consumed=true;
+                yield return ResolveMonsterSpiritAttack(FindSummon(victim));
+            }
+        }else{
+            yield return ResolveSpiritAttack(FindSummon(actor),victim);
+            result.Consumed=FindSummon(actor)?.ActionAvailable!=true;
+        }
+    }
     IEnumerator FollowDomination(int actor,CommandResolution result)
     {
         if(actor==0||actor==BattleMap.RescueId||combat.Aftermath||!Dominated(actor))yield break;
@@ -118,16 +131,7 @@ public sealed partial class TrainingGame
                         if(!MindVictimAllowed(actor,mindVictim)||!CommandBody(mindVictim,out goal,out size))
                             dominationOrder=MindOrder.Defend;
                         else if(BattleMap.BodyDistance(here,n,goal,size)<=MindReach(actor)){
-                            if(actor==-1){
-                                if(monsterActions.Enabled((int)MonsterActionKind.CustomAttack)&&MonsterCanCastAttack&&
-                                    MonsterShellAttackAllowed(mindVictim)&&combat.TryUseMonsterAction()){
-                                    result.Consumed=true;
-                                    yield return ResolveMonsterSpiritAttack(FindSummon(mindVictim));
-                                }
-                            }else{
-                                yield return ResolveSpiritAttack(FindSummon(actor),mindVictim);
-                                result.Consumed=FindSummon(actor)?.ActionAvailable!=true;
-                            }
+                            yield return DirectedStrike(actor,mindVictim,result);
                             if(result.Consumed&&entry==domination)dominationOrder=MindOrder.Defend;
                         }
                     }

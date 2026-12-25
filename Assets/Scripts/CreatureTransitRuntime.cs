@@ -21,6 +21,7 @@ public sealed partial class TrainingGame
     {
         if(actor==0){
             EndWonderTurn();
+            RefreshServices();
             if(bead!=null&&worldRounds<bead.Until&&bead.LastCharge!=terrainTurn){
                 bead.LastCharge=terrainTurn;
                 bead.Dice++;

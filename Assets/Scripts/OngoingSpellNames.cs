@@ -16,6 +16,7 @@ public sealed partial class TrainingGame
             if(effect.Look.Actor==id&&effect.Expires>now&&ReferenceEquals(effect.Body,body))names.Add(effect.Spell);
         foreach(var link in channels)
             if(link.Until>now&&link.Members.Exists(m=>m.Id==id&&SameContact(m)))names.Add(link.Pair?"心灵感应":"拉瑞心灵联结");
+        if(ActiveService(id)!=null)names.Add("异界誓缚");
         if(TonguesActive(id))names.Add("巧言术");
         if(Foresight(id))names.Add("预见术");
         if(Signature(id)?.HasAura(now)==true)names.Add("涅斯图魔法灵光");

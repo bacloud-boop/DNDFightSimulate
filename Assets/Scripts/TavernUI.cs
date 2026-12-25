@@ -140,6 +140,7 @@ public sealed partial class TrainingGame
         DrawSpellTooltip();
         DrawReactionPrompt();DrawShieldPrompt();DrawDefenseOrder();DrawTacticalMindPrompt();DrawTemporaryHpChoice();DrawContainmentRelease();DrawCounterspellPrompt();DrawSensorySaveOrder();DrawWebOrder();
         DrawSummonOpportunityOrder();
+        DrawAutoChannel();
     }
     void DrawHome()
     {

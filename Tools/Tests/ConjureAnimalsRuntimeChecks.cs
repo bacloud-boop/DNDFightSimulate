@@ -15,6 +15,7 @@ public static class AcidSplash {public static int DiceCount(int level)=>level>=1
 public static class PlayerAttributes {public static readonly string[] Names={"力量","敏捷","体质","感知","智力","魅力"};}
 public sealed partial class TrainingGame
 {
+ bool FollowingService(int id)=>false;
     bool WallBetween(Vector2Int a,int n,Vector2Int b,int m)=>false;
     bool VineHeld(int actor)=>false;
     bool HolyAura(int actor)=>false;

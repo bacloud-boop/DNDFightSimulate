@@ -87,5 +87,6 @@ public sealed partial class TrainingGame
   if(!result.Consumed&&Confused(actor))yield return FollowConfusion(actor,result);
   if(!result.Consumed&&crown!=null)yield return FollowCrown(actor);
   if(!result.Consumed&&domination!=null)yield return FollowDomination(actor,result);
+  if(!result.Consumed&&FollowingService(actor))yield return FollowService(actor,result);
  }
 }

@@ -14,6 +14,50 @@ public sealed partial class TrainingGame
         public AnimateDeadCasting Clock;
     }
     MinuteCasting minuteCast;
+    bool advancingMinute,pauseMinute;
+
+    bool CanAdvanceMinute()=>combat.Aftermath&&PlayerTurnAllowed&&!rolling&&!advancingMinute&&
+        minuteCast!=null&&PendingTerrainCount==0&&
+        (minuteCast.Clock.PaidRound==combat.Round||CanContinueMinute());
+
+    void DrawAutoChannel()
+    {
+        if(!advancingMinute||minuteCast==null)return;
+        bool old=GUI.enabled;
+        GUI.enabled=true;
+        if(GUI.Button(new Rect(585,16,430,44),minuteCast.Title+" · "+minuteCast.Clock.Actions+
+            " / "+minuteCast.Required+(pauseMinute?" · 正在暂停":" · 暂停自动推进"),button))pauseMinute=true;
+        GUI.enabled=old;
+    }
+    IEnumerator AdvanceMinuteCasting()
+    {
+        if(!CanAdvanceMinute())yield break;
+        var cast=minuteCast;
+        string savedPanel=panel;
+        bool previous=automaticAftermathAdvance;
+        panel="";advancingMinute=automaticAftermathAdvance=true;pauseMinute=false;
+        try{
+            while(combat.Aftermath&&minuteCast==cast&&!pauseMinute){
+                CheckMinuteContact();
+                if(minuteCast!=cast||PendingTerrainCount>0)yield break;
+                if(PlayerTurnAllowed&&cast.Clock.PaidRound!=combat.Round){
+                    if(!CanContinueMinute())yield break;
+                    yield return ContinueMinute();
+                    if(minuteCast!=cast||cast.Clock.PaidRound!=combat.Round||pauseMinute)yield break;
+                }
+                // Preserve all turn boundaries, including a deployed rescuer's turn.
+                yield return EndAftermathTurn();
+                if((worldRounds&15)==0){
+                    rolling=true;
+                    yield return null;
+                    rolling=false;
+                }
+            }
+        }finally{
+            rolling=false;automaticAftermathAdvance=previous;advancingMinute=pauseMinute=false;
+            if(combat.Aftermath)panel=savedPanel;
+        }
+    }
 
     void StartMinuteCasting(string spell,Func<IEnumerator> resolve,string subject="",int minutes=1,Func<string> contact=null)
     {
@@ -45,6 +89,10 @@ public sealed partial class TrainingGame
         bool old=GUI.enabled;
         GUI.enabled=old&&CanContinueMinute();
         if(GUILayout.Button("继续"+cast.Title+"（魔法动作）",button))StartCoroutine(ContinueMinute());
+        if(combat.Aftermath){
+            GUI.enabled=old&&CanAdvanceMinute();
+            if(GUILayout.Button("自动继续施法并结束双方回合",button))StartCoroutine(AdvanceMinuteCasting());
+        }
         GUI.enabled=old&&!rolling;
         if(GUILayout.Button("中止"+cast.Title,button))EndConcentration("主动取消施法");
         GUI.enabled=old;

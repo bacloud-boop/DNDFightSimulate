@@ -126,6 +126,7 @@ public sealed partial class TrainingGame
         DrawSensorControls();
         if(crown!=null)DrawCrownMaintenance();
         if(domination!=null)DrawDominationOrders();
+        DrawServiceOrders();
         if(concentrationSpell=="困惑术"){
             foreach(int actor in confusedBodies.Keys)
                 if(Confused(actor))GUILayout.Label(TransitActorName(actor)+" · 困惑 · 无附赠动作与反应",small);
