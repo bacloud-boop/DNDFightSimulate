@@ -14,13 +14,13 @@ public sealed partial class TrainingGame
     bool PackSupport(int attacker,int target,CreatureCover.Body? targetAt=null)
     {
         // The current roster has one enemy dummy; neutral uncontrolled units are not either side's allies.
-        if(attacker==target||attacker==-1||NeutralUndead(attacker)||!map.SameScene(attacker,target))return false;
+        if(attacker==target||attacker==-1||NeutralUnit(attacker)||!map.SameScene(attacker,target))return false;
         CreatureCover.Body destination;if(targetAt.HasValue)destination=targetAt.Value;else if(!PackBody(target,out destination))return false;
         CreatureCover.Body ally;
         if(attacker!=0&&target!=0&&map.SameScene(attacker,0)&&combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerParalyzed&&!combat.PlayerFeignDeath&&!combat.ConditionIncapacitated(true)&&PackBody(0,out ally)&&SummonGeometry.Distance(ally,destination)<=5)return true;
         if(attacker!=BattleMap.RescueId&&target!=BattleMap.RescueId&&map.SameScene(attacker,BattleMap.RescueId)&&rescueCarrier.Conscious&&PackBody(BattleMap.RescueId,out ally)&&SummonGeometry.Distance(ally,destination)<=5)return true;
         foreach(var unit in map.Summons)
-            if(unit.Id!=attacker&&unit.Id!=target&&unit.Alive&&!unit.FeignDeath&&unit.SleepStage==0&&!unit.ConditionIncapacitated&&!NeutralUndead(unit.Id)&&map.SameScene(attacker,unit.Id)&&PackBody(unit.Id,out ally)&&SummonGeometry.Distance(ally,destination)<=5)return true;
+            if(unit.Id!=attacker&&unit.Id!=target&&unit.Alive&&!unit.FeignDeath&&unit.SleepStage==0&&!unit.ConditionIncapacitated&&!NeutralUnit(unit.Id)&&map.SameScene(attacker,unit.Id)&&PackBody(unit.Id,out ally)&&SummonGeometry.Distance(ally,destination)<=5)return true;
         return false;
     }
     bool BeastPackTactics(int attacker,int target)

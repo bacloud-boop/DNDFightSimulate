@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
     {
         if(concentrationSpell!="十字军披风"||worldRounds>=concentrationExpiresWorld||combat.PlayerHp<=0||combat.PlayerDead||combat.PlayerParalyzed||combat.PlayerFeignDeath||combat.PlayerBanished)return false;
         if(actor==0)return true;
-        if(actor<=0||NeutralUndead(actor)||!map.SameScene(0,actor)||map.IsContained(true))return false;
+        if(actor<=0||NeutralUnit(actor)||!map.SameScene(0,actor)||map.IsContained(true))return false;
         var unit=FindSummon(actor);if(unit==null||!unit.Alive)return false;
         Vector2Int from,to;int a,b;
         return map.SceneBody(0,out from,out a)&&map.SceneBody(actor,out to,out b)&&BattleMap.BodyDistance(from,a,to,b)<=30;

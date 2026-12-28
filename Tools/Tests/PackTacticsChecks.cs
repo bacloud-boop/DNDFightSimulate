@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
     readonly Dictionary<int,BeastRecord> forms=new Dictionary<int,BeastRecord>();
     BeastRecord CurrentBeastBody(int id){BeastRecord body;return forms.TryGetValue(id,out body)?body:null;}
     readonly BattleMap map=new BattleMap();readonly CombatState combat=new CombatState();readonly RescueCarrier rescueCarrier=new RescueCarrier();
-    readonly HashSet<int> neutral=new HashSet<int>();bool NeutralUndead(int id)=>neutral.Contains(id);
+    readonly HashSet<int> neutral=new HashSet<int>();bool NeutralUnit(int id)=>neutral.Contains(id);
     readonly List<string> history=new List<string>();
     static Vector2Int V(int x,int y)=>new Vector2Int(x,y);
     static void C(bool value,string message){if(!value)throw new Exception(message);}

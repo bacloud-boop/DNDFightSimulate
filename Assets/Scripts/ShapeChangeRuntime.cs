@@ -38,6 +38,7 @@ public sealed partial class TrainingGame
 
     int UntransformedAbility(int actor,int ability)
     {
+        if(ability==4&&AwakenedIntelligence(actor))return 10;
         if(actor==0)return attributes[ability];
         if(actor==-1)return monsterAttributes[ability];
         if(actor==BattleMap.RescueId)return rescueCarrier.Ability(ability);

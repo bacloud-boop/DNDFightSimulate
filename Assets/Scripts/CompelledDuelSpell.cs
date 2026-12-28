@@ -9,7 +9,7 @@ public sealed partial class TrainingGame
  void EndDuel()=>compelledDuel.Clear();
  void RefreshDuel(){if(concentrationSpell==DuelTitle&&(!compelledDuel.Active(worldRounds)||!LaughterAlive(compelledDuel.Target)))EndConcentration("强令对决到期或目标死亡");}
  bool DuelAttackPenalty(int source,int victim)=>DuelActive&&compelledDuel.Disadvantage(source,victim,worldRounds);
- bool DuelOtherEnemy(int actor)=>DuelActive&&actor!=compelledDuel.Target&&LaughterAlive(actor)&&(actor==-1||actor>0&&NeutralUndead(actor));
+ bool DuelOtherEnemy(int actor)=>DuelActive&&actor!=compelledDuel.Target&&LaughterAlive(actor)&&(actor==-1||actor>0&&NeutralUnit(actor));
  void NoteDuelAttack(int source,int? victim){if(source==0&&victim.HasValue&&DuelActive&&victim.Value!=compelledDuel.Target)EndConcentration("施法者攻击其他生物");}
  void NoteDuelDamage(int? source,int amount,int? victim){if(DuelActive&&amount>0&&source.HasValue&&victim==compelledDuel.Target&&CalmAllies(source.Value,0))EndConcentration("施法者的盟友伤害了对决目标");}
  void NoteDuelSpellTargets(IEnumerable<int> targets){if(!DuelActive)return;foreach(int target in targets)if(DuelOtherEnemy(target)){EndConcentration("施法者对其他敌人施法");return;}}

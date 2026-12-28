@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
     {
         if(rolling||spellTargeting||reactionPending||!HidingObserverAwake(actor))return false;
         if(actor==BattleMap.RescueId)return RescueTurnAllowed&&rescueCarrier.TurnActive&&rescueCarrier.ActionsRemaining>0;
-        var unit=FindSummon(actor);return unit!=null&&!NeutralUndead(actor)&&unit.ControllerReady&&unit.TurnActive&&unit.ActionAvailable&&!summonActing&&(summonTurns.Active&&summonTurns.Current==unit||unit==steed&&ControlledSteed);
+        var unit=FindSummon(actor);return unit!=null&&!NeutralUnit(actor)&&unit.ControllerReady&&unit.TurnActive&&unit.ActionAvailable&&!summonActing&&(summonTurns.Active&&summonTurns.Current==unit||unit==steed&&ControlledSteed);
     }
     bool PayAuxiliaryHideAction(int actor)=>actor==BattleMap.RescueId?rescueCarrier.UseAction():FindSummon(actor)?.TryUseAction()==true;
     long AuxiliaryStealthBonus(int actor)

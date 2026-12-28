@@ -14,7 +14,7 @@ public sealed partial class TrainingGame
         if(!LifeAuraActive)return false;
         if(actor==0)return true;
         if(actor==-1||map.IsContained(true)||!map.SameScene(0,actor)||!LaughterAlive(actor))return false;
-        if(actor!=BattleMap.RescueId&&NeutralUndead(actor))return false;
+        if(actor!=BattleMap.RescueId&&NeutralUnit(actor))return false;
         return map.SceneBody(actor,out var cell,out int spaces) &&
             BattleMap.BodyDistance(map.Player,map.PlayerSpaces,cell,spaces)<=30;
     }

@@ -12,11 +12,11 @@ public sealed partial class TrainingGame
         bool changed;unit.ReceiveVerbalOrders(command,out changed);history.Insert(0,"附赠动作精神命令："+unit.Name+"，无需声音；旧指令跨回合保留。");return true;
     }
     bool UndeadLightReady(UndeadFollower f)=>f.Equipped!=null&&f.Equipped.Definition!=null&&f.Equipped.Definition.HasLight&&f.LightRound==combat.Round&&f.LastLightKey!=null&&f.LastLightKey!=f.Equipped.Definition.InventoryKey;
-    int UndeadOpportunityReach(SummonedUnit unit){var profile=ProfileFor(unit);if(profile!=null&&!profile.RangedOnly)return profile.Form.Range;if(CurrentBeastBody(unit.Id)!=null)return SummonNaturalAttack(unit)?.Reach??5;var f=Undead(unit);return f!=null&&f.Equipped!=null&&f.Equipped.Melee?f.Equipped.Reach:5;}
+    int UndeadOpportunityReach(SummonedUnit unit){var profile=ProfileFor(unit);if(profile!=null&&!profile.RangedOnly)return profile.Form.Range;if(CurrentBeastBody(unit.Id)!=null||NativePlant(unit)!=null)return SummonNaturalAttack(unit)?.Reach??5;var f=Undead(unit);return f!=null&&f.Equipped!=null&&f.Equipped.Melee?f.Equipped.Reach:5;}
     int UndeadReach(UndeadFollower f)=>f.Equipped==null?5:f.Equipped.Reach;
     void DrawUndeadEquipment(UndeadFollower f)
     {
-        var unit=f.Unit;GUILayout.Label(NeutralUndead(unit.Id)?"中立失控：不移动、不攻击、不接受指令。":f.Verbal?"永久服从口头指令 · 更改指令时需要开口":"受控 · 精神指令保留至更改或控制到期",small);
+        var unit=f.Unit;GUILayout.Label(NeutralUnit(unit.Id)?"中立失控：不移动、不攻击、不接受指令。":f.Verbal?"永久服从口头指令 · 更改指令时需要开口":"受控 · 精神指令保留至更改或控制到期",small);
         if(f.ArmorIndex>0)GUILayout.Label("继承护甲未受训：力量／敏捷D20检定劣势；继承盾牌不提供受训AC加值。",small);
         GUILayout.Label("装备负重 "+WeightUnits.Format(f.Weight.GearOunces)+" · "+(f.Shield?"持盾；双手武器不可用":"未持盾"),small);
         bool old=GUI.enabled;GUI.enabled=old&&!unit.ConditionIncapacitated&&unit.ControllerReady&&unit.TurnActive&&!summonActing;

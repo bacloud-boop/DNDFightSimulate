@@ -24,7 +24,7 @@ public sealed partial class TrainingGame
     object small=new object();int directSlotLevel=4;string visionColumn,visionRow,panel="",selectedSpellName="",dice;
     bool VisionPoint(out UnityEngine.Vector2Int p){p=new UnityEngine.Vector2Int(3,3);return true;}
     string IntegerField(string value,bool flag)=>value;string TransitActorName(int actor)=>actor.ToString();int SpellAbilityIndex(int caster)=>4;
-    List<int> IceStormTargets(int source,UnityEngine.Vector2Int p)=>actors.ToList();bool Feigning(int id)=>false;bool NeutralUndead(int id)=>false;
+    List<int> IceStormTargets(int source,UnityEngine.Vector2Int p)=>actors.ToList();bool Feigning(int id)=>false;bool NeutralUnit(int id)=>false;
     bool AcidArrowTargetAvailable(int id)=>!dead.Contains(id);
     IEnumerator RollMappedAbilitySave(int actor,int source,long dc,HashSet<int> failed,string name,int ability,UnityEngine.Vector2Int p){if(!saved.Contains(actor))failed.Add(actor);yield break;}
     IEnumerator PresentRoll(int sides,int[] rolls,string label){yield break;}

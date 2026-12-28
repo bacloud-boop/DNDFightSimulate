@@ -9,12 +9,12 @@ public sealed partial class TrainingGame
  bool CalmConditionImmune(int actor)=>calmEmotions.Immune(actor,worldRounds);
  bool FearConditionImmune(int actor)=>HeroismImmune(actor)||CalmConditionImmune(actor)||FindSummon(actor)?.FearImmune==true;
  bool CalmIndifferent(int actor,int target)=>calmEmotions.Indifferent(actor,target,worldRounds);
- bool MonsterHostileTo(int target)=>!Feigning(target)&&!NeutralUndead(target)&&!MonsterAvoidsTarget(target);
+ bool MonsterHostileTo(int target)=>!Feigning(target)&&!NeutralUnit(target)&&!MonsterAvoidsTarget(target);
  bool MonsterDodgeAgainst(int source)=>combat.MonsterDodgeActive&&MonsterCanSeeTarget(source);
  void EndCalmEmotions()=>calmEmotions.Clear();
  void RefreshCalmEmotions(){foreach(int actor in calmEmotions.Actors())if(!LaughterAlive(actor))calmEmotions.Remove(actor);if(!calmCasting&&concentrationSpell=="安定心神"&&(calmEmotions.Count==0||worldRounds>=calmEmotions.Expires))EndConcentration("安定心神目标均结束或持续时间到期");}
  bool CalmHumanoid(int actor)=>MagicalType(actor)==9;
- bool CalmNaturallyHostile(int actor,int target)=>actor!=target&&(actor==-1?target==0||target>0&&!NeutralUndead(target):target==-1);
+ bool CalmNaturallyHostile(int actor,int target)=>actor!=target&&(actor==-1?target==0||target>0&&!NeutralUnit(target):target==-1);
  List<int> CalmTargets(Vector2Int center){var targets=new List<int>();foreach(int actor in BreathActors()){Vector2Int p;int n;string name;if(!CalmHumanoid(actor)||!HealingHandsTarget(actor,out p,out n,out name)||(actor==0||actor==-1)&&map.IsContained(actor==0))continue;if(map.SameScene(0,actor)&&BattleMap.BodyDistance(center,1,p,n)<=20)targets.Add(actor);}return targets;}
  HashSet<int> CalmDraftToward(int actor){HashSet<int> result;if(calmToward.TryGetValue(actor,out result))return result;result=new HashSet<int>();foreach(int other in BreathActors())if(CalmNaturallyHostile(actor,other))result.Add(other);calmToward[actor]=result;return result;}
  string CalmError(){Vector2Int p;if(!VisionPoint(out p))return "请选择地图内的球形区域中心。";if(map.DistanceToCell(true,p)>60)return "安定心神中心超出60尺。";if(map.IsContained(true))return "吞咽内部不能在外部制造此区域。";return worldRounds<0||worldRounds>long.MaxValue-10?"世界时间超出范围。":"";}
@@ -38,7 +38,7 @@ public sealed partial class TrainingGame
  }
  bool CalmMonsterIdle=>(calmEmotions.HasIndifference(-1,worldRounds)||CharmedBy(-1,0))&&map.NearestEnemyInReach(!combat.PlayerDead,int.MaxValue)<0;
  void CalmMonsterDodge(){if(CalmMonsterIdle&&combat.TryMonsterDodge())history.Insert(0,"木桩没有剩余敌对目标，使用动作原地闪避；至下回合开始，对可见攻击者的攻击检定施加劣势，敏捷豁免优势。");}
- bool CalmAllies(int a,int b)=>a!=b&&a!=-1&&b!=-1&&!NeutralUndead(a)&&!NeutralUndead(b);
+ bool CalmAllies(int a,int b)=>a!=b&&a!=-1&&b!=-1&&!NeutralUnit(a)&&!NeutralUnit(b);
  bool CalmWitness(int actor,int victim,Vector2Int p,int n,int scene)
  {
   if(map.SceneOf(actor)!=scene||!LaughterAlive(actor))return false;

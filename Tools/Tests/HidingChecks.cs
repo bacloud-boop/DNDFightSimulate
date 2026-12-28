@@ -8,6 +8,7 @@ public sealed partial class TrainingGame
     GameObject gameObject=>throw new NotSupportedException();
     Coroutine StartCoroutine(IEnumerator flow)=>throw new NotSupportedException();
     readonly Queue<int> results = new Queue<int>();
+    internal static int PacketTestDie(int min,int max)=>throw new Exception("unexpected packet roll");
     int TestDie(int min,int max)
     {
         int result=results.Dequeue();
@@ -748,6 +749,59 @@ public sealed partial class TrainingGame
         g.worldRounds=10;g.RefreshMageHand();
         AssertHide(g.spectralHand==null&&g.monsterGroundWeapon.Submerged&&!g.monsterGroundWeapon.Unavailable,"expire and sink");
     }
+    static void CheckAwaken()
+    {
+        var g=OrderGame();
+        var route=g.SpellRoutes.Find(AwakenName);
+        var q=new SpellInput(false,1,5);
+        AssertHide(route.Prepare(q)==null&&route.Aftermath&&route.StartFocus,"humanoid rejected");
+        g.monsterProfile.TryApply(1,2);
+        AssertHide(route.Prepare(q)==null,"Int 10 rejected");
+        AssertHide(g.monsterAttributes.TryApply(new[]{"10","10","10","10","3","10"}),"Int 3");
+        var cast=route.Prepare(q);
+        AssertHide(cast!=null,"eligible beast");
+        g.awakenLanguage="test";g.awakenActor=0;cast(q);
+        AssertHide(g.minuteCast.Required==4800,"eight hours");
+        for(int i=1;i<4800;i++)AssertHide(g.minuteCast.Clock.Continue(i+1,i),"continuity");
+        g.worldRounds=4800;g.RunHide(g.FinishMinuteCasting());
+        AssertHide(g.Awakened(-1)?.Language=="通用语"&&g.EffectiveMonsterAbility(4)==10&&g.monsterAttributes[4]==10&&
+            g.CharmedBy(-1,0)&&g.UnderstandsSpeech(0,-1,false,false,false),"independent awakening, language and charm");
+        g.NoteCharmDamage(-1,0,0);
+        AssertHide(g.CharmedBy(-1,0),"no early removal at zero damage");
+        g.NoteCharmDamage(-1,0,1);
+        AssertHide(!g.CharmedBy(-1,0)&&g.EffectiveMonsterAbility(4)==10&&g.AnimalConversation(-1),"damage ends charm only");
+        g.ResetAwakening();
+        AssertHide(g.EffectiveMonsterAbility(4)==3,"preparation score preserved");
+        g=WallGame(true);
+        var choice=new AwakeningChoice{Cell=new Vector2Int(4,1),Kind=1,Language="通用语"};
+        AssertHide(g.AwakeningError(choice)!="","natural plant cannot be summoned on water");
+        choice.Cell=new Vector2Int(2,0);
+        AssertHide(g.AwakeningError(choice)==""&&g.AwakeningError(choice,true)!="","touch only at completion");
+        choice.Cell=new Vector2Int(1,0);
+        g.RunHide(g.FinishAwakening(choice));
+        var shrub=g.FindSummon(1);
+        AssertHide(shrub!=null&&shrub.CreatureType==12&&shrub.MaxHp==10&&shrub.Armor==9&&shrub.Spaces==1&&
+            shrub.IsDamageVulnerable(5)&&shrub.ResistsType(1)&&!shrub.ResistsType(0)&&g.NeutralUnit(1)&&
+            g.SummonNaturalAttack(shrub).Fixed==1&&!g.MonsterHostileTo(1)&&!g.CalmAllies(0,1),"shrub statistics and neutrality");
+        AssertHide(g.AwakeningError(choice)!="","cannot reuse plant");
+        choice.Cell=new Vector2Int(0,1);choice.Kind=2;
+        g.RunHide(g.FinishAwakening(choice));
+        var tree=g.FindSummon(2);
+        AssertHide(tree!=null&&tree.Spaces==3&&tree.MaxHp==59&&tree.Armor==13&&g.SummonAbility(tree,0)==19&&
+            g.SummonAttackBonus(tree)==6&&g.MindReach(2)==10&&tree.ResistsType(0)&&tree.ResistsType(1)&&
+            g.ActorHitDice(2).Sides==12&&g.ActorHitDice(2).Count==7,"tree placement and profile");
+        g.worldRounds=30L*DayRounds;g.RefreshCharms();
+        AssertHide(!g.CharmedBy(1,0)&&g.Awakened(1)!=null&&g.SummonAbility(shrub,4)==10,"thirty day expiry");
+        g=MindGame();
+        choice.Cell=new Vector2Int(0,1);choice.Kind=1;
+        g.RunHide(g.FinishAwakening(choice));
+        shrub=g.FindSummon(1);
+        g.map.StartMonsterMovementTurn(10);
+        AssertHide(g.map.MoveMonster(new Vector2Int(1,1)),"move beside plant");
+        g.results.Enqueue(20);g.RunHide(g.ResolveSpiritAttack(shrub,-1,true));
+        AssertHide(g.combat.Hp==999&&g.results.Count==0,"plant natural attack, fixed damage remains one on a critical");
+        Console.WriteLine("PASS: Awaken targets, intelligence, language, charm, plant statistics, occupancy and neutrality");
+    }
     static void CheckPlanarBinding()
     {
         var g=OrderGame();
@@ -1073,6 +1127,7 @@ public sealed partial class TrainingGame
         CheckMending();
         CheckIdentify();
         CheckPlanarBinding();
+        CheckAwaken();
         CheckPlantSpeech();
         CheckMinorWonders();
         CheckEyebite();

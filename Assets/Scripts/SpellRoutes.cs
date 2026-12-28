@@ -264,6 +264,8 @@ public sealed partial class TrainingGame
             (q, choice) => CastWitchBolt(q.Caster, q.Slot, choice), startFocus: true);
         routes.Instant("Find the Path",DrawPathChoice,q=>FindPathError(),CapturePlace,
             (q,c)=>StartMinuteCasting(FindPathName,()=>RevealPath(c)," · "+c.Name),aftermath:true,startFocus:true);
+        routes.Instant("Awaken",DrawAwakening,q=>AwakeningError(CaptureAwakening()),CaptureAwakening,
+            (q,c)=>StartMinuteCasting(AwakenName,()=>FinishAwakening(c),minutes:480),aftermath:true,startFocus:true);
         routes.Instant("Planar Binding",DrawBinding,q=>BindingError(bindingChoice,q.Slot),
             ()=>(id:bindingChoice,body:FriendsIdentity(bindingChoice)),(q,c)=>BeginBinding(c.id,c.body,q.Slot,q.Caster),aftermath:true,startFocus:true);
         routes.Instant("Geas", () => DrawOrder(GeasName), q => OrderError(GeasName,q.Slot),

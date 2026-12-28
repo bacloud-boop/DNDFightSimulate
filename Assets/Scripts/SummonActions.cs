@@ -18,7 +18,7 @@ public sealed partial class TrainingGame
     bool SpiritSeesAt(SummonedUnit unit,int id,double fromX,double fromY,double targetX,double targetY,int targetSpaces,bool ignoreHiding=false,bool pointTarget=false)
     {
         int blind=CurrentBeastBody(unit.Id)?.blindsight??SpiritBlindsight(unit);
-        int range=BodyDarkvision(unit.Id,IsSteed(unit)?0:BestialSpiritRules.Darkvision,0);
+        int range=BodyDarkvision(unit.Id,IsSteed(unit)||NativePlant(unit)!=null?0:BestialSpiritRules.Darkvision,0);
         if(blind>0&&map.SameScene(unit.Id,id)&&unit.SleepStage!=2&&SummonGeometry.Distance(new CreatureCover.Body(fromX,fromY,unit.Spaces),new CreatureCover.Body(targetX,targetY,targetSpaces))<=blind)return true;
         if(!map.SameScene(unit.Id,id)||ActorOtherBlinded(unit.Id)||HadarBlindAt(map.SceneOf(unit.Id),fromX,fromY,unit.Spaces)||unit.SleepStage==2)return false;
         bool invisible=!pointTarget&&(ignoreHiding?IntrinsicInvisible(id):ActorInvisible(id));
@@ -43,7 +43,7 @@ public sealed partial class TrainingGame
     {
         if(unit!=null&&CharmBlocksHarm(unit.Id,targetId)){history.Insert(0,CharmTargetError);yield break;}
         Vector2Int cell;int spaces;string target;
-        if(page!="battle"||combat.Aftermath||combat.BattleFinished||unit==null||!unit.Alive||(unit!=bestialSpirit.Unit&&unit!=steed&&Undead(unit)==null&&Animated(unit)==null)||(IsSteed(unit)&&ControlledSteed)||targetId==unit.Id||!SummonTarget(targetId,out cell,out spaces,out target))yield break;
+        if(page!="battle"||combat.Aftermath||combat.BattleFinished||unit==null||!unit.Alive||(unit!=bestialSpirit.Unit&&unit!=steed&&Undead(unit)==null&&Animated(unit)==null&&NativePlant(unit)==null)||(IsSteed(unit)&&ControlledSteed)||targetId==unit.Id||!SummonTarget(targetId,out cell,out spaces,out target))yield break;
         var beastBody=CurrentBeastBody(unit.Id);var natural=SummonNaturalAttack(unit);
         if(beastBody!=null&&natural==null)yield break;
         if(Undead(unit)!=null&&natural==null){yield return ResolveUndeadAttack(Undead(unit),targetId,opportunity,targetAt,hasteAttack:hasteAttack);yield break;}
@@ -62,7 +62,7 @@ public sealed partial class TrainingGame
             bool sees=targetAt.HasValue?SpiritSeesAt(unit,targetId,unit.X,unit.Y,targetAt.Value.X,targetAt.Value.Y,spaces):SpiritSees(unit,targetId,cell,spaces),targetSees=TargetSeesSpirit(targetId,unit);
             if(targetAt.HasValue&&targetId==-1)targetSees=VisibilityBetween(false,targetAt.Value.X,targetAt.Value.Y,spaces,unit.X,unit.Y,unit.Spaces,ActorInvisible(unit.Id))<2;
             int attackDistance=targetAt.HasValue?SummonGeometry.Distance(new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces);
-            bool advantage=FaerieAdvantage(targetId,sees,unit.Id)||(FindSummon(targetId)!=null&&FindSummon(targetId).Prone&&attackDistance<=5)||targetId==0&&combat.PlayerProne&&attackDistance<=5||targetId==-1&&combat.MonsterProne&&attackDistance<=5||(targetId==0||targetId==-1?Entangled(targetId==0):FindSummon(targetId)!=null&&FindSummon(targetId).Restrained)||((natural!=null?beastBody.actionNames!=null&&System.Array.IndexOf(beastBody.actionNames,"Pack Tactics")>=0:unit==bestialSpirit.Unit&&bestialSpirit.Rules is BestialSpiritRules)&&SpiritPackTactics(unit,targetId,cell,spaces,targetAt))||!targetSees||(targetId==0&&(combat.PlayerHp==0||combat.PlayerParalyzed))||(targetId==-1&&combat.MonsterHelpless);
+            bool advantage=FaerieAdvantage(targetId,sees,unit.Id)||(FindSummon(targetId)!=null&&FindSummon(targetId).Prone&&attackDistance<=5)||targetId==0&&combat.PlayerProne&&attackDistance<=5||targetId==-1&&combat.MonsterProne&&attackDistance<=5||(targetId==0||targetId==-1?Entangled(targetId==0):FindSummon(targetId)!=null&&FindSummon(targetId).Restrained)||((natural!=null?beastBody?.actionNames!=null&&System.Array.IndexOf(beastBody.actionNames,"Pack Tactics")>=0:unit==bestialSpirit.Unit&&bestialSpirit.Rules is BestialSpiritRules)&&SpiritPackTactics(unit,targetId,cell,spaces,targetAt))||!targetSees||(targetId==0&&(combat.PlayerHp==0||combat.PlayerParalyzed))||(targetId==-1&&combat.MonsterHelpless);
             bool disadvantage=attackDistance>5&&(targetId==0?combat.PlayerProne:targetId==-1?combat.MonsterProne:FindSummon(targetId)?.Prone==true)||EvilGoodAttackPenalty(unit.Id,targetId)||(targetId==-1&&MonsterDodgeAgainst(unit.Id))||unit.Poisoned!=null&&unit.Poisoned()||MentalDisadvantage(unit.Id)||unit.Prone||unit.Restrained||!sees||ranged&&SpiritThreatened(unit)||!ranged&&UnderwaterCombatRules.Disadvantage(unit.Aquatic.Submerged,true,true,SummonSwimSpeed(unit),(strike?.Type??SummonDamageType(unit))==1);
             var other=FindSummon(targetId);
             if(other?.Helpless==true)advantage=true;
@@ -138,7 +138,7 @@ public sealed partial class TrainingGame
             while(summonTurns.Active&&!combat.Aftermath&&!combat.BattleFinished){
                 var unit=summonTurns.Current;if(PendingTerrainCount>0)yield return DrainGreaseEntries();summonEndRequested=false;
                 var commanded=new CommandResolution();yield return FollowCommand(unit.Id,commanded);
-                if(NeutralUndead(unit.Id)||commanded.Consumed||unit.FeignDeath&&!MovementFreedom(unit.Id)||unit.Helpless)summonEndRequested=true;
+                if(NeutralUnit(unit.Id)||commanded.Consumed||unit.FeignDeath&&!MovementFreedom(unit.Id)||unit.Helpless)summonEndRequested=true;
                 else if(unit.FeignDeath){panel="summons";while(!summonEndRequested&&unit.Alive&&!combat.Aftermath&&!combat.BattleFinished)yield return null;}
                 else if(unit.Orders.Kind!=SummonCommandKind.AssistCombat){unit.Dodge();history.Insert(0,unit.Name+"本回合闪避并尝试避险。");Vector2Int retreat;if(map.ChooseSummonRetreat(unit.Id,out retreat))yield return MoveSpiritWithReactions(unit,retreat);summonEndRequested=true;}
                 else {panel="summons";while(!summonEndRequested&&unit.Alive&&!combat.Aftermath&&!combat.BattleFinished)yield return null;}

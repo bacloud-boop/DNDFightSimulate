@@ -17,7 +17,7 @@ public sealed partial class TrainingGame
     readonly List<string> history=new List<string>();readonly List<int> presented=new List<int>();
     string concentrationSpell="";long worldRounds,concentrationExpiresWorld;int concentrationExpiresRound;
     Unit FindSummon(int actor)=>map.Units.Find(u=>u.Id==actor);
-    bool NeutralUndead(int actor)=>FindSummon(actor)!=null&&FindSummon(actor).Neutral;
+    bool NeutralUnit(int actor)=>FindSummon(actor)!=null&&FindSummon(actor).Neutral;
     string TransitActorName(int actor)=>actor.ToString();
     IEnumerator PresentRoll(int sides,int[] values,string label){C(sides==4,"aura must roll d4");presented.Add(values.Length);yield break;}
     static void C(bool ok,string reason){if(!ok)throw new Exception(reason);}

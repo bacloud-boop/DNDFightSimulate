@@ -39,7 +39,7 @@ public sealed partial class TrainingGame
     }
     bool HasDevilSight(SummonedUnit unit)=>ProfileFor(unit)?.Kind==SpiritKind.Devil;
     int SpiritBlindsight(SummonedUnit unit)=>unit!=null&&(Animated(unit)!=null||DraconicProfile(unit.Id)!=null)?30:0;
-    bool CanSpiritOpportunity(SummonedUnit unit)=>!stoneSluggish.Contains(unit.Id)&&ProfileFor(unit)?.RangedOnly!=true;
+    bool CanSpiritOpportunity(SummonedUnit unit)=>(NativePlant(unit)==null||Dominated(unit.Id)||FollowingService(unit.Id))&&!stoneSluggish.Contains(unit.Id)&&ProfileFor(unit)?.RangedOnly!=true;
     int SpiritAttackRange(SummonedUnit unit)=>ProfileFor(unit)?.Range??5;
     (SpiritProfile.Template form,Vector2Int cell,int breath,int ward) ProfileSelection(SpiritChoice choice)
     {

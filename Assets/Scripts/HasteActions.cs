@@ -13,7 +13,7 @@ public sealed partial class TrainingGame
         if (actor == BattleMap.RescueId) return RescueTurnAllowed && rescueCarrier.TurnActive && !rescueCarrier.ConditionIncapacitated;
         var unit = FindSummon(actor);
         return unit != null && unit.ControllerReady && !unit.Banished && !unit.ConditionIncapacitated &&
-            unit.SleepStage == 0 && unit.TurnActive && !NeutralUndead(actor) &&
+            unit.SleepStage == 0 && unit.TurnActive && !NeutralUnit(actor) &&
             (summonTurns.Active && summonTurns.Current == unit || unit == steed && ControlledSteed);
     }
     bool SpendHaste(int actor, bool disengage = false)

@@ -66,6 +66,7 @@ public sealed partial class TrainingGame
     bool UnderstandsSpeech(int from,int to,bool sign,bool knowsLanguage,bool shared)
     {
         if(!CanPerceiveSpeech(from,to,sign))return false;
+        if(!sign&&SharesAwakenedLanguage(from,to))return true;
         if(from==0&&InPlantAudience(to)||to==0&&InPlantAudience(from))return true;
         if(!sign&&SpeaksToAnimals&&(from==0&&CharmBeast(to)||to==0&&CharmBeast(from)))return true;
         // The caster speaks at least one language. The other participant's
@@ -103,11 +104,11 @@ public sealed partial class TrainingGame
             }
         }
     }
-    bool AnimalConversation(int actor)=>SpeaksToAnimals&&actor!=0&&ContactAlive(actor)&&CharmBeast(actor)&&
+    bool AnimalConversation(int actor)=>actor!=0&&ContactAlive(actor)&&(SpeaksToAnimals&&CharmBeast(actor)||Awakened(actor)!=null)&&
         CanPerceiveSpeech(0,actor,false)&&CanPerceiveSpeech(actor,0,false);
     void AskAnimal(int id)
     {
-        if(!AnimalConversation(id))return;
+        if(!AnimalConversation(id)||!CharmBeast(id)||!SpeaksToAnimals)return;
         SpeakAloud(0);SpeakAloud(id);
         ObserveBeasts();
         var answers=new List<string>();
@@ -129,7 +130,8 @@ public sealed partial class TrainingGame
     void DrawLanguages()
     {
         DrawPlantDialogue();
-        bool any=SpeaksToAnimals||audiences.Exists(a=>a.Scene==map.SceneOf(0)&&worldRounds<a.Until);
+        DrawAwakenedContacts();
+        bool any=awakenings.Count!=0||SpeaksToAnimals||audiences.Exists(a=>a.Scene==map.SceneOf(0)&&worldRounds<a.Until);
         foreach(int id in Correspondents())if(TonguesActive(id)){
             GUILayout.Label(TransitActorName(id)+" · 巧言术剩余 "+(tongues[id].Until-worldRounds)+" 轮",small);any=true;
         }
@@ -139,7 +141,7 @@ public sealed partial class TrainingGame
             if(actor==0||!map.SameScene(0,actor))continue;
             if(GUILayout.Button((listener==actor?"✓ ":"")+"交谈 · "+TransitActorName(actor),button)&&listener!=actor){
                 listener=actor;influenceDc="";otherLanguage=!CharmBeast(actor);sharedLanguage=false;
-                animalAttitude=CalmAllies(0,actor)||CharmFriendly(actor,0)?1:actor==-1&&!CalmIndifferent(-1,0)?2:0;
+                animalAttitude=Awakened(actor)?.Attitude??(CalmAllies(0,actor)||CharmFriendly(actor,0)?1:actor==-1&&!CalmIndifferent(-1,0)?2:0);
             }
         }
         if(!ContactAlive(listener)||!map.SameScene(0,listener))return;
@@ -158,7 +160,7 @@ public sealed partial class TrainingGame
         GUI.enabled=old;
         if(!AnimalConversation(listener))return;
         GUI.enabled=ready;
-        if(GUILayout.Button("询问过去一天的目击情况",button))AskAnimal(listener);
+        if(CharmBeast(listener)&&SpeaksToAnimals&&GUILayout.Button("询问过去一天的目击情况",button))AskAnimal(listener);
         GUI.enabled=old;
         animalSkill=GUILayout.SelectionGrid(animalSkill,influenceLabels,3,button);
         animalAttitude=GUILayout.SelectionGrid(animalAttitude,influenceAttitudes,3,button);
@@ -167,7 +169,7 @@ public sealed partial class TrainingGame
         influenceDc=IntegerField(influenceDc,true);
         bool valid=influenceDc==""||int.TryParse(influenceDc,out dc);
         GUI.enabled=ready&&valid&&combat.ActionAvailable;
-        if(GUILayout.Button("影响野兽（动作）",button)){
+        if(GUILayout.Button(Awakened(listener)!=null?"影响启蒙生物（动作）":"影响野兽（动作）",button)){
             panel="";StartCoroutine(InfluenceAnimal(listener,influenceSkills[animalSkill],animalAttitude,dc));
         }
         GUI.enabled=old;

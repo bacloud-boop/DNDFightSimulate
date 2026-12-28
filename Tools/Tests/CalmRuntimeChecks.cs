@@ -20,7 +20,7 @@ public sealed partial class TrainingGame
 #if !CHARM_RUNTIME
  bool CharmedBy(int target,int source)=>false;bool MonsterAvoidsTarget(int target)=>CalmIndifferent(-1,target);
 #endif
- bool HeroismImmune(int actor)=>heroImmunity;bool Feigning(int actor)=>false;bool NeutralUndead(int actor)=>neutral.Contains(actor);bool ActorBlinded(int actor)=>calmBlind;
+ bool HeroismImmune(int actor)=>heroImmunity;bool Feigning(int actor)=>false;bool NeutralUnit(int actor)=>neutral.Contains(actor);bool ActorBlinded(int actor)=>calmBlind;
  bool MonsterCanSeeTarget(int target)=>visible&&!calmBlind;bool MonsterSeesPlayer=>MonsterCanSeeTarget(0);bool InvisibleWithFaerie(bool player)=>false;
  bool LaughterAlive(int actor)=>actor==0?!combat.PlayerDead:actor==-1?combat.Hp>0:actor==BattleMap.RescueId?!rescueCarrier.Dead:FindSummon(actor)?.Alive==true;
  bool CommandBody(int actor,out Vector2Int p,out int n){string name;return HealingHandsTarget(actor,out p,out n,out name);}

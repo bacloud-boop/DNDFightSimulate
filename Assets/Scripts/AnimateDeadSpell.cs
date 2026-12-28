@@ -43,7 +43,7 @@ public sealed partial class TrainingGame
         GUILayout.Label("持续施法1分钟：每个自身回合须花魔法动作继续并维持专注；未继续便结束施法。完成后亡灵无需专注。遗体／续控目标均须在10尺内。",small);
         bool next=GUILayout.Toggle(animateRenew,"续控／恢复中立亡灵（不创造新单位）",label);if(next!=animateRenew){animateRenew=next;animateTargets.Clear();}
         GUILayout.Label("本次最多 "+(animateRenew?AnimateDeadControl.RenewalLimit(directSlotLevel):AnimateDeadControl.CreationLimit(directSlotLevel))+"个目标",small);
-        if(animateRenew){foreach(var follower in undeadFollowers.Values)if(follower.Unit.Alive&&!follower.Verbal)DrawAnimateTarget(follower.Unit.Id,follower.Unit.Name+(NeutralUndead(follower.Unit.Id)?"（中立失控）":"（受控）"),false);}
+        if(animateRenew){foreach(var follower in undeadFollowers.Values)if(follower.Unit.Alive&&!follower.Verbal)DrawAnimateTarget(follower.Unit.Id,follower.Unit.Name+(NeutralUnit(follower.Unit.Id)?"（中立失控）":"（受控）"),false);}
         else foreach(int actor in AnimateBodies()){Vector2Int p;int n;string name;AnimateBodyInfo(actor,out p,out n,out name);DrawAnimateTarget(actor,name+" · "+WeightUnits.Format(AnimateWeight(actor).TotalOunces),true);}
         DrawAnimateChannelControls();DrawUndeadMentalCommands();
     }
