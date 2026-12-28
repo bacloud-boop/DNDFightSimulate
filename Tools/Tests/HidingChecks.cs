@@ -749,6 +749,48 @@ public sealed partial class TrainingGame
         g.worldRounds=10;g.RefreshMageHand();
         AssertHide(g.spectralHand==null&&g.monsterGroundWeapon.Submerged&&!g.monsterGroundWeapon.Unavailable,"expire and sink");
     }
+    static void CheckTreeStride()
+    {
+        var g=WallGame();
+        g.map.Unlock();g.map.Select(2);g.terrainBrush=3;
+        var source=new Vector2Int(1,0);
+        var goal=new Vector2Int(9,3);
+        AssertHide(g.map.SetWater(new Vector2Int(7,0),true)&&!g.PaintTree(new Vector2Int(7,0)),"no underwater trunk");
+        AssertHide(g.PaintTree(source)&&g.PaintTree(goal),"place trees");
+        g.brushSize=0;g.PaintTree(new Vector2Int(5,0));
+        g.brushKind="松树";g.brushSize=3;g.PaintTree(new Vector2Int(3,3));
+        AssertHide(g.map.Lock()&&!g.PaintTree(source),"tree placement locked");
+        var entry=g.treeMarkers[(2,source)];
+        var route=g.SpellRoutes.Find("Tree Stride");var q=new SpellInput(true,1,5);
+        AssertHide(route.StartFocus&&route.Aftermath&&route.Prepare(q)!=null,"concentration registration");
+        route.Prepare(q)(q);
+        AssertHide(g.TreeEntryError()==""&&g.EntryTree(entry)&&g.TreeStrideActive,"can enter: "+g.TreeEntryError());
+        var flow=g.UseTreeStride(entry);
+        AssertHide(flow.MoveNext()&&g.treeChoosing&&g.map.MovementRemaining==25&&g.treeSensed.Count==3,"enter and sense same-kind trees");
+        var exit=new Vector2Int(9,2);
+        AssertHide(g.treeLandings.Contains(exit)&&!g.treeLandings.Contains(new Vector2Int(5,1))&&
+            !g.treeLandings.Contains(new Vector2Int(3,2))&&!g.treeLandings.Contains(new Vector2Int(8,2)),"size, kind, diagonal and 5 feet");
+        g.treeLanding=exit;g.RunHide(flow);
+        AssertHide(g.map.Player==exit&&g.map.MovementRemaining==20&&!g.rolling&&g.combat.ActionAvailable&&
+            g.combat.BonusActionAvailable&&g.TreeEntryError()!="","move 10 feet cost, free actions and once per turn");
+        g.BeginTreeStride();AssertHide(g.TreeEntryError()!="","no second stride on recast");
+        g.terrainTurn++;
+        g.map.SpendPlayerMovement(15);
+        var other=g.treeMarkers[(2,goal)];
+        flow=g.UseTreeStride(other);
+        AssertHide(flow.MoveNext()&&g.treeFreeExit&&!g.treeLandings.Contains(source)&&g.treeLandings.Contains(exit),"insufficient exit movement");
+        g.treeLanding=exit;g.RunHide(flow);
+        AssertHide(g.map.Player==exit&&g.map.MovementRemaining==0&&!g.rolling,"safe local emergence");
+        g.terrainTurn++;g.map.GrantTacticalMovement();g.tacticalMovement=true;
+        g.map.TeleportBoundaryAllowed=(actor,dest,n)=>dest.x>4;
+        flow=g.UseTreeStride(other);
+        AssertHide(flow.MoveNext()&&!g.treeLandings.Contains(source)&&g.treeLandings.Contains(goal),"respect teleport wards");
+        g.treeLanding=goal;g.RunHide(flow);
+        AssertHide(g.map.Player==goal&&g.map.TacticalMovementRemaining==5&&g.map.MovementRemaining==0,"tactical pool");
+        g.worldRounds=10;g.RefreshConcentration();
+        AssertHide(!g.TreeStrideActive&&!g.IsConcentrating,"tree concentration expires");
+        Console.WriteLine("PASS: Tree Stride travel, senses, terrain, sizes, movement cost, wards, concentration and turn limits");
+    }
     static void CheckAwaken()
     {
         var g=OrderGame();
@@ -1128,6 +1170,7 @@ public sealed partial class TrainingGame
         CheckIdentify();
         CheckPlanarBinding();
         CheckAwaken();
+        CheckTreeStride();
         CheckPlantSpeech();
         CheckMinorWonders();
         CheckEyebite();

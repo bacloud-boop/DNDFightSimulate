@@ -33,6 +33,7 @@ public sealed partial class TrainingGame
             Fill(new Rect(board.x+i*size,board.y,1,board.height),new Color(.32f,.21f,.09f,.45f));
             Fill(new Rect(board.x,board.y+i*size,board.width,1),new Color(.32f,.21f,.09f,.45f));
         }
+        DrawTreeTerrain(board);
         DrawVisionMap(board);DrawShellMap(board);
         DrawDetectionMap(board);
         DrawMonsterArea(board);
@@ -41,7 +42,13 @@ public sealed partial class TrainingGame
             var paintEvent=Event.current;var pointer=BoardPointer();
             if(board.Contains(pointer)&&(paintEvent.type==EventType.MouseDown||paintEvent.type==EventType.MouseDrag)&&paintEvent.button==0){
                 var cell=new Vector2Int((int)((pointer.x-board.x)/size),(int)((pointer.y-board.y)/size));
-                if(map.SetWater(cell,terrainBrush==1))deploymentMessage=terrainBrush==1?"已涂绘水域格。":"已恢复陆地格。";
+                if(terrainBrush>=3)
+                    deploymentMessage=PaintTree(cell)?terrainBrush==4?"已移除树木标记。":"已标记"+treeMarkers[(map.Selected,cell)].Label:"请填写树种，在陆地格标记。";
+                else if(map.SetWater(cell,terrainBrush==1))
+                {
+                    if(terrainBrush==1)treeMarkers.Remove((map.Selected,cell));
+                    deploymentMessage=terrainBrush==1?"已涂绘水域格。":"已恢复陆地格。";
+                }
                 paintEvent.Use();
             }
         }
@@ -100,6 +107,7 @@ public sealed partial class TrainingGame
         if(Btn(new Rect(390,305,140,48),(terrainBrush==1?"✓ ":"")+"涂绘水域",editTerrain))terrainBrush=1;
         if(Btn(new Rect(390,365,140,48),(terrainBrush==2?"✓ ":"")+"涂绘陆地",editTerrain))terrainBrush=2;
         if(Btn(new Rect(390,425,140,48),"清空水域",editTerrain))map.ClearWater();
+        DrawTreeBrush(editTerrain);
         GUI.Label(new Rect(390,735,820,35),deploymentMessage,centered);
         if(Btn(new Rect(590,787,420,48),"开始战斗 · 锁定位置",!rolling&&panel==""&&draggingToken<0)) {
             if(map.Lock()){PrepareSurvey();map.StartMonsterMovementTurn(combat.MonsterSpeed);page="battle";history.Insert(0,"部署完成："+BattleMap.Names[map.Selected]+"，玩家占地左上格("+(map.Player.x+1)+","+(map.Player.y+1)+")，木桩占地左上格("+(map.Monster.x+1)+","+(map.Monster.y+1)+")，距离 "+map.DistanceFeet+" 尺。");}

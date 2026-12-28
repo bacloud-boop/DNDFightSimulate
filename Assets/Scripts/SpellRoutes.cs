@@ -14,6 +14,8 @@ public sealed partial class TrainingGame
             RegisterTargets(routes);
             RegisterEffects(routes);
             RegisterSurvey(routes);
+            routes.Instant("Tree Stride",DrawTreeStride,q=>worldRounds>long.MaxValue-10?"世界时间超出范围。":"",
+                q=>BeginTreeStride(),aftermath:true,startFocus:true);
             foreach(string name in new[]{"Passwall","Stone Shape"})
                 routes.Instant(name,()=>DrawPassageOptions(name),q=>PassageError(SelectPassage(name)),()=>SelectPassage(name),
                     (q,choice)=>OpenPassage(choice),aftermath:true);

@@ -10,6 +10,7 @@ public sealed partial class TrainingGame
         static readonly BeastAttack Slam=new BeastAttack("Awakened Tree","启蒙树木","猛击",6,3,6,4,"钝击",reach:10);
         public readonly SummonedUnit Unit;
         public readonly bool Tree;
+        public string Kind="橡树";
         public AwakenedPlant(int id,bool tree)
         {
             Tree=tree;
@@ -45,6 +46,7 @@ public sealed partial class TrainingGame
     {
         int id=nextSummonId;
         var plant=new AwakenedPlant(id,c.Kind==2);
+        if(plant.Tree&&treeMarkers.TryGetValue((map.Selected,c.Cell),out var marker))plant.Kind=marker.Kind;
         awakenedPlants.Add(id,plant);
         if(!map.AddSummon(plant.Unit,c.Cell)){awakenedPlants.Remove(id);return 0;}
         nextSummonId++;
