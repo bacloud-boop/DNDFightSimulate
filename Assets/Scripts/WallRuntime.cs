@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
     WallGeometry focusWall;
     long wallRevision;
     bool LiveWall(WallGeometry w)=>w.Scene==map.Scene&&(!w.Prism||w.Layer<7) && (w.Permanent || worldRounds<w.Expires);
-    bool HasSolidWalls=>walls.Exists(w=>w.Solid&&LiveWall(w)&&w.Panels.Exists(p=>!p.Broken));
+    bool HasSolidWalls=>walls.Exists(w=>w.Solid&&LiveWall(w)&&w.Edges.Exists(e=>!e.Panel.Broken));
     bool WallBetween(Vector2Int a,int m,Vector2Int b,int n)=>WallBlocks(P.Center(a,m),P.Center(b,n));
     bool BurstReaches(Vector2Int center,bool player,int radius)=>map.DistanceToCell(player,center)<=radius&&
         !WallBetween(center,1,player?map.Player:map.Monster,player?map.PlayerSpaces:map.MonsterSpaces);
@@ -26,7 +26,7 @@ public sealed partial class TrainingGame
         if(!HasSolidWalls&&!PrismBlocksSpells || name=="Misty Step" || name=="Dimension Door" || name=="Thunder Step")return false;
         var spell=DirectSpell.Find(name);
         if(actor==0){
-            if(name==TerrainImageName||name==ProgramName||name==MouthName||name==ProjectName||name==CircleName||name==SanctumName||name==ForbidName||name==IdentifyName||name==BindingName||name==AwakenName||name==FindPathName||name=="Find Traps"||IsOrder(name)||name=="Remove Curse"||name==PhantasmName||name==DeadSpeechSpell||name==TonguesSpell||name==WhisperSpell||name==GroupLinkSpell||name=="Dominate Beast"||name=="Dominate Person"||name=="Dominate Monster"||name=="Crown of Madness"||name=="Seeming"||name=="Zone of Truth"||name=="Nondetection"||name==MaskSpell||name=="Arcane Eye"||name=="Clairvoyance"||name==BestowName||name=="Contagion"||name=="Grasping Vine"||name=="Maze"||name=="Steel Wind Strike"||name=="Conjure Celestial"||name=="Conjure Elemental"||name=="Summon Undead"||name=="Summon Fiend"||name=="Giant Insect"||name=="Summon Dragon"||name=="Summon Construct"||name=="Summon Aberration"||name=="Summon Celestial"||name=="Summon Fey"||name=="Summon Elemental"||name==HoundName||name=="Guardian of Faith"||name=="Mind Blank"||name=="Otto’s Irresistible Dance"||name=="Prismatic Spray"||name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
+            if(name=="Passwall"||name=="Stone Shape"||name==TerrainImageName||name==ProgramName||name==MouthName||name==ProjectName||name==CircleName||name==SanctumName||name==ForbidName||name==IdentifyName||name==BindingName||name==AwakenName||name==FindPathName||name=="Find Traps"||IsOrder(name)||name=="Remove Curse"||name==PhantasmName||name==DeadSpeechSpell||name==TonguesSpell||name==WhisperSpell||name==GroupLinkSpell||name=="Dominate Beast"||name=="Dominate Person"||name=="Dominate Monster"||name=="Crown of Madness"||name=="Seeming"||name=="Zone of Truth"||name=="Nondetection"||name==MaskSpell||name=="Arcane Eye"||name=="Clairvoyance"||name==BestowName||name=="Contagion"||name=="Grasping Vine"||name=="Maze"||name=="Steel Wind Strike"||name=="Conjure Celestial"||name=="Conjure Elemental"||name=="Summon Undead"||name=="Summon Fiend"||name=="Giant Insect"||name=="Summon Dragon"||name=="Summon Construct"||name=="Summon Aberration"||name=="Summon Celestial"||name=="Summon Fey"||name=="Summon Elemental"||name==HoundName||name=="Guardian of Faith"||name=="Mind Blank"||name=="Otto’s Irresistible Dance"||name=="Prismatic Spray"||name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
             if(spell!=null&&spell.BurstRadius>0||wallPointSpells.Contains(name))
                 return VisionPoint(out var center)&&WallBetween(map.Player,map.PlayerSpaces,center,1);
             if(name=="True Strike")return WallAttackBlocked(0,-1);
@@ -106,6 +106,7 @@ public sealed partial class TrainingGame
         startStatuses.RemoveAll(e=>e.Kind==HoundTrigger);
         startStatuses.RemoveAll(e=>e.Kind==FaithTrigger);
         ResetPrisms();
+        ResetStonePassages();
         walls.Clear();focusWall=null;monsterWallTarget=null;wallTargetIndex=0;wallDraftName="";wallVertices.Clear();wallSides.Clear();plantAreas.Clear();plantExcluded.Clear();
         startStatuses.RemoveAll(e=>e.Kind==WallTrigger);
     }

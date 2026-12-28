@@ -15,6 +15,11 @@ public sealed class GroundWeaponState
  public bool Drop(int x,int y,int spaces,bool water=false,int? container=null){if(container.HasValue&&(container.Value==Owner||container.Value!=0&&container.Value!=-1))return false;if(Dropped||x<0||y<0||spaces<1||spaces>4)return false;CenterX2=checked(x*2+spaces);CenterY2=checked(y*2+spaces);ContainedBy=container;Submerged=!container.HasValue&&water;Scene=SceneProvider==null?0:SceneProvider();Dropped=true;return true;}
  // Keep the original dropped item reserved while a spectral hand is carrying it.
  public void Sink(){if(Dropped&&!ContainedBy.HasValue)Submerged=true;}
+ public void Eject(int x,int y,bool submerged)
+ {
+     if(!AccessibleFrom(null)||x<0||y<0)throw new InvalidOperationException();
+     CenterX2=checked(x*2+1);CenterY2=checked(y*2+1);Submerged=submerged;
+ }
  public void MoveReserved(int x,int y,int scene,bool submerged)
  {
      if(!Dropped||!Unavailable||ContainedBy.HasValue||x<0||y<0)throw new InvalidOperationException();

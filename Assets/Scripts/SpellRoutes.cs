@@ -14,6 +14,9 @@ public sealed partial class TrainingGame
             RegisterTargets(routes);
             RegisterEffects(routes);
             RegisterSurvey(routes);
+            foreach(string name in new[]{"Passwall","Stone Shape"})
+                routes.Instant(name,()=>DrawPassageOptions(name),q=>PassageError(SelectPassage(name)),()=>SelectPassage(name),
+                    (q,choice)=>OpenPassage(choice),aftermath:true);
             foreach(string name in wonders.Keys)
                 routes.Instant(name,()=>DrawWonder(name),q=>WonderError(CaptureWonder(name)),()=>CaptureWonder(name),
                     (q,choice)=>CastWonder(choice),aftermath:true);

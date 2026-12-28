@@ -79,6 +79,7 @@ public sealed partial class TrainingGame
             DrawWallShape(board,plan.Wall,true);
             foreach(var pair in plan.Moves)Fill(CellRect(board,pair.Value),new Color(.1f,1,.65f,.55f));
         }
+        DrawPassagePreview(board);
         DrawPlants(board);
         DrawPlantAudiences(board);
     }
@@ -112,7 +113,7 @@ public sealed partial class TrainingGame
         }
         if(wall.Breakable)for(int i=0;i<wall.Panels.Count;i++)
         {
-            var part=wall.Panels[i];if(part.Broken)continue;
+            var part=wall.Panels[i];if(part.Broken||!wall.Edges.Exists(e=>e.Panel==part))continue;
             GUI.Label(new Rect(board.x+(float)part.Mid.X*unit-10,board.y+(float)part.Mid.Y*unit-10,32,22),(i+1).ToString(),small);
         }
     }

@@ -15,8 +15,71 @@ public sealed partial class TrainingGame
         g.wallVertices.Add(new P(4.5,.5));g.wallVertices.Add(new P(4.5,4.5));
         return g;
     }
+    static void CheckPassages()
+    {
+        var g=WallGame();
+        g.wallDraftName="Wall of Stone";
+        g.RunHide(g.CastWall(g.PlanWall(g.wallDraftName),1,5));
+        var w=g.focusWall;
+        g.worldRounds=100;g.EndWall();
+        g.passageTarget=w;g.visionColumn="5";g.visionRow="3";
+        var pass=g.SpellRoutes.Find("Passwall");var stone=g.SpellRoutes.Find("Stone Shape");
+        var q=new SpellInput(false,1,5);
+        AssertHide(stone.Prepare(q)==null&&g.combat.ActionAvailable,"touch range and no payment");
+        AssertHide(!g.WallSpellBlocked(0,-1,"Passwall"),"wall spell does not target creature beyond wall");
+        var use=pass.Prepare(q);
+        AssertHide(use!=null&&pass.Aftermath,"visible surface in range: "+pass.Error(q));
+        var cross=new Vector2Int(4,2);
+        g.visionRow="1";g.passageWidth=1;
+        use(q);
+        AssertHide(!w.Cuts(cross,1)&&w.Cuts(new Vector2Int(4,1),1)&&w.Cuts(new Vector2Int(4,3),1)&&
+            !g.PhysicalWall(new Vector2Int(3,2),new Vector2Int(5,2),1)&&!g.WallSight(15,10,25,10)&&
+            !g.WallBetween(new Vector2Int(3,2),1,new Vector2Int(5,2),1),"snapshotted cut across panel seam clears sight and crossing");
+        AssertHide(g.PhysicalWall(new Vector2Int(2,1),new Vector2Int(6,1),2),"large body cannot fit");
+        w.Panels[0].Hp=37;
+        g.map.ShiftForWall(new Dictionary<int,Vector2Int>{{0,cross}});
+        var corpseGame=WallGame();
+        var oldWall=new WallGeometry("Wall of Stone"){Permanent=true};
+        oldWall.Line(new P(8.5,0),new P(8.5,4));
+        var oldCuts=new StoneOpenings(oldWall);
+        oldCuts.Open(new StoneOpenings.Cut(oldWall.Edges[0],new P(8.5,.5),5,600));
+        corpseGame.walls.Add(oldWall);
+        corpseGame.stoneCuts.Add(oldWall,oldCuts);
+        corpseGame.worldRounds=600;
+        corpseGame.combat.ApplyDamage(1000);
+        corpseGame.RefreshStonePassages();
+        AssertHide(corpseGame.combat.Hp==0&&!oldWall.Cuts(corpseGame.map.Monster,1),"eject fallen body without resurrection");
+        AssertHide(g.monsterGroundWeapon.Drop(4,2,1),"drop in gap");
+        g.worldRounds=699;g.RefreshConcentration();
+        AssertHide(g.map.Player==cross&&!w.Cuts(cross,1),"remains until full hour");
+        g.worldRounds=700;g.RefreshConcentration();
+        var ground=g.monsterGroundWeapon;
+        AssertHide(g.map.Player!=cross&&!w.Cuts(g.map.Player,1)&&g.combat.PlayerHp==10&&ground.Dropped&&
+            (ground.CenterX2!=9||ground.CenterY2!=5)&&w.Cuts(cross,1)&&w.Panels[0].Hp==37&&g.stoneCuts.Count==0,"safe expiry and no panel healing");
+        g.map.ShiftForWall(new Dictionary<int,Vector2Int>{{0,new Vector2Int(3,1)}});
+        g.visionRow="2";g.passageWidth=5;
+        var carve=stone.Prepare(q);
+        AssertHide(carve!=null,"touch surface: "+stone.Error(q));
+        carve(q);
+        g.worldRounds=2000;g.RefreshConcentration();
+        AssertHide(!w.Cuts(new Vector2Int(4,1),1),"permanent opening");
+        var model=new WallGeometry("Wall of Stone");
+        model.Line(new P(0,0),new P(0,4));
+        var cuts=new StoneOpenings(model);
+        var axis=model.Edges[0];
+        cuts.Open(new StoneOpenings.Cut(axis,new P(0,1),5,10));
+        cuts.Open(new StoneOpenings.Cut(axis,new P(0,1.5),5,null));
+        AssertHide(!model.Cross(new P(-1,.75),new P(1,.75))&&!model.Cross(new P(-1,1.25),new P(1,1.25)),"overlapping apertures");
+        model.Panels[1].Hp=0;
+        AssertHide(cuts.Expire(10)&&model.Cross(new P(-1,.75),new P(1,.75))&&!model.Cross(new P(-1,1.25),new P(1,1.25))&&
+            !model.Cross(new P(-1,3),new P(1,3)),"expiry preserves later cut and destroyed sections");
+        g.ResetWalls();
+        AssertHide(g.stoneCuts.Count==0&&g.passageTarget==null,"reset wall passages");
+        Console.WriteLine("PASS: Passwall and Stone Shape, cut geometry, expiry, panel damage and safe ejection");
+    }
     static void CheckWalls()
     {
+        CheckPassages();
         var g=WallGame(true);
         foreach(string title in new[]{"Wall of Stone","Wall of Ice","Wall of Thorns","Wall of Fire"}){
             g.wallDraftName=title;

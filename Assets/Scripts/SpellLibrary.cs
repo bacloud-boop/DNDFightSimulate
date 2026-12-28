@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
     int DirectTouchTarget(string name,bool self)
     {
         switch(name){
-            case ScriptName:return 0;
+            case "Stone Shape":case "Passwall":case ScriptName:return 0;
             case "Beast Sense":return sharedBeast;
             case "Nondetection":case MaskSpell:return wardDraft.Mode==0?wardDraft.Actor:0;
             case BestowName:return bestowTarget;

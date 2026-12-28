@@ -28,7 +28,7 @@ public sealed partial class TrainingGame
 
     bool DustWallVisible(WallGeometry wall,int index)
     {
-        if(!LiveWall(wall)||index<0||index>=wall.Panels.Count||wall.Panels[index].Broken||map.IsContained(true))return false;
+        if(!LiveWall(wall)||index<0||index>=wall.Panels.Count||wall.Panels[index].Broken||!wall.Edges.Exists(e=>e.Panel==wall.Panels[index])||map.IsContained(true))return false;
         var point=wall.Panels[index].Mid;var start=P.Center(map.Player,map.PlayerSpaces);
         if(point.Distance(start)>12+(map.PlayerSpaces-1)*.5)return false;
         if(walls.Exists(w=>LiveWall(w)&&w.Solid&&!w.Bars&&w.Edges.Any(e=>!e.Panel.Broken&&e.Panel!=wall.Panels[index]&&e.Crosses(start,point,0,w.Half))))return false;
