@@ -12,7 +12,8 @@ public sealed partial class TrainingGame
  bool DuelOtherEnemy(int actor)=>DuelActive&&actor!=compelledDuel.Target&&LaughterAlive(actor)&&(actor==-1||actor>0&&NeutralUnit(actor));
  void NoteDuelAttack(int source,int? victim){if(source==0&&victim.HasValue&&DuelActive&&victim.Value!=compelledDuel.Target)EndConcentration("施法者攻击其他生物");}
  void NoteDuelDamage(int? source,int amount,int? victim){if(DuelActive&&amount>0&&source.HasValue&&victim==compelledDuel.Target&&CalmAllies(source.Value,0))EndConcentration("施法者的盟友伤害了对决目标");}
- void NoteDuelSpellTargets(IEnumerable<int> targets){if(!DuelActive)return;foreach(int target in targets)if(DuelOtherEnemy(target)){EndConcentration("施法者对其他敌人施法");return;}}
+ partial void ObserveOtherSpellTargets(IEnumerable<int> targets);
+ void NoteDuelSpellTargets(IEnumerable<int> targets){ObserveOtherSpellTargets(targets);if(!DuelActive)return;foreach(int target in targets)if(DuelOtherEnemy(target)){EndConcentration("施法者对其他敌人施法");return;}}
  void NoteDuelSpellTarget(int target)=>NoteDuelSpellTargets(new[]{target});
  bool DuelMoveAllowed(int actor,Vector2Int cell){if(!DuelActive||actor!=compelledDuel.Target||actor==0)return true;if(map.RiderMountId==actor||actor==-1&&map.IsContained(true))return true;Vector2Int p;int n;if(!CommandBody(actor,out p,out n)||!map.SameScene(0,actor))return false;return BattleMap.BodyDistance(map.Player,map.PlayerSpaces,cell,n)<=30;}
  int DuelDistance(){Vector2Int a,b;int n,m;string name;return HealingHandsTarget(0,out a,out n,out name)&&HealingHandsTarget(compelledDuel.Target,out b,out m,out name)?BattleMap.BodyDistance(a,n,b,m):int.MaxValue;}

@@ -58,6 +58,14 @@ public sealed partial class TrainingGame
         if(!stopped.Cancelled){
             var sanctuaryTargets=new SanctuaryPlan(new System.Collections.Generic.List<int>{target},"整次木桩法术");if(spell.Name=="Scorching Ray")for(int i=1;i<spell.DiceCount(monsterSpells.CasterLevel,entry.Slot);i++)sanctuaryTargets.Targets.Add(target);bool guarded=spell.Name!="Melf’s Acid Arrow"&&spell.Name!="Dissonant Whispers"&&!area&&!cone&&!storm&&!meteors&&!spell.Healing&&(spell.Attack||!string.IsNullOrEmpty(spell.DamageType));if(guarded){yield return CheckSanctuary(-1,sanctuaryTargets,(id,index)=>MonsterHostileTo(id)&&ShellSpellError(-1,id,spell.Name)==""&&SanctuaryLegal(-1,id,spell.Range,MonsterSpellNeedsSight(spell)),true,separateAttacks:spell.Name=="Scorching Ray");if(!sanctuaryTargets.Accepted)stopped.Cancelled=true;else target=sanctuaryTargets.Targets[0];}
             if(!stopped.Cancelled){
+            if(narration!=null){
+                int id=narration.Actor;
+                bool hit=commandVictims!=null?commandVictims.Contains(id):divineVictims!=null?divineVictims.Contains(id):
+                    meteors?meteorPlan.Exists(p=>DuelCovers(id,(x,y,n)=>BattleMap.BodyDistance(p,1,new Vector2Int(x,y),n)<=40)):
+                    storm?DuelCovers(id,(x,y,n)=>FireStormRules.Covers(stormPlan,x,y,n)):
+                    cone?DuelCovers(id,conePlan.Intersects):area?MonsterAreaTargets(areaCenter,MonsterSpellCatalog.Radius(spell),spell.EmanationRadius>0?map.MonsterSpaces:1,spell.Name=="Word of Radiance").Contains(id):sanctuaryTargets.Targets.Contains(id);
+                if(hit)BreakMemory(id,"成为木桩法术的目标");
+            }
             if(spell.Name=="Befuddlement")yield return ResolveBefuddlement(-1,target,0);
             else if(meteors)yield return ResolveMeteors(false,0,meteorPlan);
             else if(storm)yield return ResolveFireStorm(false,0,stormPlan);

@@ -9,7 +9,7 @@ public sealed partial class TrainingGame
     readonly HashSet<int> prayerUsed=new HashSet<int>();
     readonly Dictionary<int,long> restDamageVersions=new Dictionary<int,long>();
     long RestDamageVersion(int actor){long n;return restDamageVersions.TryGetValue(actor,out n)?n:0;}
-    void NoteRestDamage(int actor,int amount){if(amount>0){restDamageVersions[actor]=unchecked(RestDamageVersion(actor)+1);BreakSeclusion(actor);}}
+    void NoteRestDamage(int actor,int amount){if(amount>0){restDamageVersions[actor]=unchecked(RestDamageVersion(actor)+1);BreakMemory(actor,"目标受到伤害");BreakSeclusion(actor);}}
     readonly Dictionary<int,long> summonLastLongRest=new Dictionary<int,long>();
     sealed class HitDiceDraft {public string Count="1";public int Face=2;}
     readonly Dictionary<string,HitDiceDraft> summonHitDiceDrafts=new Dictionary<string,HitDiceDraft>();

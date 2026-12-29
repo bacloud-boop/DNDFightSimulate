@@ -75,6 +75,7 @@ public sealed partial class TrainingGame
     void RemoveCreatureCurses(int actor)
     {
         if(CurseTouchError(actor)!=""){history.Insert(0,"移除诅咒失败，目标已不可触及。");return;}
+        RestoreMemory(actor,"移除诅咒");
         bool hex=(actor==0||actor==-1)&&mark.RemoveCurse(actor==0);
         if(hex&&concentrationSpell=="脆弱诅咒")EndConcentration("移除诅咒解除脆弱诅咒");
         bool geas=LiftGeas(actor,"移除诅咒");

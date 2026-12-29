@@ -149,6 +149,7 @@ public sealed partial class TrainingGame
         DrawThoughtControls();
         if(Guiding){UpdateGuidancePath();GUILayout.Label(PathReport(),small);}
         DrawMinuteCasting();
+        DrawMemories();
         DrawSpokenOrders();
         DrawOracleSessions();
         DrawLetters();
@@ -435,7 +436,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Polymorph"&&PolymorphError()!="")yield break;
         if(spell.Name=="Shillelagh"&&(!targetPlayer||ShillelaghError()!=""))yield break;
         if(!embedded&&!(spell.Bonus?(combat.Aftermath?combat.TryUseAftermathBonusAction():combat.TryUseBonusAction()):AftermathLightSpell(spell.Name)?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()))yield break;
-        if(!embedded){if(spell.Name==ForesightName)foresight.Clear();NoteDuelCast(spell,targetPlayer,slotLevel);if(spell.Name==FriendsName)friendsRepeated=BeginFriendsCast(friendsSelected);spellCastSequence++;ConsumeSpeciesSpell(spell.Name,caster);PlayerCastWhileSubmerged(spell.Name);}
+        if(!embedded){if(spell.Name==ForesightName)foresight.Clear();NoteMemoryTarget(spell,targetPlayer,slotLevel);NoteDuelCast(spell,targetPlayer,slotLevel);if(spell.Name==FriendsName)friendsRepeated=BeginFriendsCast(friendsSelected);spellCastSequence++;ConsumeSpeciesSpell(spell.Name,caster);PlayerCastWhileSubmerged(spell.Name);}
         rolling=true;logScroll=Vector2.zero;
         if(spell.Name=="Produce Flame")EndProduceFlame();
         if(spell.Name=="Light")EndLightSpell("再次施放光亮术");

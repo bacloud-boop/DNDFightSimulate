@@ -4,7 +4,16 @@ using UnityEngine;
 public sealed partial class TrainingGame
 {
  // Geometry/conditions are production; unused spell-UI selection inputs are explicit host fields.
- int GreaseLand(Vector2Int p)=>15;bool PlayerBurningTemplate(out BreathTemplate t,int size=15){t=default(BreathTemplate);return false;}bool PlayerLightningTemplate(out BreathTemplate t){t=default(BreathTemplate);return false;}bool PlayerBarrageTemplate(out BreathTemplate t){t=default(BreathTemplate);return false;}
+ const string BestowName="Bestow Curse",ScrySpell="Scrying",MassSuggestion="Mass Suggestion";
+ int greaterTarget,bestowTarget,curseTarget,scryActor,orderListener,befuddlementTarget,killerChoice;
+ bool scryLocation;
+ readonly HashSet<int> slowTargets=new HashSet<int>(),weirdTargets=new HashSet<int>(),massListeners=new HashSet<int>();
+ readonly List<Vector2Int> meteorPoints=new List<Vector2Int>();
+ bool IsOrder(string name)=>name=="Geas"||name=="Suggestion"||name==MassSuggestion;
+ Vector2Int SelectedSpellPoint()=>Vector2Int.zero;
+ List<int> MeteorTargets(int actor,List<Vector2Int> points)=>new List<int>();
+ List<int> SurfaceTargets(Vector2Int center)=>new List<int>();
+ int GreaseLand(Vector2Int p)=>15;bool PlayerBurningTemplate(out BreathTemplate t,int size=15){t=default(BreathTemplate);return false;}bool PlayerLightningTemplate(out BreathTemplate t,int size=100){t=default(BreathTemplate);return false;}bool PlayerBarrageTemplate(out BreathTemplate t){t=default(BreathTemplate);return false;}
  readonly HashSet<int> volleySelected=new HashSet<int>(),barrageSelected=new HashSet<int>(),destructiveTargets=new HashSet<int>(),chainSecondary=new HashSet<int>(),burstHealSummons=new HashSet<int>(),commandTargets=new HashSet<int>(),selectedWaterBreathingSummons=new HashSet<int>(),waterWalkTargets=new HashSet<int>(),freedomTargets=new HashSet<int>();
  readonly List<FireStormRules.Block> fireStormBlocks=new List<FireStormRules.Block>();readonly Dictionary<int,string> massHealAllocation=new Dictionary<int,string>();
  int chainFirst=-1,orbTarget=-1,acidArrowTarget=-1,whispersTarget=-1,starryTarget=-1,feignTarget,healTarget,bondTarget;bool burstHealMonster,waterBreathingMonster,directBothTargets;string fortifyMonsterInput="0";

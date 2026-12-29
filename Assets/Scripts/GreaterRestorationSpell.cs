@@ -27,6 +27,7 @@ public sealed partial class TrainingGame
     void ApplyGreaterRestoration(int actor,RestorationChoice choice)
     {
         if(GreaterError(actor)!=""){history.Insert(0,"高等复原术：目标已不能接触。");return;}
+        RestoreMemory(actor,"高等复原术");
         bool primary=actor==0||actor==-1;
         bool changed=false;
         switch(choice)

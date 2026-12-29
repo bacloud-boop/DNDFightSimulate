@@ -135,6 +135,7 @@ public sealed partial class TrainingGame
     }
     partial void OnOrderEnded(CharmEffects.Entry entry)
     {
+        if(narration?.Charm==entry)EndConcentration("篡改记忆的魅惑结束");
         if(spokenOrders.RemoveAll(o=>o.Charm==entry)>0&&entry.Spell==SuggestionTitle&&concentrationSpell==SuggestionTitle)
             EndConcentration("暗示术目标已解除魅惑");
     }
@@ -166,6 +167,7 @@ public sealed partial class TrainingGame
     }
     void ResetOrders()
     {
+        narration=null;alteredMemories.Clear();memoryTarget=-1;memoryEvent=memoryDescription="";
         spokenOrders.Clear();geasDamage.Clear();orderLanguage.Clear();massListeners.Clear();
         orderListener=-1;orderText="";orderAchievable=orderFatal=false;curseTarget=0;
     }

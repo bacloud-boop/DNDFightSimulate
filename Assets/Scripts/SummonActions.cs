@@ -17,7 +17,7 @@ public sealed partial class TrainingGame
         =>SpiritSeesAt(unit,id,unit.X,unit.Y,target.x,target.y,targetSpaces);
     bool SpiritSeesAt(SummonedUnit unit,int id,double fromX,double fromY,double targetX,double targetY,int targetSpaces,bool ignoreHiding=false,bool pointTarget=false)
     {
-        if(unit.Suspended)return false;
+        if(unit.Suspended||MemoryFixated(unit.Id))return false;
         int blind=CurrentBeastBody(unit.Id)?.blindsight??SpiritBlindsight(unit);
         int range=BodyDarkvision(unit.Id,IsSteed(unit)||NativePlant(unit)!=null?0:BestialSpiritRules.Darkvision,0);
         if(blind>0&&map.SameScene(unit.Id,id)&&unit.SleepStage!=2&&SummonGeometry.Distance(new CreatureCover.Body(fromX,fromY,unit.Spaces),new CreatureCover.Body(targetX,targetY,targetSpaces))<=blind)return true;

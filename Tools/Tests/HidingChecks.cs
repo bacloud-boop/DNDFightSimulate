@@ -844,6 +844,64 @@ public sealed partial class TrainingGame
         AssertHide(g.combat.Hp==999&&g.results.Count==0,"plant natural attack, fixed damage remains one on a critical");
         Console.WriteLine("PASS: Awaken targets, intelligence, language, charm, plant statistics, occupancy and neutrality");
     }
+    static TrainingGame MemoryGame(int slot=5)
+    {
+        var g=OrderGame();
+        g.InitializeLaughter();
+        var route=g.SpellRoutes.Find(MemoryName);
+        var q=new SpellInput(false,5,slot);
+        g.memoryTarget=0;
+        AssertHide(route.Prepare(q)==null,"may not target self");
+        g.memoryTarget=-1;
+        var plan=route.Prepare(q);
+        AssertHide(route.StartFocus&&plan!=null,"valid visible target "+route.Error(q));
+        g.combat.MarkBattleStarted();
+        g.results.Enqueue(1);
+        g.RunHide(plan(q));
+        AssertHide(g.MemoryFixated(-1)&&g.CharmedBy(-1,0)&&!g.combat.MonsterCanAct&&
+            !g.MonsterSeesPlayer&&g.HidingCanHear(-1,0)&&g.results.Count==0,"first action no combat advantage, trance can hear caster only");
+        g.memoryEvent="巡逻";g.memoryLength="600";
+        return g;
+    }
+    static void CheckMemory()
+    {
+        foreach(int slot in new[]{5,6,7,8,9}){
+            var g=MemoryGame(slot);
+            long limit=slot==9?long.MaxValue:MemoryDays(slot)*1440;
+            if(slot<9){g.memoryAge=(limit+1).ToString();AssertHide(g.NarrationError()!="","reject old event");}
+            g.memoryAge=limit.ToString();
+            g.memoryLength="601";
+            AssertHide(g.NarrationError()!="","ten minutes");
+            g.memoryLength="600";g.orderLanguage[-1]=1;
+            AssertHide(g.NarrationError()!="","must understand voice");
+            g.orderLanguage[-1]=2;g.memoryMode=(slot-5)%4;
+            if(g.memoryMode>=2){AssertHide(g.NarrationError()!="","missing replacement");g.memoryDescription="遇见旅人";}
+            AssertHide(g.NarrationError()=="","legal narration "+g.NarrationError());
+            g.CompleteNarration();
+            AssertHide(g.narration.Finished&&g.alteredMemories.Count==0,"effect deferred until spell ends");
+            g.worldRounds+=10;
+            g.RefreshCharms();g.RefreshConcentration();
+            AssertHide(!g.IsConcentrating&&!g.MemoryFixated(-1)&&g.alteredMemories.Count==1&&g.combat.MonsterCanAct,"effect persists after charm");
+            if(slot%2==0)g.ApplyGreaterRestoration(-1,RestorationChoice.Charm);else g.RemoveCreatureCurses(-1);
+            AssertHide(g.alteredMemories.Count==0,"true memory restored");
+        }
+        var a=MemoryGame();a.EndConcentration("interruption");
+        AssertHide(!a.MemoryFixated(-1)&&a.alteredMemories.Count==0,"no change without narration");
+        a=MemoryGame();a.CompleteNarration();
+        a.combat.GrantMonsterTemporaryHp(3);a.combat.ApplyDamage(1);
+        AssertHide(!a.IsConcentrating&&a.alteredMemories.Count==0,"damage cancels even completed narration");
+        a=MemoryGame();a.CompleteNarration();
+        a.NoteMemoryTarget(DirectSpell.Find("Mirror Image"),false,2);
+        a.NoteMemoryTarget(DirectSpell.Find("Cure Wounds"),true,1);
+        AssertHide(a.MemoryFixated(-1),"unrelated spell");
+        a.NoteMemoryTarget(DirectSpell.Find("Cure Wounds"),false,1);
+        AssertHide(!a.IsConcentrating&&a.alteredMemories.Count==0,"beneficial targeting interrupts");
+        a=OrderGame();a.combat.MarkBattleStarted();
+        a.results.Enqueue(1);a.results.Enqueue(20);
+        a.RunHide(a.BeginMemory(new SpellInput(false,5,5),a.CaptureMemory()));
+        AssertHide(a.results.Count==0&&a.narration==null,"engaged save rolls with advantage");
+        Console.WriteLine("PASS: Modify Memory trance, consent-independent saves, voice, timings, interruptions and restoration");
+    }
     static void CheckSeclusion()
     {
         var g=OrderGame();
@@ -1347,6 +1405,7 @@ public sealed partial class TrainingGame
         CheckPlanarAlly();
         CheckInstantSummons();
         CheckSeclusion();
+        CheckMemory();
         CheckAwaken();
         CheckTreeStride();
         CheckPlantSpeech();

@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
     bool ActorInvisible(int actor)=>IntrinsicInvisible(actor)||HideInvisible(actor);
     bool HidingAllies(int a,int b)=>a==b||a!=-1&&b!=-1&&!NeutralUnit(a)&&!NeutralUnit(b);
     bool LocationKnown(int viewer,int target)=>hiding.Known(target,HidingAllies(viewer,target),viewer==0&&(target==0||target==-1)&&!MindBlank(target)&&mindSpike.Tracks(target==0,worldRounds)&&map.SameScene(viewer,target));
-    bool MonsterLocatedEnemy(int target)=>MonsterHostileTo(target)&&LocationKnown(-1,target);
+    bool MonsterLocatedEnemy(int target)=>!MemoryFixated(-1)&&MonsterHostileTo(target)&&LocationKnown(-1,target);
     int? hidingMover;
     Vector2Int hidingStep;
     void ObserveHidingMovement(int actor,Vector2Int from,Vector2Int to,int oldSpaces,int spaces,bool landing)
@@ -51,6 +51,7 @@ public sealed partial class TrainingGame
     }
     int HidingRawVisibility(int viewer,int target)
     {
+        if(MemoryFixated(viewer)||Sequestered(viewer))return 2;
         Vector2Int from,to;int a,b;if(!map.SameScene(viewer,target)||!HidingBody(viewer,out from,out a)||!HidingBody(target,out to,out b))return 2;
         if(viewer==0||viewer==-1)return VisibilityBetween(viewer==0,from.x,from.y,a,to.x,to.y,b,IntrinsicInvisible(target));
         if(viewer==BattleMap.RescueId){
@@ -67,6 +68,7 @@ public sealed partial class TrainingGame
     }
     bool HidingCanHear(int viewer,int target)
     {
+        if(target!=0&&MemoryFixated(viewer))return false;
         if(viewer==0&&SensorHears(target))return true;
         Vector2Int from,to;int a,b;if(!map.SameScene(viewer,target)||ActorDeafened(viewer)||!HidingObserverAwake(viewer)||!HidingBody(viewer,out from,out a)||!HidingBody(target,out to,out b))return false;
         return !silence.BlocksSound(from.x+(a-1)*.5,from.y+(a-1)*.5,to.x+(b-1)*.5,to.y+(b-1)*.5,worldRounds);
