@@ -40,6 +40,8 @@ public sealed partial class TrainingGame
     string DisintegrationError(DustChoice choice)
     {
         if(choice==null)return "请选择解离目标。";
+        if(orb!=null&&choice.Force!=orb&&(InOrb(0)||choice.Item!=null&&choice.Item==orb.Item||
+            choice.Item==null&&choice.Force==null&&choice.Wall==null&&InOrb(choice.Actor)))return "请直接选中弹力法球。";
         if(choice.Force!=null)return CanDisintegrateForce(choice.Force)?"":"力场不可见或超出范围。";
         if(choice.Wall!=null)return walls.Contains(choice.Wall)&&DustWallVisible(choice.Wall,choice.Section)?"":"墙段不在60尺内或射线被挡住。";
         if(choice.Item!=null)

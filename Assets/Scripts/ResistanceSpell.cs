@@ -20,6 +20,7 @@ public sealed partial class TrainingGame
     }
     long[] ResistanceAdjusted(int actor,long[] raw)
     {
+        if(InOrb(actor))return new long[raw.Length];
         int type=resistanceSpell.Type;
         if(!resistanceSpell.Available(actor,terrainTurn,worldRounds)||type>=raw.Length||!ResistanceWouldHurt(actor,type,raw[type]))return raw;
         int die=UnityEngine.Random.Range(1,5);var result=resistanceSpell.Reduce(actor,raw,die,terrainTurn,worldRounds);

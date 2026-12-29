@@ -124,7 +124,7 @@ public sealed partial class TrainingGame
         DrawHoundControl();
         DrawTruthStatus();
         DrawSwiftControl();
-        DrawVineControl();DrawPalmControl();DrawKineticControl();DrawLoosePickup();
+        DrawVineControl();DrawPalmControl();DrawKineticControl();DrawOrbControl(0);DrawLoosePickup();
         DrawSensorControls();
         if(crown!=null)DrawCrownMaintenance();
         if(domination!=null)DrawDominationOrders();
@@ -287,6 +287,8 @@ public sealed partial class TrainingGame
         string speciesError=SpeciesSpellCastError(spell.Name,directCastingClass,directSlotLevel);if(speciesError!="")return speciesError;
         if(page!="battle"||!map.Locked)return "部署完成后可施法。";
         if(rolling||spellTargeting||draggingToken>=0)return "请等待当前操作结束。";
+        if(InOrb(0)&&spell.Name!="Disintegrate"&&spell.Range>0&&
+            !(directTargetPlayer&&spell.Healing))return "弹力法球阻断外部施法路径，可先结束专注。";
         if(RevivalRules.Supported(spell.Name))return RevivalError(spell.Name,directTargetPlayer,false);
         bool aftermathLight=combat.Aftermath&&AftermathLightSpell(spell.Name);
         if(combat.Aftermath&&!PlayerTurnAllowed)return "请等待救援者结束回合。";

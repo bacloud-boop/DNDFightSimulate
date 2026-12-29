@@ -11,8 +11,8 @@ public sealed partial class BattleMap
     public bool SummonFootprintClear(Vector2Int anchor,int spaces,int exceptId=0,int exceptRemains=0)
     {
         if(WallSpaceBlocked?.Invoke(anchor,spaces)==true)return false;
-        if(exceptId!=RescueId&&OnScene(RescueId)&&RescuePosition.HasValue&&Overlap(anchor,spaces,RescuePosition.Value,RescueSpaces))return false;
-        foreach(var unit in summons)if(unit.OccupiesSpace&&OnScene(unit.Id)&&unit.Id!=exceptId&&Overlap(anchor,spaces,new Vector2Int(unit.X,unit.Y),unit.Spaces))return false;
+        if(OrbPassenger!=RescueId&&exceptId!=RescueId&&OnScene(RescueId)&&RescuePosition.HasValue&&Overlap(anchor,spaces,RescuePosition.Value,RescueSpaces))return false;
+        foreach(var unit in summons)if(OrbPassenger!=unit.Id&&unit.OccupiesSpace&&OnScene(unit.Id)&&unit.Id!=exceptId&&Overlap(anchor,spaces,new Vector2Int(unit.X,unit.Y),unit.Spaces))return false;
         return RemainsFootprintClear(anchor,spaces,exceptRemains!=0?exceptRemains:exceptId);
     }
     public bool CanPlaceSummon(Vector2Int anchor,int spaces,int exceptId=0)=>spaces>=1&&spaces<=4&&Inside(anchor,spaces)&&SummonFootprintClear(anchor,spaces,exceptId)
@@ -45,7 +45,7 @@ public sealed partial class BattleMap
     // The dummy cannot walk through the player's allied summons.
     bool CrossesEnemySummon(Vector2Int from,Vector2Int to,int spaces)
     {
-        foreach(var unit in summons)if(unit.OccupiesSpace&&OnScene(unit.Id)&&SegmentCrossesBody(from,to,spaces,new Vector2Int(unit.X,unit.Y),unit.Spaces))return true;
+        foreach(var unit in summons)if(OrbPassenger!=unit.Id&&unit.OccupiesSpace&&OnScene(unit.Id)&&SegmentCrossesBody(from,to,spaces,new Vector2Int(unit.X,unit.Y),unit.Spaces))return true;
         return false;
     }
     public bool CanMoveSummon(int id,Vector2Int cell)

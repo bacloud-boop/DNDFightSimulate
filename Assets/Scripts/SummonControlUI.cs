@@ -18,7 +18,7 @@ public sealed partial class TrainingGame
         if(!FormAllowsVerbalCommands(0))GUILayout.Label("当前形态不能发出口头指令；既有指令继续有效，心灵指令不受影响。",small);
         DrawRidingControls();
         DrawPhantomOrders(phase&&summonTurns.Current!=null?summonTurns.Current.Id:0);
-        if(phase&&summonTurns.Current!=null)DrawDiskOrders(summonTurns.Current.Id);
+        if(phase&&summonTurns.Current!=null){DrawDiskOrders(summonTurns.Current.Id);DrawOrbControl(summonTurns.Current.Id);}
         foreach(var unit in map.SceneSummons)if(unit.Alive){
             GUILayout.Label(unit.Name+(NativePlant(unit)!=null?" · 中立植物":NeutralUnit(unit.Id)?" · 中立失控":"")+(PassTraceBenefit(unit.Id)?" · 无踪步":"")+(BeaconHope(unit.Id)?" · 希望信标":"")+(MovementFreedom(unit.Id)?" · 行动自如":"")+ForesightStatus(unit.Id)+DuelStatus(unit.Id)+SanctuaryStatus(unit.Id)+EvilGoodStatus(unit.Id)+HypnoticStatus(unit.Id)+EnthrallStatus(unit.Id)+CharmStatus(unit.Id)+AppearanceStatus(unit.Id)+CalmStatus(unit.Id)+(ActorBlinded(unit.Id)?" · 目盲":"")+(unit.Suspended?" · 隔离昏迷":unit.Paralyzed?" · 麻痹":unit.SleepStage==2?" · 昏迷":unit.SleepStage==1?" · 失能":"")+(unit.Prone?" · 倒地":"")+(unit.Restrained?" · 束缚":"")+(ActorFrightened(unit.Id)?" · 恐慌":"")+" · HP "+unit.Hp+" / "+unit.MaxHp+" · 临时生命 "+unit.TemporaryHp+" · AC "+unit.Armor,heading);
             if(unit.IsPhantom)continue;

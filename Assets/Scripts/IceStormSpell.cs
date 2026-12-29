@@ -32,6 +32,7 @@ public sealed partial class TrainingGame
     }
     int ApplyMappedDamagePacket(int target,int caster,long[] raw,bool critical=false)
     {
+        if(OrbBarrier(caster,target))return 0;
         if(caster==0)raw=WithCurseDamage(target,raw,critical);
         if(target==0||target==-1){var resolved=combat.ResolveIncomingPacket(target==0,raw);int amount=PacketAmount(resolved);
             if(target==0)combat.ApplyPlayerDamage(amount,critical,sourcePlayer:caster==0,resolvedTypes:resolved,sourceActor:caster);

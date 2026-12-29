@@ -3,6 +3,7 @@ using UnityEngine;
 public sealed partial class BattleMap
 {
     readonly System.Collections.Generic.Dictionary<int,int> actorScenes=new System.Collections.Generic.Dictionary<int,int>();
+    public int? OrbPassenger;
     public int Scene {get;private set;}
     public int SceneOf(int actor){int scene;return actorScenes.TryGetValue(actor,out scene)?scene:0;}
     public bool SameScene(int a,int b)=>SceneOf(a)>=0&&SceneOf(a)==SceneOf(b);

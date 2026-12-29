@@ -82,6 +82,8 @@ public sealed partial class TrainingGame
     bool ShellTouchAllowed(int actor,int target)=>ShellAttackAllowed(actor,target,5);
     string ShellSpellError(int actor,int target,string spell)
     {
+        if(OrbBarrier(actor,target)&&spell!="Disintegrate"&&spell!=SphereName&&
+            (actor!=0||DirectSpell.Find(spell)?.Range>0&&spell!=KinesisName&&spell!=BigbyName))return "弹力法球阻断了施法路径。";
         if(WallSpellBlocked(actor,target,spell))return "实体墙阻挡施法路径。";
         if(!ShellActive)return "";var info=SpellInfo(spell);
         return info!=null&&(info.range=="接触"||info.range=="Touch")&&!ShellTouchAllowed(actor,target)?"生命之壳阻止伸手穿过壳面，不能进行接触施法。":"";

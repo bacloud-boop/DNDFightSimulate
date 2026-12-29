@@ -715,6 +715,29 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckSphere()
+    {
+        var g=MindGame();g.map.MovementObserved+=g.ObserveOrb;
+        g.RunHide(g.CastOrb(new OrbPlan{Actor=0,Willing=true},1));
+        int before=g.map.MovementRemaining,hp=g.combat.PlayerHp;
+        AssertHide(g.InOrb(0)&&g.WaterBreathingAllowed(true)&&g.WallAttackBlocked(-1,0),"sphere isolates player");
+        var packet=new long[13];packet[0]=75;
+        AssertHide(g.ApplyMappedDamagePacket(0,-1,packet)==0&&g.combat.PlayerHp==hp,"intercept damage");
+        g.RunHide(g.RollOrb(0,new Vector2Int(0,4)));
+        AssertHide(g.combat.ActionAvailable,"no charge above half speed");
+        g.RunHide(g.RollOrb(0,new Vector2Int(0,3)));
+        AssertHide(g.map.Player==new Vector2Int(0,3)&&g.orb.Cell==g.map.Player&&!g.combat.ActionAvailable&&g.map.MovementRemaining==before,"roll only spends action");
+        g=MindGame();g.map.MovementObserved+=g.ObserveOrb;
+        g.results.Enqueue(20);g.RunHide(g.CastOrb(new OrbPlan{Actor=-1},1));
+        AssertHide(g.orb==null,"unwilling save");
+        g.RunHide(g.CastOrb(new OrbPlan{Actor=-1,Willing=true},1));
+        AssertHide(g.LiftOrb(0)&&g.map.Monster==g.map.Player&&!g.combat.ActionAvailable,"pick up sphere");
+        AssertHide(g.map.MovePlayer(new Vector2Int(0,2))&&g.map.Player==g.map.Monster,"weightless shared move");
+        AssertHide(g.DropOrb()&&g.map.Monster!=g.map.Player&&g.map.OrbPassenger==null,"free drop");
+        g.EndForce(g.orb,"解离术");
+        AssertHide(g.orb==null&&!g.IsConcentrating&&g.combat.Hp==1000,"destroy sphere only");
+        Console.WriteLine("PASS: Sphere save, immunity, rolling, sharing, release and disintegration");
+    }
     static void CheckKinesis()
     {
         var g=MindGame();var to=new Vector2Int(7,0);
@@ -1644,6 +1667,7 @@ public sealed partial class TrainingGame
         CheckBlink();
         CheckPalm();
         CheckKinesis();
+        CheckSphere();
         CheckMending();
         CheckIdentify();
         CheckPlanarBinding();

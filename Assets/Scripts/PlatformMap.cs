@@ -11,6 +11,11 @@ public sealed partial class BattleMap
         cell=new Vector2Int(remains.X,remains.Y);spaces=RemainsSpaces(remains);
         return spaces>0;
     }
+    public void FollowOrb(int id,Vector2Int cell)
+    {
+        if(id>0&&!summons.Exists(u=>u.Id==id))return;
+        PlacePlatformBody(id,cell);SyncWaterPositions();
+    }
     void PlacePlatformBody(int id,Vector2Int cell)
     {
         if(id==0)Player=cell;
