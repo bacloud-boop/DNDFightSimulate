@@ -131,7 +131,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         bool underwaterMiss=UnderwaterCombatRules.AutoMiss(map.PlayerAquatic.Submerged,true,attackWeapon.IsMelee,opportunity?(opportunitySenseDistance??map.DistanceFeet):map.DistanceFeet,attackWeapon.ReachFeet);
         int targetArmor=AttackArmor(true,false);
         LogAttackCover(true,false);
-        advantage=fighter.ConsumeAdvantage(classes[0])||advantage;advantage=Entangled(false)|combat.ConsumeGuidingLight(false)||FaerieAdvantage(-1,PlayerSeesMonster)||advantage||!MonsterSeesPlayer||combat.MonsterParalyzed||combat.MonsterSleepStage==2||(combat.MonsterProne&&map.DistanceFeet<=5);
+        advantage=fighter.ConsumeAdvantage(classes[0])||advantage;advantage=Entangled(false)|combat.ConsumeGuidingLight(false)||FaerieAdvantage(-1,PlayerSeesMonster)||advantage||!MonsterSeesPlayer||combat.MonsterHelpless||(combat.MonsterProne&&map.DistanceFeet<=5);
         bool disadvantage=EvilGoodAttackPenalty(0,-1)||MonsterDodgeAgainst(0)||ArmorD20Disadvantage(true,trueStrike||shillelaghAttack&&shillelaghUseCasting?-1:attackWeapon.UsesDexterity(attributes)?1:0)||PlayerUnderwaterWeaponDisadvantage(attackWeapon)||!PlayerSeesMonster||(!attackWeapon.IsMelee&&combat.MonsterCanAct&&MonsterSeesPlayer&&map.DistanceFeet<=5)||(!opportunity && attackWeapon.HasRangeDisadvantage(map.DistanceFeet))||(combat.MonsterProne&&map.DistanceFeet>5);
         disadvantage=ResurrectionD20Disadvantage(true)|MentalDisadvantage(true)|Entangled(true)|RayAttackDisadvantage(true,trueStrike?-1:shillelaghAttack&&shillelaghUseCasting?shillelagh.Ability:attackWeapon.UsesDexterity(attributes)?1:0)||combat.PlayerPoisoned||combat.PlayerProne||disadvantage;
         advantage|=Foresight(0);// Presence, not source count, determines advantage/disadvantage. Both cancel.
@@ -152,7 +152,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         bool critical=hitRoll==20;
         bool weaponHit=!windMiss&&!underwaterMiss&&hitRoll!=1&&(critical||hitTotal>=targetArmor);
         if(!weaponHit)fighter.RecordMiss(classes[0]);
-        critical=weaponHit&&(critical||((combat.MonsterParalyzed||combat.MonsterSleepStage==2)&&map.DistanceFeet<=5));
+        critical=weaponHit&&(critical||((combat.MonsterHelpless)&&map.DistanceFeet<=5));
         var lightningArrow=new LightningArrowHit();
         if(!attackWeapon.IsMelee)yield return OfferLightningArrow(-1,weaponHit,critical,lightningArrow);
         if(lightningArrow.Replaced){history.Insert(0,hitDetails+"，此次攻击的原伤害与附带效果已由闪电箭矢替换。");rolling=false;yield break;}
@@ -276,7 +276,7 @@ public sealed partial class TrainingGame : MonoBehaviour
             if(!combat.MonsterCanAct){if(endTurn)yield return FinishMonsterSpellTurn();else rolling=false;yield break;}
         }
         mirrorIntercepted=false;int attackDistance=opportunitySenseDistance??map.DistanceFeet;int firstHit=Random.Range(1,21);
-        bool monsterAdvantage=Entangled(true)|combat.ConsumeGuidingLight(true)|(MonsterInBeastForm&&CurrentMonsterNaturalAttack.HasWoundedPreyAdvantage(combat.PlayerHp,combat.PlayerMaxHp))||FaerieAdvantage(0,MonsterSeesPlayer,-1)||!PlayerSeesMonster||combat.PlayerHp==0||combat.PlayerParalyzed||(combat.PlayerProne&&attackDistance<=5),monsterDisadvantage=EvilGoodAttackPenalty(-1,0)||MentalDisadvantage(false)||Entangled(false)|RayAttackDisadvantage(false,MonsterCustomAttackAbility)||MonsterArmorAttackDisadvantage||MonsterUnderwaterDisadvantage()||combat.MonsterPoisoned||BlurDisadvantage(false,true)||!MonsterSeesPlayer||combat.MonsterProne||(combat.PlayerProne&&attackDistance>5)||(!MonsterMeleeAttack&&combat.PlayerCanAct&&PlayerSeesMonster&&attackDistance<=5);
+        bool monsterAdvantage=Entangled(true)|combat.ConsumeGuidingLight(true)|(MonsterInBeastForm&&CurrentMonsterNaturalAttack.HasWoundedPreyAdvantage(combat.PlayerHp,combat.PlayerMaxHp))||FaerieAdvantage(0,MonsterSeesPlayer,-1)||!PlayerSeesMonster||combat.PlayerHelpless||(combat.PlayerProne&&attackDistance<=5),monsterDisadvantage=EvilGoodAttackPenalty(-1,0)||MentalDisadvantage(false)||Entangled(false)|RayAttackDisadvantage(false,MonsterCustomAttackAbility)||MonsterArmorAttackDisadvantage||MonsterUnderwaterDisadvantage()||combat.MonsterPoisoned||BlurDisadvantage(false,true)||!MonsterSeesPlayer||combat.MonsterProne||(combat.PlayerProne&&attackDistance>5)||(!MonsterMeleeAttack&&combat.PlayerCanAct&&PlayerSeesMonster&&attackDistance<=5);
         NoteSanctuaryAttack(-1,0);monsterAdvantage|=Foresight(-1);int secondHit=monsterAdvantage!=monsterDisadvantage?Random.Range(1,21):0;
         int hitRoll=secondHit>0?(monsterAdvantage?Mathf.Max(firstHit,secondHit):Mathf.Min(firstHit,secondHit)):firstHit;
         BreakOrdinaryInvisibility(false,"进行攻击检定");
@@ -297,7 +297,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(bane>0)yield return PresentRoll(4,new[]{bane},"灾祸术：本次木桩攻击 -"+bane);
         if(wardPenalty>0)yield return PresentRoll(4,new[]{wardPenalty},"剑刃防护：攻击检定减去 "+wardPenalty+"；命中总值 "+hitTotal);
         string hitDetails=(endTurn||priorityAction?"木桩反击":"木桩借机攻击")+" D20="+hitRoll+"，熟练及复活减值 "+proficiency+"，命中总值 "+hitTotal+" / 玩家护甲 "+targetArmor;
-        bool critical=hitRoll==20 || ((combat.PlayerHp==0||combat.PlayerParalyzed)&&attackDistance<=5&&hitRoll!=1&&hitTotal>=targetArmor);
+        bool critical=hitRoll==20 || ((combat.PlayerHelpless)&&attackDistance<=5&&hitRoll!=1&&hitTotal>=targetArmor);
         if(windMiss){dice="风墙弹开投射物，自动未命中";history.Insert(0,hitDetails+"，"+dice);}
         else if(mirrorIntercepted){dice="镜像术拦截 · 本体伤害0";history.Insert(0,hitDetails+"，攻击转移至镜像，本体伤害0。");}
         else if(hitRoll!=1 && (critical || hitTotal>=targetArmor)) {
@@ -336,6 +336,7 @@ public sealed partial class TrainingGame : MonoBehaviour
     void DrawPanel()
     {
         if(panel=="haste"){DrawHastePanel();return;}
+        if(panel=="seclusion"){DrawSeclusionPanel();return;}
         if(panel=="jump"){DrawJumpPanel();return;}
         if(panel=="dragonBreath"){DrawDragonBreathPanel();return;}
         if(panel=="remains"){DrawRemainsPanel();return;}

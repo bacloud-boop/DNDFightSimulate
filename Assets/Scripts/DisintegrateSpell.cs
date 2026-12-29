@@ -44,7 +44,7 @@ public sealed partial class TrainingGame
         {
             var item=choice.Item;
             if(DustProtected(item)||item.AnimatedActor.HasValue||item.Destroyed||!EquipmentObjectPose(item,out var pose)||
-                pose.Melded||pose.Hidden||item.Covered||HeatDistance(pose)>60||choice.Section>=item.Integrity.Sections.Count||
+                pose.Melded||pose.Hidden||item.Covered||Sequestered(item)&&!ItemVisible(item,pose)||HeatDistance(pose)>60||choice.Section>=item.Integrity.Sections.Count||
                 item.Integrity.Sections[choice.Section].Hp<=0)return "需要60尺内可见的非魔法物件。";
             if(pose.Carrier.HasValue&&CharmBlocksHarm(0,pose.Carrier.Value))return CharmTargetError;
             if(WallBlocks(P.Center(map.Player,map.PlayerSpaces),new P(pose.X/5+.5,pose.Y/5+.5))||

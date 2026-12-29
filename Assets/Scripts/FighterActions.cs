@@ -49,7 +49,7 @@ public sealed partial class TrainingGame
         monsterSpells.Reset();playerResurrectionCaster.Reset();externalResurrectionCaster.Reset();
         rescueCarrier.Reset();map.Remains.Clear();playerWeight.Weight.SetStoredGear(0);monsterWeight.Weight.SetStoredGear(0);playerCorpseLoad.Clear();monsterCorpseLoad.Clear();
         DismissSteed();mountFallPending=false;steedFears.Clear();summonTurns.Reset();summonActing=summonEndRequested=false;
-        shillelagh.Clear();EndLightSpell("");EndProduceFlame();EndContinualFlames();equipmentObjects.ResetBattle();ResetInstantSummons();
+        shillelagh.Clear();EndLightSpell("");EndProduceFlame();EndContinualFlames();ResetSeclusions();equipmentObjects.ResetBattle();ResetInstantSummons();
         weaponGrip.Reset();
         ammunition.Reset();
         mageArmor.Clear();

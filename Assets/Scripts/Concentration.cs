@@ -36,6 +36,7 @@ public sealed partial class TrainingGame
     }
     void RefreshConcentration()
     {
+        RefreshSeclusions();
         RefreshStonePassages();
         if(phantasm!=null&&!BelievesPhantasm(phantasm.Actor))EndConcentration("魅影失效");
         RefreshNightmare();RefreshEnsnaring();RefreshLaughter();RefreshBestialSpirit();RefreshSleepConcentration();

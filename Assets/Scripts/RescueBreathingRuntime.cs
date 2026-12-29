@@ -6,7 +6,7 @@ public sealed partial class TrainingGame
     {
         get
         {
-            if(map.SceneOf(BattleMap.RescueId)>0||!map.RescuePosition.HasValue)return true;
+            if(rescueCarrier.Suspended||map.SceneOf(BattleMap.RescueId)>0||!map.RescuePosition.HasValue)return true;
             bool air,water;BodyBreathing(BattleMap.RescueId,true,false,out air,out water);
             return map.RescueAquatic.CanBreathe(air,water,map.ActorWaterCells(BattleMap.RescueId,map.RescuePosition.Value,map.RescueSpaces));
         }

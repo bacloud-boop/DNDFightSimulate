@@ -4,6 +4,8 @@ using UnityEngine;
 public static class BestialSpiritRules {public const int Darkvision=60;}
 public sealed partial class TrainingGame
 {
+    bool Sequestered(int actor)=>false;
+    object NativePlant(Unit unit)=>null;
     int SpiritBlindsight(Unit unit)=>unit!=null&&Animated(unit)!=null?30:0;
     bool HasDevilSight(Unit unit)=>false;
  bool ActorStunned(int actor)=>false;

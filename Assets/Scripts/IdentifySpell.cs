@@ -51,7 +51,7 @@ public sealed partial class TrainingGame
             (WallBlocks(P.Center(map.Player,map.PlayerSpaces),new P(pose.X/5+.5,pose.Y/5+.5))||
             pose.Carrier.HasValue&&!ShellTouchAllowed(0,pose.Carrier.Value)))return "物件与施法者之间有阻隔。";
         var p=new Vector2Int(Mathf.RoundToInt((float)pose.X/5),Mathf.RoundToInt((float)pose.Y/5));
-        if(Signature(item.Id,true)?.ProtectedUntil>worldRounds||ScreenAt(SiteWard.Screen.Divination,pose.Scene,p,1))
+        if(Sequestered(item)||Signature(item.Id,true)?.ProtectedUntil>worldRounds||ScreenAt(SiteWard.Screen.Divination,pose.Scene,p,1))
             return "该物件受到预言防护。";
         return "";
     }

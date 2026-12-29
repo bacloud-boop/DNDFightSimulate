@@ -844,6 +844,65 @@ public sealed partial class TrainingGame
         AssertHide(g.combat.Hp==999&&g.results.Count==0,"plant natural attack, fixed damage remains one on a critical");
         Console.WriteLine("PASS: Awaken targets, intelligence, language, charm, plant statistics, occupancy and neutrality");
     }
+    static void CheckSeclusion()
+    {
+        var g=OrderGame();
+        g.InitializeLaughter();
+        var route=g.SpellRoutes.Find(SequesterName);
+        var q=new SpellInput(false,1,7);
+        g.seclusionActor=-1;
+        AssertHide(route.Aftermath&&!route.StartFocus&&route.Prepare(q)==null,"willing target only");
+        g.seclusionWilling=true;g.seclusionEvent="dawn";
+        var cast=route.Prepare(q);
+        AssertHide(cast!=null,"valid adjacent monster "+route.Error(q));
+        g.seclusionActor=0;
+        cast(q);
+        AssertHide(g.combat.MonsterHelpless&&g.combat.MonsterProne&&!g.combat.MonsterCanMove&&
+            !g.combat.MonsterCanAct&&!g.combat.MonsterReactionAvailable&&g.IntrinsicInvisible(-1)&&
+            !g.PlayerSeesMonster&&!g.MonsterSeesPlayer&&g.WaterBreathingAllowed(false)&&g.Nondetected(-1)&&
+            g.HiddenFromRemoteView(-1)&&g.BodyAura(-1)=="","suspended, invisible, untargetable by divination");
+        g.senses.SeeInvisible(g.worldRounds);
+        AssertHide(!g.PlayerSeesMonster,"magic cannot reveal a sequestered creature");
+        var first=g.seclusions[0];
+        g.seclusionActor=-1;g.seclusionWilling=true;
+        g.CastSeclusion(g.CaptureSeclusion());
+        g.EndSeclusion(first,"dawn");
+        g.combat.ApplyDamage(0);
+        AssertHide(g.Sequestered(-1)&&g.seclusions.Count==1,"independent conditions and zero damage");
+        g.combat.MonsterSleepStage=2;g.combat.GrantMonsterTemporaryHp(5);
+        g.combat.ApplyDamage(1);
+        AssertHide(!g.Sequestered(-1)&&g.combat.MonsterProne&&g.combat.MonsterSleepStage==2&&
+            g.combat.MonsterTemporaryHp==4&&!g.Nondetected(-1),"positive damage into temp hp, prone and independent sleep");
+        g.seclusionActor=0;g.seclusionWilling=true;
+        g.CastSeclusion(g.CaptureSeclusion());
+        AssertHide(g.combat.PlayerHelpless&&g.combat.PlayerProne&&!g.combat.PlayerMovementReady&&
+            !g.combat.PlayerCanAct&&!g.combat.PlayerReactionAvailable&&g.weaponGrip.Stowed,"self drops held weapon");
+        g.combat.ApplyPlayerDamage(1);
+        AssertHide(!g.combat.PlayerSuspended&&g.combat.PlayerCanAct,"self wakes");
+        g.steedRules=new OtherworldlySteedRules(2,SteedKind.Fey);
+        var ally=g.steed=g.steedRules.CreateUnit(8);
+        AssertHide(g.map.AddSummon(ally,new Vector2Int(0,1)),"ally placement");
+        g.HookLaughterSummon(ally);
+        g.seclusionActor=8;g.seclusionWilling=true;
+        g.CastSeclusion(g.CaptureSeclusion());
+        AssertHide(ally.Helpless&&ally.EffectiveSpeed==0&&!ally.ControllerReady,"ally suspension");
+        ally.Damage(1);
+        AssertHide(!ally.Suspended&&ally.Prone,"ally damage ends suspension");
+
+        g=OrderGame();g.SyncEquipmentObjects();
+        var item=g.equipmentObjects.Weapon(0,g.selectedWeapon.InventoryKey,g.selectedWeapon.InventoryKey,2,false);
+        g.seclusionMode=1;g.seclusionItem=item;
+        g.CastSeclusion(g.CaptureSeclusion());
+        AssertHide(g.Sequestered(item)&&!g.Sequestered(0)&&g.ObjectAura(item)=="","independent equipment protection");
+        item.Integrity.ApplySection(0,0);
+        AssertHide(g.Sequestered(item),"zero section loss");
+        item.Integrity.ApplySection(0,1);
+        item.Integrity.Mend(item.Integrity.Breaks[0]);
+        AssertHide(!g.Sequestered(item),"mending does not reinstate spell");
+        g.RefreshSeclusions();
+        AssertHide(g.seclusions.Count==0,"clean invalid links");
+        Console.WriteLine("PASS: Sequester consent, suspension, visibility, wards, damage, independent endings and equipment");
+    }
     static void CheckInstantSummons()
     {
         var g=OrderGame();
@@ -1287,6 +1346,7 @@ public sealed partial class TrainingGame
         CheckPlanarBinding();
         CheckPlanarAlly();
         CheckInstantSummons();
+        CheckSeclusion();
         CheckAwaken();
         CheckTreeStride();
         CheckPlantSpeech();

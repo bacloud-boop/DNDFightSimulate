@@ -12,6 +12,7 @@ public sealed partial class TrainingGame
     int DirectTouchTarget(string name,bool self)
     {
         switch(name){
+            case SequesterName:return seclusionMode==0?seclusionActor:0;
             case InstantName:case "Stone Shape":case "Passwall":case ScriptName:return 0;
             case "Beast Sense":return sharedBeast;
             case "Nondetection":case MaskSpell:return wardDraft.Mode==0?wardDraft.Actor:0;
@@ -557,7 +558,7 @@ public sealed partial class TrainingGame
         if(spell.SaveAbility>=0){
             int targetModifier=AcidSplash.Modifier((targetPlayer?attributes:monsterAttributes)[spell.SaveAbility]);
             if(targetPlayer)targetModifier=PlayerSavingThrowModifier(spell.SaveAbility);
-            NoteFriendsSave(0);var armorSave=RollArmorSave(targetPlayer,spell.SaveAbility);int value=armorSave.Value,dc=8+bonus;bool automatic=(spell.SaveAbility==0||spell.SaveAbility==1)&&(targetPlayer?(combat.PlayerHp==0||combat.PlayerParalyzed||combat.IsStunned(true)):combat.MonsterHelpless||combat.IsStunned(false));
+            NoteFriendsSave(0);var armorSave=RollArmorSave(targetPlayer,spell.SaveAbility);int value=armorSave.Value,dc=8+bonus;bool automatic=(spell.SaveAbility==0||spell.SaveAbility==1)&&(targetPlayer?(combat.PlayerHelpless||combat.IsStunned(true)):combat.MonsterHelpless||combat.IsStunned(false));
             automatic=automatic||(spell.Name=="Blight"&&!targetPlayer&&MagicalType(-1)==12);
             dice=spell.Chinese+" · "+target+"豁免";
             var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(targetPlayer,automatic,adjustment,spell.SaveAbility,ignoreCover:spell.Name=="Sacred Flame");targetModifier+=adjustment.Value;

@@ -24,7 +24,8 @@ public sealed class SummonedUnit
     public int TemporaryHp {get=>temporaryHp;private set{if(value==0)TemporaryHpRevision++;temporaryHp=value;}}
     public void ChooseTemporaryHp(int amount,bool takeNew){if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));if(Alive&&takeNew){TemporaryHpRevision++;TemporaryHp=amount;}}
     public Func<int> BaseArmorOverride;public Func<bool> ControllerAllows;
-    public bool ControllerReady=>ControllerAllows==null||ControllerAllows();
+    public bool Suspended;
+    public bool ControllerReady=>!Suspended&&(ControllerAllows==null||ControllerAllows());
     public Func<bool> FormStatisticsReplaced;
     bool ReplacedStatistics=>FormStatisticsReplaced?.Invoke()==true;
     public Func<bool> StoneBody,MindWard;
@@ -73,10 +74,10 @@ public sealed class SummonedUnit
     public Func<bool> ExtraIncapacitated,ExtraProne,ExtraStunned;
     public Func<bool> ExtraParalysis;
     public bool Paralyzed=>!ParalysisImmune&&!HasMovementFreedom&&ExtraParalysis?.Invoke()==true;
-    public bool Helpless=>Paralyzed||SleepStage==2;
+    public bool Helpless=>Suspended||Paralyzed||SleepStage==2;
     public bool Stunned=>Paralyzed||ExtraStunned!=null&&ExtraStunned();public Action<int> ConditionDamageReceived;
-    public bool ConditionIncapacitated=>Paralyzed||ExtraIncapacitated!=null&&ExtraIncapacitated();
-    public bool ConditionProne=>ExtraProne!=null&&ExtraProne();
+    public bool ConditionIncapacitated=>Suspended||Paralyzed||ExtraIncapacitated!=null&&ExtraIncapacitated();
+    public bool ConditionProne=>Suspended||ExtraProne!=null&&ExtraProne();
     bool prone;public bool Prone {get=>prone||ConditionProne;set=>prone=value;}
     public bool Stand(){int cost=EffectiveSpeed/2;if(ConditionProne||!Prone||!Alive||!TurnActive||EffectiveSpeed<=0||MovementRemaining<cost)return false;movementSpent+=cost;Prone=false;return true;}
     public bool Restrained {get;set;}
@@ -121,7 +122,7 @@ public sealed class SummonedUnit
     public bool ReceiveVerbalOrders(SummonCommand command,out bool changed)
     {
         changed=false;
-        if(FeignDeath||SleepStage==2)return false;
+        if(Suspended||FeignDeath||SleepStage==2)return false;
         if(Banished||!Alive||(command.Kind!=SummonCommandKind.AssistCombat&&command.Kind!=SummonCommandKind.Dodge))return false;
         changed=!Orders.Equals(command);if(changed)Orders=command;
         return true;

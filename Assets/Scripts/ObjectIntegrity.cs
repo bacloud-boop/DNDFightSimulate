@@ -37,6 +37,7 @@ public sealed class ObjectIntegrity
  public int Armor=>armor[(int)Material];public bool Metal=>Material>=ObjectMaterial.Iron;
  public int Hp{get{int total=0;foreach(var s in sections)total+=s.Hp;return total;}}
  public int MaxHp{get{int total=0;foreach(var s in sections)total+=s.MaxHp;return total;}}
+ public long DamageRevision{get;private set;}
  public bool Destroyed=>Hp==0;
  public ObjectIntegrity(int size,ObjectMaterial material,bool fragile=false,int threshold=0){if(!Configure(size,material,fragile,threshold))throw new ArgumentException("Invalid object properties");}
  public bool Configure(int size,ObjectMaterial material,bool fragile,int threshold=0){if(size<0||size>5||!Enum.IsDefined(typeof(ObjectMaterial),material)||threshold<0)return false;Size=size;Material=material;Fragile=fragile;Threshold=threshold;sections.Clear();breaks.Clear();int spaces=size<3?1:size==3?2:size==4?3:4;
@@ -45,5 +46,5 @@ public sealed class ObjectIntegrity
  // threshold grants immunity below its value, rather than subtracting its value.
  public long EligibleDamage(long[] packet){if(packet==null)throw new ArgumentNullException(nameof(packet));long total=0;for(int i=0;i<packet.Length;i++)if(i!=9&&i!=10){long n=Math.Max(0,packet[i]);total=n>long.MaxValue-total?long.MaxValue:total+n;}return total<Threshold?0:total;}
  public int DamageSection(int index,long[] packet){if(index<0||index>=sections.Count)throw new ArgumentOutOfRangeException(nameof(index));return ApplySection(index,EligibleDamage(packet));}
- public int ApplySection(int index,long resolved){if(index<0||index>=sections.Count||resolved<0)throw new ArgumentOutOfRangeException();var s=sections[index];int lost=(int)Math.Min(s.Hp,resolved);s.Hp-=lost;if(lost>0)breaks.Add(new Break(index,lost));return lost;}
+ public int ApplySection(int index,long resolved){if(index<0||index>=sections.Count||resolved<0)throw new ArgumentOutOfRangeException();var s=sections[index];int lost=(int)Math.Min(s.Hp,resolved);s.Hp-=lost;if(lost>0){DamageRevision++;breaks.Add(new Break(index,lost));}return lost;}
 }

@@ -72,6 +72,8 @@ public sealed partial class TrainingGame
         if(item.Covered||pose.Hidden||pose.Melded||pose.Scene!=map.SceneOf(0)||pose.Scene!=map.Scene)return false;
         if(pose.Carrier.HasValue&&pose.Carrier!=0&&ActorInvisible(pose.Carrier.Value))return false;
         var cell=new Vector2Int(Mathf.RoundToInt((float)pose.X/5),Mathf.RoundToInt((float)pose.Y/5));
+        if(Sequestered(item))return PlayerBlindsight>=ItemDistance(pose)&&PlayerBlindsight>0&&
+            VisibilityBetween(true,map.Player.x,map.Player.y,map.PlayerSpaces,cell.x,cell.y,1,false,false,false)<2;
         if(Signature(item.Id,true)?.ProtectedUntil>worldRounds&&SensorReady)
             return VisibilityBetween(true,map.Player.x,map.Player.y,map.PlayerSpaces,cell.x,cell.y,1,false,false,false)<2;
         return VisibilityAt(true,cell,1)<2;
@@ -140,7 +142,7 @@ public sealed partial class TrainingGame
         if(t.Item){
             foreach(var item in equipmentObjects.Objects){
                 if(item.Destroyed||item.AnimatedActor.HasValue||item.Name!=t.Form||!tracking.ByKind&&!ReferenceEquals(t.Identity,item)||
-                    Signature(item.Id,true)?.ProtectedUntil>worldRounds||!EquipmentObjectPose(item,out var pose)||pose.Scene!=map.SceneOf(0)||pose.Melded)continue;
+                    Sequestered(item)||Signature(item.Id,true)?.ProtectedUntil>worldRounds||!EquipmentObjectPose(item,out var pose)||pose.Scene!=map.SceneOf(0)||pose.Melded)continue;
                 double distance=ItemDistance(pose);
                 if(distance>1000||distance>=best)continue;
                 best=distance;x=pose.X/5;y=pose.Y/5;moving=pose.Carrier??int.MinValue;

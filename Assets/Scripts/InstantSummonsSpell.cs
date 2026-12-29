@@ -30,7 +30,7 @@ public sealed partial class TrainingGame
         if(item.Kind==EquipmentObjectKind.Armor)return ArmorDefinition.All[item.Definition].Weight*16;
         return item.Owner==0?carriedWeapons.Find(item.InventoryKey)?.WeightOunces??int.MaxValue:combat.MonsterWeaponOunces;
     }
-    string MarkError(EquipmentObjectRecord item,bool confirmed)
+    string TouchEquipmentError(EquipmentObjectRecord item)
     {
         if(item==null||item.AnimatedActor.HasValue||item.Destroyed||equipmentObjects.Find(item.Id)!=item)
             return "请选择一件现有的武器、护甲或盾牌。";
@@ -38,6 +38,12 @@ public sealed partial class TrainingGame
         if(pose.Carrier!=0&&!pose.InternalContainer.HasValue&&
            (WallBlocks(P.Center(map.Player,map.PlayerSpaces),new P(pose.X/5+.5,pose.Y/5+.5))||
             pose.Carrier.HasValue&&!ShellTouchAllowed(0,pose.Carrier.Value)))return "触碰路径被阻挡。";
+        return "";
+    }
+    string MarkError(EquipmentObjectRecord item,bool confirmed)
+    {
+        string error=TouchEquipmentError(item);
+        if(error!="")return error;
         if(RecallOunces(item)>160)return "物件不能超过10磅。";
         if(!confirmed)return "请确认物件最长边不超过6尺。";
         return instantSerial==long.MaxValue?"蓝宝石编号已用尽。":"";

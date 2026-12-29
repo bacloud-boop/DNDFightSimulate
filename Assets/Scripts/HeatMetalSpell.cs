@@ -22,7 +22,7 @@ public sealed partial class TrainingGame
         if(HeatDistance(pose)>60)return "金属物件超出60尺。";
         if(casting){
             bool internalObject=map.IsContained(true)&&item.Owner==0&&pose.Hidden;
-            if(item.Covered||pose.Hidden&&!internalObject||map.IsContained(true)&&!internalObject)return "施法时必须看见该金属物件。";
+            if(Sequestered(item)&&!ItemVisible(item,pose)||item.Covered||pose.Hidden&&!internalObject||map.IsContained(true)&&!internalObject)return "施法时必须看见该金属物件。";
             if(pose.ScaleActor.HasValue&&(pose.ScaleActor==0||pose.ScaleActor==-1)&&Visibility(true,pose.ScaleActor==0)>=2)return "无法看见穿戴／携带该物件的生物及其装备。";
             if(VisibilityBetween(true,map.Player.x,map.Player.y,map.PlayerSpaces,pose.X/5,pose.Y/5,1,pose.ScaleActor.HasValue&&InvisibleWithFaerie(pose.ScaleActor==0))>=2)return "金属物件被黑暗、云雾或失明遮挡。";
         }

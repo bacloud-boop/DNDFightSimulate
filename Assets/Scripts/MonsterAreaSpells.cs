@@ -45,7 +45,7 @@ public sealed partial class TrainingGame
         int radius=MonsterSpellCatalog.Radius(spell);var targets=MonsterAreaTargets(center,radius,spell.EmanationRadius>0?map.MonsterSpaces:1,spell.Name=="Word of Radiance");var failed=new HashSet<int>();
         foreach(int id in targets){
             bool player=id==0;var unit=player?null:FindSummon(id);
-            bool automatic=(spell.SaveAbility==0||spell.SaveAbility==1)&&(player?combat.PlayerHp==0||combat.PlayerParalyzed||combat.IsStunned(true):unit.SleepStage==2||unit.Stunned);
+            bool automatic=(spell.SaveAbility==0||spell.SaveAbility==1)&&(player?combat.PlayerHelpless||combat.IsStunned(true):unit.Helpless||unit.Stunned);
             ArmorSaveRoll save;int modifier;
             if(player){
                 save=RollArmorSave(true,spell.SaveAbility);

@@ -18,7 +18,7 @@ public sealed partial class TrainingGame
         if(!FormAllowsVerbalCommands(0))GUILayout.Label("当前形态不能发出口头指令；既有指令继续有效，心灵指令不受影响。",small);
         DrawRidingControls();
         foreach(var unit in map.SceneSummons)if(unit.Alive){
-            GUILayout.Label(unit.Name+(NativePlant(unit)!=null?" · 中立植物":NeutralUnit(unit.Id)?" · 中立失控":"")+(PassTraceBenefit(unit.Id)?" · 无踪步":"")+(BeaconHope(unit.Id)?" · 希望信标":"")+(MovementFreedom(unit.Id)?" · 行动自如":"")+ForesightStatus(unit.Id)+DuelStatus(unit.Id)+SanctuaryStatus(unit.Id)+EvilGoodStatus(unit.Id)+HypnoticStatus(unit.Id)+EnthrallStatus(unit.Id)+CharmStatus(unit.Id)+AppearanceStatus(unit.Id)+CalmStatus(unit.Id)+(ActorBlinded(unit.Id)?" · 目盲":"")+(unit.Paralyzed?" · 麻痹":unit.SleepStage==2?" · 昏迷":unit.SleepStage==1?" · 失能":"")+(unit.Prone?" · 倒地":"")+(unit.Restrained?" · 束缚":"")+(ActorFrightened(unit.Id)?" · 恐慌":"")+" · HP "+unit.Hp+" / "+unit.MaxHp+" · 临时生命 "+unit.TemporaryHp+" · AC "+unit.Armor,heading);
+            GUILayout.Label(unit.Name+(NativePlant(unit)!=null?" · 中立植物":NeutralUnit(unit.Id)?" · 中立失控":"")+(PassTraceBenefit(unit.Id)?" · 无踪步":"")+(BeaconHope(unit.Id)?" · 希望信标":"")+(MovementFreedom(unit.Id)?" · 行动自如":"")+ForesightStatus(unit.Id)+DuelStatus(unit.Id)+SanctuaryStatus(unit.Id)+EvilGoodStatus(unit.Id)+HypnoticStatus(unit.Id)+EnthrallStatus(unit.Id)+CharmStatus(unit.Id)+AppearanceStatus(unit.Id)+CalmStatus(unit.Id)+(ActorBlinded(unit.Id)?" · 目盲":"")+(unit.Suspended?" · 隔离昏迷":unit.Paralyzed?" · 麻痹":unit.SleepStage==2?" · 昏迷":unit.SleepStage==1?" · 失能":"")+(unit.Prone?" · 倒地":"")+(unit.Restrained?" · 束缚":"")+(ActorFrightened(unit.Id)?" · 恐慌":"")+" · HP "+unit.Hp+" / "+unit.MaxHp+" · 临时生命 "+unit.TemporaryHp+" · AC "+unit.Armor,heading);
             var contract=AllyFor(unit);
             if(contract!=null)GUILayout.Label(AllySummary(contract),small);
             if(!phase&&unit.SleepStage>0){bool enabled=GUI.enabled;GUI.enabled=!rolling&&combat.PlayerCanAct&&BattleMap.BodyDistance(map.Player,map.PlayerSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)<=5;if(GUILayout.Button("摇醒 "+unit.Name+"（动作）",button)&&combat.TryUseAction()){unit.SleepStage=0;RefreshSleepConcentration();}GUI.enabled=enabled;}
@@ -60,7 +60,7 @@ public sealed partial class TrainingGame
                 DrawFeySpiritStep(unit);
                 DrawProfileControl(unit);
                 var natural=SummonNaturalAttack(unit);Vector2Int target;int spaces;string name;bool legal=SummonTarget(summonTarget,out target,out spaces,out name)&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,target,spaces)<=(natural!=null?natural.Reach:Undead(unit)==null?SpiritAttackRange(unit):UndeadReach(Undead(unit)));
-                bool attackLegal=!summonActing&&(CurrentBeastBody(unit.Id)==null||natural!=null)&&summonTarget!=unit.Id&&legal&&(!IsSteed(unit)||OtherworldlySteedRules.CanAttack(map.Riding,combat.PlayerHp==0||combat.PlayerParalyzed));
+                bool attackLegal=!summonActing&&(CurrentBeastBody(unit.Id)==null||natural!=null)&&summonTarget!=unit.Id&&legal&&(!IsSteed(unit)||OtherworldlySteedRules.CanAttack(map.Riding,combat.PlayerHelpless));
                 GUI.enabled=attackLegal&&HasteReady(unit.Id);
                 if(haste.Active(unit.Id)&&GUILayout.Button("加速 · 攻击一次",button))StartCoroutine(ResolveSpiritAttack(unit,summonTarget,hasteAttack:true));
                 GUI.enabled=attackLegal&&(unit.ActionAvailable||unit.AttacksRemaining>0);

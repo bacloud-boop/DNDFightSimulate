@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
+ void BreakSeclusion(int actor){}
  sealed partial class Classes {public int HitDie(int index)=>8;}
  sealed partial class Unit {public string Name="单位";public int Hp=10,MaxHp=20;public int Heal(int n){int before=Hp;Hp=Math.Min(MaxHp,Hp+n);return Hp-before;}}
  sealed partial class Rescue {public readonly Features SpeciesAbilities=new Features();public int Heal(int n){int before=Hp;Hp=Math.Min(10,Hp+n);return Hp-before;}public void ShortRest(){}}

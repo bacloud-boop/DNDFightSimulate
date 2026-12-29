@@ -17,6 +17,7 @@ public sealed partial class TrainingGame
         =>SpiritSeesAt(unit,id,unit.X,unit.Y,target.x,target.y,targetSpaces);
     bool SpiritSeesAt(SummonedUnit unit,int id,double fromX,double fromY,double targetX,double targetY,int targetSpaces,bool ignoreHiding=false,bool pointTarget=false)
     {
+        if(unit.Suspended)return false;
         int blind=CurrentBeastBody(unit.Id)?.blindsight??SpiritBlindsight(unit);
         int range=BodyDarkvision(unit.Id,IsSteed(unit)||NativePlant(unit)!=null?0:BestialSpiritRules.Darkvision,0);
         if(blind>0&&map.SameScene(unit.Id,id)&&unit.SleepStage!=2&&SummonGeometry.Distance(new CreatureCover.Body(fromX,fromY,unit.Spaces),new CreatureCover.Body(targetX,targetY,targetSpaces))<=blind)return true;
@@ -62,7 +63,7 @@ public sealed partial class TrainingGame
             bool sees=targetAt.HasValue?SpiritSeesAt(unit,targetId,unit.X,unit.Y,targetAt.Value.X,targetAt.Value.Y,spaces):SpiritSees(unit,targetId,cell,spaces),targetSees=TargetSeesSpirit(targetId,unit);
             if(targetAt.HasValue&&targetId==-1)targetSees=VisibilityBetween(false,targetAt.Value.X,targetAt.Value.Y,spaces,unit.X,unit.Y,unit.Spaces,ActorInvisible(unit.Id))<2;
             int attackDistance=targetAt.HasValue?SummonGeometry.Distance(new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces);
-            bool advantage=FaerieAdvantage(targetId,sees,unit.Id)||(FindSummon(targetId)!=null&&FindSummon(targetId).Prone&&attackDistance<=5)||targetId==0&&combat.PlayerProne&&attackDistance<=5||targetId==-1&&combat.MonsterProne&&attackDistance<=5||(targetId==0||targetId==-1?Entangled(targetId==0):FindSummon(targetId)!=null&&FindSummon(targetId).Restrained)||((natural!=null?beastBody?.actionNames!=null&&System.Array.IndexOf(beastBody.actionNames,"Pack Tactics")>=0:unit==bestialSpirit.Unit&&bestialSpirit.Rules is BestialSpiritRules)&&SpiritPackTactics(unit,targetId,cell,spaces,targetAt))||!targetSees||(targetId==0&&(combat.PlayerHp==0||combat.PlayerParalyzed))||(targetId==-1&&combat.MonsterHelpless);
+            bool advantage=FaerieAdvantage(targetId,sees,unit.Id)||(FindSummon(targetId)!=null&&FindSummon(targetId).Prone&&attackDistance<=5)||targetId==0&&combat.PlayerProne&&attackDistance<=5||targetId==-1&&combat.MonsterProne&&attackDistance<=5||(targetId==0||targetId==-1?Entangled(targetId==0):FindSummon(targetId)!=null&&FindSummon(targetId).Restrained)||((natural!=null?beastBody?.actionNames!=null&&System.Array.IndexOf(beastBody.actionNames,"Pack Tactics")>=0:unit==bestialSpirit.Unit&&bestialSpirit.Rules is BestialSpiritRules)&&SpiritPackTactics(unit,targetId,cell,spaces,targetAt))||!targetSees||(targetId==0&&(combat.PlayerHelpless))||(targetId==-1&&combat.MonsterHelpless);
             bool disadvantage=attackDistance>5&&(targetId==0?combat.PlayerProne:targetId==-1?combat.MonsterProne:FindSummon(targetId)?.Prone==true)||EvilGoodAttackPenalty(unit.Id,targetId)||(targetId==-1&&MonsterDodgeAgainst(unit.Id))||unit.Poisoned!=null&&unit.Poisoned()||MentalDisadvantage(unit.Id)||unit.Prone||unit.Restrained||!sees||ranged&&SpiritThreatened(unit)||!ranged&&UnderwaterCombatRules.Disadvantage(unit.Aquatic.Submerged,true,true,SummonSwimSpeed(unit),(strike?.Type??SummonDamageType(unit))==1);
             var other=FindSummon(targetId);
             if(other?.Helpless==true)advantage=true;
@@ -85,7 +86,7 @@ public sealed partial class TrainingGame
             if(!ranged)yield return MeleeContact(unit.Id,targetId);
             bool infected=profile?.Kind==SpiritKind.Putrid&&SpiritTargetPoisoned(targetId);
             if(profile?.Kind==SpiritKind.Slaad)SlaadHit(unit,targetId);
-            bool critical=value==20||attackDistance<=5&&((other!=null&&other.Helpless)||(targetId==0&&(combat.PlayerHp==0||combat.PlayerParalyzed))||(targetId==-1&&combat.MonsterHelpless));
+            bool critical=value==20||attackDistance<=5&&((other!=null&&other.Helpless)||(targetId==0&&(combat.PlayerHelpless))||(targetId==-1&&combat.MonsterHelpless));
             int damage;string damageName;long[] packet;
             if(natural!=null)
             {

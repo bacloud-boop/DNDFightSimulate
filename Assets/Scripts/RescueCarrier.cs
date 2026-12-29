@@ -20,7 +20,7 @@ public sealed partial class RescueCarrier
     public bool FeignDeath,Restrained;
     public Func<bool> MovementFreedom;
     bool HasMovementFreedom=>MovementFreedom!=null&&MovementFreedom();
-    public bool MovementReady=>Hp>0&&!Dead&&(!FeignDeath||HasMovementFreedom);
+    public bool MovementReady=>!Suspended&&Hp>0&&!Dead&&(!FeignDeath||HasMovementFreedom);
     public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;
     public Func<int> ExtraArmor;public Func<int> WardBonus;public int ArmorClass=>(FormArmorOverride?.Invoke()??(10+(int)Math.Floor((Dexterity-10)/2.0)))+(WardBonus==null?0:WardBonus())+(ExtraArmor?.Invoke()??0);
     public Func<bool> FormStatisticsReplaced;
@@ -30,7 +30,8 @@ public sealed partial class RescueCarrier
     public Func<int,bool> FormDamageResistance;
     public Func<int,bool> ExtraResistance;public Action<int,int> DamageApplied;
     public bool ResistsType(int type)=>StoneBody?.Invoke()==true||(ExtraResistance!=null&&ExtraResistance(type))||SpeciesTraitsAvailable&&Species.Resist(type)||FormDamageResistance?.Invoke(type)==true||FeignDeath&&type>=0&&type!=10;
-    public bool Conscious=>Hp>0&&!Dead&&!FeignDeath;
+    public bool Suspended;
+    public bool Conscious=>!Suspended&&Hp>0&&!Dead&&!FeignDeath;
     public bool CanDepart=>Conscious&&!Load.Loaded;
     public bool NeedsDeathSave=>Hp==0&&!Dead&&!Stable;
     public string LifeLabel=>Dead?"死亡":Hp>0?(FeignDeath?"假死 / 失能":"清醒"):Stable?"稳定 / 昏迷":"倒地 / 昏迷";
@@ -90,8 +91,8 @@ public sealed partial class RescueCarrier
     public void CompleteLongRest(){if(!Conscious)return;RevivalPenalty=Math.Min(0,RevivalPenalty+1);SpeciesAbilities.LongRest();SpeciesSpells.LongRest();TemporaryHp=0;Heal(int.MaxValue);}
     public Func<bool> ExtraIncapacitated,ExtraProne,ExtraStunned;
     public bool Stunned=>ExtraStunned!=null&&ExtraStunned();public Action<int> ConditionDamageReceived;
-    public bool ConditionIncapacitated=>ExtraIncapacitated!=null&&ExtraIncapacitated();
-    public bool ConditionProne=>ExtraProne!=null&&ExtraProne();
+    public bool ConditionIncapacitated=>Suspended||ExtraIncapacitated!=null&&ExtraIncapacitated();
+    public bool ConditionProne=>Suspended||ExtraProne!=null&&ExtraProne();
     bool prone;public bool Prone {get=>prone||ConditionProne;set=>prone=value;}
     public bool Stand(){int cost=EffectiveSpeed/2;if(ConditionProne||!Prone||!TurnActive||EffectiveSpeed<=0||MovementRemaining<cost)return false;MovementSpent+=cost;Prone=false;return true;}
     public Func<int,int?> FormAbilityOverride,FormSaveOverride;
@@ -116,7 +117,7 @@ public sealed partial class RescueCarrier
     long lastTurn=-1;
     public Func<int,int> SpeedTransform;
     public int EffectiveSpeed=>SpeedTransform==null?UnmodifiedEffectiveSpeed:Math.Max(0,SpeedTransform(UnmodifiedEffectiveSpeed));
-    public int UnmodifiedEffectiveSpeed=>FeignDeath&&!HasMovementFreedom||Restrained?0:Math.Max(0,Load.AllowedSpeedOunces(Strength,CarryingSize,EquipmentOunces,Speed)-Breathing.SpeedPenalty);
+    public int UnmodifiedEffectiveSpeed=>Suspended||FeignDeath&&!HasMovementFreedom||Restrained?0:Math.Max(0,Load.AllowedSpeedOunces(Strength,CarryingSize,EquipmentOunces,Speed)-Breathing.SpeedPenalty);
     public int MovementRemaining=>(int)Math.Max(0,Math.Min(int.MaxValue,(long)EffectiveSpeed*(1+Dashes)-MovementSpent));
     public bool Configure(int strength,int size,int speed,int bodyPounds,int equipmentPounds,int dexterity=10,int maxHp=10)
     {
@@ -135,5 +136,5 @@ public sealed partial class RescueCarrier
     public bool Dash(){if(!UseAction())return false;GrantDash();return true;}
     public void GrantDash(){Dashes++;}
     public bool CanMove(int feet)=>MovementReady&&TurnActive&&feet>0&&feet<=MovementRemaining;
-    public void Reset(){Breathing.Reset();FeignDeath=Restrained=false;SpeciesAbilities.Reset();SpeciesSpells.LongRest();TemporaryHp=0;BonusActionAvailable=ReactionAvailable=true;Dead=Stable=false;DeathFailures=DeathSuccesses=RevivalPenalty=0;RecoveryAt=lastDeathSave=-1;Corpse.Clear();Hp=MaxHp;Prone=false;EndTurn(false);Load.Clear();MovementSpent=0;Dashes=0;lastTurn=-1;}
+    public void Reset(){Breathing.Reset();Suspended=FeignDeath=Restrained=false;SpeciesAbilities.Reset();SpeciesSpells.LongRest();TemporaryHp=0;BonusActionAvailable=ReactionAvailable=true;Dead=Stable=false;DeathFailures=DeathSuccesses=RevivalPenalty=0;RecoveryAt=lastDeathSave=-1;Corpse.Clear();Hp=MaxHp;Prone=false;EndTurn(false);Load.Clear();MovementSpent=0;Dashes=0;lastTurn=-1;}
 }

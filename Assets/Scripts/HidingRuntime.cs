@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
     readonly HidingState hiding=new HidingState();
     bool refreshingHiding;
     bool HideInvisible(int actor)=>hiding.Hidden(actor)&&!FaerieOutlined(actor)&&!starryWisp.Suppresses(actor,worldRounds)&&!ShiningOutlined(actor);
-    bool IntrinsicInvisible(int actor)=>(actor==0||actor==-1)&&senses.Invisible(actor==0,worldRounds)&&!FaerieOutlined(actor)&&!starryWisp.Suppresses(actor,worldRounds)&&!ShiningOutlined(actor);
+    bool IntrinsicInvisible(int actor)=>(Sequestered(actor)||(actor==0||actor==-1)&&senses.Invisible(actor==0,worldRounds))&&!FaerieOutlined(actor)&&!starryWisp.Suppresses(actor,worldRounds)&&!ShiningOutlined(actor);
     bool ActorInvisible(int actor)=>IntrinsicInvisible(actor)||HideInvisible(actor);
     bool HidingAllies(int a,int b)=>a==b||a!=-1&&b!=-1&&!NeutralUnit(a)&&!NeutralUnit(b);
     bool LocationKnown(int viewer,int target)=>hiding.Known(target,HidingAllies(viewer,target),viewer==0&&(target==0||target==-1)&&!MindBlank(target)&&mindSpike.Tracks(target==0,worldRounds)&&map.SameScene(viewer,target));
@@ -44,7 +44,7 @@ public sealed partial class TrainingGame
         if(map.RescuePosition.HasValue)yield return BattleMap.RescueId;
         foreach(var unit in map.Summons)if(unit.Alive)yield return unit.Id;
     }
-    bool HidingObserverAwake(int actor)=>actor==0?combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerFeignDeath:actor==-1?combat.Hp>0&&!combat.MonsterFeignDeath&&combat.MonsterSleepStage<2:actor==BattleMap.RescueId?rescueCarrier.Conscious:FindSummon(actor)?.Alive==true&&FindSummon(actor).SleepStage<2&&!FindSummon(actor).FeignDeath;
+    bool HidingObserverAwake(int actor)=>Sequestered(actor)?false:actor==0?combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerFeignDeath:actor==-1?combat.Hp>0&&!combat.MonsterFeignDeath&&combat.MonsterSleepStage<2:actor==BattleMap.RescueId?rescueCarrier.Conscious:FindSummon(actor)?.Alive==true&&FindSummon(actor).SleepStage<2&&!FindSummon(actor).FeignDeath;
     List<int> HidingObservers(int target)
     {
         var ids=new List<int>();foreach(int viewer in PossibleObservers(target))if(viewer!=target&&!HidingAllies(viewer,target)&&!NeutralUnit(viewer)&&map.SameScene(viewer,target)&&HidingObserverAwake(viewer)){Vector2Int p;int n;if(HidingBody(viewer,out p,out n))ids.Add(viewer);}return ids;

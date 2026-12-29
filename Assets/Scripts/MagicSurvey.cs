@@ -7,7 +7,7 @@ public sealed partial class TrainingGame
     string ObjectAura(EquipmentObjectRecord item)
     {
         var sign=Signature(item.Id,true);
-        if(sign?.ProtectedUntil>worldRounds)return "";
+        if(Sequestered(item)||sign?.ProtectedUntil>worldRounds)return "";
         if(sign!=null&&sign.HasAura(worldRounds))return sign.Appearance==0?"":AuraSchools[sign.Appearance];
         var schools=new List<string>();
         if(MarkedForRecall(item))schools.Add("咒法");

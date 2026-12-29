@@ -1,7 +1,7 @@
 using UnityEngine;
 public sealed partial class TrainingGame
 {
- bool HypnoticVisible(int actor,Vector2Int origin,bool inside){Vector2Int b;int n;string name;if(!HealingHandsTarget(actor,out b,out n,out name))return false;if(actor==0&&combat.PlayerHp<=0||actor==BattleMap.RescueId&&rescueCarrier.Hp<=0||FindSummon(actor)?.SleepStage==2)return false;
+ bool HypnoticVisible(int actor,Vector2Int origin,bool inside){Vector2Int b;int n;string name;if(!HealingHandsTarget(actor,out b,out n,out name))return false;if(Sequestered(actor)||actor==0&&combat.PlayerHp<=0||actor==BattleMap.RescueId&&rescueCarrier.Hp<=0||FindSummon(actor)?.SleepStage==2)return false;
   for(int y=0;y<6;y++)for(int x=0;x<6;x++){var point=origin+new Vector2Int(x,y);if(!map.Inside(point,1)||inside&&!BattleMap.Overlap(point,1,map.Monster,map.MonsterSpaces))continue;
    if(actor==0||actor==-1){if(VisibilityBetween(actor==0,b.x,b.y,n,point.x,point.y,1)<2)return true;continue;}
    var unit=FindSummon(actor);int blind=CurrentBeastBody(actor)?.blindsight??SpiritBlindsight(unit),range=BodyDarkvision(actor,actor==BattleMap.RescueId?rescueCarrier.Species.Darkvision:unit!=null&&(IsSteed(unit)||NativePlant(unit)!=null)?0:BestialSpiritRules.Darkvision,0);
