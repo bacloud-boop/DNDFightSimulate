@@ -33,7 +33,7 @@ public sealed partial class BattleMap
     bool ChangeWaterState(int actor,AquaticState state,bool submerged,Vector2Int cell,int spaces,System.Func<int,bool> spendMovement)
     {
         int count=WaterCells(cell,spaces),area=spaces*spaces;
-        if(state==null||TouchesIce(cell,spaces)||state.Submerged==submerged||submerged&&!AquaticState.FullyInWater(count,area))return false;
+        if(OnFloatingPlatform?.Invoke(actor)==true||state==null||TouchesIce(cell,spaces)||state.Submerged==submerged||submerged&&!AquaticState.FullyInWater(count,area))return false;
         bool changed;
         if(HasWaterWalking(actor)){
             if(WaterWalkBonus==null||!WaterWalkBonus(actor))return false;
@@ -76,7 +76,8 @@ public sealed partial class BattleMap
             SpendMonsterMovement(cost);return true;
         });
     }
-    void SyncWaterPositions()
+    public System.Func<int,bool> OnFloatingPlatform;
+    public void SyncWaterPositions()
     {
         if(RescuePosition.HasValue)RescueAquatic.ObservePosition(ActorWaterCells(RescueId,RescuePosition.Value,RescueSpaces),RescueSpaces*RescueSpaces);
         if(IsCarried(true))PlayerAquatic.TrySetSubmerged(RescueAquatic.Submerged,ActorWaterCells(RescueId,RescuePosition.Value,RescueSpaces),RescueSpaces*RescueSpaces);else PlayerAquatic.ObservePosition(ActorWaterCells(0,Player,PlayerSpaces),PlayerSpaces*PlayerSpaces);
@@ -90,7 +91,7 @@ public sealed partial class BattleMap
     public bool ClearWater(){if(Locked)return false;for(int y=0;y<Size;y++)for(int x=0;x<Size;x++)water[Selected,x,y]=false;return true;}
     public int ActorWaterCells(int actor,Vector2Int anchor,int spaces)
     {
-        if(SceneOf(actor)!=0)return 0;
+        if(SceneOf(actor)!=0||OnFloatingPlatform?.Invoke(actor)==true)return 0;
         return ActorAquatic(actor)?.Submerged==true?BaseWaterCells(anchor,spaces):BaseSurfaceWaterCells(anchor,spaces);
     }
     public int WaterCells(Vector2Int anchor,int spaces)=>Scene==0?BaseWaterCells(anchor,spaces):0;

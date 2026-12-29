@@ -715,6 +715,38 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckDisk()
+    {
+        var g=MindGame();
+        g.map.MovementObserved+=g.DiskMovement;
+        g.map.OnFloatingPlatform=id=>g.PlatformOf(id)!=null;
+        var start=new Vector2Int(0,1);
+        g.CastDisk(start);
+        var disk=(Disk)g.forceCarriers[0];
+        AssertHide(g.map.CanPlaceSummon(start,1)&&g.DiskWeight(disk)==0,"empty disk has no footprint");
+        int move=g.map.MovementRemaining;
+        AssertHide(!g.BoardDisk(disk,0)&&g.map.MovementRemaining==move,"boarding requires consent");
+        disk.Consent.Add(0);
+        AssertHide(g.BoardDisk(disk,0)&&g.map.MovementRemaining==move-5&&g.combat.ActionAvailable,"boarding costs movement only");
+        AssertHide(g.UnboardDisk(disk,0)&&g.map.MovementRemaining==move-10,"leaving costs five");
+        var old=g.map.Remains.Add(0,0,1,1,"遗体",new BodyWeight(150,0),0,false);
+        AssertHide(g.BoardDisk(disk,old.Id)&&!g.combat.ActionAvailable&&g.DiskWeight(disk)==2400,"corpse loads one action");
+        AssertHide(g.map.TeleportPlayer(new Vector2Int(0,5),50)&&disk.Cell==start,"stationary at 20 feet");
+        AssertHide(g.map.TeleportPlayer(new Vector2Int(0,7),50)&&disk.Cell.y==3&&old.Y==3,"cargo follows to 20 feet");
+        AssertHide(g.map.TeleportPlayer(new Vector2Int(0,4),50)&&g.UnboardDisk(disk,old.Id),"free corpse unload");
+        g=MindGame();g.CastDisk(start);disk=(Disk)g.forceCarriers[0];
+        var exact=g.map.Remains.Add(-1,0,1,1,"遗体",new BodyWeight(500,0),0,false);
+        AssertHide(g.BoardDisk(disk,exact.Id)&&g.forceCarriers.Count==1,"500 pounds permitted");
+        g.combat.MonsterWeaponIsHeld=true;g.combat.MonsterWeaponOunces=1;g.SyncEquipmentObjects();
+        var item=g.equipmentObjects.Weapon(-1,"custom","木桩武器",2,false);
+        AssertHide(g.monsterGroundWeapon.Drop(0,1,1)&&g.DiskEquipment(disk,item,true)&&g.forceCarriers.Count==0&&
+            g.monsterGroundWeapon.AccessibleFrom(null)&&g.PlatformOf(exact.Id)==null,"single ounce overload releases everything");
+        g=WallGame(true);g.CastDisk(new Vector2Int(4,1));disk=(Disk)g.forceCarriers[0];
+        AssertHide(g.map.IsWater(disk.Cell),"disk allowed over water");
+        g.FollowDisk(disk,new Vector2Int(19,19),1);
+        AssertHide(g.forceCarriers.Count==0,"over 100 feet ends");
+        Console.WriteLine("PASS: Disk weight boundary, consent, movement, cargo, water, range and release");
+    }
     static void CheckServant()
     {
         var g=new TrainingGame();
@@ -1496,6 +1528,7 @@ public sealed partial class TrainingGame
         CheckGlobes();
         CheckMageHand();
         CheckServant();
+        CheckDisk();
         CheckMending();
         CheckIdentify();
         CheckPlanarBinding();

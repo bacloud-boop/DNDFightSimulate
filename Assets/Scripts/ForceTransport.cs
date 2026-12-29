@@ -27,6 +27,10 @@ public sealed partial class TrainingGame
         for(int i=forceCarriers.Count-1;i>=0;i--){
             var f=forceCarriers[i];
             if(worldRounds>=f.Until)EndForce(f,"持续时间结束");
+            else if(f is Disk d){
+                if(map.SceneOf(0)!=d.Scene)EndForce(d,"施法者离开位面");
+                else if(map.Scene==d.Scene&&!slidingDisk)CheckDiskLoad(d);
+            }
         }
     }
     string ForcePlacement(Vector2Int p,bool servant)
@@ -86,6 +90,12 @@ public sealed partial class TrainingGame
     void ReleaseForceWeapon(GroundWeaponState ground)
     {
         if(ground==null||!ground.Unavailable)return;
-        foreach(var f in forceCarriers)if(f is InvisibleServant s&&s.Hand.Load==ground)MoveForceCargo(s.Hand,true,s.Label);
+        foreach(var f in forceCarriers){
+            if(f is InvisibleServant s&&s.Hand.Load==ground)MoveForceCargo(s.Hand,true,s.Label);
+            if(f is Disk d){
+                var h=d.Gear.Find(g=>g.Load==ground);
+                if(h!=null){d.Gear.Remove(h);MoveForceCargo(h,true,d.Label);}
+            }
+        }
     }
 }
