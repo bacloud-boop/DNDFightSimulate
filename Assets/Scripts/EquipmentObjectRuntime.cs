@@ -45,6 +45,7 @@ public sealed partial class TrainingGame
     }
     int EquipmentScene(EquipmentObjectRecord item)
     {
+        if(item!=null&&looseArmor.TryGetValue(item,out var free))return free.Scene;
         if(item==null)return -1;if(item.AnimatedActor.HasValue)return map.SceneOf(item.AnimatedActor.Value);if(item.Follower.HasValue)return map.SceneOf(item.Follower.Value);
         if(item.Kind==EquipmentObjectKind.Weapon){if(item.Owner==-1&&monsterGroundWeapon.Dropped)return monsterGroundWeapon.Scene;
             if(item.Owner==0){var weapon=carriedWeapons.Find(item.InventoryKey);if(weapon!=null){if(weapon.Location==WeaponLocation.Ground)return weapon.Ground.Scene;if(weapon.Location==WeaponLocation.Remains)return map.SceneOf(weapon.RemainsId);}}}
@@ -64,6 +65,10 @@ public sealed partial class TrainingGame
                 if(weapon.Location==WeaponLocation.Remains)return EquipmentOnRemains(weapon.RemainsId,out pose);ground=weapon.Ground;
             }else {if(!monsterGroundWeapon.Dropped){if(!combat.MonsterWeaponIsHeld)return false;return EquipmentOnActor(-1,out pose);}ground=monsterGroundWeapon;}
             if(!ground.Dropped)return false;pose=new EquipmentPose{X=(ground.CenterX2-1)*2.5,Y=(ground.CenterY2-1)*2.5,InternalContainer=ground.ContainedBy,Hidden=ground.ContainedBy.HasValue,Submerged=ground.Submerged,Location=ground.ContainedBy.HasValue?"吞咽体内掉落武器":ground.Submerged?"水下落地武器":"落地武器"};return true;
+        }
+        if(looseArmor.TryGetValue(item,out var loose)){
+            pose=new EquipmentPose{X=(loose.CenterX2-1)*2.5,Y=(loose.CenterY2-1)*2.5,Submerged=loose.Submerged,Location=loose.Submerged?"沉水装备":"落地装备"};
+            return loose.Dropped;
         }
         if(item.Place==EquipmentObjectPlace.Unavailable)return false;
         if(item.Place==EquipmentObjectPlace.Remains)return EquipmentOnRemains(item.RemainsId,out pose);

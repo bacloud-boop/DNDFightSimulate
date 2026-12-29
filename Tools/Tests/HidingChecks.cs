@@ -715,6 +715,26 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckKinesis()
+    {
+        var g=MindGame();var to=new Vector2Int(7,0);
+        var q=new KinesisOrder{Actor=-1,To=to};
+        AssertHide(g.KineticError(q,true)=="","kinesis 30ft");
+        g.results.Enqueue(1);g.RunHide(g.UseKinesis(q,true,1));
+        AssertHide(g.map.Monster==to&&g.Entangled(false),"kinesis movement and restraint");
+        g.EndKineticTurn();AssertHide(g.KineticBound(-1),"keep through casting turn");
+        g.combat.EndRound();g.EndKineticTurn();AssertHide(!g.Entangled(false),"release at next turn end");
+        g=MindGame();g.playerArmor.Apply(1,true,false);g.SyncEquipmentObjects();g.SyncArmorEquipment();
+        var shield=System.Linq.Enumerable.First(g.equipmentObjects.Objects,i=>i.Owner==0&&i.Kind==EquipmentObjectKind.Shield);
+        long load=g.PlayerEquipmentWeight;
+        var order=new KinesisOrder{Item=shield,To=new Vector2Int(0,1)};
+        AssertHide(g.KineticError(order,true)=="","visible shield");
+        g.results.Enqueue(1);g.RunHide(g.UseKinesis(order,true,1));
+        AssertHide(!g.playerArmor.HasPhysicalShield&&g.playerArmor.WearingArmor&&g.PlayerEquipmentWeight==load-96,"shield loss only");
+        AssertHide(g.PickLooseArmor(shield,0)&&g.PlayerEquipmentWeight==load&&!g.playerArmor.HasPhysicalShield,"pickup to pack");
+        g.ResetDisarmedGear();AssertHide(g.playerArmor.HasPhysicalShield,"restore preparation");
+        Console.WriteLine("PASS: Kinesis range, restraint lifetime, shield drop, pickup and reset");
+    }
     static void CheckPalm()
     {
         var g=MindGame();
@@ -1623,6 +1643,7 @@ public sealed partial class TrainingGame
         CheckPhantom();
         CheckBlink();
         CheckPalm();
+        CheckKinesis();
         CheckMending();
         CheckIdentify();
         CheckPlanarBinding();

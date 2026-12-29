@@ -25,7 +25,7 @@ public sealed partial class TrainingGame
     readonly HandPlan handCast=new HandPlan(),handMove=new HandPlan();
     static readonly string[] handOperations={"只移动","拿起","放下","遮盖／揭开"};
     bool HandInRange(Vector2Int cell)=>BattleMap.BodyDistance(map.Player,map.PlayerSpaces,cell,1)<=30;
-    int HandWeight(EquipmentObjectRecord item)=>item.Owner==0?carriedWeapons.Find(item.InventoryKey)?.WeightOunces??int.MaxValue:
+    int HandWeight(EquipmentObjectRecord item)=>item.Kind!=EquipmentObjectKind.Weapon?RecallOunces(item):item.Owner==0?carriedWeapons.Find(item.InventoryKey)?.WeightOunces??int.MaxValue:
         item.Owner==-1?combat.MonsterWeaponOunces:int.MaxValue;
 
     void HandCargo(bool drop)=>MoveForceCargo(spectralHand,drop,"法师之手");
@@ -33,10 +33,10 @@ public sealed partial class TrainingGame
     {
         if(h?.Load==null)return;
         var ground=h.Load;
-        if(ground.Dropped&&ground.Unavailable&&!ground.ContainedBy.HasValue&&AnimationGround(h.Item)==ground){
+        if(ground.Dropped&&ground.Unavailable&&!ground.ContainedBy.HasValue&&LooseGround(h.Item)==ground){
             if(h.Item.Integrity.Destroyed&&h.Item.Integrity.Breaks.Count==0){h.Load=null;h.Item=null;return;}
             ground.MoveReserved(h.Cell.x,h.Cell.y,h.Scene,drop?h.Scene==0&&map.TrainingWater(h.Cell)&&(h.Underwater||!FrozenCell(h.Cell)):h.Underwater);
-            if(h.Item.Owner==0){
+            if(h.Item.Kind==EquipmentObjectKind.Weapon&&h.Item.Owner==0){
                 var weapon=carriedWeapons.Find(h.Item.InventoryKey);
                 weapon.X=h.Cell.x;weapon.Y=h.Cell.y;
             }
@@ -77,7 +77,7 @@ public sealed partial class TrainingGame
             System.Math.Round(VisionState.Distance(choice.Cell.x*5,choice.Cell.y*5,pose.X,pose.Y))>5||
             WallBlocks(P.Center(choice.Cell,1),new P(pose.X/5+.5,pose.Y/5+.5)))return false;
         if(choice.Mode==3)return !item.Destroyed;
-        var ground=AnimationGround(item);
+        var ground=LooseGround(item);
         return ground!=null&&ground.AccessibleFrom(null)&&HandWeight(item)<=limit;
     }
     int HandCost(HandPlan c)=>BattleMap.FeetBetween(spectralHand.Cell,c.Cell)+(spectralHand.Underwater==c.Dive?0:5);
@@ -116,7 +116,7 @@ public sealed partial class TrainingGame
         var h=spectralHand;
         h.Cell=c.Cell;h.Underwater=c.Dive;
         if(c.Mode==1){
-            h.Item=c.Item;h.Load=AnimationGround(c.Item);h.Load.Unavailable=true;
+            h.Item=c.Item;h.Load=LooseGround(c.Item);h.Load.Unavailable=true;
         }else if(c.Mode==3)equipmentObjects.Cover(c.Item.Id,!c.Item.Covered,()=>true);
         HandCargo(c.Mode==2);
         RefreshLightSpell();

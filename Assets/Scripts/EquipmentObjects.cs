@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 public enum EquipmentObjectKind {Weapon,Armor,Shield}
-public enum EquipmentObjectPlace {Equipped,Remains,Carried,Unavailable}
+public enum EquipmentObjectPlace {Equipped,Remains,Carried,Unavailable,Ground}
 public sealed class EquipmentObjectRecord
 {
     public ObjectIntegrity Integrity {get;internal set;}

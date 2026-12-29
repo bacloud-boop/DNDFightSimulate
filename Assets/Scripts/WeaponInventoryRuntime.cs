@@ -24,6 +24,7 @@ public sealed partial class TrainingGame
  }
  void DrawCarriedWeapons()
  {
+  DrawLoosePickup();
   if(GUILayout.Button("物件体型与遮盖／揭开",button)&&!rolling)OpenEquipmentObjects("weapons");
   if(FlameBladeHeld)GUILayout.Label("焰刃占用一只手；可在法术书中放开或使用。",small);
   GUILayout.Label("随身武器："+WeightUnits.Format(carriedWeapons.CarriedOunces)+"；场外武器不能在战斗中取用。",small);

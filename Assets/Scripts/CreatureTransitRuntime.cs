@@ -20,7 +20,7 @@ public sealed partial class TrainingGame
     void ApplySharedTurnEnd(int actor)
     {
         if(actor==0){
-            EndWonderTurn();
+            EndKineticTurn();EndWonderTurn();
             RefreshServices();
             if(bead!=null&&worldRounds<bead.Until&&bead.LastCharge!=terrainTurn){
                 bead.LastCharge=terrainTurn;

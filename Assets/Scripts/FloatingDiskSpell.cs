@@ -106,12 +106,12 @@ public sealed partial class TrainingGame
         var h=d.Gear.Find(g=>g.Item==item);
         if(take){
             if(h!=null||!HandTarget(new HandPlan{Cell=d.Cell,Mode=1},item,int.MaxValue)||
-                !AnimationGround(item).WithinReach(from==0?map.Player.x:map.RescuePosition.Value.x,
+                !LooseGround(item).WithinReach(from==0?map.Player.x:map.RescuePosition.Value.x,
                     from==0?map.Player.y:map.RescuePosition.Value.y,from==0?map.PlayerSpaces:map.RescueSpaces))return false;
         }else if(h==null)return false;
         if(!SpendGlobeInteraction(from))return false;
         if(take){
-            h=new HandState{Item=item,Load=AnimationGround(item),Cell=d.Cell,Scene=d.Scene};
+            h=new HandState{Item=item,Load=LooseGround(item),Cell=d.Cell,Scene=d.Scene};
             h.Load.Unavailable=true;d.Gear.Add(h);
         }else d.Gear.Remove(h);
         MoveForceCargo(h,!take,d.Label);CheckDiskLoad(d);RefreshLightSpell();return true;

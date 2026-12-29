@@ -74,7 +74,7 @@ public sealed partial class TrainingGame
         if(s.Cell==c.Cell&&c.Dive&&!hand.Underwater&&left>=5)hand.Underwater=true;
         bool done=s.Cell==c.Cell&&hand.Underwater==c.Dive;
         if(done){
-            if(c.Mode==1){hand.Item=c.Item;hand.Load=AnimationGround(c.Item);hand.Load.Unavailable=true;}
+            if(c.Mode==1){hand.Item=c.Item;hand.Load=LooseGround(c.Item);hand.Load.Unavailable=true;}
             if(c.Mode==3)equipmentObjects.Cover(c.Item.Id,!c.Item.Covered,()=>true);
             s.Task=null;
             history.Insert(0,s.Label+" #"+s.Serial+"已完成指令 · "+handOperations[c.Mode]+(c.Item?.Name??""));
