@@ -11,6 +11,7 @@ public sealed partial class TrainingGame
         public long Until;
         public Vector2Int Cell;
         public abstract string Label{get;}
+        public virtual int Spaces=>1;
         public abstract void Release(TrainingGame game);
     }
     readonly List<ForceCarrier> forceCarriers=new List<ForceCarrier>();
@@ -43,9 +44,9 @@ public sealed partial class TrainingGame
         return "";
     }
     bool CanDisintegrateForce(ForceCarrier f)=>forceCarriers.Contains(f)&&f.Scene==map.SceneOf(0)&&
-        worldRounds<f.Until&&!map.IsContained(true)&&map.DistanceToCell(true,f.Cell)<=60&&
-        !WallBetween(map.Player,map.PlayerSpaces,f.Cell,1)&&
-        VisibilityBetween(true,map.Player.x,map.Player.y,map.PlayerSpaces,f.Cell.x,f.Cell.y,1,f is InvisibleServant)<2;
+        worldRounds<f.Until&&!map.IsContained(true)&&BattleMap.BodyDistance(map.Player,map.PlayerSpaces,f.Cell,f.Spaces)<=60&&
+        !WallBetween(map.Player,map.PlayerSpaces,f.Cell,f.Spaces)&&
+        VisibilityBetween(true,map.Player.x,map.Player.y,map.PlayerSpaces,f.Cell.x,f.Cell.y,f.Spaces,f is InvisibleServant)<2;
     // Weighted shortest path, stable tie order. An unreachable endpoint can optionally fall back
     // to the nearest reachable square, for following the caster without crossing obstacles.
     List<Vector2Int> ForcePath(Vector2Int start,int spaces,Func<Vector2Int,int> distance,int goal,
@@ -79,9 +80,9 @@ public sealed partial class TrainingGame
     void DrawForceMarkers(Rect board)
     {
         foreach(var f in forceCarriers)if(f.Scene==map.Scene&&worldRounds<f.Until){
-            var rect=CellRect(board,f.Cell);
+            var rect=BodyRect(board,f.Cell,f.Spaces);
             Fill(rect,new Color(.28f,.75f,.72f,.38f));
-            GUI.Label(rect,(f is InvisibleServant?"仆":"碟")+f.Serial,centered);
+            GUI.Label(rect,(f is InvisibleServant?"仆":f is Disk?"碟":f.Label)+f.Serial,centered);
         }
     }
     bool ForceControlReady=>!rolling&&!reactionPending&&!summonTurns.Active&&PlayerTurnAllowed&&terrainActor==0&&

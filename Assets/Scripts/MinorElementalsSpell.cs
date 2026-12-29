@@ -14,6 +14,7 @@ public sealed partial class TrainingGame
         && !WallBetween(map.Player,map.PlayerSpaces,p,size);
     bool MinorTerrain(int id,int x,int y)
     {
+        if(PalmTerrain(id,x,y))return true;
         if(!MinorActive||id!=-1||!map.OnScene(0)||map.IsContained(true))return false;
         var cell=new Vector2Int(x,y);
         return !map.IsWater(cell)&&MinorRange(cell,1);

@@ -124,7 +124,7 @@ public sealed partial class TrainingGame
         DrawHoundControl();
         DrawTruthStatus();
         DrawSwiftControl();
-        DrawVineControl();
+        DrawVineControl();DrawPalmControl();
         DrawSensorControls();
         if(crown!=null)DrawCrownMaintenance();
         if(domination!=null)DrawDominationOrders();

@@ -3,9 +3,9 @@ using UnityEngine;
 
 public sealed partial class BattleMap
 {
-    public System.Func<CreatureCover.Body,CreatureCover.Body,bool> BladeCover;
+    public System.Func<CreatureCover.Body,CreatureCover.Body,bool> BladeCover,ExtraHalfCover;
     int CombinedCover(CreatureCover.Body source,CreatureCover.Body target,List<CreatureCover.Body> bodies)
-        => BladeCover?.Invoke(source,target)==true?5:CreatureCover.Bonus(source,target,bodies);
+        => BladeCover?.Invoke(source,target)==true?5:ExtraHalfCover?.Invoke(source,target)==true?2:CreatureCover.Bonus(source,target,bodies);
     bool CoverBody(int id,out CreatureCover.Body body)
     {
         if(!OnScene(id)){body=default(CreatureCover.Body);return false;}

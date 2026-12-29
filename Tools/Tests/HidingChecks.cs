@@ -715,6 +715,29 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckPalm()
+    {
+        var g=MindGame();
+        var p=new Vector2Int(1,1);
+        var order=new PalmOrder{Origin=p,To=p,Mode=PalmMode.Guard};
+        AssertHide(g.PalmError(order,true)=="","hand legal origin");
+        g.RunHide(g.OrderPalm(order,true,1,6));
+        AssertHide(g.PalmActive&&g.map.CanPlaceSummon(p,2)&&g.PalmTerrain(-1,1,1)&&!g.PalmTerrain(0,1,1),"hand nonblocking terrain");
+        AssertHide(g.PalmCover(new CreatureCover.Body(2,2,1),new CreatureCover.Body(0,0,1)),"interposition");
+        AssertHide(g.PalmDice(PalmMode.Fist,6,true)==14&&g.PalmDice(PalmMode.Crush,7,false)==8,"hand scaling");
+        AssertHide(g.PalmError(order,false)!="","only once on casting turn");
+        g.terrainTurn++;order.Mode=PalmMode.Grab;order.Actor=-1;g.results.Enqueue(1);
+        g.RunHide(g.OrderPalm(order,false));
+        AssertHide(g.PalmGrip()==-1&&!g.combat.BonusActionAvailable,"hold after dexterity failure");
+        g.terrainTurn++;g.combat.EndRound();order.Mode=PalmMode.Move;order.Carry=true;order.To=new Vector2Int(8,1);
+        AssertHide(g.PalmError(order,false)!="","drag consumes extra distance");
+        order.To=new Vector2Int(3,1);g.RunHide(g.OrderPalm(order,false));
+        AssertHide(g.map.Monster==new Vector2Int(3,0)&&g.palm.Cell==order.To,"grasped target follows hand");
+        var packet=new long[13];packet[0]=g.combat.PlayerMaxHp;
+        g.DamagePalm(packet);
+        AssertHide(!g.PalmActive&&!g.IsConcentrating&&!g.VineHeld(-1)&&g.forceCarriers.Count==0,"destruction ends hold");
+        Console.WriteLine("PASS: Palm coverage, grasp, carry, damage scaling and destruction");
+    }
     static void CheckBlink()
     {
         var g=MindGame();
@@ -1599,6 +1622,7 @@ public sealed partial class TrainingGame
         CheckDisk();
         CheckPhantom();
         CheckBlink();
+        CheckPalm();
         CheckMending();
         CheckIdentify();
         CheckPlanarBinding();

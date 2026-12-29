@@ -31,6 +31,13 @@ public sealed partial class TrainingGame
         if(choices.Count>1&&GUILayout.Button("换段",button))wallTargetIndex=(wallTargetIndex+1)%choices.Count;
         if(GUILayout.Button("用"+weapon.Name+"攻击墙段",button)&&!rolling)
         {
+            StartObjectStrike(target,weapon);
+        }
+        GUILayout.EndHorizontal();
+    }
+
+    void StartObjectStrike(WallTarget target,Weapon weapon,Palm hand=null)
+    {
             string error=WeaponHandError(weapon);
             if(error!=""||weaponGrip.Stowed)dice=error!=""?error:"请先取出武器。";
             else if(fighter.AttacksRemaining>0||combat.TryUseAction())
@@ -42,10 +49,8 @@ public sealed partial class TrainingGame
                 fighter.ConsumeAttack();weaponGrip.BeginAttack(combat.Round,worldRounds);
                 ammunition.Fire(weapon.Name,PlayerReloadHandFree);
                 if(weapon.HasLight)lightAttacksThisTurn.Add(weapon);
-                panel="";StartCoroutine(StrikeWall(target,weapon));
+                panel="";StartCoroutine(StrikeWall(target,weapon,hand));
             }
-        }
-        GUILayout.EndHorizontal();
     }
 
     static int DamagePanel(WallTarget target,long[] raw)
@@ -59,14 +64,15 @@ public sealed partial class TrainingGame
         return amount;
     }
 
-    IEnumerator StrikeWall(WallTarget target,Weapon weapon)
+    IEnumerator StrikeWall(WallTarget target,Weapon weapon,Palm hand=null)
     {
         bool player=weapon!=null;
         if(player)rolling=true;
         try
         {
             var wall=target.Wall;
-            string title=(player?"玩家":"木桩")+"攻击"+DirectSpell.Find(wall.Name).Chinese+"第"+(wall.Panels.IndexOf(target.Panel)+1)+"段";
+            int ac=hand!=null?20:wall.Armor;
+            string title=hand!=null?"攻击毕格比之手":(player?"玩家":"木桩")+"攻击"+DirectSpell.Find(wall.Name).Chinese+"第"+(wall.Panels.IndexOf(target.Panel)+1)+"段";
             bool advantage=Foresight(player?0:-1);
             bool disadvantage=DancePenalty(player?0:-1)||ResurrectionD20Disadvantage(player)||MentalDisadvantage(player)||Entangled(player);
             long bonus;int mod=0,magic=0;
@@ -93,10 +99,10 @@ public sealed partial class TrainingGame
             if(staticDie>0){bonus-=staticDie;yield return ShowStaticPenalty(player?0:-1,staticDie);}
             bool critical=hit==20;
             bool wind=(player?!weapon.IsMelee:!MonsterInBeastForm&&!MonsterMeleeAttack&&combat.MonsterAttackIsWeapon&&combat.OrdinaryProjectile)
-                &&walls.Exists(w=>LiveWall(w)&&w.Name=="Wind Wall"&&w.Cross(player?P.Center(map.Player,map.PlayerSpaces):P.Center(map.Monster,map.MonsterSpaces),target.Panel.Mid));
-            bool miss=wind||hit==1||!critical&&hit+bonus<wall.Armor||
+                &&walls.Exists(w=>LiveWall(w)&&w.Name=="Wind Wall"&&w.Cross(player?P.Center(map.Player,map.PlayerSpaces):P.Center(map.Monster,map.MonsterSpaces),hand==null?target.Panel.Mid:P.Center(hand.Cell,2)));
+            bool miss=wind||hit==1||!critical&&hit+bonus<ac||
                 player&&UnderwaterCombatRules.AutoMiss(map.PlayerAquatic.Submerged,true,weapon.IsMelee,target.Distance,weapon.ReachFeet);
-            yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},title+" · "+(hit+bonus)+" / AC "+wall.Armor+(miss?" 未命中":" 命中"));
+            yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},title+" · "+(hit+bonus)+" / AC "+ac+(miss?" 未命中":" 命中"));
             if(miss)
             {
                 if(player)fighter.RecordMiss(classes[0]);
@@ -125,6 +131,10 @@ public sealed partial class TrainingGame
             }
             var reduced=new RayDamage();
             yield return ReduceRayPacket(player,raw,player?weapon.DiceCount>0:true,title,reduced);
+            if(hand!=null){
+                if(palm==hand)DamagePalm(reduced.Raw);
+                yield break;
+            }
             if(wall.Prism)
             {
                 if(PrismThreshold(wall.Layer,reduced.Raw))BreakLayer(wall,wall.Layer);

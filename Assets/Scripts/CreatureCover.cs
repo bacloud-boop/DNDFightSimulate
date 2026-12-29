@@ -10,7 +10,7 @@ public static class CreatureCover
         public readonly double X,Y,Size;
         public Body(double x,double y,double size){X=x;Y=y;Size=size;}
     }
-    static bool Blocks(double ax,double ay,double bx,double by,Body obstacle)
+    public static bool Blocks(double ax,double ay,double bx,double by,Body obstacle)
     {
         if(obstacle.Size<=0)return false;
         if(ax>obstacle.X&&ax<obstacle.X+obstacle.Size&&ay>obstacle.Y&&ay<obstacle.Y+obstacle.Size)return false;

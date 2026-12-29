@@ -17,7 +17,9 @@ public sealed partial class TrainingGame
     bool vinePrompt;
     bool VineActive=>vine!=null&&worldRounds<concentrationExpiresWorld;
     bool VineHeld(int actor)=>VineActive&&vine.Held.TryGetValue(actor,out var body)&&ReferenceEquals(body,FriendsIdentity(actor))
-        &&map.SceneOf(actor)==vine.Scene&&LaughterAlive(actor)&&!MovementFreedom(actor);
+        &&map.SceneOf(actor)==vine.Scene&&LaughterAlive(actor)&&!MovementFreedom(actor)
+        &&(palm==null||PalmActive&&map.MovementBody(actor,out var at,out int n)&&BattleMap.BodyDistance(at,n,palm.Cell,2)<=5);
+    string GripName=>palm==null?"擒抱藤":"擒拿掌";
     void EndVine(){vine=null;vinePrompt=false;}
     void CleanVine()
     {
@@ -47,12 +49,12 @@ public sealed partial class TrainingGame
     void ReleaseVine(int id)
     {
         if(vine==null||!vine.Held.Remove(id))return;
-        history.Insert(0,TransitActorName(id)+"脱离擒抱藤。");
+        history.Insert(0,TransitActorName(id)+"脱离"+GripName+"。");
         SyncTimedBuffs();
     }
     void DrawVineControl()
     {
-        if(!VineActive||map.Scene!=vine.Scene)return;
+        if(PalmActive||!VineActive||map.Scene!=vine.Scene)return;
         CleanVine();
         GUILayout.Label("擒抱藤 · 已抓住 "+vine.Held.Count+" / "+vine.Limit,small);
         foreach(int id in new List<int>(vine.Held.Keys))if(GUILayout.Button("免费释放"+TransitActorName(id),button))ReleaseVine(id);
@@ -131,7 +133,7 @@ public sealed partial class TrainingGame
     void DrawVineEscape(int actor)
     {
         if(!VineHeld(actor))return;
-        GUILayout.Label("擒抱藤 · 脱困 DC "+vine.Dc+"（1动作）",small);
+        GUILayout.Label(GripName+" · 脱困 DC "+vine.Dc+"（1动作）",small);
         for(int i=0;i<2;i++)if(GUILayout.Button(i==0?"力量（运动）脱困":"敏捷（特技）脱困",button))StartCoroutine(EscapeVine(actor,i));
     }
     long VineSkill(int actor,int skill)
@@ -166,7 +168,7 @@ public sealed partial class TrainingGame
             long total=roll.Value+VineSkill(actor,skill);
             int staticDie=StaticPenalty(actor);
             if(staticDie>0){total-=staticDie;yield return ShowStaticPenalty(actor,staticDie);}
-            yield return PresentRoll(20,roll.Dice,"擒抱藤脱困 · "+SkillCheckRules.Names[skill]+" "+total+" / DC "+active.Dc);
+            yield return PresentRoll(20,roll.Dice,GripName+"脱困 · "+SkillCheckRules.Names[skill]+" "+total+" / DC "+active.Dc);
             if(vine==active&&total>=active.Dc)ReleaseVine(actor);
         }
         finally{rolling=wasBusy;summonActing=false;}
