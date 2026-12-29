@@ -43,7 +43,7 @@ public sealed partial class TrainingGame
     {
         if(unit!=null&&CharmBlocksHarm(unit.Id,targetId)){history.Insert(0,CharmTargetError);yield break;}
         Vector2Int cell;int spaces;string target;
-        if(page!="battle"||combat.Aftermath||combat.BattleFinished||unit==null||!unit.Alive||(unit!=bestialSpirit.Unit&&unit!=steed&&Undead(unit)==null&&Animated(unit)==null&&NativePlant(unit)==null)||(IsSteed(unit)&&ControlledSteed)||targetId==unit.Id||!SummonTarget(targetId,out cell,out spaces,out target))yield break;
+        if(page!="battle"||combat.Aftermath||combat.BattleFinished||unit==null||!unit.Alive||(unit!=bestialSpirit.Unit&&AllyFor(unit)==null&&unit!=steed&&Undead(unit)==null&&Animated(unit)==null&&NativePlant(unit)==null)||(IsSteed(unit)&&ControlledSteed)||targetId==unit.Id||!SummonTarget(targetId,out cell,out spaces,out target))yield break;
         var beastBody=CurrentBeastBody(unit.Id);var natural=SummonNaturalAttack(unit);
         if(beastBody!=null&&natural==null)yield break;
         if(Undead(unit)!=null&&natural==null){yield return ResolveUndeadAttack(Undead(unit),targetId,opportunity,targetAt,hasteAttack:hasteAttack);yield break;}
@@ -97,9 +97,9 @@ public sealed partial class TrainingGame
             }
             else
             {
-                int sides=Animated(unit)!=null?Animated(unit).Rules.Sides:IsSteed(unit)?8:strike?.Sides??bestialSpirit.Rules.StrikeSides;int count=Animated(unit)!=null?Animated(unit).Rules.Dice:IsSteed(unit)?1:bestialSpirit.Rules.StrikeDice;int[] rolls=new int[count*(critical?2:1)];damage=SummonDamageBonus(unit);int type=strike?.Type??SummonDamageType(unit);damageName=DamageTypes.Names[type];
+                int sides=Animated(unit)!=null?Animated(unit).Rules.Sides:IsSteed(unit)?8:strike?.Sides??SpiritRulesFor(unit).StrikeSides;int count=Animated(unit)!=null?Animated(unit).Rules.Dice:IsSteed(unit)?1:SpiritRulesFor(unit).StrikeDice;int[] rolls=new int[count*(critical?2:1)];damage=SummonDamageBonus(unit);int type=strike?.Type??SummonDamageType(unit);damageName=DamageTypes.Names[type];
                 for(int i=0;i<rolls.Length;i++){rolls[i]=Random.Range(1,sides+1);damage+=rolls[i];}
-                yield return PresentRoll(sides,rolls,(Animated(unit)!=null?"活化猛击":IsSteed(unit)?"异界猛击":strike?.Attack??bestialSpirit.Rules.StrikeName)+(critical?"暴击":"")+"：骰值 + "+SummonDamageBonus(unit)+" = "+damage+" "+damageName);
+                yield return PresentRoll(sides,rolls,(Animated(unit)!=null?"活化猛击":IsSteed(unit)?"异界猛击":strike?.Attack??SpiritRulesFor(unit).StrikeName)+(critical?"暴击":"")+"：骰值 + "+SummonDamageBonus(unit)+" = "+damage+" "+damageName);
                 packet=new long[13];packet[type]=System.Math.Max(0,damage);
                 if(webBolt){
                     turnConditions.AddUntilStart(unit.Id,targetId,TurnBoundConditions.WebSlow,worldRounds);

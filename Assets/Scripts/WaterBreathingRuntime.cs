@@ -91,7 +91,7 @@ public sealed partial class TrainingGame
         if(Undead(unit)!=null&&!Undead(unit).Verbal)return IssueUndeadOrder(unit,command);
         if(unit==null||!map.SameScene(0,unit.Id)||!unit.Alive||!combat.PlayerCanAct||!FormAllowsVerbalCommands(0)||summonTurns.Active||rolling||reactionPending)return false;
         bool registered=false;foreach(var candidate in map.Summons)if(ReferenceEquals(candidate,unit)){registered=true;break;}
-        if(!registered)return false;
+        if(!registered||!ContractAllowsOrder(unit,command))return false;
         if(!unit.Orders.Equals(command)&&!SilenceHearCommand(unit)){history.Insert(0,"沉默术阻止口头指令传达，保留旧指令。");return false;}
         bool changed;if(!unit.ReceiveVerbalOrders(command,out changed))return false;
         if(!changed)return true; // Continuing an existing order is silent.

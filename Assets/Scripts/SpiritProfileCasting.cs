@@ -30,8 +30,8 @@ public sealed partial class TrainingGame
     });
     int sharedDragonIndex=2,spiritBreathIndex=2,dragonWard=-1;
     bool DragonWardActive(int type)=>type==dragonWard&&concentrationSpell==DragonSpiritTitle&&worldRounds<concentrationExpiresWorld;
-    SpiritProfile ProfileFor(SummonedUnit unit)=>unit!=null&&unit==bestialSpirit.Unit&&CurrentBeastBody(unit.Id)==null?
-        bestialSpirit.Rules as SpiritProfile:null;
+    SpiritProfile ProfileFor(SummonedUnit unit)=>unit!=null&&CurrentBeastBody(unit.Id)==null?
+        SpiritRulesFor(unit) as SpiritProfile:null;
     SpiritProfile DraconicProfile(int actor)
     {
         var rules=ProfileFor(bestialSpirit.Unit);

@@ -12,6 +12,8 @@ public static class BattleMap {public const int RescueId=int.MinValue;}
 public static class AcidSplash {public static int Modifier(int n)=>(int)Math.Floor((n-10)/2.0);}
 public sealed class BeastRecord {public string name="Wolf";public int swim;public string[] actionNames=new string[0];}
 public sealed partial class TrainingGame {
+    // This fixture has no active Bestow Curse.
+    long[] WithCurseDamage(int actor,long[] raw,bool critical=false)=>raw;
  int StaticPenalty(int actor)=>0;
  IEnumerator ShowStaticPenalty(int actor,int value){yield break;}
  // Turn, damage and effect state are production models. Scene/UI and unrelated enchantments are explicit neutral hosts.

@@ -844,6 +844,65 @@ public sealed partial class TrainingGame
         AssertHide(g.combat.Hp==999&&g.results.Count==0,"plant natural attack, fixed damage remains one on a critical");
         Console.WriteLine("PASS: Awaken targets, intelligence, language, charm, plant statistics, occupancy and neutrality");
     }
+    static void CheckPlanarAlly()
+    {
+        var g=WallGame();
+        var route=g.SpellRoutes.Find(AllyName);var q=new SpellInput(false,6,9);
+        AssertHide(route.Aftermath&&route.StartFocus&&route.Prepare(q)==null,"patron required");
+        var offer=g.allyDraft;
+        offer.Patron="测试";offer.Template=4;offer.Accepted=true;
+        g.visionColumn="8";g.visionRow="1";
+        offer.TimeUnit=2;offer.Quantity="11";
+        AssertHide(route.Prepare(q)==null,"ten day limit");
+        offer.Quantity="10";offer.Discount=1;
+        AssertHide(offer.Duration==10*DayRounds&&offer.Fee==50000,"daily fee");
+        offer.Quantity="1";offer.TimeUnit=1;
+        AssertHide(offer.Duration==600&&offer.Fee==500,"hourly fee");
+        offer.TimeUnit=0;offer.Discount=0;
+        AssertHide(offer.Duration==10&&offer.Fee==100,"minute fee");
+        var cast=route.Prepare(q);
+        AssertHide(cast!=null,"available site: "+route.Error(q));
+        offer.Template=2;offer.Accepted=false;g.visionColumn="1";
+        cast(q);AssertHide(g.minuteCast.Required==100,"channel ten minutes");
+        for(int i=1;i<100;i++)AssertHide(g.minuteCast.Clock.Continue(i+1,i),"ally uninterrupted");
+        g.worldRounds=100;g.RunHide(g.FinishMinuteCasting());
+        var earth=g.FindSummon(1);
+        AssertHide(earth!=null&&earth.CreatureType==5&&earth.MaxHp==70&&earth.Armor==17&&
+            g.AllyFor(earth).Until==110&&g.SummonAbility(earth,0)==18&&earth.Orders.Kind==SummonCommandKind.AssistCombat&&
+            !g.IsConcentrating&&!g.bestialSpirit.Active,"snapshotted independent elemental");
+        g.results.Enqueue(20);g.results.Enqueue(1);g.results.Enqueue(1);
+        g.RunHide(g.ResolveSpiritAttack(earth,-1,true));
+        AssertHide(g.combat.Hp==988&&g.results.Count==0,"elemental attack uses its own dice");
+        g.visionColumn="3";g.visionRow="5";
+        g.RunHide(g.ReceiveEnvoy(g.CaptureAlly(),6));
+        AssertHide(g.FindSummon(2)==null&&g.alliesById.Count==1,"no agreement");
+        offer.Accepted=true;offer.Language=1;
+        g.RunHide(g.ReceiveEnvoy(g.CaptureAlly(),6));
+        AssertHide(g.FindSummon(3)==null&&g.alliesById.Count==1,"no shared language");
+        offer.Language=2;offer.Quantity="2";offer.Assist=false;
+        g.RunHide(g.ReceiveEnvoy(g.CaptureAlly(),6));
+        var devil=g.FindSummon(4);
+        AssertHide(devil!=null&&g.HasDevilSight(devil)&&devil.Orders.Kind==SummonCommandKind.Dodge&&
+            g.SummonDamageBonus(earth)==10&&g.SummonDamageType(devil)==5,"different rules per envoy");
+        AssertHide(!g.IssueSummonVerbalCommand(devil,SummonCommand.AssistCombat)&&
+            devil.Orders.Kind==SummonCommandKind.Dodge,"respect agreement");
+        AssertHide(route.Prepare(q)==null,"occupied site");
+        g.worldRounds=109;g.RunHide(g.RefreshPlanarAllies());
+        AssertHide(g.alliesById.Count==2,"no early expiry");
+        g.worldRounds=110;g.RunHide(g.RefreshPlanarAllies());
+        AssertHide(g.FindSummon(1)==null&&g.FindSummon(4)==devil,"independent durations");
+        g.RunHide(g.FinishAllyTask(g.AllyFor(devil)));
+        AssertHide(g.FindSummon(4)==null&&!g.rolling&&g.alliesById.Count==0,"early completion");
+        offer.Template=0;
+        g.RunHide(g.ReceiveEnvoy(g.CaptureAlly(),6));
+        var archer=g.FindSummon(5);
+        AssertHide(archer!=null&&g.ProfileFor(archer).Celestial&&g.SpiritAttackRange(archer)==600,"celestial profile");
+        archer.Damage(200);g.RunHide(g.RefreshPlanarAllies());
+        AssertHide(g.alliesById.Count==0,"death clears contract");
+        g.map.PlaneLandingAllowed=(p,n)=>false;
+        AssertHide(route.Prepare(q)==null,"arrival ward");
+        Console.WriteLine("PASS: Planar Ally casting, communication, fees, agreements, independent attacks, returns and wards");
+    }
     static void CheckPlanarBinding()
     {
         var g=OrderGame();
@@ -1169,6 +1228,7 @@ public sealed partial class TrainingGame
         CheckMending();
         CheckIdentify();
         CheckPlanarBinding();
+        CheckPlanarAlly();
         CheckAwaken();
         CheckTreeStride();
         CheckPlantSpeech();

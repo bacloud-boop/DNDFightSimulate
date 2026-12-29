@@ -19,11 +19,17 @@ public sealed partial class TrainingGame
         DrawRidingControls();
         foreach(var unit in map.SceneSummons)if(unit.Alive){
             GUILayout.Label(unit.Name+(NativePlant(unit)!=null?" · 中立植物":NeutralUnit(unit.Id)?" · 中立失控":"")+(PassTraceBenefit(unit.Id)?" · 无踪步":"")+(BeaconHope(unit.Id)?" · 希望信标":"")+(MovementFreedom(unit.Id)?" · 行动自如":"")+ForesightStatus(unit.Id)+DuelStatus(unit.Id)+SanctuaryStatus(unit.Id)+EvilGoodStatus(unit.Id)+HypnoticStatus(unit.Id)+EnthrallStatus(unit.Id)+CharmStatus(unit.Id)+AppearanceStatus(unit.Id)+CalmStatus(unit.Id)+(ActorBlinded(unit.Id)?" · 目盲":"")+(unit.Paralyzed?" · 麻痹":unit.SleepStage==2?" · 昏迷":unit.SleepStage==1?" · 失能":"")+(unit.Prone?" · 倒地":"")+(unit.Restrained?" · 束缚":"")+(ActorFrightened(unit.Id)?" · 恐慌":"")+" · HP "+unit.Hp+" / "+unit.MaxHp+" · 临时生命 "+unit.TemporaryHp+" · AC "+unit.Armor,heading);
+            var contract=AllyFor(unit);
+            if(contract!=null)GUILayout.Label(AllySummary(contract),small);
             if(!phase&&unit.SleepStage>0){bool enabled=GUI.enabled;GUI.enabled=!rolling&&combat.PlayerCanAct&&BattleMap.BodyDistance(map.Player,map.PlayerSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)<=5;if(GUILayout.Button("摇醒 "+unit.Name+"（动作）",button)&&combat.TryUseAction()){unit.SleepStage=0;RefreshSleepConcentration();}GUI.enabled=enabled;}
             if(!phase&&unit!=steed){bool old=GUI.enabled;GUI.enabled=!rolling&&combat.PlayerCanAct&&!NeutralUnit(unit.Id)&&(FormAllowsVerbalCommands(0)||Animated(unit)!=null||Undead(unit)!=null&&!Undead(unit).Verbal);
                 if(Animated(unit)!=null)GUILayout.Label("更改指令消耗附赠动作，精神传达至500尺内全部活化物件。",small);
                 if(Undead(unit)!=null)GUILayout.Label(Undead(unit).Verbal?"更改指令需要口头传达，不消耗动作；旧指令持续有效。":"亡灵更改指令消耗附赠动作，通过精神传达。",small);
+                bool canCommand=GUI.enabled;
+                if(contract!=null&&!contract.Terms.Assist)GUILayout.Label("当前协议未包含协助战斗。",small);
+                GUI.enabled=canCommand&&ContractAllowsOrder(unit,SummonCommand.AssistCombat);
                 if(GUILayout.Button(unit.Orders.Kind==SummonCommandKind.AssistCombat?"✓ 协助战斗（持续）":"下令：协助战斗",button))IssueSummonVerbalCommand(unit,SummonCommand.AssistCombat);
+                GUI.enabled=canCommand&&ContractAllowsOrder(unit,SummonCommand.Dodge);
                 if(GUILayout.Button(unit.Orders.Kind==SummonCommandKind.Dodge?"✓ 闪避（持续）":"下令：闪避",button))IssueSummonVerbalCommand(unit,SummonCommand.Dodge);
                 GUI.enabled=old;
             }else if(summonTurns.Current==unit||!phase&&ControlledSteed&&unit==steed){
@@ -58,7 +64,7 @@ public sealed partial class TrainingGame
                 GUI.enabled=attackLegal&&HasteReady(unit.Id);
                 if(haste.Active(unit.Id)&&GUILayout.Button("加速 · 攻击一次",button))StartCoroutine(ResolveSpiritAttack(unit,summonTarget,hasteAttack:true));
                 GUI.enabled=attackLegal&&(unit.ActionAvailable||unit.AttacksRemaining>0);
-                if(GUILayout.Button(legal?(natural!=null?natural.Chinese+natural.AttackName+" · 逐次结算":IsSteed(unit)?"异界猛击 · 逐次结算":Undead(unit)!=null?"亡灵攻击 · 逐次结算":Animated(unit)!=null?"活化猛击 · 逐次结算":(bestialSpirit.Rules?.StrikeName??"攻击")+" · 逐次结算"):"无法攻击 · 目标不合法或超出触及距离",button))StartCoroutine(ResolveSpiritAttack(unit,summonTarget));
+                if(GUILayout.Button(legal?(natural!=null?natural.Chinese+natural.AttackName+" · 逐次结算":IsSteed(unit)?"异界猛击 · 逐次结算":Undead(unit)!=null?"亡灵攻击 · 逐次结算":Animated(unit)!=null?"活化猛击 · 逐次结算":(SpiritRulesFor(unit)?.StrikeName??"攻击")+" · 逐次结算"):"无法攻击 · 目标不合法或超出触及距离",button))StartCoroutine(ResolveSpiritAttack(unit,summonTarget));
                 GUI.enabled=!summonActing&&unit.Prone;if(GUILayout.Button("起身（半速移动）",button))unit.Stand();
                 GUI.enabled=!summonActing&&unit.ActionAvailable;if(CanEscapeRestraint(unit.Id)&&(!IsSteed(unit)||!ControlledSteed)&&GUILayout.Button("挣脱束缚（动作）",button))StartCoroutine(EscapeSpiritEntangle(unit));
                 if(GUILayout.Button("疾走（动作）",button))unit.Dash();
