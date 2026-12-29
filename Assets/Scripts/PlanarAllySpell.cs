@@ -32,7 +32,7 @@ public sealed partial class TrainingGame
     AllyOffer allyDraft=new AllyOffer();
     AllyContract AllyFor(SummonedUnit unit)=>unit!=null&&alliesById.TryGetValue(unit.Id,out var ally)&&
         ReferenceEquals(ally.Unit,unit)?ally:null;
-    ISummonedSpiritRules SpiritRulesFor(SummonedUnit unit)=>AllyFor(unit)?.Rules??
+    ISummonedSpiritRules SpiritRulesFor(SummonedUnit unit)=>(ISummonedSpiritRules)PhantomFor(unit)??AllyFor(unit)?.Rules??
         (unit==bestialSpirit.Unit?bestialSpirit.Rules:null);
     bool ContractAllowsOrder(SummonedUnit unit,SummonCommand command)
     {

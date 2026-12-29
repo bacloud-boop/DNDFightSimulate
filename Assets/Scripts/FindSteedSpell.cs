@@ -62,7 +62,7 @@ public sealed partial class TrainingGame
     {
         if(steed==null)return;
         if(!steed.Alive||combat.PlayerDead){DismissSteed();return;}
-        if(map.Riding&&!RidingState.SizeAllowed(EffectiveCreatureSize(true),steed.Size)){
+        if(map.RiderMountId==steed.Id&&!RidingState.SizeAllowed(EffectiveCreatureSize(true),steed.Size)){
             if(map.DismountRider())history.Insert(0,"体型变化正常生效：不再满足骑乘条件，已在最近合法位置强制下马。");
         }
         steed.LoadSpeedLimit=map.RiderMountId==steed.Id?(RiderWeight()<0?0:CarryingRules.DragSpeedOunces(SummonAbility(steed,0),steed.Size,RiderWeight(),steed.Speed)):int.MaxValue;
@@ -75,7 +75,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ResolveMountedFall()
     {
-        if(!map.Riding)yield break;rolling=true;
+        if(!ControlledSteed)yield break;rolling=true;
         try{var roll=RollArmorSave(true,1,magical:false);int modifier=PlayerSavingThrowModifier(1);var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(true,false,adjustment,1);modifier+=adjustment.Value;
             yield return PresentRoll(20,roll.Dice,"骑乘落马 · 敏捷豁免 "+roll.Value+" + "+modifier+" / DC 10");
             if(combat.PlayerHelpless||(long)roll.Value+modifier<10){if(map.DismountRider()){combat.PlayerProne=true;history.Insert(0,"落马：最近合法位置着地并倒地。");}}
@@ -83,7 +83,7 @@ public sealed partial class TrainingGame
     }
     void DrawRidingControls()
     {
-        if(steed==null||!steed.Alive)return;
+        if(steed==null||!steed.Alive||map.Riding&&map.RiderMountId!=steed.Id||PhantomRiding(steed.Id))return;
         GUILayout.Label(map.Riding?"骑乘中 · 共享坐骑完整占地":"异界坐骑 · 可骑乘",heading);
         GUILayout.Label("坐骑携带上限 "+WeightUnits.Format(CarryingRules.CapacityOunces(SummonAbility(steed,0),steed.Size))+"；骑手含装备与搬运负重 "+(RiderWeight()<0?"形态体重尚未填写":WeightUnits.Format(RiderWeight())),small);
         bool enabled=GUI.enabled;GUI.enabled=!rolling&&!summonTurns.Active&&(combat.PlayerCanAct||map.Riding&&combat.PlayerCanMove);

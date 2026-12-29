@@ -4,7 +4,8 @@ public sealed partial class BattleMap
 {
     public const int RescueId=int.MinValue;
     public Vector2Int? RescuePosition {get;private set;}
-    public int RescueSpaces {get;private set;}=1;
+    int rescueFootSpaces=1,rescueSeatSpaces;
+    public int RescueSpaces {get=>System.Math.Max(rescueFootSpaces,rescueSeatSpaces);private set=>rescueFootSpaces=value;}
     public bool CanDeployRescue(Vector2Int cell,int spaces,bool edgeOnly)
     {
         if(!Locked||RescuePosition.HasValue||!CanPlaceSummon(cell,spaces))return false;

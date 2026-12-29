@@ -71,6 +71,7 @@ public sealed partial class TrainingGame
     }
     bool TransportFree(int id)
     {
+        if(PhantomRiding(id)||id>0&&FindSummon(id)?.IsPhantom==true)return false;
         if(map.RescueCargoId==id||playerCorpseLoad.TargetId==id||monsterCorpseLoad.TargetId==id)return false;
         if(id==0||id==-1)return !map.IsContained(id==0)&&!map.IsCarried(id==0)&&
             !(id==0?map.Riding||playerCorpseLoad.Loaded:monsterCorpseLoad.Loaded)&&!map.HasContainedCreature;

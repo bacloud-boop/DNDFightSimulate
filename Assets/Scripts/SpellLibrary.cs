@@ -136,7 +136,7 @@ public sealed partial class TrainingGame
         DrawAppearanceReport();
         DrawPerformances();
         DrawActiveWonders();
-        DrawDiskOrders();
+        DrawDiskOrders();DrawPhantomOrders(0);
         DrawServantOrders();
         DrawHandControls();
         DrawGlobeControls(0);

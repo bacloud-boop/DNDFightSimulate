@@ -60,7 +60,7 @@ public sealed partial class BattleMap
     public static readonly string[] Names={"小地图","中地图","大地图"};
     public static readonly int[] Sizes={10,15,20};
     public System.Func<int,Vector2Int,bool> VoluntaryMovement;
-    bool VoluntaryMovementAllowed(int id,Vector2Int cell)=>!shapeNotificationPending&&(VoluntaryMovement==null||VoluntaryMovement(id,cell));
+    public bool VoluntaryMovementAllowed(int id,Vector2Int cell)=>!shapeNotificationPending&&(VoluntaryMovement==null||VoluntaryMovement(id,cell));
     public int Selected {get;private set;}
     public int Size => Sizes[Selected];
     // Positions identify the top-left occupied cell; footprint centers may lie on grid intersections.
@@ -68,7 +68,8 @@ public sealed partial class BattleMap
     public Vector2Int Monster {get;private set;} = new Vector2Int(9,9);
     int playerBodySpaces=1;
     public int PlayerSpaces {get=>Riding?RiderMount.Spaces:playerBodySpaces;private set=>playerBodySpaces=value;}
-    public int MonsterSpaces {get;private set;}=1;
+    int monsterFootSpaces=1,monsterSeatSpaces;
+    public int MonsterSpaces {get=>System.Math.Max(monsterFootSpaces,monsterSeatSpaces);private set=>monsterFootSpaces=value;}
     public bool Locked {get;private set;}
     public const int MovementPerRound=30;
     public int PlayerSpeed {get;private set;}=MovementPerRound;

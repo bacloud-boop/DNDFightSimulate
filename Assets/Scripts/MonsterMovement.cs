@@ -10,6 +10,12 @@ public sealed partial class TrainingGame
         monsterWallTarget=null;
         if(CalmMonsterIdle)yield break;
         int reach=reachOverride??MonsterTurnReach;
+        if(PlatformOf(-1)!=null)yield break;
+        var mounted=SeatOf(-1);
+        if(mounted!=null){
+            if(combat.MonsterCanAct)yield return RidePhantom(mounted,map.Monster,reach);
+            yield break;
+        }
         if(!combat.MonsterCanMove)yield break;
         if(needsWeapon&&monsterGroundWeapon.Dropped&&!MonsterInBeastForm&&combat.MonsterCanAct){yield return RecoverMonsterWeapon();if(monsterGroundWeapon.Dropped)yield break;}
         if(combat.MonsterProne&&!combat.ConditionProne(false)){int stand=combat.MonsterSpeed/2;if(combat.MonsterSpeed<=0||map.MonsterMovementRemaining<stand)yield break;map.SpendMonsterMovement(stand);combat.MonsterProne=false;SyncTimedBuffs();}

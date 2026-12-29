@@ -6,6 +6,7 @@ public sealed partial class BattleMap
     public bool PlatformBody(int id,out Vector2Int cell,out int spaces)
     {
         var remains=Remains.Find(id);
+        if(id==0){cell=Player;spaces=PlayerSpaces;return OnScene(0);}
         if(remains==null)return SceneBody(id,out cell,out spaces)&&OnScene(id);
         cell=new Vector2Int(remains.X,remains.Y);spaces=RemainsSpaces(remains);
         return spaces>0;
@@ -20,7 +21,7 @@ public sealed partial class BattleMap
     }
     // Preview and commit the same translation, so a failed move cannot split a group or
     // leave a transformed creature without enough space to return to its original body.
-    public bool SlidePlatform(IList<int> ids,Vector2Int delta,bool commit)
+    public bool SlidePlatform(IList<int> ids,Vector2Int delta,bool commit,bool landing=true)
     {
         if(ids.Count==0||delta==Vector2Int.zero)return true;
         var positions=new Vector2Int[ids.Count];var sizes=new int[ids.Count];
@@ -32,7 +33,7 @@ public sealed partial class BattleMap
                 !ids.Contains(0)&&Overlap(at,n,Player,OccupiedSpaces(true))||
                 !ids.Contains(-1)&&Overlap(at,n,Monster,OccupiedSpaces(false))||
                 !ids.Contains(RescueId)&&OnScene(RescueId)&&RescuePosition.HasValue&&Overlap(at,n,RescuePosition.Value,RescueSpaces))return false;
-            foreach(var u in summons)if(!ids.Contains(u.Id)&&u.Alive&&OnScene(u.Id)&&Overlap(at,n,new Vector2Int(u.X,u.Y),u.Spaces))return false;
+            foreach(var u in summons)if(!ids.Contains(u.Id)&&u.OccupiesSpace&&OnScene(u.Id)&&Overlap(at,n,new Vector2Int(u.X,u.Y),u.Spaces))return false;
             foreach(var b in Remains.Bodies)if(!ids.Contains(b.Id)&&Overlap(at,n,new Vector2Int(b.X,b.Y),RemainsSpaces(b)))return false;
         }
         bool stay=false;
@@ -44,7 +45,7 @@ public sealed partial class BattleMap
         if(commit){
             SyncWaterPositions();
             for(int i=0;i<ids.Count;i++)if(Remains.Find(ids[i])==null)
-                MovementObserved?.Invoke(ids[i],positions[i],positions[i]+delta,sizes[i],sizes[i],true);
+                MovementObserved?.Invoke(ids[i],positions[i],positions[i]+delta,sizes[i],sizes[i],landing);
         }
         return true;
     }

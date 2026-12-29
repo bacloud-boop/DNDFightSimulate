@@ -9,7 +9,7 @@ public sealed partial class TrainingGame
  bool CalmConditionImmune(int actor)=>calmEmotions.Immune(actor,worldRounds);
  bool FearConditionImmune(int actor)=>HeroismImmune(actor)||CalmConditionImmune(actor)||FindSummon(actor)?.FearImmune==true;
  bool CalmIndifferent(int actor,int target)=>calmEmotions.Indifferent(actor,target,worldRounds);
- bool MonsterHostileTo(int target)=>!Feigning(target)&&!NeutralUnit(target)&&!MonsterAvoidsTarget(target);
+ bool MonsterHostileTo(int target)=>!MonsterPhantom(target)&&!Feigning(target)&&!NeutralUnit(target)&&!MonsterAvoidsTarget(target);
  bool MonsterDodgeAgainst(int source)=>combat.MonsterDodgeActive&&MonsterCanSeeTarget(source);
  void EndCalmEmotions()=>calmEmotions.Clear();
  void RefreshCalmEmotions(){foreach(int actor in calmEmotions.Actors())if(!LaughterAlive(actor))calmEmotions.Remove(actor);if(!calmCasting&&concentrationSpell=="安定心神"&&(calmEmotions.Count==0||worldRounds>=calmEmotions.Expires))EndConcentration("安定心神目标均结束或持续时间到期");}

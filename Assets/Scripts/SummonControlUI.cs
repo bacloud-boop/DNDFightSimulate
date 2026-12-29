@@ -4,7 +4,7 @@ public sealed partial class TrainingGame
     Vector2 summonScroll;
     void DrawSummonMarkers(Rect board)
     {
-        foreach(var unit in map.SceneSummons)if(unit.Alive){var rect=BodyRect(board,new Vector2Int(unit.X,unit.Y),unit.Spaces);Fill(rect,new Color(.22f,.48f,.25f,.95f));GUI.Label(rect,IsSteed(unit)?(map.Riding?"骑手／驹":"驹"):Undead(unit)!=null?(Undead(unit).Rules.Skeleton?"骷":"尸"):Animated(unit)!=null?"物":unit.CreatureType==12?"植":unit.CreatureType==0?"异":unit.CreatureType==2?"天":unit.CreatureType==3?"构":unit.CreatureType==13?"亡":unit.CreatureType==7?"魔":unit.CreatureType==4?"龙":unit.CreatureType==5?"元":unit.CreatureType==6?"妖":"兽",new GUIStyle(centered){fontSize=Mathf.Max(12,(int)(rect.width*.6f)),normal={textColor=Color.white}});}
+        foreach(var unit in map.SceneSummons)if(unit.OccupiesSpace){var rect=BodyRect(board,new Vector2Int(unit.X,unit.Y),unit.Spaces);Fill(rect,new Color(.22f,.48f,.25f,.95f));GUI.Label(rect,unit.IsPhantom?(unit.PhantomFading?"散":PhantomFor(unit)?.Seated==true?"骑":"驹"):IsSteed(unit)?(map.RiderMountId==unit.Id?"骑手／驹":"驹"):Undead(unit)!=null?(Undead(unit).Rules.Skeleton?"骷":"尸"):Animated(unit)!=null?"物":unit.CreatureType==12?"植":unit.CreatureType==0?"异":unit.CreatureType==2?"天":unit.CreatureType==3?"构":unit.CreatureType==13?"亡":unit.CreatureType==7?"魔":unit.CreatureType==4?"龙":unit.CreatureType==5?"元":unit.CreatureType==6?"妖":"兽",new GUIStyle(centered){fontSize=Mathf.Max(12,(int)(rect.width*.6f)),normal={textColor=Color.white}});}
     }
     void DrawSummonControl()
     {
@@ -17,9 +17,11 @@ public sealed partial class TrainingGame
         GUILayout.Label("协助战斗指令跨回合保留；骑乘时在玩家回合操控坐骑移动、疾走、撤离或闪避。坐骑以心灵感应接受指挥，不需开口。",small);
         if(!FormAllowsVerbalCommands(0))GUILayout.Label("当前形态不能发出口头指令；既有指令继续有效，心灵指令不受影响。",small);
         DrawRidingControls();
+        DrawPhantomOrders(phase&&summonTurns.Current!=null?summonTurns.Current.Id:0);
         if(phase&&summonTurns.Current!=null)DrawDiskOrders(summonTurns.Current.Id);
         foreach(var unit in map.SceneSummons)if(unit.Alive){
             GUILayout.Label(unit.Name+(NativePlant(unit)!=null?" · 中立植物":NeutralUnit(unit.Id)?" · 中立失控":"")+(PassTraceBenefit(unit.Id)?" · 无踪步":"")+(BeaconHope(unit.Id)?" · 希望信标":"")+(MovementFreedom(unit.Id)?" · 行动自如":"")+ForesightStatus(unit.Id)+DuelStatus(unit.Id)+SanctuaryStatus(unit.Id)+EvilGoodStatus(unit.Id)+HypnoticStatus(unit.Id)+EnthrallStatus(unit.Id)+CharmStatus(unit.Id)+AppearanceStatus(unit.Id)+CalmStatus(unit.Id)+(ActorBlinded(unit.Id)?" · 目盲":"")+(unit.Suspended?" · 隔离昏迷":unit.Paralyzed?" · 麻痹":unit.SleepStage==2?" · 昏迷":unit.SleepStage==1?" · 失能":"")+(unit.Prone?" · 倒地":"")+(unit.Restrained?" · 束缚":"")+(ActorFrightened(unit.Id)?" · 恐慌":"")+" · HP "+unit.Hp+" / "+unit.MaxHp+" · 临时生命 "+unit.TemporaryHp+" · AC "+unit.Armor,heading);
+            if(unit.IsPhantom)continue;
             var contract=AllyFor(unit);
             if(contract!=null)GUILayout.Label(AllySummary(contract),small);
             if(!phase&&unit.SleepStage>0){bool enabled=GUI.enabled;GUI.enabled=!rolling&&combat.PlayerCanAct&&BattleMap.BodyDistance(map.Player,map.PlayerSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)<=5;if(GUILayout.Button("摇醒 "+unit.Name+"（动作）",button)&&combat.TryUseAction()){unit.SleepStage=0;RefreshSleepConcentration();}GUI.enabled=enabled;}
@@ -61,7 +63,7 @@ public sealed partial class TrainingGame
                 DrawFeySpiritStep(unit);
                 DrawProfileControl(unit);
                 var natural=SummonNaturalAttack(unit);Vector2Int target;int spaces;string name;bool legal=SummonTarget(summonTarget,out target,out spaces,out name)&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,target,spaces)<=(natural!=null?natural.Reach:Undead(unit)==null?SpiritAttackRange(unit):UndeadReach(Undead(unit)));
-                bool attackLegal=!summonActing&&(CurrentBeastBody(unit.Id)==null||natural!=null)&&summonTarget!=unit.Id&&legal&&(!IsSteed(unit)||OtherworldlySteedRules.CanAttack(map.Riding,combat.PlayerHelpless));
+                bool attackLegal=!summonActing&&(CurrentBeastBody(unit.Id)==null||natural!=null)&&summonTarget!=unit.Id&&legal&&(!IsSteed(unit)||OtherworldlySteedRules.CanAttack(map.RiderMountId==unit.Id,combat.PlayerHelpless));
                 GUI.enabled=attackLegal&&HasteReady(unit.Id);
                 if(haste.Active(unit.Id)&&GUILayout.Button("加速 · 攻击一次",button))StartCoroutine(ResolveSpiritAttack(unit,summonTarget,hasteAttack:true));
                 GUI.enabled=attackLegal&&(unit.ActionAvailable||unit.AttacksRemaining>0);

@@ -715,6 +715,51 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckPhantom()
+    {
+        var g=MindGame();
+        var plan=new PhantomPlan{Rider=0,Appearance="雾",Cell=new Vector2Int(0,1)};
+        AssertHide(g.PhantomError(plan)=="","legal steed position");
+        g.RunHide(g.FinishPhantom(plan));
+        var p=g.phantoms[0];var h=p.Horse;
+        AssertHide(h.Dodging&&!h.ReactionAvailable&&h.EffectiveSpeed==100&&g.SummonAbility(h,0)==16,"waiting horse");
+        AssertHide(!g.CanSeatPhantom(p,-1)&&g.PhantomError(plan)!="","exclusive rider and occupied placement");
+        int before=g.map.MovementRemaining;
+        AssertHide(g.TogglePhantom(p,0)&&g.map.Riding&&g.map.PlayerSpaces==2&&g.map.MovementRemaining==before-15,"player seat");
+        AssertHide(!h.Dodging&&h.Disengage(),"mount action");
+        g.RunHide(g.RidePhantom(p,new Vector2Int(0,3)));
+        AssertHide(p.Cell==new Vector2Int(0,3)&&p.Cell==g.map.Player&&h.MovementRemaining==90,"shared ride");
+        h.Damage(1);
+        AssertHide(!h.Alive&&h.PhantomFading&&g.map.Riding&&h.OccupiesSpace,"damage begins fade");
+        g.worldRounds=9;g.RefreshPhantoms();
+        AssertHide(g.map.Riding&&g.TogglePhantom(p,0)&&!g.map.Riding&&!g.map.CanPlaceSummon(p.Cell,2),"dismount during fade");
+        g.worldRounds=10;g.RefreshPhantoms();
+        AssertHide(g.phantoms.Count==0&&g.map.CanPlaceSummon(p.Cell,2),"fade releases footprint");
+        g=MindGame();plan.Rider=-1;plan.Cell=new Vector2Int(1,1);
+        g.RunHide(g.FinishPhantom(plan));p=g.phantoms[0];p.MonsterOrder=true;
+        g.map.StartMonsterMovementTurn(30);g.PhantomMonsterTurn();
+        AssertHide(p.Seated&&g.map.MonsterSpaces==2&&!g.MonsterHostileTo(p.Horse.Id),"monster mounts without self targeting");
+        p.Horse.Damage(200);
+        AssertHide(p.Horse.PhantomFading&&g.map.MonsterSpaces==2,"lethal damage still allows dismount");
+        g.worldRounds=10;g.RefreshPhantoms();
+        AssertHide(g.map.MonsterSpaces==1&&g.phantoms.Count==0&&!g.PhantomRiding(-1),"forced monster dismount");
+        g=MindGame();
+        var u=new SummonedUnit(40,"乘客",8,12,30,2,1);
+        AssertHide(g.map.AddSummon(u,new Vector2Int(2,0))&&u.BeginTurn(1),"summon rider setup");
+        plan.Rider=u.Id;g.RunHide(g.FinishPhantom(plan));p=g.phantoms[0];
+        g.transportPounds[u.Id]="481";
+        AssertHide(!g.TogglePhantom(p,u.Id)&&u.MovementRemaining==30,"overweight rider rejected");
+        g.transportPounds[u.Id]="480";
+        AssertHide(g.TogglePhantom(p,u.Id)&&u.Spaces==2&&u.MovementRemaining==15,"summon at weight limit");
+        g.worldRounds=610;g.RefreshPhantoms();
+        AssertHide(u.Spaces==1&&g.phantoms.Count==0,"time skip includes fade");
+        g=MindGame();plan.Rider=BattleMap.RescueId;
+        g.combat.Aftermath=true;g.EnsureAftermathTurns();g.aftermathTurns.Finish(true);
+        AssertHide(g.rescueCarrier.Configure(10,2,30,150,0)&&g.rescueCarrier.BeginTurn(1)&&g.map.DeployRescue(new Vector2Int(2,0),1,true),"rescuer setup");
+        g.RunHide(g.FinishPhantom(plan));p=g.phantoms[0];
+        AssertHide(g.TogglePhantom(p,plan.Rider)&&g.map.RescueSpaces==2&&g.TogglePhantom(p,plan.Rider)&&g.map.RescueSpaces==1,"rescuer mount and dismount");
+        Console.WriteLine("PASS: Phantom steed, four riders, footprint, load, movement and fade");
+    }
     static void CheckDisk()
     {
         var g=MindGame();
@@ -1529,6 +1574,7 @@ public sealed partial class TrainingGame
         CheckMageHand();
         CheckServant();
         CheckDisk();
+        CheckPhantom();
         CheckMending();
         CheckIdentify();
         CheckPlanarBinding();

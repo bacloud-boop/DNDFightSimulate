@@ -19,7 +19,7 @@ public sealed partial class TrainingGame
     {
         if(unit.Suspended||MemoryFixated(unit.Id))return false;
         int blind=CurrentBeastBody(unit.Id)?.blindsight??SpiritBlindsight(unit);
-        int range=BodyDarkvision(unit.Id,IsSteed(unit)||NativePlant(unit)!=null?0:BestialSpiritRules.Darkvision,0);
+        int range=BodyDarkvision(unit.Id,unit.IsPhantom||IsSteed(unit)||NativePlant(unit)!=null?0:BestialSpiritRules.Darkvision,0);
         if(blind>0&&map.SameScene(unit.Id,id)&&unit.SleepStage!=2&&SummonGeometry.Distance(new CreatureCover.Body(fromX,fromY,unit.Spaces),new CreatureCover.Body(targetX,targetY,targetSpaces))<=blind)return true;
         if(!map.SameScene(unit.Id,id)||ActorOtherBlinded(unit.Id)||HadarBlindAt(map.SceneOf(unit.Id),fromX,fromY,unit.Spaces)||unit.SleepStage==2)return false;
         bool invisible=!pointTarget&&(ignoreHiding?IntrinsicInvisible(id):ActorInvisible(id));
@@ -132,9 +132,16 @@ public sealed partial class TrainingGame
             if(ControlledSteed&&steed.TurnActive){
                 yield return FinishSummonPassiveEffects(steed);
             }
+            EndPhantomRideTurn(0);
+            foreach(var horse in map.Summons)if(horse.IsPhantom&&horse.Alive&&map.SceneOf(horse.Id)>=0){
+                StartTerrainTurn(horse.Id,true);
+                if(PendingTerrainCount>0)yield return DrainGreaseEntries();
+                if(horse.Alive)yield return FinishSummonPassiveEffects(horse);
+                if(horse.Alive)ApplySharedTurnEnd(horse.Id);
+            }
             int continuing=steed!=null&&steed.TurnActive&&!ControlledSteed?steed.Id:0;
             var followers=new System.Collections.Generic.List<SummonedUnit>();
-            foreach(var follower in map.Summons){if(map.SceneOf(follower.Id)<0)continue;if(follower==steed&&ControlledSteed&&!follower.Banished){follower.EndTurn();continue;}followers.Add(follower);}
+            foreach(var follower in map.Summons){if(follower.IsPhantom||map.SceneOf(follower.Id)<0)continue;if(follower==steed&&ControlledSteed&&!follower.Banished){follower.EndTurn();continue;}followers.Add(follower);}
             web.ExpireMissingSummonOwners(id=>FindSummon(id)!=null);SyncTimedBuffs();summonTurns.Begin(followers,combat.Round,combat.Aftermath,continuing);
             while(summonTurns.Active&&!combat.Aftermath&&!combat.BattleFinished){
                 var unit=summonTurns.Current;if(PendingTerrainCount>0)yield return DrainGreaseEntries();summonEndRequested=false;
@@ -144,6 +151,7 @@ public sealed partial class TrainingGame
                 else if(unit.Orders.Kind!=SummonCommandKind.AssistCombat){unit.Dodge();history.Insert(0,unit.Name+"本回合闪避并尝试避险。");Vector2Int retreat;if(map.ChooseSummonRetreat(unit.Id,out retreat))yield return MoveSpiritWithReactions(unit,retreat);summonEndRequested=true;}
                 else {panel="summons";while(!summonEndRequested&&unit.Alive&&!combat.Aftermath&&!combat.BattleFinished)yield return null;}
                 if(unit.Alive)yield return FinishSummonPassiveEffects(unit);
+                EndPhantomRideTurn(unit.Id);
                 if(summonTurns.Current==unit)summonTurns.EndCurrent();else summonTurns.Reconcile();
             }
         }finally{summonTurns.Cancel();panel="";summonActing=false;}

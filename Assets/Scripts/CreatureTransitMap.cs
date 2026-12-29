@@ -17,7 +17,7 @@ public sealed partial class BattleMap
         if(actor!=0&&actor!=riderMountId&&OccupiedSpaces(true)>0&&!(actor==RescueId&&RescueCargoId==0))yield return new TransitBody(0,Player,PlayerSpaces);
         if(actor!=-1&&OccupiedSpaces(false)>0&&!(actor==RescueId&&RescueCargoId==-1))yield return new TransitBody(-1,Monster,MonsterSpaces);
         if(actor!=RescueId&&OnScene(RescueId)&&RescuePosition.HasValue)yield return new TransitBody(RescueId,RescuePosition.Value,RescueSpaces);
-        foreach(var u in summons)if(u.Alive&&OnScene(u.Id)&&u.Id!=actor&&!(actor==0&&u.Id==riderMountId))yield return new TransitBody(u.Id,new Vector2Int(u.X,u.Y),u.Spaces);
+        foreach(var u in summons)if(u.OccupiesSpace&&OnScene(u.Id)&&u.Id!=actor&&!(actor==0&&u.Id==riderMountId))yield return new TransitBody(u.Id,new Vector2Int(u.X,u.Y),u.Spaces);
     }
     public bool MovementBody(int actor,out Vector2Int cell,out int spaces)
     {

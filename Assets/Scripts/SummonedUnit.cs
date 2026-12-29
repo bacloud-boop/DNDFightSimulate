@@ -42,14 +42,17 @@ public sealed class SummonedUnit
     public int Size=>ShapeSizeOverride??BaseSize;
     public int X {get;internal set;}
     public int Y {get;internal set;}
-    public int Spaces=>CreatureProfile.SpacesForSize(Size);
+    public bool IsPhantom,PhantomFading;
+    public bool OccupiesSpace=>Alive||PhantomFading;
+    public int MountedSpaces;
+    public int Spaces=>Math.Max(MountedSpaces,CreatureProfile.SpacesForSize(Size));
     bool banished;public bool Banished {get=>banished;set{banished=value;if(value){Dodging=false;AttacksRemaining=0;}}}
     public bool Alive=>Hp>0;
     public bool TurnActive {get;private set;}
     public System.Func<bool> SpellConfusion;
     public System.Func<bool> SpellSlow;
     public bool Slowed=>SpellSlow?.Invoke()==true;
-    bool reactionAvailable;public bool ReactionAvailable {get=>reactionAvailable&&SpellConfusion?.Invoke()!=true&&!Slowed&&!ConditionIncapacitated;private set=>reactionAvailable=value;}
+    bool reactionAvailable;public bool ReactionAvailable {get=>!IsPhantom&&reactionAvailable&&SpellConfusion?.Invoke()!=true&&!Slowed&&!ConditionIncapacitated;private set=>reactionAvailable=value;}
     long movementSpent;
     int dashes;
     public bool FeignDeath,FeignBlind;
@@ -109,7 +112,9 @@ public sealed class SummonedUnit
     bool actionAvailable;
     public Func<bool> ActionBlock,Poisoned;bool ActionsBlocked=>ConditionIncapacitated||ActionBlock!=null&&ActionBlock();
     public bool ActionAvailable=>(!Slowed||bonusAvailable)&&!ActionsBlocked&&!Banished&&ControllerReady&&actionAvailable&&!FeignDeath&&SleepStage==0;
-    public bool Dodging {get;private set;}
+    bool dodging;
+    public bool WaitingForRider;
+    public bool Dodging {get=>dodging||WaitingForRider&&Alive&&!ConditionIncapacitated;private set=>dodging=value;}
     public void CancelDodge(){Dodging=false;}
     public bool Disengaged {get;private set;}
     bool bonusAvailable;public bool BonusAvailable {get=>bonusAvailable&&SpellConfusion?.Invoke()!=true&&(!Slowed||actionAvailable)&&!ActionsBlocked;private set=>bonusAvailable=value;}
@@ -151,7 +156,7 @@ public sealed class SummonedUnit
     public bool SwitchWaterState(bool submerged,int waterCells)=>Aquatic.TrySwitch(submerged,waterCells,Spaces*Spaces,SpendMovement);
     public bool Attack()
     {
-        if(ActionsBlocked||Banished||!ControllerReady||!Alive||FeignDeath||SleepStage>0||!TurnActive)return false;
+        if(IsPhantom||ActionsBlocked||Banished||!ControllerReady||!Alive||FeignDeath||SleepStage>0||!TurnActive)return false;
         if(!StartMultiattack()||AttacksRemaining==0)return false;
         AttacksRemaining--;return true;
     }
