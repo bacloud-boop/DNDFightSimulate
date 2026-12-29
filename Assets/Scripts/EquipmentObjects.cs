@@ -20,6 +20,7 @@ public sealed class EquipmentObjectRecord
     public bool Metal {get;internal set;}
     public EquipmentObjectPlace Place {get;internal set;}
     public int RemainsId {get;internal set;}
+    public bool StoredBeforeArchive {get;internal set;}
     public int Carrier {get;internal set;}public int? Follower {get;set;}
 }
 // Identity remains stable through corpse storage and recovery; preparation options survive a reset.
@@ -73,9 +74,17 @@ public sealed class EquipmentObjectCatalog
     public void Archive(int actor,int remains)
     {
         foreach(var item in objects)if(item.Kind!=EquipmentObjectKind.Weapon&&(item.Place==EquipmentObjectPlace.Equipped&&item.Owner==actor||item.Place==EquipmentObjectPlace.Carried&&item.Carrier==actor)){
+            item.StoredBeforeArchive=item.Place==EquipmentObjectPlace.Carried;
             item.Place=EquipmentObjectPlace.Remains;item.RemainsId=remains;
             string slot=item.Owner+":"+item.Kind;EquipmentObjectRecord current;if(slots.TryGetValue(slot,out current)&&current==item)slots.Remove(slot);
         }
+    }
+    public void StowDetached(EquipmentObjectRecord item,int actor)
+    {
+        if(item.Kind==EquipmentObjectKind.Weapon||!objects.Contains(item))throw new ArgumentException("Expected existing armor or shield");
+        string key=item.Owner+":"+item.Kind;
+        if(slots.TryGetValue(key,out var current)&&current==item)slots.Remove(key);
+        item.Place=EquipmentObjectPlace.Carried;item.Carrier=actor;item.RemainsId=0;item.Covered=true;
     }
     public void Recover(int remains,int actor)
     {

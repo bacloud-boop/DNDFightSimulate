@@ -67,6 +67,10 @@ def inventory(data):
     for s in spells:
         if 'Artificer' in s['classes'] or set(s['components']) - {'声音', '姿势'} or '仪式' in s['castingTime']:
             raise ValueError('Excluded class, component or casting time: ' + s['name'])
+        # The mirrored translation lists the older one-minute casting time.
+        # 2024 Free Rules, spell-descriptions#DrawmijsInstantSummons.
+        if s['name'] == 'Drawmij’s Instant Summons':
+            s['castingTime'] = '动作'
         s['implementation'] = statuses.get(s['name'], PENDING)
     return direct, combat, learning
 

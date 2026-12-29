@@ -844,6 +844,63 @@ public sealed partial class TrainingGame
         AssertHide(g.combat.Hp==999&&g.results.Count==0,"plant natural attack, fixed damage remains one on a critical");
         Console.WriteLine("PASS: Awaken targets, intelligence, language, charm, plant statistics, occupancy and neutrality");
     }
+    static void CheckInstantSummons()
+    {
+        var g=OrderGame();
+        g.combat.MonsterWeaponIsHeld=true;
+        g.SyncEquipmentObjects();
+        var own=g.equipmentObjects.Weapon(0,g.selectedWeapon.InventoryKey,g.selectedWeapon.InventoryKey,2,false);
+        var other=g.equipmentObjects.Weapon(-1,"custom","木桩手持武器",2,false);
+        var route=g.SpellRoutes.Find(InstantName);
+        var q=new SpellInput(false,1,6);
+        g.instantTarget=own;
+        AssertHide(!route.StartFocus&&route.Aftermath&&route.Prepare(q)==null,"confirm dimensions first");
+        g.instantLength=true;
+        var mark=route.Prepare(q);
+        AssertHide(mark!=null,"mark weapon "+route.Error(q));
+        g.instantTarget=other;
+        g.combat.MonsterWeaponOunces=161;
+        AssertHide(route.Prepare(q)==null,"ten pound item limit");
+        mark(q);
+        AssertHide(g.sapphires.Count==1&&g.MarkedForRecall(own)&&g.ObjectAura(own).Contains("咒法")&&!g.MarkedForRecall(other),"linked by identity");
+        var names=new HashSet<string>();g.IdentifyEquipment(own,names);
+        AssertHide(names.Contains(InstantTitle),"identify mark");
+        var gem=g.sapphires[0];
+        g.carriedWeapons.BeginBattle();
+        AssertHide(g.carriedWeapons.Drop(own.InventoryKey,6,6,1,true),"remote drop");
+        var inv=g.carriedWeapons.Find(own.InventoryKey);
+        inv.Ground.Scene=22;g.weaponGrip.DropHeld();
+        AssertHide(g.RecallError(gem)=="","ready: "+g.RecallError(gem));
+        g.CrushSapphire(gem);
+        AssertHide(g.sapphires.Count==0&&!g.MarkedForRecall(own)&&!g.combat.ActionAvailable&&
+            !g.weaponGrip.Stowed&&!inv.Ground.Dropped&&g.carriedWeapons.Carried(own.InventoryKey),"cross-plane retrieval and magic action");
+        g.combat.EndRound();g.CrushSapphire(gem);
+        AssertHide(g.combat.ActionAvailable,"used sapphire cannot spend twice");
+        g.combat.MonsterWeaponOunces=160;
+        g.MarkForRecall(other);g.MarkForRecall(other);
+        AssertHide(g.sapphires.Count==2&&g.sapphires[0].Serial!=g.sapphires[1].Serial,"separate sapphires");
+        g.CrushSapphire(g.sapphires[0]);
+        AssertHide(g.instantResult.Contains("正在携带")&&g.instantResult.Contains("木桩")&&g.MarkedForRecall(other)&&
+            !g.monsterGroundWeapon.Dropped,"holder and location only");
+        g.combat.EndRound();g.monsterGroundWeapon.Drop(8,2,1,true);
+        g.monsterGroundWeapon.Scene=4;
+        g.CrushSapphire(g.sapphires[0]);
+        AssertHide(g.monsterGroundWeapon.WithinReach(0,0,1)&&g.monsterGroundWeapon.Scene==0&&
+            !g.monsterGroundWeapon.Submerged&&!g.MarkedForRecall(other),"return foreign weapon without inventory theft");
+        g=OrderGame();
+        g.monsterArmor.Apply(1,true,false);g.SyncEquipmentObjects();
+        var shield=g.equipmentObjects.Slot(-1,EquipmentObjectKind.Shield,0,"盾牌",true,2,false);
+        g.MarkForRecall(shield);
+        var mass=new BodyWeight(150,0);mass.SetArmorWeight(14);
+        var old=g.map.Remains.Add(-1,5,4,1,"旧躯体",mass,1,true);
+        g.equipmentObjects.Archive(-1,old.Id);g.monsterArmor.Apply(0,false,false);
+        g.CrushSapphire(g.sapphires[0]);
+        AssertHide(!old.Shield&&old.ArmorIndex==1&&old.Weight.ArmorPounds==8&&g.playerWeight.Weight.StoredGearOunces==96&&
+            shield.Place==EquipmentObjectPlace.Carried&&shield.Carrier==0&&!g.PlayerHasShield,"recall one shield, conserve weight");
+        g.ResetInstantSummons();
+        AssertHide(g.sapphires.Count==0&&g.instantTarget==null,"reset links");
+        Console.WriteLine("PASS: Instant Summons dimensions, eligibility, magic actions, single-use links, location, weapon ownership and armor mass");
+    }
     static void CheckPlanarAlly()
     {
         var g=WallGame();
@@ -1229,6 +1286,7 @@ public sealed partial class TrainingGame
         CheckIdentify();
         CheckPlanarBinding();
         CheckPlanarAlly();
+        CheckInstantSummons();
         CheckAwaken();
         CheckTreeStride();
         CheckPlantSpeech();

@@ -11,8 +11,8 @@ public sealed class RetainedRemains
     public int Spaces {get;private set;}
     public string Name {get;}
     public BodyWeight Weight {get;}
-    public int ArmorIndex {get;}
-    public bool Shield {get;}
+    public int ArmorIndex {get;private set;}
+    public bool Shield {get;private set;}
     public int CreatureType {get;set;}=9;public int BodySize {get;set;}=2;
     public bool Bones {get;set;}public bool Frozen {get;set;}
     public bool NonWeaponGearRecovered {get;private set;}
@@ -36,6 +36,16 @@ public sealed class RetainedRemains
     // The map owner validates and commits a legal placement before the size and mass change.
     public bool RestoreAnimalForm(long now,Func<int,bool> place){if(!AnimalRestorationDue(now)||place==null||!place(AnimalRestorationSpaces))return false;BodySize=animalOriginalSize;Spaces=BodySpaces(BodySize);CopyWeight(animalOriginalWeight);animalOriginalWeight=null;animalSourceActive=null;AnimalFormName="";return true;}
     public long NonWeaponGearOunces=>Weight.GearOunces-Weight.WeaponOunces;
+    public bool RemoveGearPiece(bool shield,int index,int pounds,bool stored)
+    {
+        if(GearMelded||NonWeaponGearRecovered||pounds<=0||!Weight.Known)return false;
+        if(!stored&&(shield?Shield:ArmorIndex==index&&index>0)&&Weight.ArmorPounds>=pounds){
+            Weight.SetArmorWeight(Weight.ArmorPounds-pounds);
+            if(shield)Shield=false;else ArmorIndex=0;
+        }else if(Weight.StoredGearOunces>=pounds*16L)Weight.SetStoredGear(Weight.StoredGearOunces-pounds*16L);
+        else return false;
+        return true;
+    }
     public bool RecoverGear(BodyWeight recipient,Func<long,bool> fits,Func<bool> pay)
     {
         long ounces=NonWeaponGearOunces;

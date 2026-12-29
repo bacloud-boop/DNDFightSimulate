@@ -80,6 +80,7 @@ public sealed partial class TrainingGame
     {
         int id=item.Id;
         var uses=new List<string>();
+        if(MarkedForRecall(item))names.Add(InstantTitle);
         if(item.PermanentMagic)uses.Add("永久魔法装备，按该装备的通常方式使用");
         if(Signature(id,true)?.HasAura(worldRounds)==true)names.Add("涅斯图魔法灵光");
         if(performances.Exists(e=>e.Object==item&&(e.Repeat||e.Ends==0||worldRounds<e.Ends))){
