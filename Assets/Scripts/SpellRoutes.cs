@@ -140,6 +140,8 @@ public sealed partial class TrainingGame
         }
         routes.Instant("Forbiddance",DrawForbidChoices,q=>ForbidError(CopyForbid()),CopyForbid,
             (q,w)=>StartMinuteCasting(ForbidName,()=>FinishForbid(w),minutes:10),aftermath:true,startFocus:true);
+        routes.Instant(ServantName,()=>DrawSurveyPoint("陆地空格 · 60尺内"),q=>ForcePlacement(SelectedSpellPoint(),true),
+            SelectedSpellPoint,(q,p)=>CastServant(p),aftermath:true);
         routes.Instant("Mage Hand",()=>DrawHandChoices(true),q=>HandError(CaptureHand(true),true),()=>CaptureHand(true),
             (q,c)=>UseMageHand(c,true),aftermath:true);
         routes.Instant(SequesterName,DrawSeclusion,q=>SeclusionError(CaptureSeclusion()),CaptureSeclusion,

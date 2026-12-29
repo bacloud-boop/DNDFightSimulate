@@ -27,6 +27,7 @@ public sealed partial class TrainingGame
         var entry=item.Owner==0?carriedWeapons.Find(item.InventoryKey):null;
         var ground=entry?.Ground??monsterGroundWeapon;
         if(spectralHand?.Load==ground)HandCargo(true);
+        ReleaseForceWeapon(ground);
         if(ground.Unavailable)return "物件已消失，无法取回。";
         if(item.Owner!=0){
             if(!ground.Dropped)return "没有可转移的武器。";

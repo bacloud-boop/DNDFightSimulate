@@ -28,9 +28,9 @@ public sealed partial class TrainingGame
     int HandWeight(EquipmentObjectRecord item)=>item.Owner==0?carriedWeapons.Find(item.InventoryKey)?.WeightOunces??int.MaxValue:
         item.Owner==-1?combat.MonsterWeaponOunces:int.MaxValue;
 
-    void HandCargo(bool drop)
+    void HandCargo(bool drop)=>MoveForceCargo(spectralHand,drop,"法师之手");
+    void MoveForceCargo(HandState h,bool drop,string carrier)
     {
-        var h=spectralHand;
         if(h?.Load==null)return;
         var ground=h.Load;
         if(ground.Dropped&&ground.Unavailable&&!ground.ContainedBy.HasValue&&AnimationGround(h.Item)==ground){
@@ -42,7 +42,7 @@ public sealed partial class TrainingGame
             }
             if(!drop)return;
             ground.Unavailable=false;
-            history.Insert(0,"法师之手放下"+h.Item.Name+(ground.Submerged?"，武器沉入水下。":"。"));
+            history.Insert(0,carrier+"放下"+h.Item.Name+(ground.Submerged?"，武器沉入水下。":"。"));
         }
         h.Load=null;h.Item=null;
     }
@@ -69,7 +69,7 @@ public sealed partial class TrainingGame
             if(BattleMap.BodyDistance(p,n,h.Cell,1)>30){EndMageHand();return;}
         if(BattleMap.BodyDistance(to,n,h.Cell,1)>30||map.SceneOf(0)!=h.Scene)EndMageHand();
     }
-    bool HandTarget(HandPlan choice,EquipmentObjectRecord item)
+    bool HandTarget(HandPlan choice,EquipmentObjectRecord item,long limit=160)
     {
         if(item==null||item.AnimatedActor.HasValue||!EquipmentObjectPose(item,out var pose)||
             pose.Scene!=map.SceneOf(0)||pose.Melded||pose.Hidden||pose.InternalContainer.HasValue||
@@ -78,7 +78,7 @@ public sealed partial class TrainingGame
             WallBlocks(P.Center(choice.Cell,1),new P(pose.X/5+.5,pose.Y/5+.5)))return false;
         if(choice.Mode==3)return !item.Destroyed;
         var ground=AnimationGround(item);
-        return ground!=null&&ground.AccessibleFrom(null)&&HandWeight(item)<=160;
+        return ground!=null&&ground.AccessibleFrom(null)&&HandWeight(item)<=limit;
     }
     int HandCost(HandPlan c)=>BattleMap.FeetBetween(spectralHand.Cell,c.Cell)+(spectralHand.Underwater==c.Dive?0:5);
     string HandError(HandPlan c,bool casting)

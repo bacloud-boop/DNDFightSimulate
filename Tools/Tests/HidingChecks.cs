@@ -715,6 +715,41 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckServant()
+    {
+        var g=new TrainingGame();
+        g.page="battle";g.InitializeGrease();g.InitializeWalls();g.map.Select(2);
+        var start=new Vector2Int(1,0);var lake=new Vector2Int(3,0);
+        AssertHide(g.map.SetWater(lake,true)&&g.map.Lock(),"servant lake");
+        AssertHide(g.ForcePlacement(lake,true)!=""&&g.ForcePlacement(g.map.Player,true)!=""&&g.ForcePlacement(start,true)=="","land empty only");
+        g.CastServant(start);
+        var s=(InvisibleServant)g.forceCarriers[0];
+        AssertHide(g.map.CanPlaceSummon(start,1)&&g.map.Summons.Count==0&&s.Hp==1,"not a creature or obstacle");
+        g.combat.MonsterWeaponIsHeld=true;g.SyncEquipmentObjects();
+        var item=g.equipmentObjects.Weapon(-1,"custom","木桩武器",2,false);
+        AssertHide(g.monsterGroundWeapon.Drop(3,0,1,true),"dropped underwater");
+        var cmd=new HandPlan{Mode=1,Cell=lake,Item=item};
+        AssertHide(!g.GiveServantOrder(s,cmd)&&g.combat.BonusActionAvailable,"cannot fetch from surface");
+        cmd.Dive=true;g.combat.MonsterWeaponOunces=481;
+        AssertHide(!g.GiveServantOrder(s,cmd),"strength 2 maximum");
+        g.combat.MonsterWeaponOunces=480;
+        AssertHide(g.GiveServantOrder(s,cmd)&&!g.combat.BonusActionAvailable&&g.combat.ActionAvailable&&
+            g.monsterGroundWeapon.Unavailable&&s.Hand.Underwater&&!g.map.PlayerAquatic.Submerged,"10 + 5 submerged retrieval");
+        g.combat.EndRound();g.terrainTurn++;
+        cmd=new HandPlan{Cell=new Vector2Int(8,0),Mode=2};
+        AssertHide(g.GiveServantOrder(s,cmd)&&s.Cell.x==5&&s.Task!=null&&!s.Hand.Underwater,"5 + 10 surfacing");
+        g.ContinueServants();AssertHide(s.Cell.x==5,"no duplicate movement");
+        g.combat.EndRound();g.terrainTurn++;g.ContinueServants();
+        AssertHide(s.Task==null&&s.Cell.x==8&&g.monsterGroundWeapon.AccessibleFrom(null)&&g.combat.BonusActionAvailable,"autonomous completion no double charge");
+        g.combat.EndRound();g.terrainTurn++;
+        AssertHide(g.GiveServantOrder(s,new HandPlan{Cell=new Vector2Int(13,0)})&&g.forceCarriers.Count==0,"out of range ends");
+        g.CastServant(start);s=(InvisibleServant)g.forceCarriers[0];g.DamageServant(s,0);
+        AssertHide(s.Hp==1&&!g.CanDisintegrateForce(s),"invisible to ordinary sight");
+        g.senses.SeeInvisible(g.worldRounds);
+        g.RunHide(g.CastDisintegration(new DustChoice{Force=s},5,6));
+        AssertHide(s.Hp==0&&g.forceCarriers.Count==0,"visible creation of force disintegrated");
+        Console.WriteLine("PASS: Servant occupancy, load, underwater fetch, autonomous continuation, dismissal and disintegration");
+    }
     static void CheckMageHand()
     {
         var g=new TrainingGame();
@@ -1460,6 +1495,7 @@ public sealed partial class TrainingGame
         CheckBestowCurse();
         CheckGlobes();
         CheckMageHand();
+        CheckServant();
         CheckMending();
         CheckIdentify();
         CheckPlanarBinding();

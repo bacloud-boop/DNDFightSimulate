@@ -18,6 +18,7 @@ public sealed partial class TrainingGame
         public int Actor,Section;
         public EquipmentObjectRecord Item;
         public WallGeometry Wall;
+        public ForceCarrier Force;
         public string Label;
     }
     DustChoice dustChoice;
@@ -39,6 +40,7 @@ public sealed partial class TrainingGame
     string DisintegrationError(DustChoice choice)
     {
         if(choice==null)return "请选择解离目标。";
+        if(choice.Force!=null)return CanDisintegrateForce(choice.Force)?"":"力场不可见或超出范围。";
         if(choice.Wall!=null)return walls.Contains(choice.Wall)&&DustWallVisible(choice.Wall,choice.Section)?"":"墙段不在60尺内或射线被挡住。";
         if(choice.Item!=null)
         {
@@ -66,6 +68,7 @@ public sealed partial class TrainingGame
             if(DisintegrationError(c)==""
                 &&GUILayout.Button((dustChoice?.Label==c.Label?"✓ ":"")+c.Label,button))dustChoice=c;
         }
+        foreach(var f in forceCarriers)Option(new DustChoice{Force=f,Label=f.Label+" #"+f.Serial});
         foreach(int actor in BreathActors())Option(new DustChoice{Actor=actor,Label=TransitActorName(actor)});
         foreach(var w in walls)if(w.Name=="Wall of Force"||w.Cage||w.Name=="Wall of Stone")
             for(int i=0;i<w.Panels.Count;i++)
@@ -146,6 +149,11 @@ public sealed partial class TrainingGame
     IEnumerator CastDisintegration(DustChoice choice,int caster,int slot)
     {
         if(DisintegrationError(choice)!="")yield break;
+        if(choice.Force!=null){
+            if(choice.Force is InvisibleServant servant)DamageServant(servant,1);
+            else EndForce(choice.Force,"被解离术摧毁");
+            yield break;
+        }
         if(choice.Wall!=null){DustSection(choice.Wall,choice.Section);yield break;}
         if(choice.Item!=null){DustItem(choice.Item,choice.Section);SyncObjectBreakage();SyncTimedBuffs();yield break;}
         var ward=new SanctuaryPlan(choice.Actor,"解离术");

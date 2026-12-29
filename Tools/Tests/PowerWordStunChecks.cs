@@ -7,6 +7,7 @@ public sealed partial class TrainingGame
 {
     bool DreamingMessenger(int id)=>false;
     bool MemoryFixated(int actor)=>false;
+    void ContinueServants(){}
     void StartBestowTurn(int actor){}
     void StartTruth(int actor){}
     bool PowerBenefits(int actor)=>false;

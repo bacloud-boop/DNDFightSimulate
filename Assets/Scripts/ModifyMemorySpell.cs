@@ -139,7 +139,7 @@ public sealed partial class TrainingGame
             case "Otto’s Irresistible Dance":return danceTarget==id;
             case "Flesh to Stone":return fleshTarget==id;
             case "Dominate Beast":case "Dominate Person":case "Dominate Monster":return dominationTarget==id;
-            case "Disintegrate":return dustChoice!=null&&dustChoice.Item==null&&dustChoice.Wall==null&&dustChoice.Actor==id;
+            case "Disintegrate":return dustChoice!=null&&dustChoice.Force==null&&dustChoice.Item==null&&dustChoice.Wall==null&&dustChoice.Actor==id;
             case "Vampiric Touch":return vampiricTarget==id;
             case "Heroism":return heroismTargets.Contains(id);
             case "Banishment":return banishTargets.Contains(id);
