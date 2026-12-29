@@ -844,6 +844,67 @@ public sealed partial class TrainingGame
         AssertHide(g.combat.Hp==999&&g.results.Count==0,"plant natural attack, fixed damage remains one on a critical");
         Console.WriteLine("PASS: Awaken targets, intelligence, language, charm, plant statistics, occupancy and neutrality");
     }
+    static TrainingGame DreamGame(bool nightmare)
+    {
+        var g=OrderGame();
+        g.InitializeLaughter();
+        g.spellMetadata.spells[0].name=DreamName;
+        var route=g.SpellRoutes.Find(DreamName);
+        var q=new SpellInput(false,5,5);
+        g.dreamMessenger=-1;g.dreamTarget=0;
+        AssertHide(route.Aftermath&&route.StartFocus&&route.Prepare(q)==null,"messenger must consent");
+        g.dreamTarget=-1;g.dreamMessenger=0;g.dreamFamiliar=true;
+        g.dreamText="一二三四五六七八九十多";g.dreamScare=true;
+        AssertHide(route.Prepare(q)==null,"ten words max");
+        g.dreamText="一二三四五六七八九十";g.dreamScare=nightmare;
+        var plan=route.Prepare(q);
+        AssertHide(plan!=null&&g.combat.TryUseMagicAction(),"dream prerequisites "+route.Error(q));
+        plan(q);
+        for(int i=1;i<=10;i++){
+            AssertHide(g.minuteCast!=null&&g.minuteCast.Clock.Actions==i,"ten paid magic actions");
+            g.EndMinuteCastingTurn();g.combat.EndRound();g.worldRounds++;
+            if(i<10)g.RunHide(g.ContinueMinute());
+        }
+        g.RunHide(g.FinishMinuteCasting());
+        AssertHide(!g.IsConcentrating&&g.dreams.Count==1&&g.DreamingMessenger(0)&&!g.combat.PlayerCanAct&&
+            g.TimeSpellSpeed(0,30)==0&&!g.dreams[0].Entered,"trance waits without concentration");
+        return g;
+    }
+    static void CheckDream()
+    {
+        var g=DreamGame(false);
+        g.LeaveDream(g.dreams[0],"abort");
+        AssertHide(g.dreams.Count==0&&g.combat.PlayerCanAct&&g.TimeSpellSpeed(0,30)==30,"voluntary exit");
+        g=DreamGame(false);
+        g.combat.MonsterSleepStage=2;g.RunHide(g.ResolveDreams());
+        AssertHide(g.dreams[0].Entered,"normal dream");
+        g.combat.MonsterSleepStage=0;g.RunHide(g.ResolveDreams());
+        AssertHide(g.dreams.Count==0&&g.combat.Hp==1000,"conversation leaves no injury");
+        g=DreamGame(true);g.results.Enqueue(1);
+        g.combat.MonsterSleepStage=2;g.RunHide(g.ResolveDreams());
+        AssertHide(g.dreams[0].Failed&&g.combat.Hp==1000&&g.results.Count==0,"failed nightmare waits for wake");
+        g.LeaveDream(g.dreams[0],"exit after message");
+        AssertHide(g.combat.PlayerCanAct&&g.dreams.Count==1,"release trance, keep pending damage");
+        g.combat.MonsterSleepStage=0;
+        foreach(int roll in new[]{1,2,6})g.results.Enqueue(roll);
+        g.RunHide(g.ResolveDreams());g.RunHide(g.ResolveDreams());
+        AssertHide(g.combat.Hp==991&&g.dreams.Count==0&&g.results.Count==0,"exactly 3d6 on wake once");
+        g=DreamGame(false);g.dreams[0].Interactive=true;g.sleepingInRest=-1;
+        var talk=g.ResolveDreams();
+        AssertHide(talk.MoveNext()&&g.dreamPrompt==g.dreams[0],"optional manual dream conversation");
+        g.LeaveDream(g.dreamPrompt,"exit");
+        AssertHide(!talk.MoveNext()&&!g.rolling&&!g.DreamingMessenger(0),"manual conversation leaves no busy lock");
+        g=DreamGame(true);g.results.Enqueue(20);
+        g.RunHide(g.AdvanceRestWithDreams(-1,true,4800,()=>true));
+        AssertHide(g.aftermathAdvanceCompleted&&g.combat.Hp==1000&&g.dreams.Count==0&&g.results.Count==0,"successful save grants rest");
+        g=DreamGame(true);
+        foreach(int roll in new[]{1,3,3,3})g.results.Enqueue(roll);
+        g.RunHide(g.AdvanceRestWithDreams(-1,true,4800,()=>true));
+        AssertHide(!g.aftermathAdvanceCompleted&&g.combat.Hp==991&&g.results.Count==0&&!g.DreamingMessenger(0),"failed save denies rest past expiry");
+        g=DreamGame(true);g.worldRounds+=4800;g.RunHide(g.ResolveDreams());
+        AssertHide(!g.DreamingMessenger(0)&&g.dreams.Count==0,"awake target times out");
+        Console.WriteLine("PASS: Dream casting, ten words, trance and exit, delayed nightmare, waking, long rest and expiry");
+    }
     static TrainingGame MemoryGame(int slot=5)
     {
         var g=OrderGame();
@@ -1406,6 +1467,7 @@ public sealed partial class TrainingGame
         CheckInstantSummons();
         CheckSeclusion();
         CheckMemory();
+        CheckDream();
         CheckAwaken();
         CheckTreeStride();
         CheckPlantSpeech();

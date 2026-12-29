@@ -115,6 +115,7 @@ public sealed partial class TrainingGame
     bool MemoryTargeted(DirectSpell spell,bool self,int slot,int id)
     {
         switch(spell.Name){
+            case DreamName:return dreamTarget==id||dreamMessenger==id;
             case MemoryName:return memoryTarget==id;
             case SequesterName:return seclusionMode==0&&seclusionActor==id;
             case "Identify":return identifyChoice?.IsCreature==true&&identifyChoice.Actor==id;

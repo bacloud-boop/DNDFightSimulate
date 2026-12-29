@@ -26,6 +26,7 @@ public sealed partial class TrainingGame
  void EndConcentration(string reason){prayerChannel=null;concentrationSpell="";}void RefreshWildShape(){}void ObserveDeaths(){}
  int HealRegenerationTarget(int actor,int amount)=>actor==0?combat.HealPlayer(amount):actor==-1?combat.HealMonster(amount):actor==BattleMap.RescueId?rescueCarrier.Heal(amount):FindSummon(actor)?.Heal(amount)??0;
  int RollHealingAmount(int actor,int n,long maximum)=>n;void ApplySteedLifeBond(int n,int level){}
+ IEnumerator AdvanceRestWithDreams(int actor,bool longRest,long n,Func<bool> valid)=>AdvanceAftermathRounds(n,valid);
  IEnumerator AdvanceAftermathRounds(long n,Func<bool> valid=null){aftermathAdvanceCompleted=false;for(int i=0;i<n;i++){if(valid!=null&&!valid())yield break;EndPrayerCastingTurn();worldRounds++;combat.EndRound();yield return FinishPendingPrayer();}aftermathAdvanceCompleted=true;}
  static TrainingGame StartPrayer(int slot=2,params int[] targets){var g=new TrainingGame();g.map.Monster=new Vector2Int(3,0);g.combat.TryUseMagicAction();g.BeginPrayer(targets.Length==0?new[]{0}:targets,slot);return g;}
  static void PrayerRun(TrainingGame g,IEnumerator routine,bool healFirst=true,params int[] choices)

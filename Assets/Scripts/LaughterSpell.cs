@@ -12,16 +12,16 @@ public sealed partial class TrainingGame
     bool Laughing(int actor)=>laughter.Active(actor,worldRounds);
     void InitializeLaughter()
     {
-        combat.ExtraStunned=p=>ActorStunned(p?0:-1);combat.ExtraIncapacitated=p=>ActorStunned(p?0:-1)||Laughing(p?0:-1)||Hypnotized(p?0:-1)||MemoryFixated(p?0:-1);combat.ExtraProne=p=>Laughing(p?0:-1);
+        combat.ExtraStunned=p=>ActorStunned(p?0:-1);combat.ExtraIncapacitated=p=>ActorStunned(p?0:-1)||Laughing(p?0:-1)||Hypnotized(p?0:-1)||MemoryFixated(p?0:-1)||DreamingMessenger(p?0:-1);combat.ExtraProne=p=>Laughing(p?0:-1);
         combat.ConditionDamageReceived=(p,n)=>{QueueLaughterDamage(p?0:-1,n);NoteRestDamage(p?0:-1,n);NoteCalmDamage(p?0:-1,n);};
         rescueCarrier.SourceDamageReceived=(s,n)=>{NoteSanctuaryDamage(s,n,BattleMap.RescueId);NoteCharmDamage(BattleMap.RescueId,s,n);};
-        rescueCarrier.ExtraStunned=()=>ActorStunned(BattleMap.RescueId);rescueCarrier.ExtraIncapacitated=()=>ActorStunned(BattleMap.RescueId)||Laughing(BattleMap.RescueId)||Hypnotized(BattleMap.RescueId)||MemoryFixated(BattleMap.RescueId);rescueCarrier.ExtraProne=()=>Laughing(BattleMap.RescueId);
+        rescueCarrier.ExtraStunned=()=>ActorStunned(BattleMap.RescueId);rescueCarrier.ExtraIncapacitated=()=>ActorStunned(BattleMap.RescueId)||Laughing(BattleMap.RescueId)||Hypnotized(BattleMap.RescueId)||MemoryFixated(BattleMap.RescueId)||DreamingMessenger(BattleMap.RescueId);rescueCarrier.ExtraProne=()=>Laughing(BattleMap.RescueId);
         rescueCarrier.ConditionDamageReceived=n=>{QueueLaughterDamage(BattleMap.RescueId,n);NoteRestDamage(BattleMap.RescueId,n);NoteCalmDamage(BattleMap.RescueId,n);};
     }
     void HookLaughterSummon(SummonedUnit unit)
     {
         unit.SourceDamageReceived=(s,n)=>{NoteSanctuaryDamage(s,n,unit.Id);NoteCharmDamage(unit.Id,s,n);};
-        unit.ExtraStunned=()=>ActorStunned(unit.Id);unit.ExtraIncapacitated=()=>ActorStunned(unit.Id)||Laughing(unit.Id)||Hypnotized(unit.Id)||MemoryFixated(unit.Id);unit.ExtraProne=()=>Laughing(unit.Id);
+        unit.ExtraStunned=()=>ActorStunned(unit.Id);unit.ExtraIncapacitated=()=>ActorStunned(unit.Id)||Laughing(unit.Id)||Hypnotized(unit.Id)||MemoryFixated(unit.Id)||DreamingMessenger(unit.Id);unit.ExtraProne=()=>Laughing(unit.Id);
         unit.ConditionDamageReceived=n=>{QueueLaughterDamage(unit.Id,n);NoteRestDamage(unit.Id,n);NoteCalmDamage(unit.Id,n,new Vector2Int(unit.X,unit.Y),unit.Spaces,map.SceneOf(unit.Id));};
     }
     bool LaughterAlive(int actor)=>actor==0?!combat.PlayerDead:actor==-1?combat.Hp>0:actor==BattleMap.RescueId?!rescueCarrier.Dead:FindSummon(actor)?.Alive==true;

@@ -280,6 +280,8 @@ public sealed partial class TrainingGame
             aftermath:true,startFocus:true);
         routes.Instant("Planar Binding",DrawBinding,q=>BindingError(bindingChoice,q.Slot),
             ()=>(id:bindingChoice,body:FriendsIdentity(bindingChoice)),(q,c)=>BeginBinding(c.id,c.body,q.Slot,q.Caster),aftermath:true,startFocus:true);
+        routes.Instant(DreamName,DrawDreamChoices,q=>DreamError(CaptureDream()),CaptureDream,BeginDream,
+            aftermath:true,startFocus:true);
         routes.Coroutine(MemoryName,DrawMemoryChoice,q=>MemoryError(q.Slot),CaptureMemory,BeginMemory,
             aftermath:true,startFocus:true);
         routes.Instant("Geas", () => DrawOrder(GeasName), q => OrderError(GeasName,q.Slot),

@@ -68,6 +68,7 @@ public sealed partial class TrainingGame
     void Update()
     {
         CheckMinuteContact();
+        if(!rolling&&DreamUpdateDue())StartCoroutine(ResolveDreams());
         if(!rolling){
             RefreshGlobes();RefreshIce();
             if(globeBursts.Count>0&&!drainingGlobes)StartCoroutine(DrainGlobes());
@@ -91,6 +92,7 @@ public sealed partial class TrainingGame
         GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-CanvasWidth*scale)/2,(Screen.height-CanvasHeight*scale)/2,0),Quaternion.identity,Vector3.one*scale);
         GUI.DrawTextureWithTexCoords(new Rect(0,0,1600,900),woodTexture,new Rect(0,0,5,3));
         for(int y=0;y<900;y+=150)Fill(new Rect(0,y,1600,3),new Color(.06f,.025f,.01f,.65f));
+        if(dreamPrompt!=null){DrawDreamPrompt();return;}
         if(sanctuaryChoosing){DrawSanctuaryRetarget();return;}
         if(glibnessPending){DrawGlibnessPrompt();return;}
         if(divineOrderPending){DrawDivineOrderPrompt();return;}
@@ -198,6 +200,7 @@ public sealed partial class TrainingGame
     void DrawBattle()
     {
         DrawPlanarStatus();
+        if(dreams.Count>0&&dreams.Exists(d=>!d.Released)&&Btn(new Rect(1080,25,210,45),"托梦术 · 梦境",!rolling&&!spellTargeting&&panel==""&&draggingToken<0))OpenPanel("dream");
         if(seclusions.Count>0&&Btn(new Rect(310,25,210,45),"隔离术 · 条件",!rolling&&!spellTargeting&&panel==""&&draggingToken<0))OpenPanel("seclusion");
         GUI.Label(new Rect(540,25,520,45),"木桩训练场 · 第 "+combat.Round+" 回合",lightTitle);
         if(Btn(new Rect(35,25,250,48),"← 酒馆桌面",!spellTargeting&&!rolling&&panel==""&&draggingToken<0))page="home";

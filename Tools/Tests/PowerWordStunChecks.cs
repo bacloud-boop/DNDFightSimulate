@@ -5,6 +5,7 @@ using UnityEngine;
 namespace UnityEngine {public static class GUILayout {public static bool Button(string s,object style)=>false;public static void Label(string s,object style){}}}
 public sealed partial class TrainingGame
 {
+    bool DreamingMessenger(int id)=>false;
     bool MemoryFixated(int actor)=>false;
     void StartBestowTurn(int actor){}
     void StartTruth(int actor){}

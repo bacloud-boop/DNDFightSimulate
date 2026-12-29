@@ -50,7 +50,7 @@ public sealed partial class TrainingGame
     IEnumerator RestSummonAftermath(int actor,bool longRest)
     {
         var unit=FindSummon(actor);if(unit==null||!unit.Alive||!combat.Aftermath||!OutsideCombat)yield break;long last,start=worldRounds,damageVersion=RestDamageVersion(actor);if(longRest&&summonLastLongRest.TryGetValue(actor,out last)&&start-last<14400)yield break;
-        yield return AdvanceAftermathRounds(longRest?4800:600,()=>FindSummon(actor)==unit&&unit.Alive&&RestDamageVersion(actor)==damageVersion);
+        yield return AdvanceRestWithDreams(actor,longRest,longRest?4800:600,()=>FindSummon(actor)==unit&&unit.Alive&&RestDamageVersion(actor)==damageVersion);
         if(!aftermathAdvanceCompleted||FindSummon(actor)!=unit||!unit.Alive||RestDamageVersion(actor)!=damageVersion)yield break;
         if(longRest){summonLastLongRest[actor]=start;FinishActorLongRest(actor);unit.Heal(int.MaxValue);if(unit==steed)steedRules.LongRest();}else GrantShortRest(actor);
         history.Insert(0,unit.Name+(longRest?"完成长休，恢复HP及生命骰。":"获得短休收益，可逐颗使用生命骰。"));

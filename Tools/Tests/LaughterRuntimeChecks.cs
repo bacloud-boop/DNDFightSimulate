@@ -5,6 +5,8 @@ using UnityEngine;
 public sealed partial class TrainingGame
 {
  readonly System.Collections.Generic.Queue<int> dominationSaves=new System.Collections.Generic.Queue<int>(); System.Collections.IEnumerator RepeatDominationSave(int id){yield break;}
+ readonly Queue<int> curseRolls=new Queue<int>();
+ IEnumerator ShowCurseRolls(){curseRolls.Clear();yield break;}
  bool ActorStunned(int actor)=>false;
  sealed partial class Unit {public Func<bool> ExtraIncapacitated,ExtraProne,ExtraStunned;public Action<int> ConditionDamageReceived;public void CancelDodge(){}}
  sealed partial class Rescue {public Func<bool> ExtraIncapacitated,ExtraProne,ExtraStunned;public Action<int> ConditionDamageReceived;}

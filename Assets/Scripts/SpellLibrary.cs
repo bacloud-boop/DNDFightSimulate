@@ -12,6 +12,7 @@ public sealed partial class TrainingGame
     int DirectTouchTarget(string name,bool self)
     {
         switch(name){
+            case DreamName:return dreamMessenger;
             case SequesterName:return seclusionMode==0?seclusionActor:0;
             case InstantName:case "Stone Shape":case "Passwall":case ScriptName:return 0;
             case "Beast Sense":return sharedBeast;
