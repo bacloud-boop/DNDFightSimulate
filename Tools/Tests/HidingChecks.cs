@@ -715,6 +715,29 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckBlink()
+    {
+        var g=MindGame();
+        g.CastBlink();g.results.Enqueue(3);g.RunHide(g.BlinkAtTurnEnd());
+        AssertHide(g.blinkTrip==null&&g.map.SameScene(0,-1),"blink 3 stays");
+        g.results.Enqueue(4);g.RunHide(g.BlinkAtTurnEnd());
+        AssertHide(g.OnEtherealPlane&&!g.MonsterLocatedEnemy(0)&&g.map.DistanceFeet==int.MaxValue,"blink 4 departs");
+        g.map.ViewActorScene(-1);
+        AssertHide(!g.MonsterAreaTargets(Vector2Int.zero,20).Contains(0),"no area spill across planes");
+        AssertHide(g.map.CanPlaceSummon(Vector2Int.zero,1),"original cell free");
+        AssertHide(g.map.DeployRescue(Vector2Int.zero,1,true),"occupy origin");
+        g.CollectBlinkLandings();g.BuildBlinkView();
+        AssertHide(!g.blinkChoices.Contains(Vector2Int.zero)&&g.blinkChoices.Contains(new Vector2Int(0,2))&&
+            !g.blinkChoices.Contains(new Vector2Int(0,3))&&!g.blinkView.ContainsKey(new Vector2Int(13,0)),"blink range and visibility");
+        AssertHide(!g.CloseBlink(Vector2Int.zero)&&g.CloseBlink(new Vector2Int(0,2))&&g.map.SameScene(0,-1),"player picks legal return");
+        g.worldRounds=9;AssertHide(g.OpenBlink(6),"last valid turn");
+        g.worldRounds=10;g.map.PlaneLandingAllowed=(p,n)=>p.x>=4;
+        g.RunHide(g.ReturnFromBlink());
+        AssertHide(g.map.Player==new Vector2Int(4,2)&&!g.OpenBlink(6),"nearest fallback at expiry");
+        g=MindGame();g.CastBlink();g.OpenBlink(5);g.ResetBanishment();g.ResetBlink();
+        AssertHide(!g.OnEtherealPlane&&g.blinkUntil==0&&g.map.SceneOf(0)==0,"reset while away");
+        Console.WriteLine("PASS: Blink d6, scene isolation, occupied origin, choice, fallback and reset");
+    }
     static void CheckPhantom()
     {
         var g=MindGame();
@@ -1575,6 +1598,7 @@ public sealed partial class TrainingGame
         CheckServant();
         CheckDisk();
         CheckPhantom();
+        CheckBlink();
         CheckMending();
         CheckIdentify();
         CheckPlanarBinding();

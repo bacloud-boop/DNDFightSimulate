@@ -133,6 +133,7 @@ public sealed partial class TrainingGame
                 yield return FinishSummonPassiveEffects(steed);
             }
             EndPhantomRideTurn(0);
+            if(blinkUntil>worldRounds)yield return BlinkAtTurnEnd();
             foreach(var horse in map.Summons)if(horse.IsPhantom&&horse.Alive&&map.SceneOf(horse.Id)>=0){
                 StartTerrainTurn(horse.Id,true);
                 if(PendingTerrainCount>0)yield return DrainGreaseEntries();

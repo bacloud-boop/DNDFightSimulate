@@ -21,7 +21,7 @@ public sealed partial class TrainingGame
     {
         if(!combat.Aftermath)yield break;EnsureAftermathTurns();bool busy=rolling;rolling=true;
         try{
-            if(aftermathTurns.PlayerTurn){yield return RepeatSensorySaves(true);FinishWaterBreathingTurn(true);NoticeCastingInterruption();ApplySharedTurnEnd(0);combat.ExpirePlayerTurnEffects();}
+            if(aftermathTurns.PlayerTurn){yield return RepeatSensorySaves(true);FinishWaterBreathingTurn(true);NoticeCastingInterruption();if(blinkUntil>worldRounds)yield return BlinkAtTurnEnd();ApplySharedTurnEnd(0);combat.ExpirePlayerTurnEffects();}
             else {
                 if(map.RescuePosition.HasValue){if(!rescueCarrier.Dead)yield return FinishUnitEndEffects(BattleMap.RescueId);FinishRescueBreathingTurn();rescueDropMode=false;bool active=rescueCarrier.TurnActive;rescueCarrier.EndTurn();if(!active)ApplySharedTurnEnd(BattleMap.RescueId);}
             }
@@ -35,7 +35,7 @@ public sealed partial class TrainingGame
                 if(!automaticAftermathAdvance)history.Insert(0,"战后切换至救援者回合；世界时间尚未推进，玩家主动操作暂停。");
             }else{
                 AdvanceAftermathClock(1);yield return AdvanceGlobes();if(alliesById.Count!=0)yield return RefreshPlanarAllies();yield return RepeatBefuddlementSaves();combat.EndRound(false);fighter.EndRound();lightAttacksThisTurn.Clear();actionWeapon=null;map.RefreshMovement();
-                yield return FinishPendingRegenerate();yield return FinishMinuteCasting();yield return FinishPendingForesight();yield return FinishPendingPrayer();FinishSensor();if(ScryDue)yield return FinishScry();yield return RunAftermathPassiveTurns();if(DreamUpdateDue())yield return ResolveDreams();StartWebTurn(0);if(PendingTerrainCount>0)yield return DrainGreaseEntries();NoticeCastingInterruption();yield return PlayerDeathSave();
+                yield return FinishPendingRegenerate();yield return FinishMinuteCasting();yield return FinishPendingForesight();yield return FinishPendingPrayer();FinishSensor();if(ScryDue)yield return FinishScry();yield return RunAftermathPassiveTurns();if(blinkTrip!=null)yield return ReturnFromBlink();if(DreamUpdateDue())yield return ResolveDreams();StartWebTurn(0);if(PendingTerrainCount>0)yield return DrainGreaseEntries();NoticeCastingInterruption();yield return PlayerDeathSave();
                 if(!automaticAftermathAdvance)history.Insert(0,"战后双方回合结束，推进6秒并开始下一玩家回合；救援者资源在其回合开始时刷新。");
             }
         }finally{rolling=busy;}

@@ -174,7 +174,7 @@ public sealed partial class TrainingGame
     IEnumerator FinishMonsterSpellTurn()
     {
         yield return DrainObjectOverflows();
-        if(!combat.PlayerDead){yield return RepeatHoldPersonSave();FinishWaterBreathingTurn(false);yield return RepeatSensorySaves(false);combat.FinishMonsterTurnEffects();combat.EndRound();fighter.EndRound();lightAttacksThisTurn.Clear();map.RefreshMovement();tacticalMovement=false;RefreshConcentration();yield return PlayerDeathSave();}
+        if(!combat.PlayerDead){yield return RepeatHoldPersonSave();FinishWaterBreathingTurn(false);yield return RepeatSensorySaves(false);combat.FinishMonsterTurnEffects();EndPhantomRideTurn(-1);if(blinkTrip!=null)yield return ReturnFromBlink();combat.EndRound();fighter.EndRound();lightAttacksThisTurn.Clear();map.RefreshMovement();tacticalMovement=false;RefreshConcentration();yield return PlayerDeathSave();}
         rolling=false;
     }
 }

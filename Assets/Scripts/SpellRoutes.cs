@@ -140,6 +140,8 @@ public sealed partial class TrainingGame
         }
         routes.Instant("Forbiddance",DrawForbidChoices,q=>ForbidError(CopyForbid()),CopyForbid,
             (q,w)=>StartMinuteCasting(ForbidName,()=>FinishForbid(w),minutes:10),aftermath:true,startFocus:true);
+        routes.Instant(BlinkName,()=>GUILayout.Label("自身 · 回合末1d6，4～6闪现",small),
+            q=>worldRounds>long.MaxValue-10?"世界时间超出范围。":"",q=>CastBlink(),aftermath:true);
         routes.Instant(PhantomName,DrawPhantomChoices,q=>PhantomError(CapturePhantom()),CapturePhantom,
             (q,c)=>StartMinuteCasting(PhantomName,()=>FinishPhantom(c)),aftermath:true,startFocus:true);
         routes.Instant(DiskName,()=>DrawSurveyPoint("可见空格 · 30尺内"),q=>ForcePlacement(SelectedSpellPoint(),false),

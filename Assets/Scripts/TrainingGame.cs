@@ -228,7 +228,7 @@ public sealed partial class TrainingGame : MonoBehaviour
     {
         rolling=true;
         if(combat.PlayerDead){rolling=false;yield break;}
-        if(combat.Hp==0){if(endTurn){worldRounds++;yield return AdvanceGlobes();if(alliesById.Count!=0)yield return RefreshPlanarAllies();yield return RepeatBefuddlementSaves();RefreshAidEffects();RefreshConcentration();RefreshWildShape();SyncTimedBuffs();FinishWaterBreathingTurn(false);yield return RepeatSensorySaves(false);combat.FinishMonsterTurnEffects();EndPhantomRideTurn(-1);combat.EndRound();fighter.EndRound();lightAttacksThisTurn.Clear();map.RefreshMovement();RefreshConcentration();yield return PlayerDeathSave();}rolling=false;yield break;}
+        if(combat.Hp==0){if(endTurn){worldRounds++;yield return AdvanceGlobes();if(alliesById.Count!=0)yield return RefreshPlanarAllies();yield return RepeatBefuddlementSaves();RefreshAidEffects();RefreshConcentration();RefreshWildShape();SyncTimedBuffs();FinishWaterBreathingTurn(false);yield return RepeatSensorySaves(false);combat.FinishMonsterTurnEffects();EndPhantomRideTurn(-1);if(blinkTrip!=null)yield return ReturnFromBlink();combat.EndRound();fighter.EndRound();lightAttacksThisTurn.Clear();map.RefreshMovement();RefreshConcentration();yield return PlayerDeathSave();}rolling=false;yield break;}
         if(endTurn) {
             worldRounds++;yield return AdvanceGlobes();if(alliesById.Count!=0)yield return RefreshPlanarAllies();
             if(combat.Hp==0||combat.PlayerDead){CheckBattleOutcome();rolling=false;yield break;}
@@ -328,7 +328,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         } else {dice="木桩未命中 · 伤害 0";history.Insert(0,hitDetails+"，未命中，伤害 0。");}
         CheckBattleOutcome();
         if(endTurn && !combat.PlayerDead) {
-            FinishWaterBreathingTurn(false);yield return RepeatSensorySaves(false);combat.FinishMonsterTurnEffects();EndPhantomRideTurn(-1);combat.EndRound();fighter.EndRound();lightAttacksThisTurn.Clear();map.RefreshMovement();tacticalMovement=false;movementMessage="拖动玩家棋子移动。";
+            FinishWaterBreathingTurn(false);yield return RepeatSensorySaves(false);combat.FinishMonsterTurnEffects();EndPhantomRideTurn(-1);if(blinkTrip!=null)yield return ReturnFromBlink();combat.EndRound();fighter.EndRound();lightAttacksThisTurn.Clear();map.RefreshMovement();tacticalMovement=false;movementMessage="拖动玩家棋子移动。";
             RefreshConcentration();yield return PlayerDeathSave();
         }
         if(endTurn)rolling=false;logScroll=Vector2.zero;

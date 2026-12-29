@@ -76,6 +76,8 @@ public sealed partial class TrainingGame
         if(!rolling&&!drainingResistance&&resistanceRolls.Count>0)StartCoroutine(DrainResistanceRolls());
         if(!rolling&&!drainingFingerRaises&&fingerReady.Count>0)StartCoroutine(DrainFingerRaising());
         if(!rolling&&!drainingDamageEffects&&PendingDamageEffects)StartCoroutine(DrainDamageEffects());
+        if(!rolling&&combat.Aftermath&&PlayerTurnAllowed&&OnEtherealPlane&&!blinkReturning&&
+            blinkTrip.ReturnAttempt!=worldRounds)StartCoroutine(ResumeBlinkAfterBattle());
         BondBonus(0);
         if(!rolling&&!spellTargeting&&draggingToken<0)map.ViewActorScene(summonTurns.Active?summonTurns.Current.Id:combat.Aftermath&&RescueTurnAllowed?BattleMap.RescueId:0);
         searingSmite.Refresh(worldRounds);wrathfulSmite.Refresh(worldRounds);ClearUnavailableAcidArrows();RefreshAnimateDead();cordon.Refresh(worldRounds);RefreshRegenerate();if(minuteCast!=null&&!rolling&&worldRounds>=minuteCast.Clock.Finish)StartCoroutine(FinishMinuteCasting());RefreshForesight();FinishSensor();if(!rolling&&ScryDue)StartCoroutine(FinishScry());RefreshAnimalShapesLifecycle();RefreshAlterSelf();RefreshAnimalRemainsRecovery();RefreshPrayerTargets();if(prayerChannel!=null&&!rolling&&worldRounds>=prayerChannel.Finish)StartCoroutine(FinishPendingPrayer());SyncWeaponInventory();ObserveWaterBreathing();RefreshSurvey();
@@ -92,6 +94,7 @@ public sealed partial class TrainingGame
         GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-CanvasWidth*scale)/2,(Screen.height-CanvasHeight*scale)/2,0),Quaternion.identity,Vector3.one*scale);
         GUI.DrawTextureWithTexCoords(new Rect(0,0,1600,900),woodTexture,new Rect(0,0,5,3));
         for(int y=0;y<900;y+=150)Fill(new Rect(0,y,1600,3),new Color(.06f,.025f,.01f,.65f));
+        if(blinkReturning&&blinkChoices.Count>1){DrawBlinkLanding();return;}
         if(dreamPrompt!=null){DrawDreamPrompt();return;}
         if(sanctuaryChoosing){DrawSanctuaryRetarget();return;}
         if(glibnessPending){DrawGlibnessPrompt();return;}
@@ -199,7 +202,9 @@ public sealed partial class TrainingGame
     void OpenPanel(string value){if(draggingToken>=0 || reactionPending || spellTargeting)return;panel=value;panelScroll=Vector2.zero;drawerProgress=0;}
     void DrawBattle()
     {
-        DrawPlanarStatus();
+        if(OnEtherealPlane){
+            GUI.Label(new Rect(505,80,590,30),"闪现术 · 以太位面 · 原位面视野60尺"+(BlinkSeenByMonster()?" · 木桩可见你，不能跨位面攻击":""),centered);
+        }else DrawPlanarStatus();
         if(dreams.Count>0&&dreams.Exists(d=>!d.Released)&&Btn(new Rect(1080,25,210,45),"托梦术 · 梦境",!rolling&&!spellTargeting&&panel==""&&draggingToken<0))OpenPanel("dream");
         if(seclusions.Count>0&&Btn(new Rect(310,25,210,45),"隔离术 · 条件",!rolling&&!spellTargeting&&panel==""&&draggingToken<0))OpenPanel("seclusion");
         GUI.Label(new Rect(540,25,520,45),"木桩训练场 · 第 "+combat.Round+" 回合",lightTitle);

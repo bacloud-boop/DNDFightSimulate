@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
     bool ActorInvisible(int actor)=>IntrinsicInvisible(actor)||HideInvisible(actor);
     bool HidingAllies(int a,int b)=>a==b||a!=-1&&b!=-1&&!NeutralUnit(a)&&!NeutralUnit(b);
     bool LocationKnown(int viewer,int target)=>hiding.Known(target,HidingAllies(viewer,target),viewer==0&&(target==0||target==-1)&&!MindBlank(target)&&mindSpike.Tracks(target==0,worldRounds)&&map.SameScene(viewer,target));
-    bool MonsterLocatedEnemy(int target)=>!MemoryFixated(-1)&&MonsterHostileTo(target)&&LocationKnown(-1,target);
+    bool MonsterLocatedEnemy(int target)=>map.SameScene(-1,target)&&!MemoryFixated(-1)&&MonsterHostileTo(target)&&LocationKnown(-1,target);
     int? hidingMover;
     Vector2Int hidingStep;
     void ObserveHidingMovement(int actor,Vector2Int from,Vector2Int to,int oldSpaces,int spaces,bool landing)

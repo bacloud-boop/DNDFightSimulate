@@ -10,7 +10,7 @@ public sealed partial class TrainingGame
     List<int> MonsterAreaTargets(Vector2Int center,int radius,int spaces=1,bool sight=false,bool planning=false)
     {
         var targets=new List<int>();
-        if((!planning||MonsterLocatedEnemy(0))&&!combat.PlayerDead&&!map.IsContained(true)&&BattleMap.BodyDistance(center,spaces,map.Player,map.PlayerSpaces)<=radius&&!WallBetween(center,spaces,map.Player,map.PlayerSpaces)&&(!sight||MonsterSeesPlayer))targets.Add(0);
+        if(map.SameScene(-1,0)&&(!planning||MonsterLocatedEnemy(0))&&!combat.PlayerDead&&!map.IsContained(true)&&BattleMap.BodyDistance(center,spaces,map.Player,map.PlayerSpaces)<=radius&&!WallBetween(center,spaces,map.Player,map.PlayerSpaces)&&(!sight||MonsterSeesPlayer))targets.Add(0);
         foreach(var unit in map.SceneSummons)if(unit.Alive&&(!planning||MonsterLocatedEnemy(unit.Id))&&BattleMap.BodyDistance(center,spaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)<=radius&&!WallBetween(center,spaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)&&(!sight||MonsterCanSeeTarget(unit.Id)))targets.Add(unit.Id);
         return targets;
     }

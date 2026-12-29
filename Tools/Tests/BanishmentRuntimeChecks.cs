@@ -17,6 +17,8 @@ public sealed partial class TrainingGame
  readonly int[] attributes={10,10,10,10,10,10};readonly List<string> history=new List<string>();readonly HashSet<int> saves=new HashSet<int>();
  string concentrationSpell="";long worldRounds,concentrationExpiresWorld;int concentrationExpiresRound,directSlotLevel=4;object small,centered,label;
  int SpellAbilityIndex(int caster)=>4;bool CanSeeOwnBody()=>true;bool PlayerSeesMonster=>true;int VisibilityAt(bool p,Vector2Int at,int n)=>0;
+ bool wardActive;
+ bool PlanarWard(int actor)=>wardActive&&actor==-1;
  int MagicalType(int id)=>id==-1?monsterProfile.TypeIndex:FindSummon(id)?.CreatureType??9;
  SummonedUnit FindSummon(int id)=>map.Summons.FirstOrDefault(u=>u.Id==id&&u.Alive);
  bool HealingHandsTarget(int id,out Vector2Int p,out int n,out string name){name=TransitActorName(id);return map.SceneBody(id,out p,out n)&&map.OnScene(id);}
@@ -32,7 +34,9 @@ public sealed partial class TrainingGame
  static TrainingGame New(){var g=new TrainingGame();g.map.Lock();g.monsterProfile.TryApply(7,2);bool shared;g.map.RestoreSceneBody(-1,0,new Vector2Int(1,0),out shared);return g;}
  public static void Main()
  {
-  var g=New();g.saves.Add(-1);Run(g.ResolveBanishment(1,4,new List<int>{-1}));C(!g.banishment.Concentrating&&g.map.SceneOf(-1)==0,"successful save never removes a target");
+  var g=New();g.wardActive=true;
+  C(!g.BeginBanishmentTrip(9,4,new[]{new BanishmentEffect.Target(-1,7)},"放逐术",true)&&!g.banishment.Concentrating&&g.map.SameScene(0,-1),"planar ward keeps target in place");
+  g=New();g.saves.Add(-1);Run(g.ResolveBanishment(1,4,new List<int>{-1}));C(!g.banishment.Concentrating&&g.map.SceneOf(-1)==0,"successful save never removes a target");
   g=New();Run(g.ResolveBanishment(1,4,new List<int>{-1}));C(g.combat.MonsterBanished&&g.combat.Hp==1000&&g.map.SceneOf(-1)>0&&g.concentrationExpiresWorld==10&&g.concentrationExpiresRound==int.MaxValue,"production cast snapshots one-minute concentration and incapacitates without killing");
   g.worldRounds=9;g.EndBanishment();C(!g.combat.MonsterBanished&&!g.combat.MonsterDeparted&&g.map.SceneOf(-1)==0,"early interruption returns even a fiend");
   g=New();Run(g.ResolveBanishment(1,4,new List<int>{0}));C(!g.combat.PlayerBanished&&!g.banishment.Concentrating&&g.map.SceneOf(0)==0,"self banishment immediately ends caster concentration and returns");
