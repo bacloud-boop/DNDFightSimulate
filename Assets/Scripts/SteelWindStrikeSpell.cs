@@ -80,7 +80,7 @@ public sealed partial class TrainingGame
         outcomeDeferDepth++;
         try
         {
-            foreach(int id in plan.Targets)
+            foreach(int id in ImpactTargets(plan.Targets))
             {
                 if(!PlayerCanSustainCast)yield break;
                 if(!map.SceneBody(id,out var cell,out int n))continue;

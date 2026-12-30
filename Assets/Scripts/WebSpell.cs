@@ -86,7 +86,7 @@ public sealed partial class TrainingGame
     }
     void IgniteWebArea(Func<int,int,bool> exposed)
     {
-        if(!web.Active(worldRounds))return;int count=0;for(int y=0;y<4;y++)for(int x=0;x<4;x++)if(exposed(web.X+x,web.Y+y)&&web.Ignite(web.X+x,web.Y+y,terrainActor,worldRounds))count++;
+        if(!web.Active(worldRounds))return;int count=0;for(int y=0;y<4;y++)for(int x=0;x<4;x++)if(exposed(web.X+x,web.Y+y)&&!ExcludedCell(new Vector2Int(web.X+x,web.Y+y))&&web.Ignite(web.X+x,web.Y+y,terrainActor,worldRounds))count++;
         if(count>0)history.Insert(0,"蛛网遇火："+count+"格燃烧，1回合后烧毁；生物在火中开始回合受到2d4火焰伤害。");
     }
     void DrawWebArea(Rect board)

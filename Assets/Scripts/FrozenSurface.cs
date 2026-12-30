@@ -43,7 +43,8 @@ public sealed partial class TrainingGame
     void FreezeSurface(SpellGlobe g)
     {
         var sheet=new IceSheet{Until=worldRounds>long.MaxValue-10?long.MaxValue:worldRounds+10,Dc=g.Dc};
-        foreach(var p in IceCells(g.Cell,g.Corner))sheet.Cells.Add(p);
+        foreach(var p in IceCells(g.Cell,g.Corner))
+            if(g.Exclusion==null||g.Exclusion!=fixedGlobe||!GlobeHere||!g.Exclusion.Covers(p,1))sheet.Cells.Add(p);
         if(sheet.Cells.Count==0)return;
         foreach(int id in BreathActors()){
             if(InsideActor(map,id).HasValue||id==0&&map.Riding||ActorDiving(id)||map.IsWalkingOnWaterSurface(id)||

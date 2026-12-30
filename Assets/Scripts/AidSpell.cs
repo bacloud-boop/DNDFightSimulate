@@ -4,6 +4,7 @@ public sealed partial class TrainingGame
     readonly AidEffects aidEffects=new AidEffects();
     void ApplyAid(bool player,int slot,bool both)
     {
+        if(both&&ExcludedTarget(-1)){player=true;both=false;}
         aidEffects.Add(player,slot,worldRounds);if(both)aidEffects.Add(!player,slot,worldRounds);
         RefreshAidEffects();history.Insert(0,"援助术："+(both?"双方":player?"玩家":"木桩")+"当前HP与上限增加至多"+(5*(slot-1))+"，同名取较强效果，不重复增加；持续8小时。");dice="援助术 · 已生效";
     }

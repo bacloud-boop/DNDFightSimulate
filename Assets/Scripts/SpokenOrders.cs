@@ -112,7 +112,7 @@ public sealed partial class TrainingGame
         long dc=RouteSaveDc(caster),duration=OrderDuration(name,slot,worldRounds);
         string title=single?SuggestionTitle:"群体暗示术";
         foreach(int id in request.Actors){
-            if(!CanAddress(name,id)||!HearsOrder(id,request.Languages[id])||NewCharmImmune(id,0)){
+            if(ExcludedTarget(id)||!CanAddress(name,id)||!HearsOrder(id,request.Languages[id])||NewCharmImmune(id,0)){
                 history.Insert(0,TransitActorName(id)+"不受"+title+"影响。");continue;
             }
             var failed=new HashSet<int>();

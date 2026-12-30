@@ -32,6 +32,7 @@ public sealed partial class TrainingGame
             if((actor==0||actor==-1)&&map.IsContained(actor==0))continue;
             if(BattleMap.BodyDistance(origin,spaces,p,n)<=5)result.Targets.Add(actor);
         }
+        using(BeginSpellImpact(0,slot))ImpactTargets(result.Targets);
         history.Insert(0,"荆棘之雨已施放："+(before?"先法术伤害，再武器伤害":"先武器伤害，再法术伤害")+"；命中处与范围目标已记录。");
     }
     IEnumerator ResolveHailThorns(HailHit hit)

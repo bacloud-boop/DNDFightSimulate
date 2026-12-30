@@ -22,7 +22,7 @@ public sealed partial class TrainingGame
         for(int y=0;y<map.Size;y++)for(int x=0;x<map.Size;x++)
         {
             var p=new Vector2Int(x,y);
-            if(!map.IsWater(p)&&BattleMap.FeetBetween(center,p)<=100&&!excluded.Contains(p)&&!WallBetween(center,1,p,1))cells.Add(p);
+            if(!map.IsWater(p)&&BattleMap.FeetBetween(center,p)<=100&&!excluded.Contains(p)&&!ExcludedCell(p)&&!WallBetween(center,1,p,1))cells.Add(p);
         }
         history.Insert(0,"植物滋长 · 茂密植物持续至战斗重置，重复覆盖不再增加消耗。");
     }

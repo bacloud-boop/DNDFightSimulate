@@ -81,7 +81,7 @@ public sealed partial class TrainingGame
     {
         int count=ConjuredWeaponRules.DiceCount(volley,slot);if(count==0||!volley&&(!template.Valid||template.Line||template.LengthFeet!=60))yield break;
         int source=player?0:-1;string title=volley?"万箭齐发":"箭如雨下";
-        var targets=ConjuredTargets(player,volley,template,center,selected);var failed=new HashSet<int>();
+        var targets=ConjuredTargets(player,volley,template,center,selected);targets.RemoveAll(ExcludedTarget);var failed=new HashSet<int>();
         long dc=player?8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]):MonsterSpellDc;
         bool previousPreview=burningPreview;var previousTemplate=burningTemplate;int previousSource=burningSource;
         if(!volley){burningPreview=true;burningTemplate=template;burningSource=source;}

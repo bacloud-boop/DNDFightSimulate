@@ -32,7 +32,7 @@ public sealed partial class TrainingGame
             if((id==0||id==-1)&&map.IsContained(id==0))continue;
             if((caster==0||caster==-1)&&map.IsContained(caster==0)){if(id==(caster==0?-1:0))ids.Add(id);continue;}
             Vector2Int cell;int spaces;string name;if(HealingHandsTarget(id,out cell,out spaces,out name)&&template.Intersects(cell.x,cell.y,spaces)&&!WallAttackBlocked(caster,id,spell:spell))ids.Add(id);
-        }return ids;
+        }ids.RemoveAll(ExcludedTarget);return ids;
     }
     IEnumerator RollMappedDexteritySave(int target,int caster,long dc,HashSet<int> failed,string context)
         =>RollMappedAbilitySave(target,caster,dc,failed,context,1);

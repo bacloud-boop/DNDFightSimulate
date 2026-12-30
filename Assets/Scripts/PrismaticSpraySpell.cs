@@ -9,7 +9,7 @@ public sealed partial class TrainingGame
     IEnumerator CastPrismaticSpray(BreathTemplate cone,int caster)
     {
         if(!cone.Valid || cone.Line || cone.LengthFeet!=60) yield break;
-        var targets=SprayTargets(cone);
+        var targets=ImpactTargets(SprayTargets(cone));
         var failed=new HashSet<int>();
         long dc=RouteSaveDc(caster);
         bool preview=burningPreview;

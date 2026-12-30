@@ -18,7 +18,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ResolveSimpleEmanation(DirectSpell spell,int caster,int slot)
     {
-        bool[] targets={combat.Hp>0&&map.DistanceFeet<=spell.EmanationRadius&&(spell.Name!="Word of Radiance"||emanationMonster&&PlayerSeesMonster),emanationSelf};
+        bool[] targets={combat.Hp>0&&map.DistanceFeet<=spell.EmanationRadius&&!ExcludedTarget(-1)&&(spell.Name!="Word of Radiance"||emanationMonster&&PlayerSeesMonster),emanationSelf};
         bool[] failed=new bool[2];int dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);
         if(!targets[0]&&!targets[1]){history.Insert(0,spell.Chinese+"：未选中范围内生物，已消耗动作。");yield break;}
         for(int i=0;i<2;i++)if(targets[i]){

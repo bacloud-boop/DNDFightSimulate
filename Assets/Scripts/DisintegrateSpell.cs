@@ -152,16 +152,17 @@ public sealed partial class TrainingGame
     {
         if(DisintegrationError(choice)!="")yield break;
         if(choice.Force!=null){
+            if(ExcludedCell(choice.Force.Cell))yield break;
             if(choice.Force is InvisibleServant servant)DamageServant(servant,1);
             else EndForce(choice.Force,"被解离术摧毁");
             yield break;
         }
-        if(choice.Wall!=null){DustSection(choice.Wall,choice.Section);yield break;}
-        if(choice.Item!=null){DustItem(choice.Item,choice.Section);SyncObjectBreakage();SyncTimedBuffs();yield break;}
+        if(choice.Wall!=null){var p=choice.Wall.Panels[choice.Section].Mid;if(ExcludedCell(new Vector2Int((int)p.X,(int)p.Y)))yield break;DustSection(choice.Wall,choice.Section);yield break;}
+        if(choice.Item!=null){if(ExcludedObject(choice.Item.Id))yield break;DustItem(choice.Item,choice.Section);SyncObjectBreakage();SyncTimedBuffs();yield break;}
         var ward=new SanctuaryPlan(choice.Actor,"解离术");
         yield return CheckSanctuary(0,ward,(actor,i)=>DisintegrationError(new DustChoice{Actor=actor})=="");
         if(!ward.Accepted)yield break;
-        int target=ward.Targets[0];
+        int target=ward.Targets[0];if(ExcludedTarget(target))yield break;
         var failed=new HashSet<int>();
         yield return RollMappedAbilitySave(target,0,RouteSaveDc(caster),failed,"解离术",1);
         if(!failed.Contains(target))yield break;

@@ -30,6 +30,7 @@ public sealed partial class TrainingGame
     {
         var interruption=new SpellInterruption();yield return TryInterruptSpell(true,"Thunderwave",interruption);
         if(interruption.Cancelled){rolling=false;yield break;}
+        using(BeginSpellImpact(0,slot))monster=monster&&!ExcludedTarget(-1);
         rolling=true;bool[] targets={monster,player},failed=new bool[2];
         if(!monster&&!player){history.Insert(0,"雷鸣波：范围无生物，已消耗动作。声响可传至300尺，当前无听觉警戒系统。");rolling=false;yield break;}
         for(int i=0;i<2;i++)if(targets[i]){

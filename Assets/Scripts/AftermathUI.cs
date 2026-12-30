@@ -50,6 +50,10 @@ public sealed partial class TrainingGame {
   yield return AdvanceRevivalTime(name,external);
   string error=RevivalRules.CompletionError(name,player?playerCorpse:monsterCorpse,worldRounds);if(error=="")error=MissingBodyError(name,player?0:-1,external);
   if(name=="True Resurrection"&&!player&&monsterCorpse.Type==13&&!CanRestoreOriginalMonster)error="原位置无法容纳生前形态，复生失败。";
+  if(!external&&error==""){
+   using(BeginSpellImpact(0,DirectSpell.Find(name).Level))
+    if(ExcludedTarget(player?0:-1))error="法术无效结界阻止了本次施法效果。";
+  }
   if(revivalFailedGesture)error="缓慢术导致姿势施法失败。";
   else if(!external&&(!aftermathAdvanceCompleted||!PlayerCanSustainCast))error="施法者在施法期间失能，施法失败。";
   bool survivedRevival=true;bool taxesCaster=ResurrectionCasterState.RequiresExertion(name,player?playerCorpse:monsterCorpse,worldRounds);

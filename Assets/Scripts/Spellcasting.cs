@@ -82,6 +82,8 @@ public sealed partial class TrainingGame
         rolling=true;logScroll=Vector2.zero;
         var interruption=new SpellInterruption();yield return TryInterruptSpell(true,"Acid Splash",interruption);
         if(interruption.Cancelled){rolling=false;yield break;}
+        using(BeginSpellImpact(0,0)){
+        hitsMonster=hitsMonster&&!ExcludedTarget(-1);
         bool[] hit={hitsMonster,hitsPlayer},failed=new bool[2];
         var summonTargets=SummonsInBurst(spellCenter,5);var failedSummons=new System.Collections.Generic.List<SummonedUnit>();
         if(!hitsMonster&&!hitsPlayer&&summonTargets.Count==0){dice="酸液飞溅：无目标，已消耗动作。";history.Insert(0,dice);rolling=false;yield break;}
@@ -112,6 +114,7 @@ public sealed partial class TrainingGame
             history.Insert(0,count+"d6="+string.Join("+",values)+"，木桩伤害 "+monsterDamage+"，玩家伤害 "+playerDamage+"。");
         }else dice="酸液飞溅：目标全部豁免成功，伤害0。";
         RefreshBestialSpirit();CheckBattleOutcome();rolling=false;
+        }
     }
     void DrawSpellTooltip()
     {

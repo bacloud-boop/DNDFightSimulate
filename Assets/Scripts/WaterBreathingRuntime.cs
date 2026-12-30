@@ -13,9 +13,9 @@ public sealed partial class TrainingGame
     void ApplyWaterBreathing(bool player,bool both)
     {
         if(waterBreathingPlayer)waterBreathingExpires[0]=worldRounds+14400;
-        if(waterBreathingMonster)waterBreathingExpires[1]=worldRounds+14400;
+        if(waterBreathingMonster&&!ExcludedTarget(-1))waterBreathingExpires[1]=worldRounds+14400;
         foreach(var unit in map.Summons)
-            if(selectedWaterBreathingSummons.Contains(unit.Id)&&WaterBreathingSummonInRange(unit))unit.WaterBreathingExpires=worldRounds+14400;
+            if(selectedWaterBreathingSummons.Contains(unit.Id)&&WaterBreathingSummonInRange(unit)&&!ExcludedTarget(unit.Id))unit.WaterBreathingExpires=worldRounds+14400;
         ObserveWaterBreathing();
         history.Insert(0,"水下呼吸生效，持续24小时，保留原呼吸方式。");
     }

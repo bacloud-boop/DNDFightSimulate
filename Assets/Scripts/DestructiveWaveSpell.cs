@@ -24,7 +24,7 @@ public sealed partial class TrainingGame
     IEnumerator ResolveDestructiveWave(int caster)
     {
         if(DestructiveWaveError()!="")yield break;
-        var targets=new List<int>(destructiveTargets);targets.Sort();var failed=new HashSet<int>();bool necrotic=destructiveNecrotic;
+        var targets=ImpactTargets(new List<int>(destructiveTargets));targets.Sort();var failed=new HashSet<int>();bool necrotic=destructiveNecrotic;
         int dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);
         outcomeDeferDepth++;try{
             foreach(int id in targets){var save=new MappedSave();yield return RollMappedSpellSave(id,2,dc,0,"湮灭波",save);if(save.Failed)failed.Add(id);}

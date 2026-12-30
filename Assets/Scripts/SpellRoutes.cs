@@ -323,10 +323,10 @@ public sealed partial class TrainingGame
             (q, choice) => CastBeaconHope(choice), aftermath: true, startFocus: true);
         routes.Instant("Freedom of Movement", DrawFreedomMovementChoices, q => FreedomMovementError(q.Slot),
             () => new List<int>(freedomTargets),
-            (q, choice) => CastFreedomMovement(choice, q.Slot), aftermath: true);
+            (q, choice) => CastFreedomMovement(ImpactTargets(choice), q.Slot), aftermath: true);
         routes.Instant("Water Walk", DrawWaterWalkChoices, q => WaterWalkError(),
             () => new List<int>(waterWalkTargets),
-            (q, choice) => CastWaterWalk(choice), aftermath: true);
+            (q, choice) => CastWaterWalk(ImpactTargets(choice)), aftermath: true);
         routes.Instant("Warding Bond", DrawWardingBondChoices, q => WardingBondError(),
             () => bondTarget,
             (q, choice) => CastWardingBond(choice));
@@ -347,7 +347,7 @@ public sealed partial class TrainingGame
             (q, choice) => ResolveDissonantWhispers(0, q.Caster, q.Slot, choice));
         routes.Coroutine("Command", DrawCommandChoices, q => CommandError(q.Slot),
             () => (word: (CommandWord)commandChoice, targets: new List<int>(commandTargets)),
-            (q, choice) => ResolveCommandCast(0, q.Caster, choice.word, choice.targets));
+            (q, choice) => ResolveCommandCast(0, q.Caster, choice.word, ImpactTargets(choice.targets)));
         routes.Coroutine("Starry Wisp", DrawStarryChoices, q => StarryWispError(),
             () => starryTarget,
             (q, choice) => ResolvePlayerStarryWisp(q.Caster, choice));
@@ -356,7 +356,7 @@ public sealed partial class TrainingGame
             (q, choice) => ApplyFeignDeath(choice), aftermath: true);
         routes.Coroutine("Divine Word", DrawDivineWordChoices, q => DivineWordError(),
             () => new List<int>(divineTargets),
-            (q, choice) => ResolveDivineWord(0, RouteSaveDc(q.Caster), choice));
+            (q, choice) => ResolveDivineWord(0, RouteSaveDc(q.Caster), ImpactTargets(choice)));
         routes.Coroutine("Power Word Heal", DrawPowerHealChoices, q => PowerHealTargetError(powerHealTarget),
             () => powerHealTarget,
             (q, choice) => ResolvePowerWordHeal(choice));
@@ -386,6 +386,8 @@ public sealed partial class TrainingGame
         routes.Instant("Guardian of Faith",DrawGuardChoices,
             q=>VisionPoint(out var p)?GuardError(p):"请填写地图内的列与行。",SelectedSpellPoint,
             (q,p)=>CastFaithGuard(p,q.Caster),aftermath:true);
+        routes.Instant(InvulnerabilityName,()=>GUILayout.Label("以施法时占地为中心固定10尺结界。来自外部、低于本次环阶的法术仍可选中内部目标，但不产生效果。",small),
+            q=>worldRounds>long.MaxValue-10?"世界时间超出范围。":"",q=>StartInvulnerability(q.Slot),aftermath:true,startFocus:true);
         routes.Instant(GateName,()=>DrawGateSettings(true),q=>GateError(CopyGates()),CopyGates,
             (q,c)=>OpenGates(c),aftermath:true,startFocus:true);
         routes.Coroutine(SphereName,DrawOrb,q=>OrbError(CopyOrb()),CopyOrb,

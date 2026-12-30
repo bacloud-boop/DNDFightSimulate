@@ -52,7 +52,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ResolveFireStorm(bool player,int caster,IReadOnlyList<FireStormRules.Block> blocks)
     {
-        int source=player?0:-1;var targets=FireStormTargets(source,blocks);var failed=new HashSet<int>();
+        int source=player?0:-1;var targets=ImpactTargets(FireStormTargets(source,blocks));var failed=new HashSet<int>();
         long dc=player?8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]):MonsterSpellDc;
         var previous=activeFireStorm;bool oldFire=webAreaFire;activeFireStorm=new List<FireStormRules.Block>(blocks);outcomeDeferDepth++;
         try{

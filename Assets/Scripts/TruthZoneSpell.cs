@@ -9,6 +9,7 @@ public sealed partial class TrainingGame
     {
         public Vector2Int Center;
         public int Scene;
+        public FixedGlobe Exclusion;
         public long End,Dc,Id;
         public readonly Dictionary<int,object> Bound=new Dictionary<int,object>();
         public readonly Dictionary<int,long> Entered=new Dictionary<int,long>();
@@ -17,6 +18,7 @@ public sealed partial class TrainingGame
     readonly List<TruthZone> truthZones=new List<TruthZone>();
     long truthSerial;
     bool InTruthZone(TruthZone zone,Vector2Int p,int n)=>zone.Scene==map.Scene&&worldRounds<zone.End&&
+        (zone.Exclusion==null||worldRounds>=zone.Exclusion.Until||zone.Exclusion!=fixedGlobe||!zone.Exclusion.Covers(p,n))&&
         BattleMap.BodyDistance(zone.Center,1,p,n)<=15&&!WallBetween(zone.Center,1,p,n);
     bool TruthSubject(TruthZone zone,int actor)=>LaughterAlive(actor)&&map.SceneOf(actor)==zone.Scene&&
         ((actor!=0&&actor!=-1)||!map.IsContained(actor==0));
@@ -43,7 +45,7 @@ public sealed partial class TrainingGame
     void PlaceTruthZone(Vector2Int p,int caster)
     {
         truthZones.RemoveAll(z=>worldRounds>=z.End);
-        truthZones.Add(new TruthZone{Center=p,Scene=map.Scene,End=worldRounds+100,Dc=RouteSaveDc(caster),Id=++truthSerial});
+        truthZones.Add(new TruthZone{Center=p,Exclusion=spellExclusion?.Area,Scene=map.Scene,End=worldRounds+100,Dc=RouteSaveDc(caster),Id=++truthSerial});
         history.Insert(0,"诚实之域 · "+GridName(p)+"，半径15尺，持续10分钟。进入或回合开始时进行魅力豁免。");
     }
     void QueueTruth(TruthZone zone,int actor,bool start)

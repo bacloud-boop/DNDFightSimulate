@@ -13,7 +13,7 @@ public sealed partial class TrainingGame {
             if((actor==0||actor==-1)&&map.IsContained(actor==0))continue;
             if(BattleMap.BodyDistance(center,1,cell,spaces)<=radius&&!WallBetween(center,1,cell,spaces))targets.Add(actor);
         }
-        return targets;
+        return ImpactTargets(targets);
     }
  static bool IsPointBurst(DirectSpell spell)=>spell.BurstRadius>0;
  void DrawPointBurstChoices(DirectSpell spell){if(spell.Healing){burstHealPlayer=GUILayout.Toggle(burstHealPlayer,"选择玩家",label);burstHealMonster=GUILayout.Toggle(burstHealMonster,"选择木桩",label);foreach(var unit in map.SceneSummons)if(unit.Alive){bool chosen=GUILayout.Toggle(burstHealSummons.Contains(unit.Id),"选择："+unit.Name,label);if(chosen)burstHealSummons.Add(unit.Id);else burstHealSummons.Remove(unit.Id);}}GUILayout.Label("中心格列、行（1～"+map.Size+"）；半径 "+spell.BurstRadius+" 尺。"+(spell.Healing?"至多选择6名生物，范围内的召唤物也可选。":"范围包含自身。"),small);visionColumn=IntegerField(visionColumn,false);visionRow=IntegerField(visionRow,false);Vector2Int cell;if(VisionPoint(out cell)){GUILayout.Label("中心距玩家 "+map.DistanceToCell(true,cell)+" 尺",small);GUILayout.Label("范围内："+(BurstReaches(cell,true,spell.BurstRadius)?"玩家 ":"")+(BurstReaches(cell,false,spell.BurstRadius)?"木桩":""),small);}}

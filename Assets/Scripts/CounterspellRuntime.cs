@@ -33,6 +33,9 @@ public sealed partial class TrainingGame
         var reply=new SpellInterruption();yield return TryInterruptSpell(counterPlayer,"Counterspell",reply);
         BreakOrdinaryInvisibility(counterPlayer,"施放法术反制");
         if(reply.Cancelled){history.Insert(0,"法术反制本身被打断，原法术继续。");yield break;}
+        using(BeginSpellImpact(counterPlayer?0:-1,3)){
+            if(ExcludedTarget(casterPlayer?0:-1))yield break;
+        }
         NoteFriendsSave(counterPlayer?0:-1);var d20=RollD20Test(casterPlayer,advantage:PowerBenefits(casterPlayer?0:-1),ability:2);int value=d20.Value;
         int modifier=casterPlayer?PlayerSavingThrowModifier(2):MonsterSavingThrowModifier(2);
         var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(casterPlayer,false,adjustment,2);modifier+=adjustment.Value;

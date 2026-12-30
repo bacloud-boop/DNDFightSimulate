@@ -30,7 +30,7 @@ public sealed partial class TrainingGame
     IEnumerator ResolveFlameStrike(bool player,int caster,int slot,Vector2Int center)
     {
         int count=FlameStrikeRules.DicePerType(slot);if(count==0)yield break;
-        int source=player?0:-1;bool internalCast=map.IsContained(player);var targets=FlameStrikeTargets(source,center);var failed=new HashSet<int>();
+        int source=player?0:-1;bool internalCast=map.IsContained(player);var targets=ImpactTargets(FlameStrikeTargets(source,center));var failed=new HashSet<int>();
         long dc=player?8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]):MonsterSpellDc;
         bool previousFire=webAreaFire;outcomeDeferDepth++;try{
             foreach(int actor in targets)yield return RollMappedAbilitySave(actor,source,dc,failed,"焰击术",1,center);

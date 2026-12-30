@@ -715,6 +715,45 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckInvulnerability()
+    {
+        var g=MindGame();
+        g.StartInvulnerability(6);
+        using(g.BeginSpellImpact(-1,0))AssertHide(!g.ExcludedTarget(0),"inside caster can cast freely");
+        AssertHide(g.map.TeleportPlayer(new Vector2Int(4,0),100),"leave the stationary globe");
+        AssertHide(g.InFixedGlobe(-1)&&!g.InFixedGlobe(0),"stationary origin");
+        using(g.BeginSpellImpact(0,5)){
+            AssertHide(g.ExcludedTarget(-1)&&!g.ExcludedTarget(0),"5th level excluded");
+            AssertHide(g.ExcludedCell(new Vector2Int(2,0))&&!g.ExcludedCell(new Vector2Int(2,1)),"10 foot boundary");
+            AssertHide(!g.BurstReaches(g.map.Monster,false,20)&&g.BurstReaches(g.map.Monster,true,20),"partial fireball");
+            using(g.BeginSpellImpact(0,6))AssertHide(!g.ExcludedTarget(-1),"equal slot passes");
+            using(g.BeginSpellImpact(0,1,true))AssertHide(g.ExcludedTarget(-1),"embedded spell inherits slot");
+            AssertHide(g.ExcludedDirectSpell(DirectSpell.Find("Fire Bolt"),false,false),"direct fire bolt");
+            var selected=new System.Collections.Generic.List<int>{-1,0};
+            AssertHide(g.ImpactTargets(selected).Count==1&&selected[0]==0,"exclude only protected member");
+            g.ApplyAid(false,2,true);
+            AssertHide(g.combat.PlayerAidBonus==5&&g.combat.MonsterAidBonus==0,"protection applies to helpful spells too");
+            g.GrowPlants(g.map.Player,new System.Collections.Generic.HashSet<Vector2Int>());
+            AssertHide(!g.PlantOvergrowth(g.map.Monster,1)&&g.PlantOvergrowth(g.map.Player,1),"exclude protected terrain");
+            g.EndConcentration("测试");
+            AssertHide(g.ExcludedTarget(-1),"simultaneous impact retains protection");
+        }
+        AssertHide(!g.ExcludedTarget(-1)&&!g.GlobeHere,"effect cleanup");
+        g.StartInvulnerability(9);
+        AssertHide(g.MonsterSpellTarget(DirectSpell.Find("Fire Bolt"))==0,"protected creature remains targetable");
+        using(g.BeginSpellImpact(-1,8)){
+            AssertHide(g.MonsterAreaTargets(g.map.Player,20).Count==0,"protected player excluded from monster AoE");
+            AssertHide(!g.IceStormTargets(-1,g.map.Player).Contains(0),"ice storm excludes globe");
+        }
+        g.spellMetadata=new SpellMetadataSet{spells=new[]{new SpellMetadata{name="Fire Bolt",components=new[]{"声音"}}}};
+        g.monsterSpells.Configure(4,1,false,new[]{new MonsterSpellEntry("Fire Bolt",0)});
+        var turn=new MonsterSpellTurn();int hp=g.combat.PlayerHp;
+        g.RunHide(g.TryMonsterTurnSpell(turn));
+        AssertHide(turn.Cast&&!g.combat.MonsterActionAvailable&&hp==g.combat.PlayerHp&&!g.ExcludedTarget(0),"protected target spends enemy action without damage");
+        g.worldRounds+=10;
+        using(g.BeginSpellImpact(-1,0))AssertHide(!g.ExcludedTarget(0),"duration limit");
+        Console.WriteLine("PASS: New fixed globe, upcasting, monster turn, partial bursts, nested spells, cleanup");
+    }
     static void CheckGate()
     {
         var g=MindGame();g.map.PermitGateStep=g.GateStepAllowed;g.map.MovementObserved+=g.ObserveGate;
@@ -1700,6 +1739,7 @@ public sealed partial class TrainingGame
         CheckPalm();
         CheckKinesis();
         CheckSphere();
+        CheckInvulnerability();
         CheckGate();
         CheckMending();
         CheckIdentify();

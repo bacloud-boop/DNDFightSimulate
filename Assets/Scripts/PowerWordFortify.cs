@@ -18,6 +18,7 @@ public sealed partial class TrainingGame
     void ApplyFortify()
     {
         int player=int.Parse(fortifyPlayerInput),monster=int.Parse(fortifyMonsterInput);
+        if(monster>0&&ExcludedTarget(-1))monster=0;
         if(player>0)combat.GrantPlayerTemporaryHp(player);if(monster>0)combat.GrantMonsterTemporaryHp(monster);
         history.Insert(0,"律令巩固分配：玩家"+player+"，木桩"+monster+"；当前临时生命：玩家"+combat.PlayerTemporaryHp+"，木桩"+combat.MonsterTemporaryHp+"（保留已有与新值中较高者，不叠加）。");dice="律令巩固 · 已生效";
     }

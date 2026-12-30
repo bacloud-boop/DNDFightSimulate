@@ -10,6 +10,7 @@ public sealed partial class TrainingGame
     sealed class SpellGlobe
     {
         public bool Fire,Queued;
+        public FixedGlobe Exclusion;
         public int Scene,Dice,Corner;
         public long Dc,Until,LastCharge=-1;
         public Vector2Int Cell;
@@ -115,7 +116,7 @@ public sealed partial class TrainingGame
     {
         if(GlobeError(fire,cell,hold)!="")yield break;
         var g=new SpellGlobe{Fire=fire,Scene=map.SceneOf(0),Cell=cell,Inside=InsideActor(map,0),Corner=corner,
-            Dice=slot+(fire?5:4),Dc=RouteSaveDc(caster),Until=worldRounds+10};
+            Exclusion=spellExclusion?.Area,Dice=slot+(fire?5:4),Dc=RouteSaveDc(caster),Until=worldRounds+10};
         if(fire){
             bead=g;globes.Add(g);
             concentrationSpell=DelayedTitle;concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=g.Until;
@@ -152,6 +153,7 @@ public sealed partial class TrainingGame
     IEnumerator BurstGlobe(SpellGlobe g)
     {
         var targets=GlobeTargets(g,g.Cell);
+        if(g.Exclusion!=null&&g.Exclusion==fixedGlobe)targets.RemoveAll(InFixedGlobe);
         var failed=new HashSet<int>();
         int type=g.Fire?5:4;
         foreach(int actor in targets)

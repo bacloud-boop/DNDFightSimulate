@@ -48,6 +48,7 @@ public sealed partial class TrainingGame
                 if(interruption.Cancelled)continue;
                 if(!HellishTarget(target,out distance,out sees))continue;
                 var sanctuary=new SanctuaryPlan(target,"本次炼狱叱喝");yield return PrepareSanctuary(0,sanctuary,60,true,redirect:false);if(!sanctuary.Accepted)continue;
+                using(BeginSpellImpact(0,slot))if(ExcludedTarget(target))continue;
                 long dc=8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);
                 var failed=new HashSet<int>();yield return RollMappedDexteritySave(target,0,dc,failed,"炼狱叱喝");
                 int count=HellishRebukeRules.DiceCount(slot),raw=0;var rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=Random.Range(1,11);raw+=rolls[i];}

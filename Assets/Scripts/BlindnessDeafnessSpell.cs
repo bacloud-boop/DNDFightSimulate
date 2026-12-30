@@ -34,7 +34,7 @@ public sealed partial class TrainingGame
     IEnumerator ResolveBlindnessDeafness(bool player,int caster,int slot,bool both,bool playerBlind,bool monsterBlind)
     {
         long dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);
-        foreach(bool targetPlayer in new[]{false,true})if(both||targetPlayer==player){
+        foreach(bool targetPlayer in new[]{false,true})if((both||targetPlayer==player)&&!ExcludedTarget(targetPlayer?0:-1)){
             NoteFriendsSave(0);var d20=RollD20Test(targetPlayer,advantage:PowerBenefits(targetPlayer?0:-1)||PurityBenefits(targetPlayer?0:-1),ability:2);int value=d20.Value,modifier=targetPlayer?PlayerSavingThrowModifier(2):MonsterSavingThrowModifier(2);
             var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(targetPlayer,false,adjustment);modifier+=adjustment.Value;
             dice="目盲／耳聋 · "+(targetPlayer?"玩家":"木桩")+"体质豁免";

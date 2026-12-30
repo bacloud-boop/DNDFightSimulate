@@ -28,15 +28,18 @@ public sealed partial class TrainingGame
         for(int i=0;i<count;i++){targets[i]=plan.Targets[i]==0;rolls[i]=Random.Range(1,5);}
         if(System.Array.Exists(targets,x=>x))yield return OfferShield(false);
         for(int i=0;i<count;i++){
+            if(ExcludedTarget(plan.Targets[i]))continue;
             dice="魔法飞弹 "+(i+1)+" / "+count+" → "+(targets[i]?"玩家":"木桩");
             yield return PresentRoll(4,new[]{rolls[i]},"本枚 "+rolls[i]+" + 1 = "+(rolls[i]+1)+" 力场伤害；投骰结束后同时结算"+(targets[i]&&combat.ShieldActive?"（护盾术：本枚伤害0）":""));
         }
         for(int i=0;i<count;i++){
+            if(ExcludedTarget(plan.Targets[i]))continue;
             var reduced=new RayDamage();yield return ReduceRayDamage(true,rolls[i]+1,"力场","魔法飞弹第"+(i+1)+"枚",reduced);
             damages[i]=targets[i]&&combat.ShieldActive?0:ResolveRayPacket(targets[i],WithCurseDamage(targets[i]?0:-1,reduced.Raw));resolvedPackets[i]=targets[i]&&combat.ShieldActive?new long[13]:combat.CaptureAdjustedDamage(targets[i]);
         }
         int playerDamage=0,monsterDamage=0;
         for(int i=0;i<count;i++){
+            if(ExcludedTarget(plan.Targets[i]))continue;
             int damage=damages[i];
             if(targets[i]){combat.ApplyPlayerDamage(damage,sourcePlayer:true,resolvedTypes:resolvedPackets[i]);playerDamage+=damage;}
             else {combat.ApplyDamage(damage,resolvedTypes:resolvedPackets[i]);monsterDamage+=damage;}

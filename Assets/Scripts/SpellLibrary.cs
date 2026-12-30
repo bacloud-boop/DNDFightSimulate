@@ -124,7 +124,7 @@ public sealed partial class TrainingGame
         DrawHoundControl();
         DrawTruthStatus();
         DrawSwiftControl();
-        DrawVineControl();DrawPalmControl();DrawKineticControl();DrawOrbControl(0);DrawGateControls();DrawLoosePickup();
+        DrawVineControl();DrawPalmControl();DrawKineticControl();DrawOrbControl(0);ShowFixedGlobe();DrawGateControls();DrawLoosePickup();
         DrawSensorControls();
         if(crown!=null)DrawCrownMaintenance();
         if(domination!=null)DrawDominationOrders();
@@ -446,7 +446,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Produce Flame")EndProduceFlame();
         if(spell.Name=="Light")EndLightSpell("再次施放光亮术");
         bool slowAtCast=Slowed(0);
-        if (route?.StartFocus == true || spell.Name==BestowName&&slotLevel<5 || ImageFocus(spell.Name,slotLevel) || spell.Name == AlterSelfName || spell.Name == ForesightName ||
+        if (fixedGlobe!=null&&!embedded&&SpellInfo(spell.Name)?.concentration==true || route?.StartFocus == true || spell.Name==BestowName&&slotLevel<5 || ImageFocus(spell.Name,slotLevel) || spell.Name == AlterSelfName || spell.Name == ForesightName ||
             spell.Name == FriendsName || spell.Name == "Calm Emotions" || spell.Name == "Fear" ||
             spell.Name == "Gust of Wind" || spell.Name == "Dancing Lights" || spell.Name == "Spike Growth" ||
             spell.Name == "Entangle" || spell.Name == "Enlarge/Reduce" || spell.Name == "Ray of Enfeeblement")
@@ -463,6 +463,8 @@ public sealed partial class TrainingGame
         if(interruption.Cancelled){if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mind Spike")EndConcentration("开始新的专注法术");
         if(!sanctuaryChecked&&SanctuaryPrimaryDamage(spell)){var sanctuary=new SanctuaryPlan(targetPlayer?0:-1,"整次法术");yield return PrepareSanctuary(0,sanctuary,spell.EffectiveRange(classes.TotalLevel),SanctuarySpellSight(spell.Name),true);if(!sanctuary.Accepted){if(!embedded)rolling=false;yield break;}targetPlayer=sanctuary.Targets[0]==0;NoteDuelSpellTarget(sanctuary.Targets[0]);}
+        using(BeginSpellImpact(0,spell.Level==0?0:slotLevel,embedded)){
+        if(ExcludedDirectSpell(spell,targetPlayer,prepared!=null)){if(!embedded)rolling=false;yield break;}
         if (prepared != null)
         {
             var effect = prepared(new SpellInput(targetPlayer, caster, slotLevel));
@@ -477,7 +479,7 @@ public sealed partial class TrainingGame
         if(spell.Name==AnimalShapesName){yield return CommitAnimalBegin(animalSelected,()=>true);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mage Armor"){ApplyMageArmor(targetPlayer);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Detect Evil and Good"){ApplyDetectEvilGood();if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Jump"){if(jumpBoth){ApplyJumpSpell(true);ApplyJumpSpell(false);}else ApplyJumpSpell(targetPlayer);if(!embedded)rolling=false;yield break;}
+        if(spell.Name=="Jump"){if(jumpBoth){ApplyJumpSpell(true);if(!ExcludedTarget(-1))ApplyJumpSpell(false);}else ApplyJumpSpell(targetPlayer);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Dancing Lights"){ApplyDancingLights();if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Conjure Barrage"||conjuredVolley){yield return ResolveConjuredWeapons(true,caster,slotLevel,conjuredVolley,barrageAim,entangleAnchor,conjuredSelected);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Cone of Cold"){yield return ResolveConeOfCold(true,caster,slotLevel,coldAim);if(!embedded)rolling=false;yield break;}
@@ -583,7 +585,7 @@ public sealed partial class TrainingGame
         yield return PresentRoll(damageSides,rolls,"骰值 ["+string.Join("+",rolls)+"]"+(spell.Healing?" + 施法属性 "+modifier:spell.Name=="False Life"?" + 固定加值 "+(4+5*(slotLevel-1)):"")+(saveSucceeded&&spell.HalfSave?"，豁免成功减半向下取整":"")+" = "+amount);
         if(spell.Name=="Sorcerous Burst"){var burst=new BurstDamage();yield return RollSorcerousBurstExtra(rolls,modifier,critical,burst);amount+=burst.Extra;}
         if(spell.Name=="False Life"){combat.GrantPlayerTemporaryHp(amount);history.Insert(0,"虚假生命：掷出临时生命 "+amount+"，当前保留 "+combat.PlayerTemporaryHp+"（不叠加）。");if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Mass Healing Word"&&directBothTargets){int playerHeal=combat.HealPlayer(RollHealingAmount(0,amount,(long)count*damageSides+modifier)),monsterHeal=combat.HealMonster(RollHealingAmount(-1,amount,(long)count*damageSides+modifier));ApplySteedLifeBond(playerHeal,spell.Level);history.Insert(0,"群体治愈真言：玩家实际恢复 "+playerHeal+"，木桩实际恢复 "+monsterHeal+"；使用同组治疗骰结果。");dice="群体治愈真言 · 已结算";if(!embedded)rolling=false;yield break;}
+        if(spell.Name=="Mass Healing Word"&&directBothTargets){int playerHeal=combat.HealPlayer(RollHealingAmount(0,amount,(long)count*damageSides+modifier)),monsterHeal=ExcludedTarget(-1)?0:combat.HealMonster(RollHealingAmount(-1,amount,(long)count*damageSides+modifier));ApplySteedLifeBond(playerHeal,spell.Level);history.Insert(0,"群体治愈真言：玩家实际恢复 "+playerHeal+"，木桩实际恢复 "+monsterHeal+"；使用同组治疗骰结果。");dice="群体治愈真言 · 已结算";if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Ray of Sickness"){combat.ApplyPoison(targetPlayer);history.Insert(0,target+"中毒，至施法者下一回合结束；攻击与属性检定具有劣势。");}
         if(spell.Name=="Mind Sliver"){combat.ApplySliver(targetPlayer);history.Insert(0,target+"下一次豁免减1d4，至玩家下一回合结束失效。");}
         if(!spell.Healing){
@@ -606,5 +608,6 @@ public sealed partial class TrainingGame
         if(spell.Name=="Chill Touch"){combat.BlockHealing(targetPlayer);history.Insert(0,target+"不能恢复生命，持续至玩家下一回合结束。");}
         history.Insert(0,spell.Chinese+"对"+target+(spell.Healing?"实际治疗 ":"造成"+damageType+"伤害 ")+amount+"。");
         dice=spell.Chinese+" · "+amount;CheckBattleOutcome();if(!embedded)rolling=false;
+        }
     }
 }

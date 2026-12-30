@@ -51,7 +51,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ResolvePlayerStarryWisp(int caster,int target,string attackName="点点星芒",bool bindGlow=true,string damageType="光耀")
     {
-        var sanctuary=new SanctuaryPlan(target,"本次法术攻击");yield return PrepareSanctuary(0,sanctuary,60);if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];
+        var sanctuary=new SanctuaryPlan(target,"本次法术攻击");yield return PrepareSanctuary(0,sanctuary,60);if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];if(ExcludedTarget(target))yield break;
         Vector2Int cell;int spaces;string name;if(!SummonTarget(target,out cell,out spaces,out name))yield break;
         var unit=target>0?FindSummon(target):null;bool primary=target==0||target==-1,player=target==0;
         bool sees=primary?Visibility(true,player)<2:VisibilityAt(true,cell,spaces)<2;
