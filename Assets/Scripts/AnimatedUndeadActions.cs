@@ -53,6 +53,7 @@ public sealed partial class TrainingGame
         var weapon=f.Equipped;bool melee=weapon==null||weapon.Melee;
         int distance=targetAt.HasValue?SummonGeometry.Distance(new CreatureCover.Body(unit.X,unit.Y,unit.Spaces),targetAt.Value):BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces),reach=UndeadReach(f);
         if(opportunity&&!melee){weapon=null;melee=true;reach=5;}
+        if(!melee&&TempestWind(f.Unit.Id)){history.Insert(0,"复仇风暴中不能使用远程武器。");yield break;}
         if(!opportunity&&distance>reach||f.Shield&&weapon!=null&&weapon.Definition!=null&&weapon.Definition.RequiresTwoHands)yield break;
         var definition=weapon==null?null:weapon.Definition;bool freeHand=definition!=null&&definition.RequiresTwoHands||!f.Shield;
         if(definition!=null&&!f.Ammo.CanFire(definition.Name,freeHand))yield break;

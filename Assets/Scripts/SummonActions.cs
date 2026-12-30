@@ -53,6 +53,7 @@ public sealed partial class TrainingGame
         bool webBolt=!opportunity&&profile?.WebBolt==true;
         int range=natural?.Reach??strike?.Range??5;
         bool ranged=natural==null&&profile!=null&&(profile.RangedOnly||!opportunity&&profile.Strike!=profile.Form);
+        if(ranged&&TempestWind(unit.Id)&&profile.Kind==SpiritKind.Avenger){history.Insert(0,"复仇风暴中不能射箭。");yield break;}
         if(opportunity&&ranged)yield break;
         if(!ShellAttackAllowed(unit.Id,targetId,range,ranged:ranged,targetAt:targetAt)){history.Insert(0,"生命之壳阻止召唤物穿过壳面攻击，未消耗动作。");yield break;}
         if(!opportunity&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces)>range)yield break;
@@ -128,6 +129,7 @@ public sealed partial class TrainingGame
     {
         rolling=true;
         try{
+            if(QuakeHere)yield return Tremor(true);
             EndSteedFearsAtPlayerTurnEnd();
             if(ControlledSteed&&steed.TurnActive){
                 yield return FinishSummonPassiveEffects(steed);

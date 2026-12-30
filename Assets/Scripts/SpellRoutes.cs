@@ -386,6 +386,10 @@ public sealed partial class TrainingGame
         routes.Instant("Guardian of Faith",DrawGuardChoices,
             q=>VisionPoint(out var p)?GuardError(p):"请填写地图内的列与行。",SelectedSpellPoint,
             (q,p)=>CastFaithGuard(p,q.Caster),aftermath:true);
+        routes.Coroutine(VengeanceName,()=>DrawSurveyPoint("复仇风暴 · 半径300尺，覆盖整张训练场地图"),q=>TempestError(),
+            SelectedSpellPoint,(q,p)=>BeginTempest(p,q.Caster),aftermath:true,startFocus:true);
+        routes.Coroutine("Earthquake",()=>DrawSurveyPoint("震源 · 500尺内可见陆地，半径100尺"),q=>QuakeError(),
+            SelectedSpellPoint,(q,p)=>BeginEarthquake(p,q.Caster),aftermath:true,startFocus:true);
         routes.Instant(HutName,DrawHutChoice,q=>HutError(),()=>(color:hutColor,light:hutLighting),
             (q,c)=>BeginHut(c.color,c.light),aftermath:true,startFocus:true);
         routes.Instant(InvulnerabilityName,()=>GUILayout.Label("以施法时占地为中心固定10尺结界。来自外部、低于本次环阶的法术仍可选中内部目标，但不产生效果。",small),

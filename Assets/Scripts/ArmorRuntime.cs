@@ -13,7 +13,7 @@ public sealed partial class TrainingGame
     bool PlayerHasShield=>playerArmor.Shield&&!PlayerArmorMelded;
     bool PlayerWeaponReactionReady=>UseAlterNatural||PlayerInBeastForm||!weaponGrip.Stowed&&WeaponHandError(selectedWeapon)=="";
     bool MonsterArmorAttackDisadvantage=>!MonsterInBeastForm&&combat.MonsterAttackIsWeapon&&monsterArmor.Untrained(monsterArmorTraining);
-    bool MonsterCanCastAttack=>MonsterInBeastForm||!UndeadClaimsCustomWeapon()&&(combat.MonsterAttackIsWeapon?(!combat.MonsterWeaponIsHeld||!monsterGroundWeapon.Dropped&&!ObjectWeaponDestroyed(-1,"custom")):!monsterArmor.Untrained(monsterArmorTraining));
+    bool MonsterCanCastAttack=>MonsterInBeastForm||(!TempestWind(-1)||MonsterMeleeAttack||!combat.MonsterAttackIsWeapon)&&!UndeadClaimsCustomWeapon()&&(combat.MonsterAttackIsWeapon?(!combat.MonsterWeaponIsHeld||!monsterGroundWeapon.Dropped&&!ObjectWeaponDestroyed(-1,"custom")):!monsterArmor.Untrained(monsterArmorTraining));
     int PlayerArmorSpeedPenalty=>playerArmor.SpeedPenalty(EffectivePlayerAbility(0),PlayerArmorMelded);
     int MonsterArmorSpeedPenalty=>monsterArmor.SpeedPenalty(EffectiveMonsterAbility(0),MonsterInBeastForm);
     bool ArmorD20Disadvantage(bool player,int ability)=>(player?playerArmor:monsterArmor).D20Disadvantage(ability,player?PlayerArmorTraining:monsterArmorTraining,player?PlayerArmorMelded:MonsterInBeastForm);
@@ -25,7 +25,7 @@ public sealed partial class TrainingGame
         var entry = SpellInfo(spell);
         return entry == null || Array.IndexOf(entry.components, "姿势") < 0;
     }
-    string WeaponHandError(Weapon weapon)=>ObjectWeaponDestroyed(0,weapon.InventoryKey)?"武器已毁坏，不能攻击。":!carriedWeapons.Carried(weapon.Name)?"武器未携带或已掉落。":(SparePlayerHands+(PlayerOrdinaryWeaponHeld?1:0)<(weapon.RequiresTwoHands?2:1))?"盾牌、焰刃或冰封法球占手，无法使用所选武器攻击。":!ammunition.CanFire(weapon.Name,PlayerReloadHandFree)?"武器未装填；需要空手才能随攻击装填。":"";
+    string WeaponHandError(Weapon weapon)=>!weapon.IsMelee&&TempestWind(0)?"复仇风暴中无法使用远程武器。":ObjectWeaponDestroyed(0,weapon.InventoryKey)?"武器已毁坏，不能攻击。":!carriedWeapons.Carried(weapon.Name)?"武器未携带或已掉落。":(SparePlayerHands+(PlayerOrdinaryWeaponHeld?1:0)<(weapon.RequiresTwoHands?2:1))?"盾牌、焰刃或冰封法球占手，无法使用所选武器攻击。":!ammunition.CanFire(weapon.Name,PlayerReloadHandFree)?"武器未装填；需要空手才能随攻击装填。":"";
     sealed class ArmorSaveRoll {public int Value;public int[] Dice;}
     ArmorSaveRoll RollArmorSave(bool player,int ability,bool disadvantage=false,bool avoidsOrEndsPoisoned=false,bool avoidsOrEndsCharmed=false,bool avoidsOrEndsFrightened=false,bool advantage=false,bool magical=true)
     {

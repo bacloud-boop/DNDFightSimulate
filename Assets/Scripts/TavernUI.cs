@@ -127,6 +127,7 @@ public sealed partial class TrainingGame
         if(searingPromptPending){DrawSearingSmitePrompt();return;}
         if(cordonChoicePending){DrawCordonArrowChoice();return;}
         if(prayerChoicePending){DrawPrayerPrompt();return;}
+        if(bolts!=null){DrawBoltChoice();return;}
         if(objectOverflowPrompt!=null){DrawObjectOverflowPrompt();return;}
         if(damageOrderPending){DrawDamageEffectOrder();return;}
         if(stoneOptions!=null){DrawStoneEscape();return;}

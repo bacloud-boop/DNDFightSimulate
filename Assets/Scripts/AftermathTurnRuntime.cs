@@ -21,7 +21,7 @@ public sealed partial class TrainingGame
     {
         if(!combat.Aftermath)yield break;EnsureAftermathTurns();bool busy=rolling;rolling=true;
         try{
-            if(aftermathTurns.PlayerTurn){yield return RepeatSensorySaves(true);FinishWaterBreathingTurn(true);NoticeCastingInterruption();if(blinkUntil>worldRounds)yield return BlinkAtTurnEnd();ApplySharedTurnEnd(0);combat.ExpirePlayerTurnEffects();}
+            if(aftermathTurns.PlayerTurn){if(QuakeHere)yield return Tremor(true);yield return RepeatSensorySaves(true);FinishWaterBreathingTurn(true);NoticeCastingInterruption();if(blinkUntil>worldRounds)yield return BlinkAtTurnEnd();ApplySharedTurnEnd(0);combat.ExpirePlayerTurnEffects();}
             else {
                 if(map.RescuePosition.HasValue){if(!rescueCarrier.Dead)yield return FinishUnitEndEffects(BattleMap.RescueId);FinishRescueBreathingTurn();rescueDropMode=false;bool active=rescueCarrier.TurnActive;rescueCarrier.EndTurn();if(!active)ApplySharedTurnEnd(BattleMap.RescueId);}
             }

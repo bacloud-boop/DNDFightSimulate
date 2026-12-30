@@ -715,6 +715,64 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckVengeance()
+    {
+        var g=MindGame();
+        g.StartMotionFocus("复仇风暴",10);
+        g.tempest=new VengeanceStorm{Scene=0,Until=10,Origin=g.map.Player,Dc=10};
+        int before=g.combat.Hp;
+        foreach(int v in new[]{19,1,3,4})g.results.Enqueue(v);
+        g.RunHide(g.StormPulse(g.tempest));
+        AssertHide(g.ActorDeafened(-1)&&!g.ActorDeafened(0)&&g.combat.Hp==before-7,"thunder and deafness on failed save");
+        g.EndAuxiliaryCondition(-1,1,0);
+        AssertHide(!g.ActorDeafened(-1),"clear tempest deafness");
+        g.map.PlayerAquatic.TrySetSubmerged(true,1,1);
+        g.combat.MonsterWeaponIsHeld=true;g.SyncEquipmentObjects();
+        var exposed=g.equipmentObjects.Weapon(-1,"custom","木桩武器",2,false);
+        int prior=exposed.Integrity.Hp;
+        g.terrainTurn++;for(int i=0;i<4;i++)g.results.Enqueue(1);
+        g.RunHide(g.NextStormRound());
+        AssertHide(g.combat.Hp==before-11&&g.tempest.Stage==2&&!g.InTempest(0),"acid skips submerged");
+        AssertHide(exposed.Integrity.Hp==prior-4,"held weapon takes acid damage");
+        g.RunHide(g.NextStormRound());AssertHide(g.tempest.Stage==2,"no duplicate pulse");
+        g.terrainTurn++;var lightning=g.NextStormRound();
+        AssertHide(lightning.MoveNext()&&g.InTempest(0),"lightning reaches submerged");
+        var selection=new BoltChoice();
+        for(int i=0;i<7;i++)selection.Toggle(selection.Actors,i);
+        selection.Toggle(selection.Items,7);AssertHide(selection.Count==6,"bolt limit");
+        selection.Toggle(selection.Actors,0);selection.Toggle(selection.Items,7);AssertHide(selection.Count==6&&selection.Items.Contains(7),"replace with one item");
+        var ids=new List<int>{0,-1};var gear=new List<EquipmentObjectRecord>();
+        var picker=g.ChooseStormBolts(ids,gear);AssertHide(picker.MoveNext(),"player picks");
+        g.bolts.Done=true;g.RunHide(picker);AssertHide(ids.Count==0&&g.bolts==null,"skip all bolts");
+        g.terrainTurn++;g.results.Enqueue(1);g.results.Enqueue(1);g.RunHide(g.NextStormRound());
+        AssertHide(g.combat.Hp==before-13&&g.tempest.Stage==4,"hail");
+        g.terrainTurn++;g.results.Enqueue(2);g.RunHide(g.NextStormRound());
+        AssertHide(g.TempestWind(-1)&&!g.TempestWind(0)&&g.InsectTerrain(-1,1,0)&&g.combat.Hp==before-15,"cold and wind");
+        g.EndConcentration("测试");AssertHide(!g.TempestWind(-1)&&!g.HurricaneHere,"weather expires");
+        Console.WriteLine("PASS: New vengeance storm phases, underwater exposure, status removal, shared six-target cap and wind");
+    }
+    static void CheckQuake()
+    {
+        var g=MindGame();
+        g.earthquake=new EarthquakeArea{Center=g.map.Monster,Dc=100,Until=10};
+        g.StartMotionFocus("地震术",10);
+        AssertHide(g.FullDifficultTerrain(1,0,1)&&g.OnQuakingGround(0),"earthquake terrain includes caster");
+        g.results.Enqueue(1);g.results.Enqueue(1);
+        g.RunHide(g.Tremor(false));
+        AssertHide(g.combat.PlayerProne&&g.combat.MonsterProne&&!g.QuakeHere,"caster loss still resolves simultaneous failures");
+        g=new TrainingGame();g.page="battle";g.InitializeGrease();g.InitializeEntangle();g.InitializeWalls();
+        g.map.Select(2);var lake=new Vector2Int(1,0);
+        AssertHide(g.map.SetWater(lake,true)&&g.map.Place(false,lake)&&g.map.Lock(),"lake");
+        g.earthquake=new EarthquakeArea{Center=g.map.Player,Dc=0,Until=10};
+        AssertHide(!g.OnQuakingGround(-1)&&!g.QuakeCell(1,0)&&!g.FullDifficultTerrain(0,0,2),"water and incomplete terrain excluded");
+        var sheet=new IceSheet{Until=5};sheet.Cells.Add(lake);g.iceSheets.Add(sheet);
+        AssertHide(!g.OnQuakingGround(-1)&&!g.QuakeCell(1,0),"ice is not ground");
+        g.results.Enqueue(19);g.RunHide(g.Tremor(true));g.earthquake.Dc=100;
+        g.RunHide(g.Tremor(true));AssertHide(!g.combat.PlayerProne,"one end pulse per turn");
+        g.terrainTurn++;g.results.Enqueue(1);g.RunHide(g.Tremor(true));
+        AssertHide(g.combat.PlayerProne,"next turn pulses");
+        Console.WriteLine("PASS: New earthquake, ground-only coverage, simultaneous saves and caster concentration");
+    }
     static void CheckHut()
     {
         var g=MindGame();g.InitializeAntilifeShell();
@@ -1784,6 +1842,8 @@ public sealed partial class TrainingGame
         CheckPalm();
         CheckKinesis();
         CheckSphere();
+        CheckVengeance();
+        CheckQuake();
         CheckHut();
         CheckInvulnerability();
         CheckGate();
