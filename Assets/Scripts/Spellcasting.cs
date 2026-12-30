@@ -59,6 +59,7 @@ public sealed partial class TrainingGame
     }
     void CastAcidSplash()
     {
+        if(spellCenterChosen&&HutCrossing(0,spellCenter,1)){dice=HutPathError;return;}
         if(spellCenterChosen&&!CharmSafeCircle(0,spellCenter,1,5)){dice=CharmTargetError;return;}
         if(page!="battle" || !map.Locked || !spellTargeting || !spellCenterChosen || !CanCastAcid || !AcidCastingSourceValid || !playerResurrectionCaster.CanCast || !SpellVoiceAllowed(true,"Acid Splash") || !CanCastInCurrentForm || !ArmorSpellAllowed("Acid Splash") || rolling || map.DistanceToCell(true,spellCenter)>60 || WallBetween(map.Player,map.PlayerSpaces,spellCenter,1) || !CharmSafeCircle(0,spellCenter,1,5) || !combat.TryUseMagicAction())return;
         NoteDuelCircle(spellCenter,1,5);PlayerCastWhileSubmerged("Acid Splash");

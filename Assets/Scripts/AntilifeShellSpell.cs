@@ -22,6 +22,7 @@ public sealed partial class TrainingGame
     }
     bool ShellMoveAllowed(int actor,Vector2Int from,Vector2Int to,int spaces)
     {
+        if(!HutTravel(actor,from,to,spaces))return false;
         if(!ShellActive)return true;var ids=ShellTravelers(actor);if(ids.Contains(0))return true;
         AntilifeShellEffect.Body actual;ShellBody(actor,out actual);
         foreach(int id in ids){AntilifeShellEffect.Body body;if(!ShellAffected(id)||!ShellBody(id,out body))continue;
@@ -62,7 +63,7 @@ public sealed partial class TrainingGame
     int NearestMonsterShellVictim(Vector2Int origin,int? reachOverride=null)
     {
         int reach=reachOverride??MonsterAttackReach;
-        if(!ShellActive&&!HasSolidWalls){int ignored;int old=map.NearestEnemyFrom(origin,map.MonsterSpaces,!combat.PlayerDead,reach,out ignored);return old<0?-2:old;}
+        if(!ShellActive&&!HutHere&&!HasSolidWalls){int ignored;int old=map.NearestEnemyFrom(origin,map.MonsterSpaces,!combat.PlayerDead,reach,out ignored);return old<0?-2:old;}
         int chosen=-2,best=int.MaxValue;foreach(int id in BreathActors()){Vector2Int p;int n;string name;
             if(id==-1||id==BattleMap.RescueId||!MonsterLocatedEnemy(id)||!SummonTarget(id,out p,out n,out name)||!map.SameScene(-1,id))continue;
             int distance=BattleMap.BodyDistance(origin,map.MonsterSpaces,p,n);
@@ -73,6 +74,10 @@ public sealed partial class TrainingGame
     bool ShellMapTouchAllowed(int actor,Vector2Int target,int spaces)=>ShellPointTouchAllowed(actor,new AntilifeShellEffect.Body(target.x,target.y,spaces));
     bool ShellPointTouchAllowed(int actor,AntilifeShellEffect.Body target,Vector2Int? origin=null)
     {
+        if(HutHere&&ShellBody(actor,out var start)){
+            if(origin.HasValue)start=new AntilifeShellEffect.Body(origin.Value.x,origin.Value.y,start.Spaces);
+            if(HutStopsReach(actor,start,target))return false;
+        }
         if(HasSolidWalls&&WallTouchBlocked(actor,target,origin))return false;
         if(!ShellActive||!ShellAffected(actor))return true;AntilifeShellEffect.Body from;if(!ShellBody(actor,out from))return false;
         if(origin.HasValue)from=new AntilifeShellEffect.Body(origin.Value.x,origin.Value.y,from.Spaces);

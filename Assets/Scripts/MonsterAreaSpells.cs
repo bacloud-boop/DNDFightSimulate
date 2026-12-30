@@ -15,15 +15,21 @@ public sealed partial class TrainingGame
         if(!planning)targets.RemoveAll(ExcludedTarget);
         return targets;
     }
-    bool TryPlanMonsterArea(DirectSpell spell,out Vector2Int center)
+    bool TryPlanMonsterArea(DirectSpell spell,out Vector2Int center,int? slot=null)
     {
         if(spell.Name=="Sunburst"&&(map.IsContained(false)||worldRounds>long.MaxValue-10)){center=Vector2Int.zero;return false;}
         if(spell.Name=="Vitriolic Sphere")return TryPlanMonsterVitriolicSphere(out center);
         if(spell.Name=="Conjure Volley")return TryPlanMonsterVolley(out center);
         if((spell.Name=="Flame Strike"||spell.Name=="Ice Storm")&&map.IsContained(false)){center=Vector2Int.zero;return false;}
         int x,y,radius=MonsterSpellCatalog.Radius(spell);
-        if(spell.EmanationRadius>0){center=map.Monster;return MonsterAreaHostiles(center,radius,map.MonsterSpaces,spell.Name=="Word of Radiance")>0;}
-        bool found=MonsterAreaPlanner.Choose(map.Size,spell.Range,radius,(column,row)=>WallBetween(map.Monster,map.MonsterSpaces,new Vector2Int(column,row),1)?int.MaxValue:map.DistanceToCell(false,new Vector2Int(column,row)),(column,row)=>MonsterAreaHostiles(new Vector2Int(column,row),radius),out x,out y);
+        bool screen=HutHere&&(slot??spell.Level)<=3;
+        int Score(Vector2Int cell,int width=1,bool sight=false){
+            int count=MonsterAreaHostiles(cell,radius,width,sight);
+            if(!screen||count==0)return count;
+            return MonsterAreaTargets(cell,radius,width,sight,true).FindAll(id=>!HutCrossing(-1,id)).Count;
+        }
+        if(spell.EmanationRadius>0){center=map.Monster;return Score(center,map.MonsterSpaces,spell.Name=="Word of Radiance")>0;}
+        bool found=MonsterAreaPlanner.Choose(map.Size,spell.Range,radius,(column,row)=>screen&&HutCrossing(-1,new Vector2Int(column,row),1)||WallBetween(map.Monster,map.MonsterSpaces,new Vector2Int(column,row),1)?int.MaxValue:map.DistanceToCell(false,new Vector2Int(column,row)),(column,row)=>Score(new Vector2Int(column,row)),out x,out y);
         center=new Vector2Int(x,y);return found;
     }
     void ShowMonsterArea(DirectSpell spell,Vector2Int center)

@@ -78,6 +78,8 @@ public sealed partial class TrainingGame
             if(!MovableBySpell(q.Item,60,4,out var pose,out from))return "请选择60尺内可见、不超过巨型的物件。";
             if(q.Manipulate)return "";
         }
+        if(q.Item==null?!HutTravel(q.Actor,from,q.To,n):HutHere&&!hut.Equipment.Contains(q.Item.Id)&&
+            hut.Boundary.Crosses(from.x,from.y,q.To.x,q.To.y))return "李欧蒙小屋阻止目标穿过边界。";
         if(!map.Inside(q.To,n)||BattleMap.FeetBetween(from,q.To)>30||!InSpellPath(q.To,n,60,false))return "目的地须在施法者60尺内且位移不超过30尺。";
         return "";
     }

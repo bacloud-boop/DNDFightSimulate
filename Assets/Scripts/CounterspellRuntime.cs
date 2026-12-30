@@ -17,6 +17,7 @@ public sealed partial class TrainingGame
         bool hasComponents=metadata!=null&&metadata.components!=null&&metadata.components.Length>0;
         bool sees=casterPlayer?MonsterSeesPlayer:PlayerSeesMonster;
         bool eligible=casterPlayer?MonsterSpellReady&&monsterSpells.Counterspell&&!combat.MonsterReactionsBlocked&&combat.MonsterReactionAvailable:CanPlayerCounterspell;
+        if(HutCrossing(0,-1))yield break;
         if(!CounterspellRules.CanTrigger(map.DistanceFeet,sees,hasComponents,true,eligible))yield break;
         bool counterPlayer=!casterPlayer;
         if(counterPlayer){

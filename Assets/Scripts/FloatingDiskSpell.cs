@@ -152,6 +152,7 @@ public sealed partial class TrainingGame
     }
     bool DiskStepAllowed(Disk d,Vector2Int from,Vector2Int to)
     {
+        if(HutHere&&hut.Boundary.Crosses(from.x,from.y,to.x,to.y))return false;
         foreach(int id in d.Bodies){
             if(!map.PlatformBody(id,out _,out int n)||PhysicalWall(from+d.Offset[id],to+d.Offset[id],n))return false;
         }

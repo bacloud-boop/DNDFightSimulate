@@ -30,6 +30,8 @@ public sealed partial class TrainingGame
     }
     bool ScreenTeleportAllowed(int actor,Vector2Int to,int spaces)
     {
+        if(HutLive&&map.SceneOf(actor)==hut.Scene&&!HutAdmits(actor)&&
+            map.SceneBody(actor,out var origin,out int n)&&hut.Overlaps(origin,n,out _)!=hut.Overlaps(to,spaces,out _))return false;
         if(ForbidLanding(map.SceneOf(actor),to,spaces))return false;
         if(siteWards.Count==0)return true;
         if(!map.MovementBody(actor,out var from,out int size))return false;

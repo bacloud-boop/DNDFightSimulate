@@ -25,7 +25,10 @@ public sealed partial class TrainingGame
  IEnumerator DrainObjectOverflows(){yield break;}IEnumerator ResolveTentaclesEntry(int actor,long revision){yield break;}
 
  sealed class ClassStub {public int ProficiencyBonus=2;public int this[int id]=>id==9?1:0;}
- sealed class CombatStub {public int Hp=10,Round=1,MonsterSleepStage=0;public bool PlayerDead=false;public bool PlayerCanAct=true,BonusActionAvailable=true;public bool TryUseBonusAction(){if(!PlayerCanAct||!BonusActionAvailable)return false;BonusActionAvailable=false;return true;}}
+ int guardedSlot,impactSlot;
+ IDisposable BeginSpellImpact(int source,int slot){impactSlot=slot;return null;}
+ bool ExcludedTarget(int id)=>guardedSlot>impactSlot&&id==-1;
+ sealed class CombatStub {public bool Suspended(bool player)=>false;public int Hp=10,Round=1,MonsterSleepStage=0;public bool PlayerDead=false;public bool PlayerCanAct=true,BonusActionAvailable=true;public bool TryUseBonusAction(){if(!PlayerCanAct||!BonusActionAvailable)return false;BonusActionAvailable=false;return true;}}
  sealed class TurnsStub {public bool Active=false;}sealed class SpellInterruption {public bool Cancelled;}
  sealed class RayDamage {public int Amount;}
  sealed class MapStub {public int Player=0,PlayerSpaces=1,PushCalls;public bool Shown=true,Contained;public Vector2Int? RescuePosition=null;public int RescueSpaces=1;public bool OnScene(int actor)=>Shown;public bool IsContained(bool player)=>Contained;public bool IsCarried(bool player)=>false;public bool Same=true;public bool SameScene(int a,int b)=>Same;public bool SceneBody(int a,out Vector2Int cell,out int n){cell=new Vector2Int(a==0?0:5,0);n=1;return true;}public int Limit=10;public int ForceMoveAway(bool player,int origin,int spaces,int feet){PushCalls++;return Math.Min(Limit,feet);}}
@@ -153,6 +156,9 @@ readonly Queue<int> spikeEntries=new Queue<int>(),webEntries=new Queue<int>(),da
  public static void Main()
  {
   var g=new TrainingGame();g.searingSlot=3;var initial=new SmiteHitResult();Run(g,g.OfferSearingSmite(-1,true,initial));C(initial.Fire==36&&!g.combat.BonusActionAvailable&&g.searingSmite.Pending(-1,0)[0].Dice==3&&g.spellCastSequence==1,"production on-hit offer pays bonus and doubles only initial dice");
+  g=new TrainingGame();g.guardedSlot=6;g.searingSlot=3;initial=new SmiteHitResult();
+  Run(g,g.OfferSearingSmite(-1,false,initial));
+  C(initial.Fire==0&&g.impactSlot==3&&!g.combat.BonusActionAvailable,"ward blocks added damage after spending bonus action");
   g=new TrainingGame();g.chosenCast=2;initial=new SmiteHitResult();Run(g,g.OfferSearingSmite(-1,false,initial));C(initial.Fire==0&&g.combat.BonusActionAvailable&&g.searingSmite.Pending(-1,0).Count==0,"declining leaves original weapon hit and bonus resource untouched");
   g=new TrainingGame();g.countered=true;initial=new SmiteHitResult();Run(g,g.OfferSearingSmite(-1,false,initial));C(initial.Fire==0&&!g.combat.BonusActionAvailable&&g.searingSmite.Pending(-1,0).Count==0,"counterspell consumes bonus but creates no fire or ongoing effect");
   g=new TrainingGame();g.terrainActor=-1;Run(g,g.OfferSearingSmite(-1,false,new SmiteHitResult()));C(g.combat.BonusActionAvailable&&!g.searingPromptPending,"cannot use on another creature's turn even for an opportunity hit");

@@ -31,7 +31,7 @@ public sealed partial class TrainingGame
             for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++){
                 if(dx==0&&dy==0)continue;
                 var q=p+new Vector2Int(dx,dy);
-                if(!map.Inside(q,n)||PhysicalWall(p,q,n)||!map.SlidePlatform(single,q-root,false)||
+                if(!map.Inside(q,n)||!HutTravel(-1,p,q,n)||PhysicalWall(p,q,n)||!map.SlidePlatform(single,q-root,false)||
                     !map.VoluntaryMovementAllowed(-1,q))continue;
                 var end=q;
                 if(!ActorDiving(-1)&&CrossPortal(p,q,n,out var exit)){

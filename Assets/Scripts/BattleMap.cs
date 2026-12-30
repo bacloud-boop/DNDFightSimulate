@@ -12,10 +12,11 @@ public sealed partial class BattleMap
     public void ViewScene(int scene){if(scene>=0)Scene=scene;}
     public void ViewActorScene(int actor){ViewScene(SceneOf(actor));}
     public System.Func<int,int,bool> PlaneEntryAllowed;
+    public System.Action<int,int> SceneChanged;
     public System.Func<Vector2Int,int,bool> PlaneLandingAllowed;
     public System.Func<int,Vector2Int,int,bool> TeleportBoundaryAllowed;
     public System.Func<int,Vector2Int,bool> OrdinaryStepAllowed;
-    public bool SetActorScene(int actor,int scene){if(scene>=0&&PlaneEntryAllowed!=null&&!PlaneEntryAllowed(actor,scene))return false;if(scene==0)actorScenes.Remove(actor);else actorScenes[actor]=scene;return true;}
+    public bool SetActorScene(int actor,int scene){if(scene>=0&&PlaneEntryAllowed!=null&&!PlaneEntryAllowed(actor,scene))return false;if(scene==0)actorScenes.Remove(actor);else actorScenes[actor]=scene;SceneChanged?.Invoke(actor,scene);return true;}
     public void ClearScenes(){actorScenes.Clear();Scene=0;}
     public System.Collections.Generic.IEnumerable<SummonedUnit> SceneSummons {get{foreach(var u in summons)if(OnScene(u.Id))yield return u;}}
     public bool SceneBody(int actor,out Vector2Int cell,out int spaces)

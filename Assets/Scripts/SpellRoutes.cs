@@ -386,6 +386,8 @@ public sealed partial class TrainingGame
         routes.Instant("Guardian of Faith",DrawGuardChoices,
             q=>VisionPoint(out var p)?GuardError(p):"请填写地图内的列与行。",SelectedSpellPoint,
             (q,p)=>CastFaithGuard(p,q.Caster),aftermath:true);
+        routes.Instant(HutName,DrawHutChoice,q=>HutError(),()=>(color:hutColor,light:hutLighting),
+            (q,c)=>BeginHut(c.color,c.light),aftermath:true,startFocus:true);
         routes.Instant(InvulnerabilityName,()=>GUILayout.Label("以施法时占地为中心固定10尺结界。来自外部、低于本次环阶的法术仍可选中内部目标，但不产生效果。",small),
             q=>worldRounds>long.MaxValue-10?"世界时间超出范围。":"",q=>StartInvulnerability(q.Slot),aftermath:true,startFocus:true);
         routes.Instant(GateName,()=>DrawGateSettings(true),q=>GateError(CopyGates()),CopyGates,

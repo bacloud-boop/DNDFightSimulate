@@ -72,6 +72,7 @@ public sealed partial class TrainingGame
     bool HandTarget(HandPlan choice,EquipmentObjectRecord item,long limit=160)
     {
         if(item==null||item.AnimatedActor.HasValue||!EquipmentObjectPose(item,out var pose)||
+            HutHere&&hut.Boundary.Crosses(choice.Cell.x,choice.Cell.y,pose.X/5,pose.Y/5)||
             pose.Scene!=map.SceneOf(0)||pose.Melded||pose.Hidden||pose.InternalContainer.HasValue||
             pose.Submerged!=choice.Dive||pose.Carrier.HasValue&&pose.Carrier!=0||
             System.Math.Round(VisionState.Distance(choice.Cell.x*5,choice.Cell.y*5,pose.X,pose.Y))>5||
@@ -85,6 +86,7 @@ public sealed partial class TrainingGame
     {
         if(!map.Inside(c.Cell,1)||!HandInRange(c.Cell)||map.IsContained(true))return "请指定30尺内未被隔离的格子。";
         var h=casting?null:spectralHand;
+        if(h!=null&&HutHere&&hut.Boundary.Crosses(h.Cell.x,h.Cell.y,c.Cell.x,c.Cell.y))return HutPathError;
         if(casting&&worldRounds>long.MaxValue-10)return "世界时间超出范围。";
         if(!casting&&(h==null||h.Scene!=map.SceneOf(0)||worldRounds>=h.Until))return "法师之手已消失。";
         if(WallBetween(h?.Cell??map.Player,casting?map.PlayerSpaces:1,c.Cell,1))return "路径被墙体阻挡。";

@@ -124,7 +124,7 @@ public sealed partial class TrainingGame
         DrawHoundControl();
         DrawTruthStatus();
         DrawSwiftControl();
-        DrawVineControl();DrawPalmControl();DrawKineticControl();DrawOrbControl(0);ShowFixedGlobe();DrawGateControls();DrawLoosePickup();
+        DrawVineControl();DrawPalmControl();DrawKineticControl();DrawOrbControl(0);ShowHut();ShowFixedGlobe();DrawGateControls();DrawLoosePickup();
         DrawSensorControls();
         if(crown!=null)DrawCrownMaintenance();
         if(domination!=null)DrawDominationOrders();
@@ -277,6 +277,7 @@ public sealed partial class TrainingGame
     {
         if(Befuddled(0))return "摧心术阻止施法与魔法动作。";
         if(!eligible)return "当前职业与种族不可施放。";
+        string hutError=HutCastError(spell,directTargetPlayer,directSlotLevel);if(hutError!="")return hutError;
         if(DivinationTargetError(spell.Name,directTargetPlayer)!="")return DivinationTargetError(spell.Name,directTargetPlayer);
         string charmDamageError=CharmDamageSpellError(spell,directTargetPlayer);if(charmDamageError!="")return charmDamageError;
         if(spell.Name==LightningArrowName)return "仅在自身回合远程武器命中或失手后立即触发。";
@@ -379,6 +380,7 @@ public sealed partial class TrainingGame
     IEnumerator ResolveDirectSpellCore(DirectSpell spell,bool targetPlayer,int caster,int slotLevel,bool embedded,bool sanctuaryChecked)
     {
         if(spell.Name==LightningArrowName||spell.Name=="Ensnaring Strike"||spell.Name=="Hail of Thorns"||spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite"||spell.Name=="Staggering Smite"||spell.Name=="Banishing Smite")yield break;
+        if(!embedded&&HutCastError(spell,targetPlayer,slotLevel)!="")yield break;
         if(DivinationTargetError(spell.Name,targetPlayer)!="")yield break;
         if(RevivalRules.Supported(spell.Name)){yield return CastRevival(spell.Name,targetPlayer,false);yield break;}
         if(SpeciesSpellCastError(spell.Name,caster,slotLevel)!="")yield break;
@@ -443,6 +445,7 @@ public sealed partial class TrainingGame
         if(!embedded&&!(spell.Bonus?(combat.Aftermath?combat.TryUseAftermathBonusAction():combat.TryUseBonusAction()):AftermathLightSpell(spell.Name)?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()))yield break;
         if(!embedded){if(spell.Name==ForesightName)foresight.Clear();NoteMemoryTarget(spell,targetPlayer,slotLevel);NoteDuelCast(spell,targetPlayer,slotLevel);if(spell.Name==FriendsName)friendsRepeated=BeginFriendsCast(friendsSelected);spellCastSequence++;ConsumeSpeciesSpell(spell.Name,caster);PlayerCastWhileSubmerged(spell.Name);}
         rolling=true;logScroll=Vector2.zero;
+        if(spell.Name==HutName)EndHut("再次尝试施放");
         if(spell.Name=="Produce Flame")EndProduceFlame();
         if(spell.Name=="Light")EndLightSpell("再次施放光亮术");
         bool slowAtCast=Slowed(0);

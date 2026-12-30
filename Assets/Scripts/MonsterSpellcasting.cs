@@ -18,12 +18,13 @@ public sealed partial class TrainingGame
         if(id==0)return MonsterSeesPlayer;var unit=FindSummon(id);
         return unit!=null&&unit.Alive&&VisibilityBetween(false,map.Monster.x,map.Monster.y,map.MonsterSpaces,unit.X,unit.Y,unit.Spaces,ActorInvisible(unit.Id))<2;
     }
-    int MonsterSpellTarget(DirectSpell spell)
+    int MonsterSpellTarget(DirectSpell spell,int? slot=null)
     {
         if(spell.Healing||spell.Name=="Glibness")return -1;
+        bool low=(slot??spell.Level)<=3;
         int target=-2,best=int.MaxValue;
-        if(MonsterLocatedEnemy(0)&&!combat.PlayerDead&&!map.IsContained(true)&&map.DistanceFeet<=spell.Range&&ShellSpellError(-1,0,spell.Name)==""&&(!MonsterSpellNeedsSight(spell)||MonsterSeesPlayer)){target=0;best=map.DistanceFeet;}
-        foreach(var unit in map.SceneSummons)if(unit.Alive&&MonsterLocatedEnemy(unit.Id)&&(spell.Name!="Melf’s Acid Arrow"||!AcidArrowIsolated(-1,unit.Id))){int distance=BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces);if(distance<=spell.Range&&distance<best&&ShellSpellError(-1,unit.Id,spell.Name)==""&&(!MonsterSpellNeedsSight(spell)||MonsterCanSeeTarget(unit.Id))){target=unit.Id;best=distance;}}
+        if((!low||!HutCrossing(-1,0))&&MonsterLocatedEnemy(0)&&!combat.PlayerDead&&!map.IsContained(true)&&map.DistanceFeet<=spell.Range&&ShellSpellError(-1,0,spell.Name)==""&&(!MonsterSpellNeedsSight(spell)||MonsterSeesPlayer)){target=0;best=map.DistanceFeet;}
+        foreach(var unit in map.SceneSummons)if(unit.Alive&&(!low||!HutCrossing(-1,unit.Id))&&MonsterLocatedEnemy(unit.Id)&&(spell.Name!="Melf’s Acid Arrow"||!AcidArrowIsolated(-1,unit.Id))){int distance=BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces);if(distance<=spell.Range&&distance<best&&ShellSpellError(-1,unit.Id,spell.Name)==""&&(!MonsterSpellNeedsSight(spell)||MonsterCanSeeTarget(unit.Id))){target=unit.Id;best=distance;}}
         return target;
     }
     IEnumerator TryMonsterTurnSpell(MonsterSpellTurn result)
@@ -39,7 +40,8 @@ public sealed partial class TrainingGame
         bool meteors=spell?.Name=="Meteor Swarm";
         var divineVictims=spell!=null&&spell.Name=="Divine Word"?MonsterDivineTargets():null;
         var commandVictims=spell!=null&&spell.Name=="Command"?MonsterCommandTargets(entry.Slot):null;
-        int target=spell==null?-2:meteors?(PlanMonsterMeteors(out meteorPlan)?-6:-2):divineVictims!=null?(divineVictims.Count>0?divineVictims[0]:-2):storm?(TryPlanMonsterFireStorm(out stormPlan)?-5:-2):commandVictims!=null?(commandVictims.Count>0?commandVictims[0]:-2):cone?((MonsterSpellCatalog.IsLine(spell)?TryPlanMonsterLightningBolt(out conePlan):spell.Name=="Conjure Barrage"?TryPlanMonsterBarrage(out conePlan):spell.Name=="Cone of Cold"?TryPlanMonsterConeOfCold(out conePlan):TryPlanMonsterBurningHands(out conePlan))?-4:-2):area?(TryPlanMonsterArea(spell,out areaCenter)?-3:-2):MonsterSpellTarget(spell);
+        if(entry.Slot<=3&&HutHere)commandVictims?.RemoveAll(id=>HutCrossing(-1,id));
+        int target=spell==null?-2:meteors?(PlanMonsterMeteors(out meteorPlan)?-6:-2):divineVictims!=null?(divineVictims.Count>0?divineVictims[0]:-2):storm?(TryPlanMonsterFireStorm(out stormPlan)?-5:-2):commandVictims!=null?(commandVictims.Count>0?commandVictims[0]:-2):cone?((MonsterSpellCatalog.IsLine(spell)?TryPlanMonsterLightningBolt(out conePlan):spell.Name=="Conjure Barrage"?TryPlanMonsterBarrage(out conePlan):spell.Name=="Cone of Cold"?TryPlanMonsterConeOfCold(out conePlan):TryPlanMonsterBurningHands(out conePlan))?-4:-2):area?(TryPlanMonsterArea(spell,out areaCenter,entry.Slot)?-3:-2):MonsterSpellTarget(spell,entry.Slot);
         if(!MonsterSpellReady||spell==null||spell.Name=="Befuddlement"&&worldRounds>long.MaxValue-BefuddlementInterval||target==-2||spell.Name=="Power Word Stun"&&!powerWordStun.CanAdd(-1)||spell.Bonus&&!combat.MonsterBonusActionAvailable||!SpellVoiceAllowed(false,spell.Name)){history.Insert(0,"木桩本轮法术无法施放，改用自定义攻击；循环已移至下一项。");yield break;}
         if(!(spell.Bonus?combat.TryUseMonsterBonusAction():combat.TryUseMonsterAction()))yield break;
         result.Cast=true;result.Bonus=spell.Bonus;

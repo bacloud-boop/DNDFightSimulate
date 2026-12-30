@@ -30,7 +30,7 @@ public sealed partial class TrainingGame
     {
         bool diving=s.Hand.Underwater&&plan.Dive;
         return ForcePath(s.Cell,1,p=>BattleMap.FeetBetween(p,plan.Cell),0,
-            (a,b)=>!diving||map.IsWater(b));
+            (a,b)=>(!diving||map.IsWater(b))&&(!HutHere||!hut.Boundary.Crosses(a.x,a.y,b.x,b.y)));
     }
     string ServantError(InvisibleServant s,HandPlan plan)
     {

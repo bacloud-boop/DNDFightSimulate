@@ -715,6 +715,51 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckHut()
+    {
+        var g=MindGame();g.InitializeAntilifeShell();
+        g.spellMetadata=new SpellMetadataSet{spells=new[]{new SpellMetadata{name=HutName,components=new[]{"声音","姿势"}}}};
+        g.hutLighting=2;
+        var q=new SpellInput(true,1,3);
+        var route=g.SpellRoutes.Find(HutName);
+        AssertHide(route.StartFocus&&route.Aftermath&&g.combat.TryUseMagicAction(),"hut requires paid channel");
+        route.Prepare(q)(q);
+        g.hutLighting=1;
+        for(int i=1;i<=10;i++){
+            AssertHide(!g.HutHere&&g.minuteCast?.Clock.Actions==i,"shelter only after ten actions");
+            g.EndMinuteCastingTurn();g.combat.EndRound();g.worldRounds++;
+            if(i<10)g.RunHide(g.ContinueMinute());
+        }
+        g.RunHide(g.FinishMinuteCasting());
+        AssertHide(!g.IsConcentrating&&g.HutHere&&g.hut.Until==4810,"no focus after completion");
+        AssertHide(g.HutHere&&g.HutAdmits(-1)&&g.HutAdmits(0),"original guests");
+        AssertHide(g.vision.Light(5,0,0)==2&&g.vision.Light(15,0,0)==0,"lighting remains local");
+        var edge=new Vector2Int(2,0);var far=new Vector2Int(3,0);
+        AssertHide(g.HutTravel(-1,edge,far,1)&&g.HutTravel(-1,far,edge,1),"guest may return");
+        AssertHide(g.map.MoveMonster(edge)&&g.map.MoveMonster(far),"guest exits");
+        AssertHide(!g.WallSight(0,0,15,0)&&g.WallSight(15,0,0,0),"one-way visibility");
+        AssertHide(g.HutCastError(DirectSpell.Find("Fire Bolt"),false,1)!=""&&
+            g.HutCastError(DirectSpell.Find("Inflict Wounds"),false,4)=="","cast validation by slot");
+        using(g.BeginSpellImpact(0,3))AssertHide(g.ExcludedTarget(-1)&&!g.ExcludedTarget(0)&&g.ExcludedCell(far),"outbound low spell");
+        using(g.BeginSpellImpact(-1,3))AssertHide(g.ExcludedTarget(0)&&!g.ExcludedCell(far),"inbound low spell");
+        using(g.BeginSpellImpact(-1,4))AssertHide(!g.ExcludedTarget(0)&&!g.ExcludedCell(edge),"upcast passes");
+        AssertHide(g.MonsterSpellTarget(DirectSpell.Find("Fire Bolt"))==-2,"no illegal cast");
+        AssertHide(g.map.MoveMonster(edge),"guest re-entry");
+        AssertHide(g.map.TeleportPlayer(new Vector2Int(5,0),100)&&!g.HutHere,"caster exit ends hut");
+        g=MindGame();g.InitializeAntilifeShell();
+        AssertHide(g.map.TeleportPlayer(new Vector2Int(4,0),100),"move before casting");
+        g.RunHide(g.FinishHut(1,1));
+        AssertHide(!g.HutAdmits(-1)&&!g.map.CanMoveMonsterTo(edge)&&!g.MonsterShellAttackAllowed(0),"new arrival denied");
+        AssertHide(!g.HutTravel(-1,g.map.Monster,new Vector2Int(7,0),1),"cannot leap across dome");
+        g.worldRounds=4800;
+        AssertHide(!g.HutHere&&g.map.CanMoveMonsterTo(edge)&&g.vision.Light(20,0,4800)==0,"8 hour expiry");
+        g=MindGame();
+        AssertHide(g.map.TransformAt(false,2,new Vector2Int(1,0),1),"partial coverage fixture");
+        g.RunHide(g.FinishHut(0,1));AssertHide(!g.HutHere,"partial coverage fails");
+        g=MindGame();g.RunHide(g.FinishHut(0,1));g.map.SetActorScene(0,5);g.map.SetActorScene(0,0);
+        AssertHide(!g.HutHere,"plane departure ends shelter permanently");
+        Console.WriteLine("PASS: New tiny hut footprint, guests, sight, ambient light, spells, expiry and exit");
+    }
     static void CheckInvulnerability()
     {
         var g=MindGame();
@@ -1739,6 +1784,7 @@ public sealed partial class TrainingGame
         CheckPalm();
         CheckKinesis();
         CheckSphere();
+        CheckHut();
         CheckInvulnerability();
         CheckGate();
         CheckMending();
