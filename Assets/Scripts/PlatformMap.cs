@@ -3,6 +3,12 @@ using UnityEngine;
 
 public sealed partial class BattleMap
 {
+    public void RefreshGateCargo()
+    {
+        if(HasContainedCreature)SyncContainedPosition();
+        if(RescueCargoId.HasValue)SyncRescueCargo();
+        SyncWaterPositions();
+    }
     public bool PlatformBody(int id,out Vector2Int cell,out int spaces)
     {
         var remains=Remains.Find(id);

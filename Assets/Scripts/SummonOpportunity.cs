@@ -63,7 +63,7 @@ public sealed partial class TrainingGame
         if(page!="battle"||unit==null||!unit.Alive||!CommandMoving(unit.Id)&&(combat.Aftermath||combat.BattleFinished))yield break;
         System.Func<bool> validate=()=>nativeLeap?CanUseNativeLeap(unit.Id,target):reactionMove?map.CanReactionStep(unit.Id,target):prepaid.HasValue?map.WithMovementCost(target,prepaid.Value,()=>map.CanMoveSummon(unit.Id,target)):map.CanMoveSummon(unit.Id,target);
         if(!(greaseStep?map.WithCreatureTransitStep(unit.Id,validate):validate()))yield break;
-        if(!nativeLeap&&!greaseStep&&(grease.Any(worldRounds)||spikeGrowth.Active(worldRounds)||web.Active(worldRounds)||cloudDaggers.Active(worldRounds)||map.CreaturePathNeedsSteps(unit.Id,new Vector2Int(unit.X,unit.Y),target,unit.Spaces))){yield return MoveSpiritThroughGrease(unit,target);yield break;}
+        if(!nativeLeap&&!greaseStep&&(GateActive||grease.Any(worldRounds)||spikeGrowth.Active(worldRounds)||web.Active(worldRounds)||cloudDaggers.Active(worldRounds)||map.CreaturePathNeedsSteps(unit.Id,new Vector2Int(unit.X,unit.Y),target,unit.Spaces))){yield return MoveSpiritThroughGrease(unit,target);yield break;}
         bool previous=summonActing;summonActing=true;
         try{
             var from=new Vector2Int(unit.X,unit.Y);

@@ -50,6 +50,7 @@ public sealed partial class BattleMap
     }
     public bool CanMoveSummon(int id,Vector2Int cell)
     {
+        if(PermitGateStep!=null&&MovementBody(id,out var begin,out int width)&&!PermitGateStep(id,begin,cell,width))return false;
         if(!Locked||!VoluntaryMovementAllowed(id,cell)||OrdinaryStepAllowed?.Invoke(id,cell)==false)return false;
         foreach(var unit in summons)if(unit.Id==id&&unit.Alive){
             var from=new Vector2Int(unit.X,unit.Y);

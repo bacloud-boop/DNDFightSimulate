@@ -22,7 +22,7 @@ public sealed partial class TrainingGame
         if(!p.Seated||!h.Alive||h.Banished||h.Prone||h.Helpless||!map.OnScene(h.Id)||
             !map.VoluntaryMovementAllowed(h.Id,to)||map.OrdinaryStepAllowed?.Invoke(h.Id,to)==false||
             !FearAllowsMovement(p.Rider,to)||!DuelMoveAllowed(p.Rider,to)||
-            PhysicalWall(from,to,h.Spaces)||WallAt(to,h.Spaces))return int.MaxValue;
+            !GateStepAllowed(h.Id,from,to,h.Spaces)||PhysicalWall(from,to,h.Spaces)||WallAt(to,h.Spaces))return int.MaxValue;
         return map.WaterMovementCost(from,to,h.Spaces,h.SwimSpeed,false,h.Id);
     }
     IEnumerator RidePhantom(Phantom p,Vector2Int goal,int reach=0)

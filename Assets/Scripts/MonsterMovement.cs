@@ -20,6 +20,7 @@ public sealed partial class TrainingGame
         if(needsWeapon&&monsterGroundWeapon.Dropped&&!MonsterInBeastForm&&combat.MonsterCanAct){yield return RecoverMonsterWeapon();if(monsterGroundWeapon.Dropped)yield break;}
         if(combat.MonsterProne&&!combat.ConditionProne(false)){int stand=combat.MonsterSpeed/2;if(combat.MonsterSpeed<=0||map.MonsterMovementRemaining<stand)yield break;map.SpendMonsterMovement(stand);combat.MonsterProne=false;SyncTimedBuffs();}
         if(!map.HasSharedPosition(-1)&&(needsWeapon||HasSolidWalls?NearestMonsterShellVictim(map.Monster,reach)!=-2:map.NearestEnemyInReach(!combat.PlayerDead,reach)>=0))yield break;
+        if(GateActive){yield return ChaseThroughGates(reach,needsWeapon);yield break;}
         if(HasPursuitObstacles)
         {
             int id=map.NearestEnemyFrom(map.Monster,map.MonsterSpaces,!combat.PlayerDead,int.MaxValue,out _);

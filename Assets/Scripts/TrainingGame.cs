@@ -46,7 +46,7 @@ public sealed partial class TrainingGame : MonoBehaviour
     void Awake()
     {
         map.PlaneEntryAllowed=(actor,scene)=>divineWord.CanEnter(actor,scene,worldRounds);InitializeAntilifeShell();InitializeAlterSelf();InitializeAnimalRemainsRecovery();InitializeShapeCarrying();combat.MonsterDamaged=()=>{if(combat.MonsterSleepStage>0)WakeSleepMonster();};InitializeLaughter();InitializeResistance();InitializeGustWind();InitializeStinkingCloud();InitializeGuardians();InitializeGrease();map.MovementObserved+=ObserveSurveyMovement;map.MovementObserved+=ObserveHandRange;map.MovementObserved+=DiskMovement;map.OnFloatingPlatform=id=>PlatformOf(id)!=null;map.MovementObserved+=RecordPlantTravel;map.MovementObserved+=ObservePanicEscape;map.MovementObserved+=ObserveHidingMovement;InitializeEntangle();InitializeDeathWard();InitializeInvisibilityEvents();InitializeSilence();InitializePoisonProtection();vision.NaturalLight=BeastIlluminationAt;
-        map.MovementObserved+=ObserveOrb;
+        map.MovementObserved+=ObserveOrb;map.MovementObserved+=ObserveGate;map.PermitGateStep=GateStepAllowed;
         combat.IsolatedDamage=(p,s)=>OrbBlocksDamage(p?0:-1,s);
         map.VoluntaryMovement=(id,cell)=>!InOrb(id)&&!PhantomRiding(id)&&PlatformOf(id)==null&&!DreamingMessenger(id)&&(!Feigning(id)||MovementFreedom(id))&&(!combat.Aftermath||CommandMoving(id)||(id==0?PlayerTurnAllowed:id==BattleMap.RescueId&&RescueTurnAllowed))&&FearAllowsMovement(id,cell)&&DuelMoveAllowed(id,cell);map.EnemyEligible=MonsterLocatedEnemy;InitializeCreatureTransit();InitializeWeb();InitializeSurfaceHazards();map.MovementObserved+=ObserveWoodlandMovement;map.SummonAdded+=unit=>QueueWoodlandEnd(unit.Id);InitializeWardingBond();combat.DamageReceived=(p,s,n)=>{QueueHellishDamage(p,s,n);QueueMoonlight(p,s,n);NoteSanctuaryDamage(s,n,p?0:-1);NoteCharmDamage(p?0:-1,s,n);};InitializeWaterWalk();InitializeFreedomMovement();map.ContainmentEnded=ReleaseContainedWeapons;
         combat.ExtraParalysis=player=>turnConditions.Has(player?0:-1,2,worldRounds);
@@ -118,9 +118,11 @@ public sealed partial class TrainingGame : MonoBehaviour
         dice="无法进行攻击：目标距离 "+map.DistanceFeet+" 尺，"+weapon.Name+"射程 "+weapon.RangeText+"。";
         return false;
     }
-    IEnumerator Roll(Weapon attackWeapon, int abilityModifier, int proficiencyBonus, string abilityLabel, bool advantage, string attackKind="动作攻击", bool opportunity=false,bool trueStrike=false,bool radiantWeapon=false)
+    IEnumerator Roll(Weapon attackWeapon, int abilityModifier, int proficiencyBonus, string abilityLabel, bool advantage, string attackKind="动作攻击", bool opportunity=false,bool trueStrike=false,bool radiantWeapon=false,GateShot gateShot=null)
     {
         rolling=true;logScroll=Vector2.zero;
+        int attackRange=gateShot?.Range??map.DistanceFeet;
+        if(gateShot!=null&&!GateShotHasTarget(gateShot)){yield return MissEmptyGate(attackWeapon);yield break;}
         var sanctuary=new SanctuaryPlan(-1,"本次攻击");yield return PrepareSanctuary(0,sanctuary,int.MaxValue,primary:true,redirect:false);if(!sanctuary.Accepted){rolling=false;yield break;}
         bool shillelaghAttack=shillelagh.Applies(attackWeapon.Name,worldRounds);
         if(!ammunition.Fire(attackWeapon.Name,PlayerReloadHandFree)){dice="无法攻击：缺少装填所需的空手。";rolling=false;yield break;}
@@ -129,12 +131,12 @@ public sealed partial class TrainingGame : MonoBehaviour
         proficiencyBonus+=PlayerAquaticD20Penalty;
         int attackObject=PlayerWeaponObject(attackWeapon),elementalBonus=elementalWeapon.AttackBonus(attackObject,worldRounds);
         int magicBonus=timedBuffs.MagicObjectBonus(attackObject,worldRounds),blessing=combat.PlayerBlessed?Random.Range(1,5):0;int bane=combat.PlayerBaned?Random.Range(1,5):0;proficiencyBonus+=magicBonus+elementalBonus+blessing-bane;
-        bool windMiss=!attackWeapon.IsMelee&&WallAttackBlocked(0,-1,wind:true);
-        bool underwaterMiss=UnderwaterCombatRules.AutoMiss(map.PlayerAquatic.Submerged,true,attackWeapon.IsMelee,opportunity?(opportunitySenseDistance??map.DistanceFeet):map.DistanceFeet,attackWeapon.ReachFeet);
-        int targetArmor=AttackArmor(true,false);
-        LogAttackCover(true,false);
-        advantage=fighter.ConsumeAdvantage(classes[0])||advantage;advantage=Entangled(false)|combat.ConsumeGuidingLight(false)||FaerieAdvantage(-1,PlayerSeesMonster)||advantage||!MonsterSeesPlayer||combat.MonsterHelpless||(combat.MonsterProne&&map.DistanceFeet<=5);
-        bool disadvantage=EvilGoodAttackPenalty(0,-1)||MonsterDodgeAgainst(0)||ArmorD20Disadvantage(true,trueStrike||shillelaghAttack&&shillelaghUseCasting?-1:attackWeapon.UsesDexterity(attributes)?1:0)||PlayerUnderwaterWeaponDisadvantage(attackWeapon)||!PlayerSeesMonster||(!attackWeapon.IsMelee&&combat.MonsterCanAct&&MonsterSeesPlayer&&map.DistanceFeet<=5)||(!opportunity && attackWeapon.HasRangeDisadvantage(map.DistanceFeet))||(combat.MonsterProne&&map.DistanceFeet>5);
+        bool windMiss=gateShot!=null?gateShot.Deflected:!attackWeapon.IsMelee&&WallAttackBlocked(0,-1,wind:true);
+        bool underwaterMiss=UnderwaterCombatRules.AutoMiss(map.PlayerAquatic.Submerged,true,attackWeapon.IsMelee,opportunity?(opportunitySenseDistance??attackRange):attackRange,attackWeapon.ReachFeet);
+        int targetArmor=gateShot==null?AttackArmor(true,false):combat.MonsterArmorClass+map.CreatureCoverFromPoint(gateShot.Exit,-1,2);
+        if(gateShot==null)LogAttackCover(true,false);
+        advantage=fighter.ConsumeAdvantage(classes[0])||advantage;advantage=Entangled(false)|combat.ConsumeGuidingLight(false)||FaerieAdvantage(-1,PlayerSeesMonster)||advantage||!MonsterSeesPlayer||combat.MonsterHelpless||(combat.MonsterProne&&attackRange<=5);
+        bool disadvantage=gateShot!=null||EvilGoodAttackPenalty(0,-1)||MonsterDodgeAgainst(0)||ArmorD20Disadvantage(true,trueStrike||shillelaghAttack&&shillelaghUseCasting?-1:attackWeapon.UsesDexterity(attributes)?1:0)||PlayerUnderwaterWeaponDisadvantage(attackWeapon)||!PlayerSeesMonster||(!attackWeapon.IsMelee&&combat.MonsterCanAct&&MonsterSeesPlayer&&map.DistanceFeet<=5)||(!opportunity && attackWeapon.HasRangeDisadvantage(attackRange))||(combat.MonsterProne&&attackRange>5);
         disadvantage=ResurrectionD20Disadvantage(true)|MentalDisadvantage(true)|Entangled(true)|RayAttackDisadvantage(true,trueStrike?-1:shillelaghAttack&&shillelaghUseCasting?shillelagh.Ability:attackWeapon.UsesDexterity(attributes)?1:0)||combat.PlayerPoisoned||combat.PlayerProne||disadvantage;
         advantage|=Foresight(0);// Presence, not source count, determines advantage/disadvantage. Both cancel.
         bool rollHigh=advantage&&!disadvantage,rollLow=disadvantage&&!advantage;
@@ -154,7 +156,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         bool critical=hitRoll==20;
         bool weaponHit=!windMiss&&!underwaterMiss&&hitRoll!=1&&(critical||hitTotal>=targetArmor);
         if(!weaponHit)fighter.RecordMiss(classes[0]);
-        critical=weaponHit&&(critical||((combat.MonsterHelpless)&&map.DistanceFeet<=5));
+        critical=weaponHit&&(critical||((combat.MonsterHelpless)&&attackRange<=5));
         var lightningArrow=new LightningArrowHit();
         if(!attackWeapon.IsMelee)yield return OfferLightningArrow(-1,weaponHit,critical,lightningArrow);
         if(lightningArrow.Replaced){history.Insert(0,hitDetails+"，此次攻击的原伤害与附带效果已由闪电箭矢替换。");rolling=false;yield break;}

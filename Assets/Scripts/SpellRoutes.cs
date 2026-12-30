@@ -386,6 +386,8 @@ public sealed partial class TrainingGame
         routes.Instant("Guardian of Faith",DrawGuardChoices,
             q=>VisionPoint(out var p)?GuardError(p):"请填写地图内的列与行。",SelectedSpellPoint,
             (q,p)=>CastFaithGuard(p,q.Caster),aftermath:true);
+        routes.Instant(GateName,()=>DrawGateSettings(true),q=>GateError(CopyGates()),CopyGates,
+            (q,c)=>OpenGates(c),aftermath:true,startFocus:true);
         routes.Coroutine(SphereName,DrawOrb,q=>OrbError(CopyOrb()),CopyOrb,
             (q,c)=>CastOrb(c,q.Caster),aftermath:true,startFocus:true);
         routes.Coroutine(KinesisName,DrawKinesis,q=>KineticError(CopyKinesis(),true),CopyKinesis,

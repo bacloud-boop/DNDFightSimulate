@@ -715,6 +715,38 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckGate()
+    {
+        var g=MindGame();g.map.PermitGateStep=g.GateStepAllowed;g.map.MovementObserved+=g.ObserveGate;
+        var a=new Portal{Anchor=new Vector2Int(0,1),Direction=0};
+        var b=new Portal{Anchor=new Vector2Int(10,1),Direction=2};
+        var pair=new GatePair{A=a,B=b};
+        AssertHide(g.GateError(pair)=="","near and far gate placement");
+        g.OpenGates(pair);
+        var approach=new Vector2Int(0,1);var through=new Vector2Int(0,2);var exit=new Vector2Int(10,2);
+        AssertHide(g.CrossPortal(approach,through,1,out var target)&&target==exit&&!g.CrossPortal(through,approach,1,out _),"gate front only");
+        AssertHide(g.WallSight(0,0,0,15)&&g.WallSight(0,15,0,0),"mist blocks sight either way");
+        var shot=g.PlanGateShot(new Vector2Int(10,5),true);
+        AssertHide(shot!=null&&shot.Range==26&&g.PlanGateShot(new Vector2Int(10,0),true)==null,"gate shot segments and direction");
+        int before=g.map.MovementRemaining;
+        AssertHide(g.map.MovePlayer(approach)&&g.map.MovePlayer(through)&&g.map.Player==exit&&g.map.MovementRemaining==before-10,"transit costs walked cells only");
+        AssertHide(g.map.MovePlayer(new Vector2Int(10,1))&&g.map.Player==approach,"return through second gate");
+        AssertHide(g.map.DeployRescue(exit,1,false)&&!g.map.MovePlayer(through)&&g.map.MovementRemaining==before-15,"blocked exit costs nothing");
+        AssertHide(g.RotateGate(1,3)&&!g.combat.BonusActionAvailable&&!g.CrossPortal(approach,through,1,out _),"rotation spends bonus");
+        g=MindGame();a.Direction=0;b.Direction=2;g.OpenGates(pair);
+        AssertHide(g.map.TeleportPlayer(new Vector2Int(10,5),100),"distant enemy fixture");
+        var path=g.GatePursuit(5,false);
+        AssertHide(path.Exists(step=>step.Walk!=step.End)&&path.Count<7,"monster chooses shortcut");
+        g.EndConcentration("测试");
+        AssertHide(!g.GateActive&&!g.WallSight(0,0,0,15),"gates and mist expire together");
+        g=new TrainingGame();g.page="battle";g.InitializeGrease();g.InitializeWalls();g.map.Select(2);
+        AssertHide(g.map.SetWater(a.Anchor,true)&&g.map.Lock()&&g.GateError(pair)!="","water cannot support a gate");
+        var sheet=new IceSheet{Until=5};sheet.Cells.Add(a.Anchor);g.iceSheets.Add(sheet);
+        AssertHide(g.GateError(pair)=="","intact ice supports a gate");
+        g.OpenGates(pair);g.worldRounds=5;g.RefreshGates();
+        AssertHide(!g.GateActive&&!g.IsConcentrating,"melting either footprint ends both portals");
+        Console.WriteLine("PASS: Gate orientation, mist, range, blocked exit, cost, pursuit and cleanup");
+    }
     static void CheckSphere()
     {
         var g=MindGame();g.map.MovementObserved+=g.ObserveOrb;
@@ -1668,6 +1700,7 @@ public sealed partial class TrainingGame
         CheckPalm();
         CheckKinesis();
         CheckSphere();
+        CheckGate();
         CheckMending();
         CheckIdentify();
         CheckPlanarBinding();

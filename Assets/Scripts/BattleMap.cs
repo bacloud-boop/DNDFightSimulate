@@ -3,6 +3,7 @@ using UnityEngine;
 public sealed partial class BattleMap
 {
     readonly System.Collections.Generic.Dictionary<int,int> actorScenes=new System.Collections.Generic.Dictionary<int,int>();
+    public System.Func<int,Vector2Int,Vector2Int,int,bool> PermitGateStep;
     public int? OrbPassenger;
     public int Scene {get;private set;}
     public int SceneOf(int actor){int scene;return actorScenes.TryGetValue(actor,out scene)?scene:0;}
@@ -202,7 +203,7 @@ public sealed partial class BattleMap
         recoverySizeIndices.Remove(player?0:-1);recoverySizeMasks.Remove(player?0:-1);shapeRecoveryProfiles.Remove(player?0:-1);SyncWaterPositions();
         MovementObserved?.Invoke(player?0:-1,observedFrom,anchor,observedSpaces,player?PlayerSpaces:MonsterSpaces,true);return true;
     }
-    public bool CanMoveTo(Vector2Int cell,bool tactical=false) => OnScene(0)&&Locked&&VoluntaryMovementAllowed(0,cell)&&OrdinaryStepAllowed?.Invoke(0,cell)!=false&&!Riding&&!ActorRestrained(true)&&!IsContained(true)&&cell!=Player&&MovementBudget(tactical)>0&&CanOccupyForMove(0,Player,cell,PlayerSpaces)&&RecoveryPathSafe(true,Player,cell)&&PlayerMovementCost(cell)<=MovementBudget(tactical)&&CreaturePathClear(0,Player,cell,PlayerSpaces);
+    public bool CanMoveTo(Vector2Int cell,bool tactical=false) => OnScene(0)&&Locked&&PermitGateStep?.Invoke(0,Player,cell,PlayerSpaces)!=false&&VoluntaryMovementAllowed(0,cell)&&OrdinaryStepAllowed?.Invoke(0,cell)!=false&&!Riding&&!ActorRestrained(true)&&!IsContained(true)&&cell!=Player&&MovementBudget(tactical)>0&&CanOccupyForMove(0,Player,cell,PlayerSpaces)&&RecoveryPathSafe(true,Player,cell)&&PlayerMovementCost(cell)<=MovementBudget(tactical)&&CreaturePathClear(0,Player,cell,PlayerSpaces);
     public bool MovePlayer(Vector2Int cell,bool tactical=false) {
         if(!CanMoveTo(cell,tactical))return false;
         if(tactical)TacticalMovementRemaining-=PlayerMovementCost(cell);else {int cost=PlayerMovementCost(cell);MovementSpent+=cost;MovementRemaining-=cost;}
@@ -210,7 +211,7 @@ public sealed partial class BattleMap
     }
     public bool CanTeleportPlayer(Vector2Int cell,int range)=>Locked&&VoluntaryMovementAllowed(0,cell)&&TeleportBoundaryAllowed?.Invoke(0,cell,playerBodySpaces)!=false&&!IsContained(true)&&Inside(cell,playerBodySpaces)&&SummonFootprintClear(cell,playerBodySpaces)&&!Overlap(cell,playerBodySpaces,Monster,OccupiedSpaces(false))&&RecoverySafe(cell,Monster)&&FeetBetween(Player,cell)<=range;
     public bool TeleportPlayer(Vector2Int cell,int range){if(!CanTeleportPlayer(cell,range))return false;var observedFrom=Player;int old=PlayerSpaces;riderMountId=0;Player=cell;SyncContainedPosition();MovementObserved?.Invoke(0,observedFrom,cell,old,PlayerSpaces,true);return true;}
-    public bool CanMoveMonsterTo(Vector2Int cell) =>OnScene(-1)&& Locked&&VoluntaryMovementAllowed(-1,cell)&&OrdinaryStepAllowed?.Invoke(-1,cell)!=false&&!ActorRestrained(false)&&!IsContained(false)&&cell!=Monster&&CanOccupyForMove(-1,Monster,cell,MonsterSpaces)&&RecoveryPathSafe(false,Monster,cell)&&MonsterMovementCost(cell)<=MonsterMovementRemaining&&CreaturePathClear(-1,Monster,cell,MonsterSpaces);
+    public bool CanMoveMonsterTo(Vector2Int cell) =>OnScene(-1)&& Locked&&PermitGateStep?.Invoke(-1,Monster,cell,MonsterSpaces)!=false&&VoluntaryMovementAllowed(-1,cell)&&OrdinaryStepAllowed?.Invoke(-1,cell)!=false&&!ActorRestrained(false)&&!IsContained(false)&&cell!=Monster&&CanOccupyForMove(-1,Monster,cell,MonsterSpaces)&&RecoveryPathSafe(false,Monster,cell)&&MonsterMovementCost(cell)<=MonsterMovementRemaining&&CreaturePathClear(-1,Monster,cell,MonsterSpaces);
     public bool MoveMonster(Vector2Int cell) {if(!CanMoveMonsterTo(cell))return false;SpendMonsterMovement(MonsterMovementCost(cell));var observedFrom=Monster;Monster=cell;SyncWaterWalkRoute(-1,observedFrom,cell,MonsterSpaces);SyncContainedPosition();MovementObserved?.Invoke(-1,observedFrom,cell,MonsterSpaces,MonsterSpaces,false);return true;}
     public void RefreshMovement() {DashesThisTurn=0;MovementSpent=0;MovementRemaining=PlayerSpeed;TacticalMovementRemaining=0;RoundStartPlayer=Player;}
     public int DistanceFeet => !SameScene(0,-1)?int.MaxValue:HasContainedCreature?0:BodyDistance(Player,PlayerSpaces,Monster,MonsterSpaces);
@@ -232,7 +233,7 @@ public sealed partial class BattleMap
     {
         Vector2Int from;int spaces;if(!Locked||!OnScene(actor)||!MovementBody(actor,out from,out spaces)||from==cell||System.Math.Abs(cell.x-from.x)>1||System.Math.Abs(cell.y-from.y)>1)return false;
         if((actor==0||actor==-1)&&(IsContained(actor==0)||IsCarried(actor==0)))return false;
-        if(!CanOccupyForMove(actor,from,cell,spaces)||!CreaturePathClear(actor,from,cell,spaces))return false;
+        if(PermitGateStep?.Invoke(actor,from,cell,spaces)==false||!CanOccupyForMove(actor,from,cell,spaces)||!CreaturePathClear(actor,from,cell,spaces))return false;
         if(actor==0&&Riding)return false;
         if(actor==0||actor==-1){if(!RecoveryPathSafe(actor==0,from,cell))return false;}
         else if(actor==RescueId){if(!RescueDestinationClear(cell))return false;}

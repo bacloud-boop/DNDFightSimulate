@@ -19,7 +19,7 @@ public sealed partial class BattleMap
     {
         if(shapeNotificationPending||!Locked||!RescuePosition.HasValue||cell==RescuePosition.Value||OrdinaryStepAllowed?.Invoke(RescueId,cell)==false||!RescueDestinationClear(cell))return false;
         var from=RescuePosition.Value;
-        return CreaturePathClear(RescueId,from,cell,RescueSpaces)&&RescueRecoveryPathSafe(from,cell);
+        return PermitGateStep?.Invoke(RescueId,from,cell,RescueSpaces)!=false&&CreaturePathClear(RescueId,from,cell,RescueSpaces)&&RescueRecoveryPathSafe(from,cell);
     }
     public bool MoveRescue(Vector2Int cell,Func<int,bool> spendMovement)
     {
