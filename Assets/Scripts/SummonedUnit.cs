@@ -29,8 +29,9 @@ public sealed class SummonedUnit
     public int TemporaryHp {get=>temporaryHp;private set{if(value==0)TemporaryHpRevision++;temporaryHp=value;}}
     public void ChooseTemporaryHp(int amount,bool takeNew){if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));if(Alive&&takeNew){TemporaryHpRevision++;TemporaryHp=amount;}}
     public Func<int> BaseArmorOverride;public Func<bool> ControllerAllows;
+    public bool MagicAbsent {get;internal set;}
     public bool Suspended;
-    public bool ControllerReady=>!Suspended&&(ControllerAllows==null||ControllerAllows());
+    public bool ControllerReady=>!MagicAbsent&&!Suspended&&(ControllerAllows==null||ControllerAllows());
     public Func<bool> FormStatisticsReplaced;
     bool ReplacedStatistics=>FormStatisticsReplaced?.Invoke()==true;
     public Func<bool> StoneBody,MindWard;
@@ -48,7 +49,7 @@ public sealed class SummonedUnit
     public int X {get;internal set;}
     public int Y {get;internal set;}
     public bool IsPhantom,PhantomFading;
-    public bool OccupiesSpace=>Alive||PhantomFading;
+    public bool OccupiesSpace=>!MagicAbsent&&(Alive||PhantomFading);
     public int MountedSpaces;
     public int Spaces=>Math.Max(MountedSpaces,CreatureProfile.SpacesForSize(Size));
     bool banished;public bool Banished {get=>banished;set{banished=value;if(value){Dodging=false;AttacksRemaining=0;}}}
@@ -153,7 +154,7 @@ public sealed class SummonedUnit
         ReactionAvailable=true;Id=id;Name=name;MaxHp=Hp=hp;baseArmor=armor;baseSpeed=speed;BaseSize=size;baseAttacksPerAction=attacks;
     }
     long lastTurn=-1;
-    public bool BeginTurn(long sequence,bool notify=true){if(!Alive||TurnActive||sequence<=lastTurn)return false;lastTurn=sequence;multiattackStarted=extraStrikeUsed=false;TurnActive=true;ReactionAvailable=true;movementSpent=0;dashes=0;actionAvailable=true;AttacksRemaining=0;Dodging=Disengaged=false;BonusAvailable=true;if(notify)TurnStarted?.Invoke();return true;}
+    public bool BeginTurn(long sequence,bool notify=true){if(MagicAbsent||!Alive||TurnActive||sequence<=lastTurn)return false;lastTurn=sequence;multiattackStarted=extraStrikeUsed=false;TurnActive=true;ReactionAvailable=true;movementSpent=0;dashes=0;actionAvailable=true;AttacksRemaining=0;Dodging=Disengaged=false;BonusAvailable=true;if(notify)TurnStarted?.Invoke();return true;}
     public Action TurnEnded,TurnStarted,FireExposure;
     public void EndTurn(){bool active=TurnActive;BonusAvailable=false;TurnActive=false;actionAvailable=false;AttacksRemaining=0;if(active)TurnEnded?.Invoke();}
     public bool CanSpendMovement(int cost)=>Alive&&TurnActive&&cost>0&&cost<=MovementRemaining;

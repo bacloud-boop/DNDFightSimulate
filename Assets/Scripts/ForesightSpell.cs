@@ -7,7 +7,7 @@ public sealed partial class TrainingGame
  readonly ForesightEffect foresight=new ForesightEffect();int foresightTarget;bool foresightWilling;
  sealed class ForesightChannel {public int Target;public object Identity;public AnimateDeadCasting Clock;}
  ForesightChannel foresightChannel;
- bool Foresight(int actor)=>foresight.Active(actor,FriendsIdentity(actor),worldRounds);
+ bool Foresight(int actor)=>!AntiActor(actor)&&foresight.Active(actor,FriendsIdentity(actor),worldRounds);
  bool ForesightAttackPenalty(int source,int target)=>source!=target&&Foresight(target);
  string ForesightStatus(int actor)=>(PowerBenefits(actor)?" · 原力法阵":"")+(PurityBenefits(actor)?" · 净化灵光":"")+(HolyAura(actor)?" · 圣洁灵光":"")+DanceStatus(actor)+(Foresight(actor)?" · 预警术／D20优势":"");
  string ForesightTargetError(int actor){if(Nondetected(actor))return "目标受到预言防护。";if(!LaughterAlive(actor)||!HealingHandsCanTouch(0,actor))return "需要接触同场景中存活且自愿的目标（5尺内）。";if(bestialSpirit.Active&&actor==bestialSpirit.Unit.Id)return "持续施法需要专注，会使该灵魄消失。";return "";}

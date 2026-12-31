@@ -20,6 +20,7 @@ public sealed partial class TrainingGame
  }
  void ObserveGreaseMovement(int actor,Vector2Int from,Vector2Int to,int oldSpaces,int spaces,bool landing)
  {
+  RefreshAntimagic();
   ObserveImageContact(actor,from,to,spaces,landing);
   ObserveShellMovement(actor,from,to,oldSpaces,spaces,landing);ObservePrayerMovement(actor,from,to,spaces,landing);BondBonus(0);RefreshFireShield();RefreshSunbeamLight();RefreshMoonlight();RefreshFlameBlade();RefreshShiningSmite();RefreshWitchBolt();terrainMovementEvent++;RefreshFaerieFire();RefreshDancingLights();RefreshLightSpell();ObserveTentaclesMovement(actor,from,to,oldSpaces,spaces,landing);ObserveSpikeMovement(actor,from,to,spaces,landing);ObserveWebMovement(actor,from,to,oldSpaces,spaces,landing);ObserveDaggersMovement(actor,from,to,oldSpaces,spaces,landing);ObservePackMovement(actor,from,to,oldSpaces,spaces,landing);ObserveSleetMovement(actor,from,to,oldSpaces,spaces,landing);ObserveGuardianMovement(actor,from,to,oldSpaces,spaces,landing);ObserveMoonbeamMovement(actor,from,to,oldSpaces,spaces,landing);ObserveCordonMovement(actor,from,to,oldSpaces,spaces,landing);RefreshGustClouds();
   if(!map.Locked||!grease.Any(worldRounds))return;var path=landing?new List<Vector2Int>{to}:BattleMap.MovementAnchors(from,to);var previous=from;int previousSpaces=oldSpaces,step=0;

@@ -42,10 +42,10 @@ public sealed partial class TrainingGame
         SyncObjectBreakage();
         mageArmor.Observe(true,MageArmorTargetWearing(true),worldRounds);mageArmor.Observe(false,MageArmorTargetWearing(false),worldRounds);
         int dex=EffectivePlayerAbility(1);
-        int armor=ArmorFormulaRules.BestBase(playerArmor,dex,EffectivePlayerAbility(2),EffectivePlayerAbility(3),!PlayerFormReplacesStatistics&&classes[10]>0,!PlayerFormReplacesStatistics&&classes[8]>0,PlayerArmorMelded?PlayerBeast.armor:-1,PlayerArmorMelded,mageArmor.BaseArmor(true,dex,worldRounds));
+        int armor=ArmorFormulaRules.BestBase(playerArmor,dex,EffectivePlayerAbility(2),EffectivePlayerAbility(3),!PlayerFormReplacesStatistics&&classes[10]>0,!PlayerFormReplacesStatistics&&classes[8]>0,PlayerArmorMelded?PlayerBeast.armor:-1,PlayerArmorMelded,AntiActor(0)?0:mageArmor.BaseArmor(true,dex,worldRounds));
         combat.PlayerEquipmentArmor=armor+playerArmor.ShieldBonus(PlayerArmorTraining,PlayerArmorMelded);
         int monsterBase=MonsterInBeastForm?MonsterBeast.armor:monsterArmor.Custom?combat.MonsterBaseArmorClass:monsterArmor.BaseArmor(EffectiveMonsterAbility(1));
-        monsterBase=Math.Max(monsterBase,mageArmor.BaseArmor(false,EffectiveMonsterAbility(1),worldRounds));
+        monsterBase=Math.Max(monsterBase,AntiActor(-1)?0:mageArmor.BaseArmor(false,EffectiveMonsterAbility(1),worldRounds));
         combat.MonsterEquipmentArmor=monsterBase+monsterArmor.ShieldBonus(monsterArmorTraining,MonsterInBeastForm);
         playerWeight.Weight.SetArmorWeight(playerArmor.Weight);monsterWeight.Weight.SetArmorWeight(monsterArmor.Weight);
     }

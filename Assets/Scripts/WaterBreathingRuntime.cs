@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
     int PlayerAquaticD20Penalty=>combat.PlayerRevivalPenalty+playerBreathing.D20Penalty;
     readonly HashSet<int> selectedWaterBreathingSummons=new HashSet<int>();
     readonly long[] waterBreathingExpires=new long[2];
-    bool WaterBreathingActive(bool player)=>worldRounds<waterBreathingExpires[player?0:1];
+    bool WaterBreathingActive(bool player)=>!AntiActor(player?0:-1)&&worldRounds<waterBreathingExpires[player?0:1];
     bool waterBreathingPlayer=true,waterBreathingMonster,waterBreathingMonsterWilling;
     void ApplyWaterBreathing(bool player,bool both)
     {

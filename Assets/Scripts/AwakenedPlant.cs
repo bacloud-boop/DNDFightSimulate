@@ -25,7 +25,7 @@ public sealed partial class TrainingGame
     }
     AwakenedPlant NativePlant(SummonedUnit unit)=>unit!=null&&awakenedPlants.TryGetValue(unit.Id,out var plant)
         &&plant.Unit==unit?plant:null;
-    BeastAttack PlantStrike(SummonedUnit unit)=>NativePlant(unit)?.Attack;
+    BeastAttack BaseNaturalStrike(SummonedUnit unit)=>SnowUnit(unit)&&snow.Gear.Equipped==null?snow.Natural:NativePlant(unit)?.Attack;
     string NaturalPlantError(AwakeningChoice c,bool finished)
     {
         if(nextSummonId==int.MaxValue||c.Kind<1||c.Kind>2)return "无效的植物或编号。";

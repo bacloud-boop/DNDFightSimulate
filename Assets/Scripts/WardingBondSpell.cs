@@ -20,7 +20,7 @@ public sealed partial class TrainingGame
     }
     int BondBonus(int actor)
     {
-        if(!wardingBond.Active(worldRounds))return 0;
+        if(!wardingBond.Active(worldRounds)||AntiActor(0)||AntiActor(actor))return 0;
         Vector2Int target;int n;
         if(!map.SameScene(0,wardingBond.Target)||!map.SceneBody(wardingBond.Target,out target,out n)||!wardingBond.Validate(worldRounds,combat.PlayerHp>0&&!combat.PlayerDead,BattleMap.BodyDistance(map.Player,map.PlayerSpaces,target,n)))return 0;
         return wardingBond.Protects(actor,worldRounds)?1:0;

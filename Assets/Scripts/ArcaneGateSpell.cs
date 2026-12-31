@@ -40,7 +40,7 @@ public sealed partial class TrainingGame
         public long Turn;
     }
     GatePair gates;
-    bool GateActive=>gates!=null&&worldRounds<concentrationExpiresWorld&&map.Scene==gates.Scene;
+    bool GateActive=>gates!=null&&worldRounds<concentrationExpiresWorld&&map.Scene==gates.Scene&&!AntiCell(gates.Scene,gates.A.Anchor,2)&&!AntiCell(gates.Scene,gates.B.Anchor,2);
     bool GateGround(Vector2Int cell)
     {
         if(!map.Inside(cell,2))return false;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 public sealed partial class TrainingGame
 {
+    readonly HashSet<int> suppressedShapes=new HashSet<int>();
     AnimalShapesLayers animalShapeLayers;
 
     AnimalShapesLayers AnimalShapeLayers=>animalShapeLayers ?? (animalShapeLayers=new AnimalShapesLayers(name=>
@@ -12,7 +13,7 @@ public sealed partial class TrainingGame
     }));
 
     ShapeChangeLayer CurrentTransformation(int actor,long beforeOrder=long.MaxValue,bool includePolymorph=true)
-        =>ResolveTransformationWithAnimal(actor,animalShapeLayers?.Candidate(actor,FriendsIdentity(actor),worldRounds),beforeOrder,includePolymorph);
+        =>suppressedShapes.Contains(actor)?null:ResolveTransformationWithAnimal(actor,animalShapeLayers?.Candidate(actor,FriendsIdentity(actor),worldRounds),beforeOrder,includePolymorph);
 
     ShapeChangeLayer ResolveTransformationWithAnimal(int actor,ShapeChangeLayer animal,long beforeOrder=long.MaxValue,bool includePolymorph=true)
     {

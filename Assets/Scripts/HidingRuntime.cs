@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
     readonly HidingState hiding=new HidingState();
     bool refreshingHiding;
     bool HideInvisible(int actor)=>hiding.Hidden(actor)&&!FaerieOutlined(actor)&&!starryWisp.Suppresses(actor,worldRounds)&&!ShiningOutlined(actor);
-    bool IntrinsicInvisible(int actor)=>(Sequestered(actor)||(actor==0||actor==-1)&&senses.Invisible(actor==0,worldRounds))&&!FaerieOutlined(actor)&&!starryWisp.Suppresses(actor,worldRounds)&&!ShiningOutlined(actor);
+    bool IntrinsicInvisible(int actor)=>!AntiActor(actor)&&(Sequestered(actor)||(actor==0||actor==-1)&&senses.Invisible(actor==0,worldRounds))&&!FaerieOutlined(actor)&&!starryWisp.Suppresses(actor,worldRounds)&&!ShiningOutlined(actor);
     bool ActorInvisible(int actor)=>IntrinsicInvisible(actor)||HideInvisible(actor);
     bool HidingAllies(int a,int b)=>a==b||a!=-1&&b!=-1&&!NeutralUnit(a)&&!NeutralUnit(b);
     bool LocationKnown(int viewer,int target)=>hiding.Known(target,HidingAllies(viewer,target),viewer==0&&(target==0||target==-1)&&!MindBlank(target)&&mindSpike.Tracks(target==0,worldRounds)&&map.SameScene(viewer,target));

@@ -30,6 +30,7 @@ public sealed partial class TrainingGame
     }
     bool ScreenTeleportAllowed(int actor,Vector2Int to,int spaces)
     {
+        if(AntiActor(actor)||AntiCell(map.SceneOf(actor),to,spaces))return false;
         if(HutLive&&map.SceneOf(actor)==hut.Scene&&!HutAdmits(actor)&&
             map.SceneBody(actor,out var origin,out int n)&&hut.Overlaps(origin,n,out _)!=hut.Overlaps(to,spaces,out _))return false;
         if(ForbidLanding(map.SceneOf(actor),to,spaces))return false;
@@ -41,6 +42,7 @@ public sealed partial class TrainingGame
     }
     bool PlanarWard(int actor)
     {
+        if(AntiActor(actor))return true;
         if(siteWards.Count==0)return false;
         if(ScreenOnActor(ScreenRule.Planes,actor))return true;
         if(actor==0||actor==-1){

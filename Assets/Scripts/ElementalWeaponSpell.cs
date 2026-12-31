@@ -5,8 +5,8 @@ public sealed partial class TrainingGame
     readonly ElementalWeaponEffect elementalWeapon=new ElementalWeaponEffect();int elementalObject,elementalEnergy;
     int PlayerWeaponObject(Weapon weapon)=>equipmentObjects.Weapon(0,weapon.InventoryKey,weapon.InventoryKey,NaturalPlayerSize,!combat.BattleStarted).Id;
     int MonsterWeaponObject=>!MonsterInBeastForm&&combat.MonsterAttackIsWeapon&&combat.MonsterWeaponIsHeld&&!monsterGroundWeapon.Dropped?equipmentObjects.Weapon(-1,"custom","木桩手持武器",monsterProfile.SizeIndex,!combat.BattleStarted).Id:0;
-    int EnchantedWeaponAttack(int id)=>timedBuffs.MagicObjectBonus(id,worldRounds)+elementalWeapon.AttackBonus(id,worldRounds);
-    bool WeaponObjectMagical(int id)=>EnchantedWeaponAttack(id)>0||equipmentObjects.Find(id)?.PermanentMagic==true;
+    int EnchantedWeaponAttack(int id)=>AntiItem(id)?0:timedBuffs.MagicObjectBonus(id,worldRounds)+elementalWeapon.AttackBonus(id,worldRounds);
+    bool WeaponObjectMagical(int id)=>!AntiItem(id)&&(EnchantedWeaponAttack(id)>0||equipmentObjects.Find(id)?.PermanentMagic==true);
     string ElementalWeaponError(int id)
     {
         SyncEquipmentObjects();var item=equipmentObjects.Find(id);EquipmentPose pose;
@@ -31,6 +31,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator AddEnchantedWeaponDamage(int id,int baseType,bool critical,long[] raw,bool includeMagic=true)
     {
+        if(AntiItem(id))yield break;
         if(includeMagic&&baseType>=0&&baseType<13)raw[baseType]+=timedBuffs.MagicObjectBonus(id,worldRounds);
         int count=elementalWeapon.AttackBonus(id,worldRounds)*(critical?2:1);if(count==0)yield break;
         var rolls=new int[count];int sum=0;for(int i=0;i<count;i++){rolls[i]=Random.Range(1,5);sum+=rolls[i];}

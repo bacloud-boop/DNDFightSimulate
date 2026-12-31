@@ -5,7 +5,7 @@ using System.Collections.Generic;
 public sealed partial class TrainingGame
 {
     bool AwakenedIntelligence(int id)=>false;
-    BeastAttack PlantStrike(SummonedUnit unit)=>null;
+    BeastAttack BaseNaturalStrike(SummonedUnit unit)=>null;
     bool MindBlank(int actor)=>false;
     bool Petrified(int actor)=>false;
     bool Slowed(int actor)=>false;

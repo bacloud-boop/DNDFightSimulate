@@ -54,7 +54,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         InitializeHaste();
         InitializeWalls();
         InitializeLifeAura();
-        combat.MagicBlocked=()=>Befuddled(0);
+        combat.MagicBlocked=()=>AntiActor(0)||Befuddled(0);
         Application.targetFrameRate = 60;
         font = Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei", "SimHei", "Arial"}, 24);
         musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat("MusicVolume", .35f));

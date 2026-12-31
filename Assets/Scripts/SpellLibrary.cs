@@ -124,7 +124,7 @@ public sealed partial class TrainingGame
         DrawHoundControl();
         DrawTruthStatus();
         DrawSwiftControl();
-        DrawVineControl();DrawPalmControl();DrawKineticControl();DrawOrbControl(0);ShowHut();ShowFixedGlobe();DrawGateControls();DrawLoosePickup();
+        DrawVineControl();DrawPalmControl();DrawKineticControl();DrawOrbControl(0);ShowHut();ShowFixedGlobe();if(AntiLive)GUILayout.Label("反魔法场 · 10尺 · 剩余"+(concentrationExpiresWorld-worldRounds)+"轮 · 暂时消失 "+absentMagic.Count,small);DrawGateControls();DrawLoosePickup();
         DrawSensorControls();
         if(crown!=null)DrawCrownMaintenance();
         if(domination!=null)DrawDominationOrders();
@@ -302,6 +302,7 @@ public sealed partial class TrainingGame
         if(aftermathLight?combat.PlayerHp<=0||combat.PlayerDead||combat.PlayerParalyzed||combat.PlayerFeignDeath:!combat.PlayerCanAct)return "玩家当前不能行动。";
         if(!playerResurrectionCaster.CanCast)return "复生术疲惫：完成长休前不能施法。";
         if(!CanCastInCurrentForm)return PlayerFormReplacesStatistics?"当前变形形态不能施法。":"荒野形态不能施法（德鲁伊18级解锁兽形施法）。";
+        if(AntiActor(0))return "反魔法场内不能施法。";
         if(!SpellVoiceAllowed(true,spell.Name))return "当前处于沉默或光辉风暴中，不能进行声音施法。";
         if(MockeryTargetError(spell,directTargetPlayer)!="")return MockeryTargetError(spell,directTargetPlayer);
         if(!ArmorSpellAllowed(spell.Name))return PlayerArmorUntrained?"未受训护甲使玩家不能施法。":"双手被武器／盾牌／焰刃占用，请先空出一只手执行姿势成分。";

@@ -715,6 +715,38 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckAntimagic()
+    {
+        var g=MindGame();
+        g.visionColumn="1";g.visionRow="2";g.directSlotLevel=7;
+        g.RunHide(g.FinishSnow(g.PickSnow()));
+        var copy=g.snow.Unit;
+        var undead=new SummonedUnit(42,"即时亡灵",15,12,30,2,1){CreatureType=13};
+        AssertHide(g.map.AddSummon(undead,new Vector2Int(2,0)),"instantaneous follower present");
+        g.timedBuffs.Longstrider(false,0);g.timedBuffs.DivineFavor(0);
+        g.StartAntimagic();
+        AssertHide(g.AntiCell(0,new Vector2Int(2,0),1)&&!g.AntiCell(0,new Vector2Int(2,0),2)&&
+            !g.AntiCell(1,new Vector2Int(0,0),1),"center boundary and scene");
+        AssertHide(!g.SpellVoiceAllowed(true,"Fire Bolt")&&!g.SpellVoiceAllowed(false,"Shield")&&
+            g.ExcludedTarget(-1)&&!g.ScreenTeleportAllowed(-1,new Vector2Int(8,8),1)&&g.PlanarWard(0),"casting, protection and planar movement");
+        AssertHide(copy.MagicAbsent&&!copy.OccupiesSpace&&!copy.ControllerReady&&g.map.OnScene(42),"sustained copy vanishes while instantaneous undead remains");
+        AssertHide(g.timedBuffs.SpeedBonus(false,0)==0&&!g.timedBuffs.DivineActive(0),"buffs suppressed");
+        var occupant=new SummonedUnit(43,"占位",10,10,30,2,1);
+        AssertHide(g.map.AddSummon(occupant,new Vector2Int(0,1)),"space freed");
+        g.worldRounds=12;g.EndConcentration("测试");
+        AssertHide(!copy.MagicAbsent&&g.map.OnScene(copy.Id)&&copy.OccupiesSpace&&
+            (copy.X!=0||copy.Y!=1)&&g.timedBuffs.SpeedBonus(false,12)==10&&!g.timedBuffs.DivineActive(12),"return to nearest open cell and continue timers");
+        g=MindGame();
+        g.wildForm=new BeastRecord{name="Wolf",size="Medium",walk=40,armor=13,abilities=new[]{12,15,12,12,3,6},saves=new int[6]};
+        g.beastRecords=new BeastRecords{entries=new[]{g.wildForm}};
+        g.wildShapeAppliedOrder=1;g.wildShapeEndsAt=25;
+        AssertHide(g.PlayerBeast==g.wildForm,"active beast");
+        g.StartAntimagic();
+        AssertHide(g.PlayerBeast==null&&g.wildForm!=null,"temporary reversion");
+        g.EndConcentration("测试");
+        AssertHide(g.PlayerBeast==g.wildForm,"unexpired form restored");
+        Console.WriteLine("PASS: New Antimagic Field visibility, placement, transformations and expiry");
+    }
     static void CheckSnowCopy()
     {
         var g=MindGame();
@@ -2207,6 +2239,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckAntimagic();
         CheckSnowCopy();
         CheckCloneVessels();
         CheckRaiseNight();

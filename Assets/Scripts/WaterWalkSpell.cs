@@ -7,7 +7,7 @@ public sealed partial class TrainingGame
     bool waterWalkWilling;
     void InitializeWaterWalk()
     {
-        map.WaterWalking=actor=>waterWalk.Active(actor,worldRounds);
+        map.WaterWalking=actor=>!AntiActor(actor)&&waterWalk.Active(actor,worldRounds);
         map.WaterWalkBonus=UseWaterWalkBonus;
     }
     bool UseWaterWalkBonus(int actor)

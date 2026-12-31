@@ -50,6 +50,7 @@ public sealed partial class TrainingGame
     }
     string WildShapeInvalidReason(BeastRecord form)
     {
+        if(AntiActor(0))return "反魔法场内无法变身。";
         if(MoonbeamShapeBlocked(0))return "月华之光阻止再次变形，请先离开光柱。";
         if(PlayerPolymorphed)return "变形术形态不能使用职业特性。";
         if(classes[11]<2)return "德鲁伊2级解锁荒野形态。";

@@ -110,6 +110,7 @@ public sealed partial class TrainingGame
         if(snow==null)return;
         var u=snow.Unit;
         if(!u.Alive){RemoveSnow(snow);return;}
+        if(u.MagicAbsent)return;
         if(u.Helpless||snow.Gear.Equipped?.Object.Destroyed==true)ReleaseSnowWeapon(snow);
         if(!rolling&&!combat.Aftermath&&!combat.BattleFinished&&!combat.OthersFrozen&&!summonTurns.Active&&!u.TurnActive)
             u.BeginTurn(combat.Round);
