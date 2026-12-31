@@ -43,8 +43,8 @@ public sealed partial class TrainingGame
         if(InOrb(player?0:-1)||combat.Suspended(player)||map.SceneOf(player?0:-1)>0)return true;
         bool air,water;BodyBreathing(player?0:-1,true,false,out air,out water);
         var aquatic=player?map.PlayerAquatic:map.MonsterAquatic;var cell=player?map.Player:map.Monster;int spaces=player?map.PlayerSpaces:map.MonsterSpaces;
-        if(map.IsCarried(player)&&map.RescuePosition.HasValue)return map.RescueAquatic.CanBreathe(air,water||WaterBreathingActive(player)||player&&AlterAquatic,map.ActorWaterCells(BattleMap.RescueId,map.RescuePosition.Value,map.RescueSpaces));
-        return aquatic.CanBreathe(air,water||WaterBreathingActive(player)||player&&AlterAquatic,map.ActorWaterCells(player?0:-1,cell,spaces));
+        if(map.IsCarried(player)&&map.RescuePosition.HasValue)return map.RescueAquatic.CanBreathe(air,water||PotionWater(player?0:-1)||WaterBreathingActive(player)||player&&AlterAquatic,map.ActorWaterCells(BattleMap.RescueId,map.RescuePosition.Value,map.RescueSpaces));
+        return aquatic.CanBreathe(air,water||PotionWater(player?0:-1)||WaterBreathingActive(player)||player&&AlterAquatic,map.ActorWaterCells(player?0:-1,cell,spaces));
     }
     void ObserveWaterBreathing()
     {
@@ -57,7 +57,7 @@ public sealed partial class TrainingGame
             int cells=map.ActorWaterCells(unit.Id,new Vector2Int(unit.X,unit.Y),unit.Spaces);
             unit.Aquatic.ObservePosition(cells,unit.Spaces*unit.Spaces);unit.Breathing.ExhaustionImmune=CurrentBeastBody(unit.Id)?.exhaustionImmune??unit.ExhaustionImmune;
             bool air,water;BodyBreathing(unit.Id,unit.BreathesAir,unit.BreathesWater,out air,out water);
-            unit.Breathing.Observe(unit.Suspended||InOrb(unit.Id)||map.SceneOf(unit.Id)>0||unit.Aquatic.CanBreathe(air,water||worldRounds<unit.WaterBreathingExpires,cells),worldRounds,SummonAbility(unit,2),fixedHoldRounds:BodyHoldBreathRounds(unit.Id));
+            unit.Breathing.Observe(unit.Suspended||InOrb(unit.Id)||map.SceneOf(unit.Id)>0||unit.Aquatic.CanBreathe(air,water||PotionWater(unit.Id)||worldRounds<unit.WaterBreathingExpires,cells),worldRounds,SummonAbility(unit,2),fixedHoldRounds:BodyHoldBreathRounds(unit.Id));
         }
     }
     bool RestoreBreathingAfterRevival(bool player)

@@ -48,7 +48,9 @@ public sealed partial class TrainingGame
         return SummonBaseAbility(unit,ability);
     }
 
-    int TransformationAbility(int actor,int ability,long beforeOrder=long.MaxValue)
+    int TransformationAbility(int actor,int ability,long beforeOrder=long.MaxValue)=>
+        DrinkerAbility(actor,ability,ShapeAbility(actor,ability,beforeOrder));
+    int ShapeAbility(int actor,int ability,long beforeOrder)
     {
         if(ability<0 || ability>=6)throw new ArgumentOutOfRangeException(nameof(ability));
         var layer=CurrentTransformation(actor,beforeOrder);

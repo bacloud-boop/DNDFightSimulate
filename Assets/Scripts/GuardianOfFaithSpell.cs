@@ -17,10 +17,10 @@ public sealed partial class TrainingGame
 
     bool PresentGuard(FaithGuard guard) =>
         guard.Scene==map.Scene && guard.Dealt<60 && worldRounds<guard.Expires;
-    bool HasPursuitObstacles=>HasSolidWalls||vessels.Count>0||faithGuards.Exists(PresentGuard);
-    bool GuardAt(Vector2Int cell,int size) => VesselObstructs(cell,size)||faithGuards.Exists(g=>
+    bool HasPursuitObstacles=>PotOnMap||HasSolidWalls||vessels.Count>0||faithGuards.Exists(PresentGuard);
+    bool GuardAt(Vector2Int cell,int size) => PotOnMap&&BattleMap.Overlap(cell,size,cauldron.Position.Cell,1)||VesselObstructs(cell,size)||faithGuards.Exists(g=>
         PresentGuard(g) && BattleMap.Overlap(cell,size,g.Cell,2));
-    bool CrossGuard(Vector2Int from,Vector2Int to,int size) => CrossVessel(from,to,size)||faithGuards.Exists(g=>
+    bool CrossGuard(Vector2Int from,Vector2Int to,int size) => PotOnMap&&BattleMap.SegmentCrossesBody(from,to,size,cauldron.Position.Cell,1)||CrossVessel(from,to,size)||faithGuards.Exists(g=>
         PresentGuard(g) && BattleMap.SegmentCrossesBody(from,to,size,g.Cell,2));
 
     string GuardError(Vector2Int p)

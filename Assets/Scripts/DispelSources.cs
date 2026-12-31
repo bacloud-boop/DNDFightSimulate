@@ -204,6 +204,10 @@ public sealed partial class TrainingGame
             var e=Removal(name,0,end,level);e.Key=key;e.Point=at;e.Scene=map.Scene;e.Present=exists;
             list.Add(e);
         }
+        if(PotOnMap){
+            var pot=cauldron;
+            Add("cauldron",PotSpell,pot.Slot,pot.Position.Cell,()=>{if(cauldron==pot)cauldron=null;},()=>cauldron==pot&&PotOnMap);
+        }
         var f=dispelFocus;
         if(f!=null&&IsConcentrating&&f.Scene==map.Scene&&f.Spell.Name!="Wall of Force"&&
             f.Spell.Name!="Forcecage"&&f.Spell.Name!="Prismatic Wall"){

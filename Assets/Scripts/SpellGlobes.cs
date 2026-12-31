@@ -25,12 +25,12 @@ public sealed partial class TrainingGame
     bool drainingGlobes;
     int HeldGlobes(int actor)
     {
-        int count=0;foreach(var g in globes)if(g.Holder==actor)count++;
+        int count=0;foreach(var v in bottles)if(v.Position.Holder==actor)count++;foreach(var g in globes)if(g.Holder==actor)count++;
         return count;
     }
     void ResetGlobes()
     {
-        globes.Clear();globeBursts.Clear();bead=null;iceSheets.Clear();globeGrips.Clear();
+        ResetPotions();globes.Clear();globeBursts.Clear();bead=null;iceSheets.Clear();globeGrips.Clear();
         storeGlobe=false;freezeCorner=0;orbX=orbY="1";drainingGlobes=false;
     }
     static int? InsideActor(BattleMap board,int actor)=>
@@ -67,6 +67,7 @@ public sealed partial class TrainingGame
     }
     void RefreshGlobes()
     {
+        RefreshVials();
         if(globes.Count==0)return;
         for(int i=globes.Count-1;i>=0;i--){
             var g=globes[i];

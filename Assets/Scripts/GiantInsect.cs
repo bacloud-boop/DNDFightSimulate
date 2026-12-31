@@ -4,8 +4,8 @@ using UnityEngine;
 
 public sealed partial class TrainingGame
 {
-    bool VenomPoisoned(int id)=>turnConditions.Has(id,3,worldRounds)&&!ResistsPoison(id);
-    void ClearVenom(int id)=>turnConditions.End(id,3,worldRounds);
+    bool VenomPoisoned(int id)=>(PotionPoison(id)||turnConditions.Has(id,3,worldRounds))&&!ResistsPoison(id);
+    void ClearVenom(int id){if(drinks.TryGetValue(id,out var buff))buff.Poison=0;turnConditions.End(id,3,worldRounds);}
     bool CanSpewVenom(SummonedUnit unit,int target)
     {
         if(ProfileFor(unit)?.Kind!=SpiritKind.Centipede||!unit.Alive||!unit.TurnActive||unit.Banished||

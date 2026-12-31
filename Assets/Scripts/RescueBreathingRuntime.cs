@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
         {
             if(InOrb(BattleMap.RescueId)||rescueCarrier.Suspended||map.SceneOf(BattleMap.RescueId)>0||!map.RescuePosition.HasValue)return true;
             bool air,water;BodyBreathing(BattleMap.RescueId,true,false,out air,out water);
-            return map.RescueAquatic.CanBreathe(air,water,map.ActorWaterCells(BattleMap.RescueId,map.RescuePosition.Value,map.RescueSpaces));
+            return map.RescueAquatic.CanBreathe(air,water||PotionWater(BattleMap.RescueId),map.ActorWaterCells(BattleMap.RescueId,map.RescuePosition.Value,map.RescueSpaces));
         }
     }
     void ObserveRescueBreathing()

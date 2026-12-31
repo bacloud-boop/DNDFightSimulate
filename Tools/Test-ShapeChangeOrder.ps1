@@ -9,7 +9,7 @@ function Read-StatMethodRange([string]$path,[string]$start,[string]$end){
     if($a -lt 0 -or $b -le $a){throw "Native stat method not found in $path"}
     return $source.Substring($a,$b-$a)
 }
-$adapter='using System;using System.Collections.Generic;public sealed partial class TrainingGame {'
+$adapter='using System;using System.Collections.Generic;public sealed partial class TrainingGame { int DrinkerAbility(int actor,int ability,int score)=>score; '
 $adapter+=Read-StatMethodRange 'Assets/Scripts/Concentration.cs' '    int PlayerSavingThrowModifier(' '    IEnumerator MaintainConcentration('
 $source=Get-Content Assets/Scripts/WildShape.cs -Raw -Encoding utf8
 $adapter+=[regex]::Match($source,'int EffectivePlayerAbility[^\r\n]+').Value

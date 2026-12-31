@@ -155,7 +155,7 @@ public sealed partial class TrainingGame
         DrawMinuteCasting();
         GUILayout.Label(WorldClockLabel,small);
         DrawWeatherControls();
-        DrawStoredControls();DrawCloneControls();DrawSupplyInventory();DrawFeastStatus();
+        DrawStoredControls();DrawCloneControls();DrawSupplyInventory();DrawFeastStatus();DrawBottles(0);
         DrawStoneControls();
         DrawActiveInfluences();
         DrawMemories();

@@ -715,6 +715,41 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckElixirs()
+    {
+        var g=MindGame();
+        g.InitializeLifeAura();
+        g.potInput.Set(new Vector2Int(0,1));g.attributes.TryApply(new[]{"10","10","10","10","14","10"});
+        g.brewKind=Elixir.Resistance;
+        var pot=g.PickPot();
+        AssertHide(g.PotError(pot)=="","pot placement "+g.PotError(pot));
+        g.Brew(pot,1,6);
+        AssertHide(g.GuardAt(pot.Position.Cell,1)&&pot.Left==2,"fixed cauldron and caster yield");
+        AssertHide(g.FillVial(0)&&!g.FillVial(0)&&pot.Left==1&&g.HeldGlobes(0)==1,"bonus to draw");
+        var bottle=g.bottles[0];
+        AssertHide(g.MoveVial(bottle,0,null)&&g.HeldGlobes(0)==0,"put bottle down");
+        g.combat.EndRound(false);
+        AssertHide(g.MoveVial(bottle,0,0),"retrieve bottle");
+        g.worldRounds=100;g.RefreshVials();
+        AssertHide(!g.PotPresent&&g.bottles.Count==1&&!g.GuardAt(pot.Position.Cell,1),"vial outlives cauldron");
+        g.results.Enqueue(3);g.RunHide(g.DrinkPotion(bottle,0,0));
+        var packet=new long[13];packet[5]=9;
+        AssertHide(g.bottles.Count==0&&g.combat.ResolveIncomingPacket(true,packet)[5]==4,"drink and resist fire");
+        g.worldRounds=700;
+        AssertHide(g.combat.ResolveIncomingPacket(true,packet)[5]==9,"resistance expiry");
+        g.combat.EndRound(false);g.attributes.TryApply(new[]{"10","10","10","10","6","10"});g.brewKind=Elixir.Water;g.Brew(g.PickPot(),1,6);
+        AssertHide(g.FillVial(0)&&!g.PotPresent,"minimum one and last bottle");
+        g.Brew(g.PickPot(),1,6);AssertHide(g.bottles.Count==0,"recast destroys unused bottles");
+        g.combat.EndRound(false);g.FillVial(0);g.combat.EndRound(false);
+        g.RunHide(g.DrinkPotion(g.bottles[0],0,0));
+        AssertHide(g.PotionWater(0),"water breathing dose");
+        g.worldRounds+=14400;AssertHide(!g.PotionWater(0),"water dose ends after 24h");
+        g.combat.EndRound(false);g.brewKind=Elixir.Growth;g.Brew(g.PickPot(),1,6);
+        g.FillVial(0);g.combat.EndRound(false);g.RunHide(g.DrinkPotion(g.bottles[0],0,-1));
+        AssertHide(g.sizeChange.FromPotion&&!g.IsConcentrating,"growth without concentration");
+        g.worldRounds+=100;g.RefreshVials();AssertHide(!g.sizeChange.Present,"growth expires independently");
+        Console.WriteLine("PASS: New cauldron placement, draw, pickup, recast, resistance, breathing and growth");
+    }
     static void CheckCrafts()
     {
         var g=MindGame();
@@ -2342,6 +2377,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckElixirs();
         CheckCrafts();
         CheckFeast();
         CheckProvisions();

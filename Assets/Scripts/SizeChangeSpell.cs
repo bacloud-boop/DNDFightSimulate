@@ -25,6 +25,7 @@ public sealed partial class TrainingGame
     }
     string SizeChangeError(bool player)
     {
+        if(sizeChange.FromPotion)return "成长药水生效期间不能叠加其他体型法术。";
         if(sizeRestorePending)return "请先完成体型恢复。";
         if(player?combat.PlayerDead:combat.Hp==0)return "不能对死亡目标施放体型变化。";
         if(player?!CanSeeOwnBody():!PlayerSeesMonster)return "必须能看见目标。";
@@ -50,17 +51,18 @@ public sealed partial class TrainingGame
         }
     }
     void DrawSizeChangePreview(Rect board){if(panel!="spells"||selectedSpellName!="Enlarge/Reduce"||!sizeAnchorChosen)return;int changed=SizeChangeEffect.ChangedSize(ProspectiveSize(directTargetPlayer),sizeEnlarge?1:-1);if(changed>=0)Fill(BodyRect(board,sizeAnchor,CreatureProfile.SpacesForSize(changed)),SizeChangeError(directTargetPlayer)==""?new Color(.3f,.7f,.3f,.4f):new Color(.8f,.1f,.1f,.4f));}
-    IEnumerator ResolveSizeChange(bool player,int caster,int delta,bool willing,Vector2Int anchor)
+    IEnumerator ResolveSizeChange(bool player,int caster,int delta,bool willing,Vector2Int anchor,bool potion=false)
     {
         if(!SizeChangeRecoveryLegal(player,delta))yield break;
         if(!willing){var roll=RollArmorSave(player,2);long dc=8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);int modifier=player?PlayerSavingThrowModifier(2):MonsterSavingThrowModifier(2);var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(player,false,adjustment);modifier+=adjustment.Value;
             yield return PresentRoll(20,roll.Dice,"变巨／缩小 · 体质豁免 "+roll.Value+" + "+modifier+" / DC "+dc);if((long)roll.Value+modifier>=dc){history.Insert(0,"变巨／缩小术：目标豁免成功，法术无效。");yield break;}}
-        int baseSize=ProspectiveSize(player),changed=SizeChangeEffect.ChangedSize(baseSize,delta);if(changed<0)yield break;
+        int baseSize=potion?BaseCreatureSize(player):ProspectiveSize(player),changed=SizeChangeEffect.ChangedSize(baseSize,delta);if(changed<0)yield break;
         if(!map.CanTransformAt(player,CreatureProfile.SpacesForSize(changed),anchor,SizeRecovery(player,baseSize,delta))&&!FindSizePlacement(player,CreatureProfile.SpacesForSize(changed),SizeRecovery(player,baseSize,delta),out anchor))yield break;
         var reference=FormReferenceCell;bool wasRiding=map.Riding;if(!map.TransformAt(player,CreatureProfile.SpacesForSize(changed),anchor,SizeRecovery(player,baseSize,delta))){history.Insert(0,"体型占地在结算时失效，未改变体型。");yield break;}
         if(wasRiding&&!map.Riding)reference=map.Player;
-        sizeChange.Begin(player,delta,worldRounds);if(player&&IsWildShaped)wildNormalOffset=reference-map.Player;
-        concentrationSpell="变巨／缩小术";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+10;fighter.CancelAttackAction();actionWeapon=null;SyncTimedBuffs();
+        sizeChange.Begin(player,delta,worldRounds,potion);if(player&&IsWildShaped)wildNormalOffset=reference-map.Player;
+        if(!potion){concentrationSpell="变巨／缩小术";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+10;}
+        fighter.CancelAttackAction();actionWeapon=null;SyncTimedBuffs();
         history.Insert(0,(player?"玩家":"木桩")+"体型变为"+CreatureProfile.SizeNames[changed]+"；力量检定与力量豁免"+(delta>0?"优势，武器或徒手命中额外1d4。":"劣势，武器或徒手命中减1d4，不能将伤害降至1以下。"));
     }
     void EndSizeChange()
