@@ -74,7 +74,7 @@ public sealed partial class TrainingGame
             var ground=kv.Value;
             if(ground.Scene!=map.Scene||!ground.AccessibleFrom(null))continue;
             var p=new Vector2Int((ground.CenterX2-1)/2,(ground.CenterY2-1)/2);
-            GUI.Label(CellRect(board,p),kv.Key.Kind==EquipmentObjectKind.Shield?"盾":"甲",centered);
+            GUI.Label(CellRect(board,p),kv.Key.Kind==EquipmentObjectKind.Generic?"物":kv.Key.Kind==EquipmentObjectKind.Shield?"盾":"甲",centered);
         }
     }
     void DrawLoosePickup()

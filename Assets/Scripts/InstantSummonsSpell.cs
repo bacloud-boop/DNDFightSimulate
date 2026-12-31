@@ -26,6 +26,7 @@ public sealed partial class TrainingGame
     bool MarkedForRecall(EquipmentObjectRecord item)=>sapphires.Exists(m=>m.Item==item);
     int RecallOunces(EquipmentObjectRecord item)
     {
+        if(item.ProductOunces>0)return item.ProductOunces;
         if(item.Kind==EquipmentObjectKind.Shield)return 96;
         if(item.Kind==EquipmentObjectKind.Armor)return ArmorDefinition.All[item.Definition].Weight*16;
         return item.Owner==0?carriedWeapons.Find(item.InventoryKey)?.WeightOunces??int.MaxValue:combat.MonsterWeaponOunces;

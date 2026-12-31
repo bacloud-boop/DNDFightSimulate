@@ -87,7 +87,7 @@ public sealed partial class TrainingGame
     void ObserveNearby()
     {
         if(!map.Locked||!map.OnScene(0)||combat.PlayerDead||combat.PlayerHp==0||combat.ConditionIncapacitated(true))return;
-        ObservePlaces();
+        ObservePlaces();ObserveCrafts();
         foreach(int id in BreathActors()){
             if(!map.SceneBody(id,out var p,out int n)||Petrified(id))continue;
             if(id==0||knownMonster&&id==-1&&(!combat.BattleStarted||CurrentBeastBody(-1)==null)||

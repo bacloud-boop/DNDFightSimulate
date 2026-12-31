@@ -86,6 +86,7 @@ public sealed partial class TrainingGame
         else item.Integrity.Disintegrate(section);
         if(!item.Destroyed)return;
         if(item.Owner!=0&&item.Owner!=-1)return;
+        if(craftedStock.ContainsKey(item.Id)){RemoveProduct(item);history.Insert(0,item.Name+"已化为灰尘。");return;}
         SaveUndeadEquipmentReset(item.Owner);
         if(item.Kind==EquipmentObjectKind.Weapon)
         {

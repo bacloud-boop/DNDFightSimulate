@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-public enum EquipmentObjectKind {Weapon,Armor,Shield}
+public enum EquipmentObjectKind {Weapon,Armor,Shield,Generic}
 public enum EquipmentObjectPlace {Equipped,Remains,Carried,Unavailable,Ground}
 public sealed class EquipmentObjectRecord
 {
@@ -19,6 +19,7 @@ public sealed class EquipmentObjectRecord
     public bool PermanentMagic {get;internal set;}
     public bool Metal {get;internal set;}
     public EquipmentObjectPlace Place {get;internal set;}
+    public int ProductOunces {get;internal set;}
     public int RemainsId {get;internal set;}
     public bool StoredBeforeArchive {get;internal set;}
     public int Carrier {get;internal set;}public int? Follower {get;set;}
@@ -55,6 +56,17 @@ public sealed class EquipmentObjectCatalog
         if(!present)return null;
         if(record==null){record=Create(owner,kind,slot+":"+definition,name,definition,defaultSize);slots[slot]=record;}
         DefaultSize(record,defaultSize,preparing);return record;
+    }
+    public EquipmentObjectRecord CreateProduct(EquipmentObjectKind kind,string name,int definition,int size,int ounces,ObjectIntegrity integrity)
+    {
+        var item=Create(0,kind,"product:"+nextId,name,definition,size);
+        item.ProductOunces=ounces;item.Integrity=integrity;item.Metal=integrity.Metal;item.Place=EquipmentObjectPlace.Ground;
+        if(kind==EquipmentObjectKind.Weapon){
+            string key="0:weapon:"+name;
+            if(weapons.TryGetValue(key,out var previous))previous.Place=EquipmentObjectPlace.Unavailable;
+            weapons[key]=item;item.InventoryKey=name;
+        }
+        return item;
     }
     public void SetMagic(int id,bool value)
     {

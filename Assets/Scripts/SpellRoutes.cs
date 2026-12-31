@@ -18,6 +18,12 @@ public sealed partial class TrainingGame
             foreach(string name in new[]{ProvisionsName,PurifyName,WaterName})
                 routes.Instant(name,()=>DrawSupplies(name),q=>SupplyError(PickSupply(name,q.Slot)),()=>PickSupply(name,directSlotLevel),
                     (q,c)=>{c.Slot=q.Slot;ApplySupply(c);},aftermath:true);
+            foreach(var name in new[]{"Creation","Fabricate"})
+                routes.Instant(name,()=>DrawProduct(name),q=>ProductError(PlanProduct(name,q.Slot)),
+                    ()=>PlanProduct(name,directSlotLevel),(q,p)=>{
+                        p.Slot=q.Slot;
+                        StartMinuteCasting(name,()=>FinishProduct(p)," · "+p.Form,p.Temporary?1:10,()=>ProductError(p));
+                    },aftermath:true,startFocus:true);
             routes.Instant(FeastName,DrawFeast,q=>FeastError(PlanFeast()),PlanFeast,
                 (q,p)=>StartMinuteCasting(FeastName,()=>ServeFeast(p)," · 摆宴",10),aftermath:true,startFocus:true);
             routes.Instant(SnowName,DrawSnowPlan,q=>SnowError(PickSnow()),PickSnow,

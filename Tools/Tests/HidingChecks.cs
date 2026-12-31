@@ -715,6 +715,42 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckCrafts()
+    {
+        var g=MindGame();
+        var at=new Vector2Int(0,1);
+        g.craftPoint.Set(at);
+        var plan=g.PlanProduct("Creation",5);
+        AssertHide(g.ProductError(plan)!="","unfamiliar shadow object");
+        g.familiarCrafts.Add(plan.Signature);
+        AssertHide(g.ProductError(plan)=="","known product "+g.ProductError(plan));
+        g.RunHide(g.FinishProduct(plan));
+        var item=g.shadowProducts[0].Item;
+        AssertHide(g.looseArmor.ContainsKey(item)&&g.RecallOunces(item)==160&&item.Integrity.Hp>0,"real durable product");
+        g.worldRounds=14399;g.TickProducts();AssertHide(g.shadowProducts.Count==1,"still present");
+        g.worldRounds++;g.TickProducts();
+        AssertHide(!g.EquipmentObjectPose(item,out _)&&g.looseArmor.Count==0,"24h expiry");
+        g.craftPile=new RawPile{Cell=at,Stock=CraftStock.Wood,Ounces=159,Scene=g.map.Scene};
+        g.rawPiles.Add(g.craftPile);plan=g.PlanProduct("Fabricate",4);
+        g.RunHide(g.FinishProduct(plan));
+        AssertHide(g.craftPile.Ounces==159&&g.looseArmor.Count==0,"atomic stock on failure");
+        g.craftPile.Ounces=200;g.RunHide(g.FinishProduct(plan));
+        AssertHide(g.craftPile.Ounces==40&&g.looseArmor.Count==1&&g.shadowProducts.Count==0,"exact fabrication cost");
+        g.craftSkilled=true;g.craftPile.Ounces=200;
+        AssertHide(g.ProductError(g.PlanProduct("Fabricate",4))!="","tool proficiency");
+        g.craftSize=3;plan=g.PlanProduct("Creation",5);
+        AssertHide(g.ProductError(plan)!="","oversize");plan.Slot=6;
+        AssertHide(g.ProductError(plan)=="","upcast size");
+        g.craftKind=EquipmentObjectKind.Weapon;
+        g.craftWeapon=Array.FindIndex(Weapon.Available,w=>w.Name=="匕首");
+        g.craftStock=CraftStock.Mithral;plan=g.PlanProduct("Creation",5);
+        g.familiarCrafts.Add(plan.Signature);g.RunHide(g.FinishProduct(plan));
+        var dagger=g.carriedWeapons.Find("匕首");
+        AssertHide(dagger.Ground.Dropped&&dagger.Location==WeaponLocation.Ground&&g.ProductError(plan)!="","one real weapon");
+        g.worldRounds+=10;g.TickProducts();
+        AssertHide(dagger.Location==WeaponLocation.Stored&&!dagger.Ground.Dropped,"mithral returns to storage");
+        Console.WriteLine("PASS: New Creation and Fabricate stock, knowledge, proficiency, slots, weapon identity and expiry");
+    }
     static void CheckFeast()
     {
         var g=MindGame();g.feastPoint.Set(new Vector2Int(0,1));g.feastGuests.Add(-1);
@@ -2306,6 +2342,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckCrafts();
         CheckFeast();
         CheckProvisions();
         CheckAnimalDispel();

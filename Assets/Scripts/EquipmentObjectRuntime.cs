@@ -55,7 +55,7 @@ public sealed partial class TrainingGame
     bool EquipmentObjectPose(EquipmentObjectRecord item,out EquipmentPose pose){bool found=EquipmentObjectPoseCore(item,out pose);if(found)pose.Scene=EquipmentScene(item);return found;}
     bool EquipmentObjectPoseCore(EquipmentObjectRecord item,out EquipmentPose pose)
     {
-        pose=null;if(item==null)return false;
+        pose=null;if(item==null||item.Place==EquipmentObjectPlace.Unavailable)return false;
         if(item.AnimatedActor.HasValue){AnimatedEquipment a;if(animatedObjects.TryGetValue(item.AnimatedActor.Value,out a)){pose=new EquipmentPose{Scene=map.SceneOf(a.Unit.Id),Location="活化物件",Submerged=a.Unit.Aquatic.Submerged};EquipmentCenter(pose,new Vector2Int(a.Unit.X,a.Unit.Y),a.Unit.Spaces);return true;}return false;}
         if(item.Follower.HasValue)return UndeadEquipmentPose(item,out pose);
         if(item.Kind==EquipmentObjectKind.Weapon){

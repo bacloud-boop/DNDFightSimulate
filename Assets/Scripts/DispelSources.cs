@@ -148,6 +148,7 @@ public sealed partial class TrainingGame
     void ItemDispels(EquipmentObjectRecord item,List<Dispelling> list)
     {
         int id=item.Id;
+        foreach(var p in shadowProducts)if(p.Item==item)list.Add(Removal("Creation",id,()=>DismissProduct(p),p.Slot));
         SignatureDispels(id,true,list);
         var f=dispelFocus;
         if(f!=null&&f.Item==id&&IsConcentrating)

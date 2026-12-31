@@ -134,7 +134,7 @@ public sealed partial class TrainingGame
         if(StoneInside&&worldRounds>=stoneUntil)LeaveStone(false);
         yield return AdvanceWeather();
         ScanInfluences();RefreshInscriptions();RefreshRaisedEffects();
-        RefreshIce();RefreshGlobes();
+        RefreshIce();RefreshGlobes();TickProducts();ObserveCrafts();
         if(suppers.Count!=0||feastGrants.Count!=0)yield return AdvanceFeasts();
         if(globeBursts.Count>0)yield return DrainGlobes();
     }
