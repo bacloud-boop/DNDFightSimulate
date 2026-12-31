@@ -50,7 +50,7 @@ public sealed partial class TrainingGame
                 if(!combat.Aftermath||canContinue!=null&&!canContinue())yield break;
                 yield return EndAftermathTurn();
                 // Yield during long waits even when no dice require animation.
-                if((worldRounds&31)==0)yield return null;
+                if((worldRounds&(dayWaitUntil>0?511:31))==0)yield return null;
             }
             aftermathAdvanceCompleted=true;
         }finally{rolling=busy;automaticAftermathAdvance=previousAutomatic;panel=savedPanel;page=savedPage;}

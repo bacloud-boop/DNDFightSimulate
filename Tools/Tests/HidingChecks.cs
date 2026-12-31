@@ -715,6 +715,29 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckCloneVessels()
+    {
+        var g=MindGame();
+        g.CurrentBodyWeight(-1).TryApply("150","13");
+        g.cloneSource=-1;g.visionColumn="1";g.visionRow="2";
+        var v=g.CaptureVessel();
+        AssertHide(g.VesselError(v)=="","legal vessel: "+g.VesselError(v));
+        g.RunHide(g.GrowClone(v));
+        AssertHide(!g.map.CanPlaceSummon(v.Cell,1)&&v.Ready==CloneGrowth,"solid vessel and 120 days");
+        g.worldRounds=v.Ready-1;g.combat.KillMonster();g.ObserveDeaths();
+        g.worldRounds=v.Ready;
+        AssertHide(!g.PendingClone().HasValue,"no retroactive transfer");
+        g.combat.Revive(false,1,false);g.ObserveDeaths();
+        var second=new Vessel{Owner=-1,Cell=new Vector2Int(10,10),Spaces=1,Ready=v.Ready};
+        g.vessels.Add(second);g.combat.KillMonster();g.ObserveDeaths();
+        AssertHide(g.PendingClone()==-1&&g.EnterVessel(second),"choose mature clone outside reincarnation range");
+        AssertHide(g.map.Monster==second.Cell&&g.combat.Hp==g.combat.MaxHp&&g.vessels.Count==1&&g.vessels[0]==v&&
+            g.map.Remains.Bodies.Count==1&&!g.PendingClone().HasValue,"one vessel consumed, inert body retained");
+        g.combat.KillMonster();g.ObserveDeaths();
+        g.cloneDecisions[-1]=g.monsterCorpse.Generation;
+        AssertHide(!g.PendingClone().HasValue,"declining affects this death only");
+        Console.WriteLine("PASS: New Clone maturation, decision and archived body");
+    }
     static void CheckRaiseNight()
     {
         var g=MindGame();g.initialHour=18;
@@ -2159,6 +2182,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckCloneVessels();
         CheckRaiseNight();
         CheckInscriptionEvents();
         CheckDispelMagic();

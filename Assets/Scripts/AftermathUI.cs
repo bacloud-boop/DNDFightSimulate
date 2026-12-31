@@ -32,6 +32,7 @@ public sealed partial class TrainingGame {
   bool previous=GUI.enabled;GUI.enabled=combat.Aftermath&&!rolling;
 
   waitMinutes=IntegerField(waitMinutes,false);int minutes;GUI.enabled=combat.Aftermath&&!rolling&&int.TryParse(waitMinutes,out minutes)&&minutes>0&&!combat.NeedsDeathSave&&!rescueCarrier.NeedsDeathSave;
+  GUI.enabled=combat.Aftermath&&!rolling&&!combat.NeedsDeathSave&&!rescueCarrier.NeedsDeathSave;DrawDayWait();GUI.enabled=GUI.enabled&&int.TryParse(waitMinutes,out minutes)&&minutes>0;
   if(GUILayout.Button("等待上述分钟数",button)){int.TryParse(waitMinutes,out minutes);StartCoroutine(WaitAftermathMinutes(minutes));}
   GUI.enabled=combat.Aftermath&&!rolling&&combat.Hp>0&&!combat.NeedsDeathSave&&!rescueCarrier.NeedsDeathSave;
   if(GUILayout.Button("木桩完成短休（1小时）",button)){StartCoroutine(RestMonsterAftermath(false));}

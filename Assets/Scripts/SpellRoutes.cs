@@ -15,6 +15,8 @@ public sealed partial class TrainingGame
             RegisterEffects(routes);
             RegisterSurvey(routes);
             RegisterStoredMagic(routes);
+            routes.Instant(CloneName,DrawVesselChoices,q=>VesselError(CaptureVessel()),CaptureVessel,
+                (q,v)=>StartMinuteCasting(CloneName,()=>GrowClone(v)," · "+ActorName(v.Owner),60,()=>VesselError(v)),aftermath:true,startFocus:true);
             routes.Instant(RaiseName,DrawRaiseChoices,q=>RaiseError(CaptureRaise(q.Slot)),()=>CaptureRaise(directSlotLevel),
                 (q,p)=>{p.Slot=q.Slot;BeginRaise(p);},aftermath:true,startFocus:true);
             routes.Instant("Tree Stride",DrawTreeStride,q=>worldRounds>long.MaxValue-10?"世界时间超出范围。":"",

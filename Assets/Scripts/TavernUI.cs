@@ -105,6 +105,8 @@ public sealed partial class TrainingGame
         if(powerHealStandPending){DrawPowerHealStandPrompt();return;}
         if(moonPrompt){DrawMoonlightPrompt();return;}
         if(hellishPending){DrawHellishRebukePrompt();return;}
+        if(!rolling&&PendingClone() is int fallen){DrawCloneChoice(fallen);return;}
+        if(dayWaitUntil>worldRounds&&GUI.Button(new Rect(555,8,490,48),"停止等待 · 剩余"+(dayWaitUntil-worldRounds)+"轮",button))stopDayWait=true;
         if(reincarnationPending){DrawReincarnationPrompt();return;}
         if(damageAllocation!=null){DrawDamageReductionAllocation();return;}
         if(heatPromptPending){DrawHeatMetalPrompt();return;}

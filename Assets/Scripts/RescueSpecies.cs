@@ -39,10 +39,10 @@ public sealed partial class RescueCarrier
     public bool CanLongRest(long now)=>Conscious&&!Load.Loaded&&now>=0&&now<=long.MaxValue-LongRestRounds&&(LastLongRestStart<0||now-LastLongRestStart>=14400);
     public bool FinishLongRest(long start,long finish){if(!CanLongRest(start)||finish-start<LongRestRounds)return false;LastLongRestStart=start;CompleteLongRest();return true;}
     public void ShortRest(){if(Conscious)SpeciesAbilities.ShortRest();}
-    public bool Reincarnate(SpeciesProfile species)
+    public bool Reincarnate(SpeciesProfile species,bool clone=false)
     {
-        if(!Dead||Load.Loaded||species==null||species.Kind==Species2024.None||!species.Valid()||!Weight.Known)return false;
-        Species=species.Copy();Size=species.BodySize;Speed=species.Speed;
+        if(!Dead||Load.Loaded||species==null||!clone&&(species.Kind==Species2024.None||!species.Valid())||!Weight.Known)return false;
+        if(!clone){Species=species.Copy();Size=species.BodySize;Speed=species.Speed;}
         int mass=Weight.BodyPounds.Value;Weight.SetStoredGear(0);Weight.SetArmorWeight(0);Weight.SetWeaponWeight(0);Weight.TryApply(mass.ToString(),"0");TemporaryHp=0;
         // Rest-limited expenditure belongs to the character and is not refreshed by revival.
         EndTurn();return Revive(MaxHp,false);

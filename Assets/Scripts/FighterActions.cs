@@ -36,7 +36,7 @@ public sealed partial class TrainingGame
         ResetInfluences();
         ResetDispel();
         ResetStoredMagic();
-        ResetRaised();
+        ResetRaised();ResetClones();
         ResetStone();
         ResetWeather();
         ResetStoppedTime();

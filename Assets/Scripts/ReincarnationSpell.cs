@@ -62,21 +62,21 @@ public sealed partial class TrainingGame
             history.Insert(0,"转生术："+ActorName(actor)+"获得"+reincarnationSpecies.Name+"新身体，沿用体重、恢复至新HP上限；旧遗体和装备留在原处。已消耗的休息限定次数保留，复活只针对现身体。");dice="转生术 · 已完成";
         }finally{reincarnationPending=false;if(!external)BreakOrdinaryInvisibility(true,"施法",invisible);panel=savedPanel;rolling=busy;}
     }
-    bool CompleteReincarnation(int actor,SpeciesProfile species,Vector2Int anchor)
+    bool CompleteReincarnation(int actor,SpeciesProfile species,Vector2Int anchor,bool clone=false)
     {
         if(CurrentCorpse(actor)==null||!CurrentCorpse(actor).Dead)return false;
         int formerSize=actor==0?EffectiveCreatureSize(true):actor==-1?EffectiveCreatureSize(false):rescueCarrier.Size;
         SyncWeaponInventory();var oldWeight=CurrentBodyWeight(actor);var armor=actor==0?playerArmor:actor==-1?monsterArmor:null;
-        var old=map.ReincarnateAt(actor,anchor,CreatureProfile.SpacesForSize(species.BodySize),ActorName(actor)+"旧躯体",oldWeight,armor==null?0:armor.ArmorIndex,armor!=null&&armor.Shield);if(old==null)return false;
+        var old=map.ReincarnateAt(actor,anchor,CreatureProfile.SpacesForSize(clone?formerSize:species.BodySize),ActorName(actor)+"旧躯体",oldWeight,armor==null?0:armor.ArmorIndex,armor!=null&&armor.Shield,clone:clone);if(old==null)return false;
         old.Frozen=CurrentCorpse(actor).Frozen;old.BodySize=formerSize;equipmentObjects.Archive(actor,old.Id);
         if(actor==BattleMap.RescueId){
-            if(!rescueCarrier.Reincarnate(species))return false;regeneration.RestoreBody(actor);RestoreRescueBreathingAfterRevival();
+            if(!rescueCarrier.Reincarnate(species,clone))return false;regeneration.RestoreBody(actor);RestoreRescueBreathingAfterRevival();
             rescueSpeciesDraft=rescueCarrier.Species.Copy();rescueSize=rescueCarrier.BaseSize;rescueSpeed=rescueCarrier.BaseSpeed.ToString();rescueEquipment="0";rescueBody=rescueCarrier.Weight.BodyPounds.Value.ToString();rescueMaxHp=rescueCarrier.BaseMaxHp.ToString();
         }
         else {
             int mass=ReincarnationRules.NewBodyPounds(old.Weight);
-            if(actor==0){carriedWeapons.BeginBattle();carriedWeapons.LeaveOnRemains(old.Id);old.Weight.SetWeaponWeight(checked((int)carriedWeapons.RemainsOunces(old.Id)));weaponGrip.DropHeld();shillelagh.Clear();playerSpecies=species.Copy();playerArmor.Apply(0,false,false);playerArmorDraft=0;playerShieldDraft=false;highElfCantripReplacement=false;}
-            else {monsterSpecies=species.Copy();monsterProfile.TryApply(9,species.BodySize);monsterTypeDraft=9;monsterSizeDraft=species.BodySize;combat.UpdateMonsterBaseSpeed(species.Speed);monsterSpeedInput=species.Speed.ToString();monsterArmor.Apply(0,false,monsterArmor.Custom,combat.MonsterBaseArmorClass);monsterArmorDraft=0;monsterShieldDraft=false;}
+            if(actor==0){carriedWeapons.BeginBattle();carriedWeapons.LeaveOnRemains(old.Id);old.Weight.SetWeaponWeight(checked((int)carriedWeapons.RemainsOunces(old.Id)));weaponGrip.DropHeld();shillelagh.Clear();playerSpecies=species.Copy();playerArmor.Apply(0,false,false);playerArmorDraft=0;playerShieldDraft=false;if(!clone)highElfCantripReplacement=false;}
+            else {if(!clone){monsterSpecies=species.Copy();monsterProfile.TryApply(9,species.BodySize);monsterTypeDraft=9;monsterSizeDraft=species.BodySize;combat.UpdateMonsterBaseSpeed(species.Speed);monsterSpeedInput=species.Speed.ToString();}monsterArmor.Apply(0,false,monsterArmor.Custom,combat.MonsterBaseArmorClass);monsterArmorDraft=0;monsterShieldDraft=false;}
             oldWeight.SetStoredGear(0);oldWeight.SetArmorWeight(0);oldWeight.SetWeaponWeight(0);oldWeight.TryApply(mass.ToString(),"0");
             var weightDraft=actor==0?playerWeight:monsterWeight;weightDraft.Equipment="0";weightDraft.Body=mass.ToString();ApplySpeciesHp(actor==0,false);
             combat.Revive(actor==0,ReincarnationRules.RestoredHp(actor==0?combat.PlayerMaxHp:combat.MaxHp),false);regeneration.RestoreBody(actor);CurrentCorpse(actor).Clear();RestoreBreathingAfterRevival(actor==0);
