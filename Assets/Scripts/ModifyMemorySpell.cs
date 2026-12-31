@@ -97,11 +97,16 @@ public sealed partial class TrainingGame
     }
     partial void ObserveOtherSpellTargets(IEnumerable<int> targets)
     {
+        if(stoppedTime!=null)foreach(int id in targets)if(id!=0){ObserveStoppedTarget(0,id);break;}
         if(narration==null)return;
         foreach(int id in targets)if(narration.Actor==id){BreakMemory(id,"被另一法术选中");return;}
     }
     partial void ObserveOtherSpellCircle(Vector2Int center,int spaces,int radius)
     {
+        if(stoppedTime!=null)foreach(int id in BreathActors())
+            if(id!=0&&DuelCovers(id,(x,y,n)=>BattleMap.BodyDistance(center,spaces,new Vector2Int(x,y),n)<=radius)){
+                ObserveStoppedTarget(0,id);break;
+            }
         if(narration!=null&&DuelCovers(narration.Actor,(x,y,n)=>BattleMap.BodyDistance(center,spaces,new Vector2Int(x,y),n)<=radius))
             BreakMemory(narration.Actor,"成为其他区域法术的目标");
     }

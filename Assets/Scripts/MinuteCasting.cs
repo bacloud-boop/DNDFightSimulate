@@ -18,7 +18,7 @@ public sealed partial class TrainingGame
 
     bool CanAdvanceMinute()=>combat.Aftermath&&PlayerTurnAllowed&&!rolling&&!advancingMinute&&
         minuteCast!=null&&PendingTerrainCount==0&&
-        (minuteCast.Clock.PaidRound==combat.Round||CanContinueMinute());
+        (minuteCast.Clock.PaidRound==combat.PlayerRound||CanContinueMinute());
 
     void DrawAutoChannel()
     {
@@ -40,10 +40,10 @@ public sealed partial class TrainingGame
             while(combat.Aftermath&&minuteCast==cast&&!pauseMinute){
                 CheckMinuteContact();
                 if(minuteCast!=cast||PendingTerrainCount>0)yield break;
-                if(PlayerTurnAllowed&&cast.Clock.PaidRound!=combat.Round){
+                if(PlayerTurnAllowed&&cast.Clock.PaidRound!=combat.PlayerRound){
                     if(!CanContinueMinute())yield break;
                     yield return ContinueMinute();
-                    if(minuteCast!=cast||cast.Clock.PaidRound!=combat.Round||pauseMinute)yield break;
+                    if(minuteCast!=cast||cast.Clock.PaidRound!=combat.PlayerRound||pauseMinute)yield break;
                 }
                 // Preserve all turn boundaries, including a deployed rescuer's turn.
                 yield return EndAftermathTurn();
@@ -65,7 +65,7 @@ public sealed partial class TrainingGame
         if(!PlayerCanSustainCast||minutes<1||worldRounds>long.MaxValue-required-1)return;
         var title=DirectSpell.Find(spell).Chinese;
         minuteCast=new MinuteCasting{Name=spell,Title=title,Subject=subject,Resolve=resolve,ContactError=contact,
-            Required=required,Clock=new AnimateDeadCasting(combat.Round,worldRounds,required)};
+            Required=required,Clock=new AnimateDeadCasting(combat.PlayerRound,worldRounds,required)};
         concentrationSpell=title+"（施法中）";
         concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=minuteCast.Clock.Finish+1;
         history.Insert(0,"开始"+title+"，每回合须消耗魔法动作继续施法，持续"+minutes+"分钟。");
@@ -78,7 +78,7 @@ public sealed partial class TrainingGame
         if(error!="")EndConcentration(cast.Title+"中断 · "+error);
     }
     bool CanContinueMinute()=>minuteCast!=null&&!rolling&&PlayerTurnAllowed&&PlayerCanSustainCast&&
-        playerResurrectionCaster.CanCast&&minuteCast.Clock.CanContinue(combat.Round,worldRounds)&&
+        playerResurrectionCaster.CanCast&&minuteCast.Clock.CanContinue(combat.PlayerRound,worldRounds)&&
         SpellVoiceAllowed(true,minuteCast.Name)&&ArmorSpellAllowed(minuteCast.Name)&&
         (combat.Aftermath?combat.AftermathMagicActionAvailable:combat.MagicActionAvailable);
     void DrawMinuteCasting()
@@ -102,7 +102,7 @@ public sealed partial class TrainingGame
         CheckMinuteContact();
         if(!CanContinueMinute()||!(combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()))yield break;
         var cast=minuteCast;
-        cast.Clock.Continue(combat.Round,worldRounds);
+        cast.Clock.Continue(combat.PlayerRound,worldRounds);
         rolling=true;
         try{
             PlayerCastWhileSubmerged(cast.Name);
@@ -114,7 +114,7 @@ public sealed partial class TrainingGame
     void EndMinuteCastingTurn()
     {
         CheckMinuteContact();
-        if(minuteCast!=null&&!minuteCast.Clock.EndTurn(combat.Round))EndConcentration("本回合未继续"+minuteCast.Title);
+        if(minuteCast!=null&&!minuteCast.Clock.EndTurn(combat.PlayerRound))EndConcentration("本回合未继续"+minuteCast.Title);
     }
     IEnumerator FinishMinuteCasting()
     {

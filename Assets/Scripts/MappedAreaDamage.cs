@@ -3,6 +3,7 @@ public sealed partial class TrainingGame
 {
     int ApplyMappedAreaDamage(int target,int caster,int raw,int type,string context,bool? failed=null,bool creatureSource=true,bool spellDamage=true)
     {
+        if(creatureSource&&raw>0)ObserveStoppedTarget(caster,target);
         if(failed==false&&PowerBenefits(target))raw=0;
         if(caster==0&&creatureSource&&spellDamage&&raw>0&&CurseDamageReady(target)){
             int total=ApplyMappedDamagePacket(target,caster,SingleSpellPacket(raw,type));

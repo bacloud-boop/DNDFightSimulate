@@ -26,7 +26,7 @@ public sealed partial class TrainingGame
         worldRounds<concentrationExpiresWorld&&LaughterAlive(actor)&&ReferenceEquals(kinesis.Held,FriendsIdentity(actor));
     void EndKineticTurn()
     {
-        if(kinesis!=null&&kinesis.Held!=null&&combat.Round>kinesis.Round){
+        if(kinesis!=null&&kinesis.Held!=null&&combat.PlayerRound>kinesis.Round){
             kinesis.Held=null;SyncEntangleActors();
         }
     }
@@ -121,7 +121,7 @@ public sealed partial class TrainingGame
                 }
                 if(MoveLooseItem(q.Item,last))history.Insert(0,"心灵遥控 · "+q.Item.Name+"移至"+(last.x+1)+"列"+(last.y+1)+"行。");
             }else{
-                spell.Actor=q.Actor;spell.Round=combat.Round;
+                spell.Actor=q.Actor;spell.Round=combat.PlayerRound;
                 spell.Held=MovementFreedom(q.Actor)?null:FriendsIdentity(q.Actor);SyncEntangleActors();
                 foreach(var cell in BattleMap.MovementAnchors(from,q.To)){
                     if(spell!=kinesis||!map.MovementBody(q.Actor,out _,out int n)||!InSpellPath(cell,n,60,false)||!MotionStep(q.Actor,cell))break;

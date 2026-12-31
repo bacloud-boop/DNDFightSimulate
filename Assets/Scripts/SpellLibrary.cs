@@ -468,6 +468,7 @@ public sealed partial class TrainingGame
         if(!sanctuaryChecked&&SanctuaryPrimaryDamage(spell)){var sanctuary=new SanctuaryPlan(targetPlayer?0:-1,"整次法术");yield return PrepareSanctuary(0,sanctuary,spell.EffectiveRange(classes.TotalLevel),SanctuarySpellSight(spell.Name),true);if(!sanctuary.Accepted){if(!embedded)rolling=false;yield break;}targetPlayer=sanctuary.Targets[0]==0;NoteDuelSpellTarget(sanctuary.Targets[0]);}
         using(BeginSpellImpact(0,spell.Level==0?0:slotLevel,embedded)){
         if(ExcludedDirectSpell(spell,targetPlayer,prepared!=null)){if(!embedded)rolling=false;yield break;}
+        ObserveStoppedSpell(spell,targetPlayer,slotLevel);
         if (prepared != null)
         {
             var effect = prepared(new SpellInput(targetPlayer, caster, slotLevel));

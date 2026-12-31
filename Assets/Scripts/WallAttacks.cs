@@ -46,7 +46,7 @@ public sealed partial class TrainingGame
                 {
                     fighter.BeginAttackAction(classes[0]);actionWeapon=weapon;alterAttackAction=false;
                 }
-                fighter.ConsumeAttack();weaponGrip.BeginAttack(combat.Round,worldRounds);
+                fighter.ConsumeAttack();weaponGrip.BeginAttack(combat.PlayerRound,worldRounds);
                 ammunition.Fire(weapon.Name,PlayerReloadHandFree);
                 if(weapon.HasLight)lightAttacksThisTurn.Add(weapon);
                 panel="";StartCoroutine(StrikeWall(target,weapon,hand));

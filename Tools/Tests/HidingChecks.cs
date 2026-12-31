@@ -715,6 +715,56 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckStoppedTime()
+    {
+        var g=MindGame();
+        var c=g.combat;
+        int round=c.Round;
+        long world=g.worldRounds;
+        c.ApplyPoison(true);c.ApplyPoison(false);
+        c.ActivateShield();
+        AssertHide(c.TryUseMagicAction()&&c.TryUseBonusAction()&&c.TryUseReaction(true),"spent caster resources");
+        g.results.Enqueue(1);g.RunHide(g.CastTimeStop());
+        AssertHide(c.OthersFrozen&&!c.MonsterReactionAvailable&&g.stoppedTime.Remaining==2,"minimum stop and reaction freeze");
+        g.ObserveStoppedSpell(DirectSpell.Find("Mirror Image"),true,2);
+        g.RunHide(g.CompletePlayerTurnWithSummons());
+        AssertHide(g.stoppedTime.Remaining==1&&c.ActionsRemaining==1&&c.BonusActionAvailable&&c.PlayerReactionAvailable&&!c.ShieldActive,"fresh actor only");
+        AssertHide(c.Round==round&&c.PlayerRound==round+1&&g.worldRounds==world&&g.terrainActor==0&&!g.rolling,"independent player clock");
+        c.ExpirePlayerTurnEffects();
+        AssertHide(!c.PlayerPoisoned&&c.MonsterPoisoned,"do not expire monster deadlines during stopped time");
+        g.RunHide(g.CompletePlayerTurnWithSummons());
+        AssertHide(g.stoppedTime.Remaining==0&&!g.TakeStoppedTurn()&&c.MonsterReactionAvailable&&g.worldRounds==world,"all extra turns exhausted");
+        g.results.Enqueue(4);g.RunHide(g.CastTimeStop());
+        AssertHide(g.stoppedTime.Remaining==5,"maximum stop");
+        g.ObserveStoppedTarget(0,0);
+        AssertHide(c.OthersFrozen,"self target");
+        g.NoteSanctuaryAttack(0,-1);
+        AssertHide(!c.OthersFrozen&&g.stoppedTime==null&&c.PlayerRound==round+2,"weapon attack ends remaining turns");
+        g.results.Enqueue(1);g.RunHide(g.CastTimeStop());
+        g.ObserveStoppedMovement(0,new Vector2Int(200,0),1);
+        AssertHide(c.OthersFrozen,"exactly 1000 feet");
+        g.ObserveStoppedMovement(0,new Vector2Int(201,0),1);
+        AssertHide(!c.OthersFrozen,"beyond 1000 feet");
+        g=MindGame();g.combat.Aftermath=true;g.EnsureAftermathTurns();
+        g.results.Enqueue(2);g.RunHide(g.CastTimeStop());
+        g.RunHide(g.EndAftermathTurn());
+        AssertHide(g.stoppedTime.Remaining==2&&g.worldRounds==0&&g.aftermathTurns.PlayerTurn&&g.combat.AftermathMagicActionAvailable,"extra turn before rescue and world clock");
+        g.combat.MonsterWeaponIsHeld=true;
+        var item=g.equipmentObjects.Weapon(-1,"custom","木桩手持武器",2,true);
+        g.lightObjectId=item.Id;
+        g.ObserveStoppedSpell(DirectSpell.Find("Light"),true,0);
+        AssertHide(!g.combat.OthersFrozen,"light on another creature's held item");
+        g.results.Enqueue(2);g.RunHide(g.CastTimeStop());
+        int before=g.combat.Hp;
+        g.ApplyMappedAreaDamage(-1,0,3,0,"测试");
+        AssertHide(!g.combat.OthersFrozen&&g.combat.Hp==before-3,"triggering effect still resolves");
+        var minute=new AnimateDeadCasting(1,0);
+        var prayer=new PrayerCasting(new[]{0},2,1,0);
+        AssertHide(minute.Continue(2,0)&&prayer.Continue(2,0)&&minute.Actions==1&&prayer.Actions==1,"extra action sustains casting without advancing world duration");
+        for(int i=1;i<10;i++)AssertHide(minute.Continue(i+2,i),"channel survives stop");
+        AssertHide(minute.Ready(10)&&!minute.Ready(9),"long cast respects world clock");
+        Console.WriteLine("PASS: New Time Stop extra turns, caster clocks, targeting, distance and reactions");
+    }
     static void CheckWave()
     {
         var g=MindGame();
@@ -1870,6 +1920,7 @@ public sealed partial class TrainingGame
         CheckPalm();
         CheckKinesis();
         CheckSphere();
+        CheckStoppedTime();
         CheckWave();
         CheckVengeance();
         CheckQuake();

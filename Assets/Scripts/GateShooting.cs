@@ -39,7 +39,7 @@ public sealed partial class TrainingGame
             if(!combat.TryUseAction())return;
             actionWeapon=weapon;alterAttackAction=false;fighter.BeginAttackAction(classes[0]);
         }
-        fighter.ConsumeAttack();weaponGrip.BeginAttack(combat.Round,worldRounds);
+        fighter.ConsumeAttack();weaponGrip.BeginAttack(combat.PlayerRound,worldRounds);
         if(weapon.HasLight)lightAttacksThisTurn.Add(weapon);
         panel="";
         StartCoroutine(Roll(weapon,weapon.AttackModifier(attributes),classes.ProficiencyBonus,

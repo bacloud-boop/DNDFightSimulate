@@ -130,12 +130,15 @@ public sealed partial class TrainingGame
         rolling=true;
         try{
             if(QuakeHere)yield return Tremor(true);
+            bool checkedBlink=stoppedTime!=null&&blinkUntil>worldRounds;
+            if(checkedBlink)yield return BlinkAtTurnEnd();
+            if(TakeStoppedTurn()){yield return StartStoppedTurn();rolling=false;yield break;}
             EndSteedFearsAtPlayerTurnEnd();
             if(ControlledSteed&&steed.TurnActive){
                 yield return FinishSummonPassiveEffects(steed);
             }
             EndPhantomRideTurn(0);
-            if(blinkUntil>worldRounds)yield return BlinkAtTurnEnd();
+            if(!checkedBlink&&blinkUntil>worldRounds)yield return BlinkAtTurnEnd();
             foreach(var horse in map.Summons)if(horse.IsPhantom&&horse.Alive&&map.SceneOf(horse.Id)>=0){
                 StartTerrainTurn(horse.Id,true);
                 if(PendingTerrainCount>0)yield return DrainGreaseEntries();

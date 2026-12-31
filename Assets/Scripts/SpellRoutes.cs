@@ -386,6 +386,8 @@ public sealed partial class TrainingGame
         routes.Instant("Guardian of Faith",DrawGuardChoices,
             q=>VisionPoint(out var p)?GuardError(p):"请填写地图内的列与行。",SelectedSpellPoint,
             (q,p)=>CastFaithGuard(p,q.Caster),aftermath:true);
+        routes.Coroutine(TimeStopName,()=>DrawSelfSpell("获得1d4＋1个额外回合。可移动和对自己施法。影响他人或其随身物品时，剩余额外回合结束。"),
+            q=>q.Self?"":"时间停止只能对自己施放。",q=>CastTimeStop(),aftermath:true);
         routes.Instant(TsunamiName,DrawWaveChoice,q=>WaveError(PlanWave()),PlanWave,
             (q,p)=>StartMinuteCasting(TsunamiName,()=>FinishTsunami(p,q.Caster)),aftermath:true,startFocus:true);
         routes.Coroutine(VengeanceName,()=>DrawSurveyPoint("复仇风暴 · 半径300尺，覆盖整张训练场地图"),q=>TempestError(),

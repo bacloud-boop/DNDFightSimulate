@@ -103,6 +103,6 @@ public sealed partial class TrainingGame
     {
         if(!combat.BattleStarted){equipmentObjects.Configure(item.Id,item.Size,!item.Covered);RefreshLightSpell();return;}
         RefreshLightSpell();if(EquipmentHandleError(item)!="")return;
-        if(equipmentObjects.Cover(item.Id,!item.Covered,()=>weaponGrip.TryInteract(combat.Round,worldRounds,PayEquipmentAction))){combat.MarkBattleStarted();history.Insert(0,(item.Covered?"完全遮盖":"揭开")+item.Name+"；使用本回合物件交互，额外交互消耗动作。");RefreshLightSpell();}
+        if(equipmentObjects.Cover(item.Id,!item.Covered,()=>weaponGrip.TryInteract(combat.PlayerRound,worldRounds,PayEquipmentAction))){combat.MarkBattleStarted();history.Insert(0,(item.Covered?"完全遮盖":"揭开")+item.Name+"；使用本回合物件交互，额外交互消耗动作。");RefreshLightSpell();}
     }
 }

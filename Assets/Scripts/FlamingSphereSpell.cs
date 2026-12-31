@@ -69,7 +69,7 @@ public sealed partial class TrainingGame
     string SphereMoveError(out List<Vector2Int> landings,out int feet){string error=SphereMoveBaseError(out landings,out feet);if(error!="")return error;foreach(var cell in landings)if(!CharmSafeCircle(0,cell,1,5))return CharmTargetError;return "";}
     string SphereMoveBaseError(out List<Vector2Int> landings,out int feet)
     {
-        landings=null;feet=0;if(!flamingSphere.CanMove(combat.Round,worldRounds))return "法球已结束或本回合碰撞后不能再移动。";
+        landings=null;feet=0;if(!flamingSphere.CanMove(combat.PlayerRound,worldRounds))return "法球已结束或本回合碰撞后不能再移动。";
         if(page!="battle"||!map.Locked||rolling||reactionPending||spellTargeting||draggingToken>=0)return "请先完成当前操作。";
         if(!PlayerTurnAllowed||combat.PlayerHp<=0||combat.PlayerDead||combat.PlayerParalyzed||combat.PlayerFeignDeath||!combat.BonusActionAvailable||summonTurns.Active)return "当前不能使用玩家附赠动作。";
         return FlamingSphereEffect.Route(SphereCell,sphereWaypoints,p=>map.Inside(p,1),map.IsWater,out landings,out feet)?"":"请添加总长不超过30尺的陆地路径点；每段水域至多跨越10尺。";
@@ -91,7 +91,7 @@ public sealed partial class TrainingGame
         List<Vector2Int> route;int feet;if(SphereMoveError(out route,out feet)!=""||!combat.TryUseAftermathBonusAction())yield break;
         bool busy=rolling;rolling=true;panel="";
         try{foreach(var p in route){
-            if(!flamingSphere.Active(worldRounds))break;var hits=SphereCollisions(p);flamingSphere.Place(p,hits.Count>0,combat.Round);RefreshFlamingSphere();if(!flamingSphere.Active(worldRounds))break;
+            if(!flamingSphere.Active(worldRounds))break;var hits=SphereCollisions(p);flamingSphere.Place(p,hits.Count>0,combat.PlayerRound);RefreshFlamingSphere();if(!flamingSphere.Active(worldRounds))break;
             IgniteWebArea((x,y)=>x==p.x&&y==p.y);yield return new WaitForSecondsRealtime(fastAnimation?.04f:.12f);
             if(hits.Count>0){yield return SphereDamage(hits,"滚动碰撞");break;}
         }}finally{rolling=busy;}

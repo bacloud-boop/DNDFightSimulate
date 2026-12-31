@@ -56,25 +56,25 @@ public sealed partial class TrainingGame
     {
         if(AnimatePlanError(animateRenew,animateTargets,slot)!=""||!animateRenew&&!SummonHitDiceValid("Animate Dead"))return;
         int hitCount;if(!int.TryParse(SummonHitDiceDraft("Animate Dead").Count,out hitCount))hitCount=2;
-        var channel=new AnimateChannel{HitCount=hitCount,HitSides=HitDicePool.Faces[SummonHitDiceDraft("Animate Dead").Face],Caster=caster,Slot=slot,Renew=animateRenew,Targets=animateTargets.ToArray(),Bones=new HashSet<int>(animateBones),Clock=new AnimateDeadCasting(combat.Round,worldRounds)};
+        var channel=new AnimateChannel{HitCount=hitCount,HitSides=HitDicePool.Faces[SummonHitDiceDraft("Animate Dead").Face],Caster=caster,Slot=slot,Renew=animateRenew,Targets=animateTargets.ToArray(),Bones=new HashSet<int>(animateBones),Clock=new AnimateDeadCasting(combat.PlayerRound,worldRounds)};
         EndConcentration("开始操纵死尸的长时间施法");animateChannel=channel;concentrationSpell="操纵死尸（施法中）";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=channel.Finish+1;
         history.Insert(0,"开始操纵死尸：已花本回合魔法动作；之后每回合继续施法，满1分钟结算。未继续、失能或专注中断均失败。");
     }
     void CancelAnimateDead(){animateChannel=null;}
-    void EndAnimateCastingTurn(){if(animateChannel!=null&&!animateChannel.Clock.EndTurn(combat.Round))EndConcentration("本回合没有花魔法动作继续操纵死尸");}
+    void EndAnimateCastingTurn(){if(animateChannel!=null&&!animateChannel.Clock.EndTurn(combat.PlayerRound))EndConcentration("本回合没有花魔法动作继续操纵死尸");}
     void DrawAnimateChannelControls()
     {
         if(animateChannel==null)return;
-        GUILayout.Label("操纵死尸施法中 · 剩余 "+Math.Max(0,animateChannel.Finish-worldRounds)*6+"秒 · "+(animateChannel.PaidRound==combat.Round?"本回合已继续":"本回合尚未继续"),label);
-        bool old=GUI.enabled;GUI.enabled=old&&!rolling&&animateChannel.PaidRound!=combat.Round;
+        GUILayout.Label("操纵死尸施法中 · 剩余 "+Math.Max(0,animateChannel.Finish-worldRounds)*6+"秒 · "+(animateChannel.PaidRound==combat.PlayerRound?"本回合已继续":"本回合尚未继续"),label);
+        bool old=GUI.enabled;GUI.enabled=old&&!rolling&&animateChannel.PaidRound!=combat.PlayerRound;
         if(GUILayout.Button("继续操纵死尸（魔法动作）",button))StartCoroutine(ContinueAnimateDead());GUI.enabled=old;
         if(GUILayout.Button("取消持续施法",button))EndConcentration("主动取消操纵死尸");
     }
     IEnumerator ContinueAnimateDead()
     {
-        if(animateChannel==null||rolling||animateChannel.PaidRound==combat.Round||!PlayerTurnAllowed||!PlayerCanSustainCast||!SpellVoiceAllowed(true,"Animate Dead")||!ArmorSpellAllowed("Animate Dead"))yield break;
-        if(!animateChannel.Clock.CanContinue(combat.Round,worldRounds)||!(combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()))yield break;
-        var channel=animateChannel;channel.Clock.Continue(combat.Round,worldRounds);rolling=true;PlayerCastWhileSubmerged("Animate Dead");
+        if(animateChannel==null||rolling||animateChannel.PaidRound==combat.PlayerRound||!PlayerTurnAllowed||!PlayerCanSustainCast||!SpellVoiceAllowed(true,"Animate Dead")||!ArmorSpellAllowed("Animate Dead"))yield break;
+        if(!animateChannel.Clock.CanContinue(combat.PlayerRound,worldRounds)||!(combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()))yield break;
+        var channel=animateChannel;channel.Clock.Continue(combat.PlayerRound,worldRounds);rolling=true;PlayerCastWhileSubmerged("Animate Dead");
         try{var stopped=new SpellInterruption();yield return TryInterruptSpell(true,"Animate Dead",stopped);if(stopped.Cancelled)EndConcentration("操纵死尸被法术反制中断");}
         finally{rolling=false;}
     }

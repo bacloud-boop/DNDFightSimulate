@@ -19,7 +19,7 @@ public sealed class PrayerCasting
     }
     public void Exclude(int target){targets.Remove(target);}
     public bool CanContinue(int round,long world)=>Actions<100&&round==(long)PaidRound+1&&world>=lastWorld&&world<Finish;
-    public bool Continue(int round,long world){if(!CanContinue(round,world))return false;PaidRound=round;lastWorld=world;Actions++;return true;}
+    public bool Continue(int round,long world){if(!CanContinue(round,world))return false;PaidRound=round;if(world>lastWorld)Actions++;lastWorld=world;return true;}
     public bool EndTurn(int round)=>round==PaidRound;
     public bool Ready(long world)=>world>=Finish&&Actions==100&&Count>0;
 }

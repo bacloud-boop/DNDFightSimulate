@@ -94,7 +94,7 @@ public sealed partial class TrainingGame : MonoBehaviour
             alterAttackAction=false;actionWeapon=selectedWeapon;fighter.BeginAttackAction(classes[0]);
         }
         fighter.ConsumeAttack();
-        weaponGrip.BeginAttack(combat.Round,worldRounds);
+        weaponGrip.BeginAttack(combat.PlayerRound,worldRounds);
         if(actionWeapon.HasLight)lightAttacksThisTurn.Add(actionWeapon);
         bool advantage=false;
         StartCoroutine(Roll(actionWeapon,actionWeapon.AttackModifier(attributes),classes.ProficiencyBonus,actionWeapon.UsesDexterity(attributes)?"敏捷修正":"力量修正",advantage));
@@ -104,7 +104,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(!combat.PlayerCanAct || spellTargeting || rolling || panel!="" || page!="battle" || draggingToken>=0 || !CanLightBonusAttack)return;
         if(WeaponHandError(selectedWeapon)!=""){dice=WeaponHandError(selectedWeapon);return;}
         if(!combat.BonusActionAvailable||!CheckWeaponRange(selectedWeapon))return;
-        if(weaponGrip.Stowed&&!weaponGrip.TrySetStowed(false,combat.Round,worldRounds,PayEquipmentAction)){dice="请先取出武器：没有可用交互或动作。";return;}
+        if(weaponGrip.Stowed&&!weaponGrip.TrySetStowed(false,combat.PlayerRound,worldRounds,PayEquipmentAction)){dice="请先取出武器：没有可用交互或动作。";return;}
         if(!combat.TryUseBonusAction())return;
         Weapon weapon=selectedWeapon;
         bool advantage=false;

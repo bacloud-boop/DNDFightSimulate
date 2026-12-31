@@ -46,7 +46,7 @@ public sealed partial class TrainingGame
     IEnumerator CastHeatMetal(int id,int caster,int slot)
     {
         if(HeatObjectError(id,true)!=""){history.Insert(0,"灼热金属目标已失效，施法动作已消耗。");yield break;}
-        heatMetal.Begin(id,slot,8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]),combat.Round,worldRounds);
+        heatMetal.Begin(id,slot,8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]),combat.PlayerRound,worldRounds);
         concentrationSpell="灼热金属";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+10;
         yield return HeatMetalDamage();
     }
@@ -91,7 +91,7 @@ public sealed partial class TrainingGame
         if(!heatMetal.Active(worldRounds))return "灼热金属已结束。";
         if(rolling||spellTargeting||reactionPending||draggingToken>=0)return "请等待当前操作结束。";
         if(!PlayerTurnAllowed||combat.PlayerHp<=0||combat.PlayerDead||combat.PlayerParalyzed||combat.PlayerFeignDeath||!combat.BonusActionAvailable||summonTurns.Active)return "不是玩家可行动的回合，或附赠动作已使用。";
-        if(combat.Round<=heatMetal.CastRound)return "只能在施法后的后续玩家回合再次加热。";
+        if(combat.PlayerRound<=heatMetal.CastRound)return "只能在施法后的后续玩家回合再次加热。";
         return HeatObjectError(heatMetal.ObjectId,false);
     }
     void DrawHeatMetalControl()

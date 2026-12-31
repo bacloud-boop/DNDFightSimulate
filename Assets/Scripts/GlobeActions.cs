@@ -26,11 +26,11 @@ public sealed partial class TrainingGame
     }
     bool SpendGlobeInteraction(int actor)
     {
-        if(actor==0)return weaponGrip.TryInteract(combat.Round,worldRounds,PayEquipmentAction);
+        if(actor==0)return weaponGrip.TryInteract(combat.PlayerRound,worldRounds,PayEquipmentAction);
         var undead=actor>0?Undead(FindSummon(actor)):null;
         if(undead==null&&!globeGrips.ContainsKey(actor))globeGrips[actor]=new WeaponGripState();
         var grip=undead?.Grip??globeGrips[actor];
-        return grip.TryInteract(combat.Round,worldRounds,()=>actor==BattleMap.RescueId?rescueCarrier.UseAction():
+        return grip.TryInteract(combat.PlayerRound,worldRounds,()=>actor==BattleMap.RescueId?rescueCarrier.UseAction():
             actor==-1?combat.TryUseMonsterAction():SpendHaste(actor)||FindSummon(actor).TryUseAction());
     }
     bool SlingReady(int id)=>id==0&&PlayerOrdinaryWeaponHeld&&selectedWeapon.Name=="投石索"&&

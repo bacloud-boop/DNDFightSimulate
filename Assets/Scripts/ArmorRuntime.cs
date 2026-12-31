@@ -54,7 +54,7 @@ public sealed partial class TrainingGame
         if(combat.ConditionIncapacitated(true)||!PlayerTurnAllowed||rolling||spellTargeting||reactionPending||PlayerInBeastForm||combat.PlayerHp<=0||combat.PlayerDead||combat.PlayerParalyzed||combat.PlayerFeignDeath||summonTurns.Active)return;
         bool preparation=page=="deployment"||!map.Locked;
         bool stow=!weaponGrip.Stowed;if(!stow&&!PlayerCanDrawOrdinaryWeapon){dice="双手已占用，请先腾出一只手。";return;}if(!stow&&!carriedWeapons.Carried(selectedWeapon.Name)){dice="武器未携带或已掉落，无法取出。";return;}
-        if(!weaponGrip.TrySetStowed(stow,combat.Round,worldRounds,PayEquipmentAction,preparation)){dice="本回合自由交互已用，且没有可用动作收起／取出武器。";return;}
+        if(!weaponGrip.TrySetStowed(stow,combat.PlayerRound,worldRounds,PayEquipmentAction,preparation)){dice="本回合自由交互已用，且没有可用动作收起／取出武器。";return;}
         if(!preparation)combat.MarkBattleStarted();RefreshShillelagh();
         history.Insert(0,(stow?"收起":"取出")+selectedWeapon.Name+"。每回合一次自由物件交互，额外操作消耗动作；攻击动作还可使用自身的装备操作额度。");
     }
@@ -62,7 +62,7 @@ public sealed partial class TrainingGame
     {
         if(combat.ConditionIncapacitated(true)||!PlayerTurnAllowed||combat.PlayerFeignDeath||!carriedWeapons.Carried(weapon.Name))return false;
         if(weapon==selectedWeapon)return true;
-        if(combat.BattleStarted&&!weaponGrip.Stowed&&!weaponGrip.TrySetStowed(true,combat.Round,worldRounds,PayEquipmentAction)){dice="请先收起当前武器：自由交互已用且没有可用动作。";return false;}
+        if(combat.BattleStarted&&!weaponGrip.Stowed&&!weaponGrip.TrySetStowed(true,combat.PlayerRound,worldRounds,PayEquipmentAction)){dice="请先收起当前武器：自由交互已用且没有可用动作。";return false;}
         selectedWeapon=weapon;RefreshShillelagh();return true;
     }
 }

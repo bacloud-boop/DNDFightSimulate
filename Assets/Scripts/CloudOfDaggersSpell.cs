@@ -30,7 +30,7 @@ public sealed partial class TrainingGame
     void DrawCloudDaggersChoices(){if(cloudDaggers.Active(worldRounds)&&GUILayout.Button("控制现存区域（不重新施法）",button))OpenCloudDaggersControl();GUILayout.Label("5尺立方体，中心对齐所选格心；陆地、水面与潜水单位均按现有平面范围判定。出现、进入、回合结束或区域传送入体时受伤，每名生物每回合至多一次。后续自己的回合可用魔法动作传送区域30尺，只算落点。",small);visionColumn=IntegerField(visionColumn,false);visionRow=IntegerField(visionRow,false);}
     IEnumerator CastCloudDaggers(Vector2Int p,int slot)
     {
-        cloudDaggers.Begin(p.x,p.y,slot,combat.Round,worldRounds);daggersInsideMonster=map.IsContained(true);concentrationSpell="匕首之云";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+10;
+        cloudDaggers.Begin(p.x,p.y,slot,combat.PlayerRound,worldRounds);daggersInsideMonster=map.IsContained(true);concentrationSpell="匕首之云";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+10;
         QueueDaggersArea("区域出现");if(PendingTerrainCount>0)yield return DrainGreaseEntries();
     }
     void QueueDaggers(IEnumerable<int> actors,string reason,long moveEvent=-1,int moveStep=-1)

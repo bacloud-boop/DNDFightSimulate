@@ -14,14 +14,14 @@ public sealed partial class TrainingGame
     {
         EnsureAftermathTurns();GUILayout.Label(RescueTurnAllowed?"当前：救援者回合（玩家暂停主动操作）":"当前：玩家回合（救援者尚未行动）",small);
         bool old=GUI.enabled;GUI.enabled=old&&!rolling&&PendingTerrainCount==0;
-        string text=RescueTurnAllowed?"结束救援者回合 · 推进6秒":map.RescuePosition.HasValue?"结束玩家回合 → 救援者":"结束玩家回合 · 推进6秒";
+        string text=stoppedTime!=null&&stoppedTime.Remaining>0?"结束回合 → 时间停止额外回合":RescueTurnAllowed?"结束救援者回合 · 推进6秒":map.RescuePosition.HasValue?"结束玩家回合 → 救援者":"结束玩家回合 · 推进6秒";
         if(GUILayout.Button(text,button)){panel="";StartCoroutine(EndAftermathTurn());}GUI.enabled=old;
     }
     IEnumerator EndAftermathTurn()
     {
         if(!combat.Aftermath)yield break;EnsureAftermathTurns();bool busy=rolling;rolling=true;
         try{
-            if(aftermathTurns.PlayerTurn){if(QuakeHere)yield return Tremor(true);yield return RepeatSensorySaves(true);FinishWaterBreathingTurn(true);NoticeCastingInterruption();if(blinkUntil>worldRounds)yield return BlinkAtTurnEnd();ApplySharedTurnEnd(0);combat.ExpirePlayerTurnEffects();}
+            if(aftermathTurns.PlayerTurn){if(QuakeHere)yield return Tremor(true);yield return RepeatSensorySaves(true);FinishWaterBreathingTurn(true);NoticeCastingInterruption();if(blinkUntil>worldRounds)yield return BlinkAtTurnEnd();ApplySharedTurnEnd(0);combat.ExpirePlayerTurnEffects();if(TakeStoppedTurn()){yield return StartStoppedTurn();yield break;}}
             else {
                 if(map.RescuePosition.HasValue){if(!rescueCarrier.Dead)yield return FinishUnitEndEffects(BattleMap.RescueId);FinishRescueBreathingTurn();rescueDropMode=false;bool active=rescueCarrier.TurnActive;rescueCarrier.EndTurn();if(!active)ApplySharedTurnEnd(BattleMap.RescueId);}
             }

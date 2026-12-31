@@ -29,7 +29,7 @@ public sealed partial class TrainingGame
     }
     void BeginPrayer(ICollection<int> targets,int slot)
     {
-        EndConcentration("开始治疗祷言的持续施法");prayerChannel=new PrayerCasting(targets,slot,combat.Round,worldRounds);
+        EndConcentration("开始治疗祷言的持续施法");prayerChannel=new PrayerCasting(targets,slot,combat.PlayerRound,worldRounds);
         concentrationSpell="治疗祷言（施法中）";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=prayerChannel.Finish+1;
         history.Insert(0,"开始治疗祷言：本回合已花魔法动作，之后每回合须继续，持续10分钟。");RefreshPrayerTargets();
     }
@@ -59,17 +59,17 @@ public sealed partial class TrainingGame
     }
     IEnumerator ContinuePrayer(bool automatic=false)
     {
-        var channel=prayerChannel;if(channel==null||!automatic&&rolling||!PlayerTurnAllowed||!PlayerCanSustainCast||!SpellVoiceAllowed(true,PrayerCasting.Name)||!ArmorSpellAllowed(PrayerCasting.Name)||!channel.CanContinue(combat.Round,worldRounds))yield break;
+        var channel=prayerChannel;if(channel==null||!automatic&&rolling||!PlayerTurnAllowed||!PlayerCanSustainCast||!SpellVoiceAllowed(true,PrayerCasting.Name)||!ArmorSpellAllowed(PrayerCasting.Name)||!channel.CanContinue(combat.PlayerRound,worldRounds))yield break;
         if(!(combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()))yield break;
-        channel.Continue(combat.Round,worldRounds);bool busy=rolling;rolling=true;PlayerCastWhileSubmerged(PrayerCasting.Name);
+        channel.Continue(combat.PlayerRound,worldRounds);bool busy=rolling;rolling=true;PlayerCastWhileSubmerged(PrayerCasting.Name);
         try{var stopped=new SpellInterruption();yield return TryInterruptSpell(true,PrayerCasting.Name,stopped);if(stopped.Cancelled)EndConcentration("治疗祷言持续施法被反制");}finally{rolling=busy;}
     }
     IEnumerator AutoContinuePrayer()
     {
         var channel=prayerChannel;if(channel==null||rolling||!combat.Aftermath||!PlayerTurnAllowed||!PlayerCanSustainCast)yield break;
         while(prayerChannel==channel&&worldRounds<channel.Finish){
-            if(channel.PaidRound!=combat.Round)yield return ContinuePrayer(true);
-            if(prayerChannel!=channel||channel.PaidRound!=combat.Round)yield break;
+            if(channel.PaidRound!=combat.PlayerRound)yield return ContinuePrayer(true);
+            if(prayerChannel!=channel||channel.PaidRound!=combat.PlayerRound)yield break;
             yield return AdvanceAftermathRounds(1,()=>prayerChannel==channel&&PlayerCanSustainCast);
             if(!aftermathAdvanceCompleted)yield break;
         }
@@ -77,12 +77,12 @@ public sealed partial class TrainingGame
     void DrawPrayerChannel()
     {
         if(prayerChannel==null)return;GUILayout.Label("治疗祷言施法中 · 剩余"+Math.Max(0,prayerChannel.Finish-worldRounds)*6+"秒 · 合格目标"+prayerChannel.Count,small);
-        bool old=GUI.enabled;GUI.enabled=old&&!rolling&&PlayerTurnAllowed&&PlayerCanSustainCast&&prayerChannel.CanContinue(combat.Round,worldRounds);
+        bool old=GUI.enabled;GUI.enabled=old&&!rolling&&PlayerTurnAllowed&&PlayerCanSustainCast&&prayerChannel.CanContinue(combat.PlayerRound,worldRounds);
         if(GUILayout.Button("继续治疗祷言（魔法动作）",button))StartCoroutine(ContinuePrayer());GUI.enabled=old;
         GUI.enabled=old&&!rolling&&combat.Aftermath&&PlayerTurnAllowed&&PlayerCanSustainCast;if(GUILayout.Button("战后自动持续施法至完成（逐回合结算）",button))StartCoroutine(AutoContinuePrayer());GUI.enabled=old;
         if(GUILayout.Button("取消治疗祷言",button))EndConcentration("主动取消治疗祷言");
     }
-    void EndPrayerCastingTurn(){if(prayerChannel!=null&&(!prayerChannel.EndTurn(combat.Round)||!PlayerCanSustainCast))EndConcentration("未继续治疗祷言或施法者不能继续施法");}
+    void EndPrayerCastingTurn(){if(prayerChannel!=null&&(!prayerChannel.EndTurn(combat.PlayerRound)||!PlayerCanSustainCast))EndConcentration("未继续治疗祷言或施法者不能继续施法");}
     IEnumerator FinishPendingPrayer()
     {
         var channel=prayerChannel;if(channel==null||prayerFinishing||worldRounds<channel.Finish)yield break;

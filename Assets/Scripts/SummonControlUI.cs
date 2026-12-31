@@ -35,7 +35,7 @@ public sealed partial class TrainingGame
                 GUI.enabled=canCommand&&ContractAllowsOrder(unit,SummonCommand.Dodge);
                 if(GUILayout.Button(unit.Orders.Kind==SummonCommandKind.Dodge?"✓ 闪避（持续）":"下令：闪避",button))IssueSummonVerbalCommand(unit,SummonCommand.Dodge);
                 GUI.enabled=old;
-            }else if(summonTurns.Current==unit||!phase&&ControlledSteed&&unit==steed){
+            }else if(summonTurns.Current==unit||!phase&&!combat.OthersFrozen&&ControlledSteed&&unit==steed){
                 DrawAnimalExitControl(unit.Id,unit.BonusAvailable&&unit.TurnActive,unit.TryUseBonus);
                 DrawNativeLeapControl(unit.Id);
                 DrawGlobeControls(unit.Id);
@@ -88,7 +88,7 @@ public sealed partial class TrainingGame
         GUILayout.EndScrollView();GUILayout.EndArea();
         Rect board=new Rect(800,230,400,400);DrawMap(board,false);
         GUI.Label(new Rect(800,650,400,80),phase?"点击绿色格移动；每次确认累计消耗移动力。":"玩家回合发令，结束玩家回合后手动操控。",small);
-        var current=phase?summonTurns.Current:ControlledSteed?steed:null;if(summonActing||current==null)return;
+        var current=phase?summonTurns.Current:!combat.OthersFrozen&&ControlledSteed?steed:null;if(summonActing||current==null)return;
         float size=board.width/map.Size;for(int y=0;y<map.Size;y++)for(int x=0;x<map.Size;x++){var cell=new Vector2Int(x,y);if(map.CanMoveSummon(current.Id,cell))Fill(CellRect(board,cell),new Color(.1f,.6f,.2f,.2f));}
         var e=Event.current;Vector2 pointer=BoardPointer();if(e.type==EventType.MouseDown&&e.button==0&&board.Contains(pointer)){
             var cell=new Vector2Int((int)((pointer.x-board.x)/size),(int)((pointer.y-board.y)/size));

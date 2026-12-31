@@ -208,7 +208,7 @@ public sealed partial class TrainingGame
         }else DrawPlanarStatus();
         if(dreams.Count>0&&dreams.Exists(d=>!d.Released)&&Btn(new Rect(1080,25,210,45),"托梦术 · 梦境",!rolling&&!spellTargeting&&panel==""&&draggingToken<0))OpenPanel("dream");
         if(seclusions.Count>0&&Btn(new Rect(310,25,210,45),"隔离术 · 条件",!rolling&&!spellTargeting&&panel==""&&draggingToken<0))OpenPanel("seclusion");
-        GUI.Label(new Rect(540,25,520,45),"木桩训练场 · 第 "+combat.Round+" 回合",lightTitle);
+        GUI.Label(new Rect(540,25,520,45),StoppedTurnTitle??("木桩训练场 · 第 "+combat.Round+" 回合"),lightTitle);
         if(Btn(new Rect(35,25,250,48),"← 酒馆桌面",!spellTargeting&&!rolling&&panel==""&&draggingToken<0))page="home";
         if(Btn(new Rect(1310,25,250,48),"重置战斗",!spellTargeting&&!rolling&&panel==""&&draggingToken<0))ResetCombat();
         if(dragonBreath.Active(worldRounds)&&dragonBreath.Target==0&&Btn(new Rect(800,77,205,26),"龙息术喷吐（魔法动作）",!rolling&&panel==""&&DragonBreathReady(0)))OpenDragonBreath(0);

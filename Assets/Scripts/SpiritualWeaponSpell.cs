@@ -67,7 +67,7 @@ public sealed partial class TrainingGame
     {
         if(name==Spirit.Sword&&!attack||SpiritPositionError(name,p,false)!="")yield break;
         if(attack){var sanctuary=new SanctuaryPlan(target,"整次"+Spirit.Title(name)+"施法");yield return CheckSanctuary(0,sanctuary,(id,index)=>SpiritualTargetAllowed(p,map.SceneOf(0),host,id));if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];}
-        if(!spiritualWeapon.Begin(p,slot,caster,map.SceneOf(0),combat.Round,worldRounds,name))yield break;
+        if(!spiritualWeapon.Begin(p,slot,caster,map.SceneOf(0),combat.PlayerRound,worldRounds,name))yield break;
         spiritualHost=host;RefreshSpiritualWeapon();concentrationSpell=SpiritTitle;concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=spiritualWeapon.Expires;
         history.Insert(0,SpiritTitle+"出现在（"+(p.x+1)+","+(p.y+1)+"），专注至多"+(Spirit.Duration(name)/10)+"分钟。" );
         if(attack)yield return SpiritualWeaponAttack(target,true);
@@ -78,7 +78,7 @@ public sealed partial class TrainingGame
         RefreshSpiritualWeapon();p=spiritualWeapon.Cell;
         if(!spiritualWeapon.Active(worldRounds)||concentrationSpell!=SpiritTitle)return SpiritTitle+"已结束。";
         if(map.SceneOf(0)!=spiritualWeapon.Scene)return "不在同一位面：暂停操控，专注与持续时间照常。";
-        if(!spiritualWeapon.CanControl(combat.Round,worldRounds,map.SceneOf(0)))return "后续操控从施法后的下个自身回合开始。";
+        if(!spiritualWeapon.CanControl(combat.PlayerRound,worldRounds,map.SceneOf(0)))return "后续操控从施法后的下个自身回合开始。";
         if(page!="battle"||!map.Locked||rolling||reactionPending||spellTargeting||draggingToken>=0||summonTurns.Active)return "请先完成当前操作。";
         if(!PlayerTurnAllowed||!combat.PlayerCanAct||!combat.BonusActionAvailable)return "当前没有可用的玩家附赠动作。";
         if(!SpiritualInput(out p)||!spiritualWeapon.CanMove(p,map.Size))return "落点须在地图内且距原位置不超过"+Spirit.Travel(spiritualWeapon.Name)+"尺。";

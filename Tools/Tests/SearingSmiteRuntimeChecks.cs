@@ -41,6 +41,9 @@ public sealed partial class TrainingGame
  readonly HidingState hiding=new HidingState();
  readonly DivineWordEffects divineWord=new DivineWordEffects();
  bool DivineBlind(int actor)=>divineWord.Has(actor,0,worldRounds);
+ sealed class TestStorm {public readonly HashSet<int> Deaf=new HashSet<int>();}
+ readonly TestStorm tempest=new TestStorm();
+ bool TempestDeaf(int actor)=>tempest.Deaf.Contains(actor);
  bool SunbeamBlind(int actor)=>false;
  bool SunburstBlind(int actor)=>false;
  int ClearSunbeamBlindness(int actor)=>0;

@@ -67,7 +67,7 @@ public sealed partial class TrainingGame
         string error = WeaponHandError(weapon);
         if (error != "") { dice=error; return; }
         if (!CheckWeaponRange(weapon) || !SpendHaste(0)) return;
-        weaponGrip.BeginAttack(combat.Round,worldRounds);
+        weaponGrip.BeginAttack(combat.PlayerRound,worldRounds);
         if (weapon.HasLight) lightAttacksThisTurn.Add(weapon);
         StartCoroutine(Roll(weapon,weapon.AttackModifier(attributes),classes.ProficiencyBonus,
             weapon.UsesDexterity(attributes)?"敏捷修正":"力量修正",false,"加速攻击"));

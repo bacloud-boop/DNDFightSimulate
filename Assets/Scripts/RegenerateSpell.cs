@@ -25,25 +25,25 @@ public sealed partial class TrainingGame
     void BeginRegenerate(int target)
     {
         if(RegenerateTargetError(target)!="")return;EndConcentration("开始再生术的持续施法");
-        regenerateChannel=new RegenerateChannel{Target=target,Clock=new AnimateDeadCasting(combat.Round,worldRounds)};
+        regenerateChannel=new RegenerateChannel{Target=target,Clock=new AnimateDeadCasting(combat.PlayerRound,worldRounds)};
         concentrationSpell="再生术（施法中）";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=regenerateChannel.Clock.Finish+1;
         history.Insert(0,"开始再生术：本回合已花魔法动作，之后每回合须继续，完成前须维持专注。");
     }
     void DrawRegenerateChannel()
     {
         if(regenerateChannel==null)return;GUILayout.Label("再生术施法中 · 剩余 "+Math.Max(0,regenerateChannel.Clock.Finish-worldRounds)*6+"秒",small);
-        bool old=GUI.enabled;GUI.enabled=old&&!rolling&&regenerateChannel.Clock.PaidRound!=combat.Round;
+        bool old=GUI.enabled;GUI.enabled=old&&!rolling&&regenerateChannel.Clock.PaidRound!=combat.PlayerRound;
         if(GUILayout.Button("继续再生术（魔法动作）",button))StartCoroutine(ContinueRegenerate());GUI.enabled=old;
         if(GUILayout.Button("取消再生术施法",button))EndConcentration("主动取消再生术");
     }
     IEnumerator ContinueRegenerate()
     {
-        var channel=regenerateChannel;if(channel==null||rolling||!PlayerTurnAllowed||!PlayerCanSustainCast||!SpellVoiceAllowed(true,"Regenerate")||!ArmorSpellAllowed("Regenerate")||!channel.Clock.CanContinue(combat.Round,worldRounds))yield break;
+        var channel=regenerateChannel;if(channel==null||rolling||!PlayerTurnAllowed||!PlayerCanSustainCast||!SpellVoiceAllowed(true,"Regenerate")||!ArmorSpellAllowed("Regenerate")||!channel.Clock.CanContinue(combat.PlayerRound,worldRounds))yield break;
         if(!(combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()))yield break;
-        channel.Clock.Continue(combat.Round,worldRounds);rolling=true;PlayerCastWhileSubmerged("Regenerate");
+        channel.Clock.Continue(combat.PlayerRound,worldRounds);rolling=true;PlayerCastWhileSubmerged("Regenerate");
         try{var stopped=new SpellInterruption();yield return TryInterruptSpell(true,"Regenerate",stopped);if(stopped.Cancelled)EndConcentration("再生术施法被反制");}finally{rolling=false;}
     }
-    void EndRegenerateCastingTurn(){if(regenerateChannel!=null&&!regenerateChannel.Clock.EndTurn(combat.Round))EndConcentration("本回合未消耗魔法动作继续再生术");}
+    void EndRegenerateCastingTurn(){if(regenerateChannel!=null&&!regenerateChannel.Clock.EndTurn(combat.PlayerRound))EndConcentration("本回合未消耗魔法动作继续再生术");}
     void RefreshRegenerate()
     {
         foreach(int actor in regeneration.Refresh(worldRounds))history.Insert(0,"再生术："+TransitActorName(actor)+"缺失部位已再生，清除手动记录。");

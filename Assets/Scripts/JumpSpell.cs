@@ -13,7 +13,7 @@ public sealed partial class TrainingGame
         bool fits=load.FitsFormOunces(player?EffectivePlayerAbility(0):EffectiveMonsterAbility(0),size,gear,melded);
         return JumpEffect.EnvironmentAllowed((player?map.PlayerAquatic:map.MonsterAquatic).Submerged,load.Dragging,fits,player?combat.PlayerProne:combat.MonsterProne);
     }
-    bool CanUseJump(bool player,Vector2Int cell,bool tactical=false)=>JumpEnvironmentAllowed(player)&&jumpEffect.Available(player,worldRounds,combat.Round)&&map.CanJump(player,cell,tactical);
+    bool CanUseJump(bool player,Vector2Int cell,bool tactical=false)=>JumpEnvironmentAllowed(player)&&jumpEffect.Available(player,worldRounds,player?combat.PlayerRound:combat.Round)&&map.CanJump(player,cell,tactical);
     string JumpSpellError(bool player,int slot,bool both)
     {
         if(both&&slot<2)return "二环起才能同时选择双方。";

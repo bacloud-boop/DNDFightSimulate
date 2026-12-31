@@ -39,6 +39,7 @@ public sealed partial class TrainingGame
     IEnumerator RollMappedAbilitySave(int target,int caster,long dc,HashSet<int> failed,string context,int ability,Vector2Int? effectOrigin=null,int effectOriginSpaces=1,bool avoidsFrightened=false,bool avoidsPoisoned=false,bool advantage=false,bool avoidsCharmed=false,bool otherPurityCondition=false,bool magical=true,int effectModifier=0)
     {
         if(OrbBarrier(caster,target))yield break;
+        ObserveStoppedTarget(caster,target);
         advantage|=(avoidsPoisoned||avoidsCharmed||avoidsFrightened||otherPurityCondition)&&PurityBenefits(target);
         NoteFriendsSave(caster);advantage|=(avoidsCharmed||avoidsFrightened)&&EvilGoodOpposes(target,caster);
         bool automatic=false;long modifier;int value;int[] shown;

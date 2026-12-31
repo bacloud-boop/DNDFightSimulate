@@ -68,7 +68,7 @@ public sealed partial class TrainingGame
         steed.LoadSpeedLimit=map.RiderMountId==steed.Id?(RiderWeight()<0?0:CarryingRules.DragSpeedOunces(SummonAbility(steed,0),steed.Size,RiderWeight(),steed.Speed)):int.MaxValue;
         if(map.RiderMountId==steed.Id){
             if((combat.PlayerProne&&!riderWasProne)||(steed.Prone&&!mountWasProne))mountFallPending=true;
-            if(!combat.Aftermath&&ControlledSteed&&!steed.TurnActive&&!summonTurns.Active)steed.BeginTurn(combat.Round);
+            if(!combat.OthersFrozen&&!combat.Aftermath&&ControlledSteed&&!steed.TurnActive&&!summonTurns.Active)steed.BeginTurn(combat.Round);
         }
         riderWasProne=combat.PlayerProne;mountWasProne=steed.Prone;
         if(mountFallPending&&!rolling&&!summonActing&&!greaseResolving){mountFallPending=false;StartCoroutine(ResolveMountedFall());}
@@ -97,6 +97,6 @@ public sealed partial class TrainingGame
     void ApplySteedLifeBond(int actual,int spellLevel)
     {
         if(actual<=0||spellLevel<1||steed==null||!steed.Alive||BattleMap.BodyDistance(map.Player,map.PlayerSpaces,new Vector2Int(steed.X,steed.Y),steed.Spaces)>5)return;
-        int restored=steed.Heal(actual);history.Insert(0,"生命羁绊：坐骑恢复 "+restored+" HP（玩家实际治疗 "+actual+"）。");
+        int restored=steed.Heal(actual);if(restored>0)ObserveStoppedTarget(0,steed.Id);history.Insert(0,"生命羁绊：坐骑恢复 "+restored+" HP（玩家实际治疗 "+actual+"）。");
     }
 }

@@ -77,7 +77,7 @@ public sealed class AnimateDeadCasting
         PaidRound=round;lastWorld=world;required=actions;Finish=world+required;
     }
     public bool CanContinue(int round,long world)=>Actions<required&&round==(long)PaidRound+1&&world>=lastWorld&&world<Finish;
-    public bool Continue(int round,long world){if(!CanContinue(round,world))return false;PaidRound=round;lastWorld=world;Actions++;return true;}
+    public bool Continue(int round,long world){if(!CanContinue(round,world))return false;PaidRound=round;if(world>lastWorld)Actions++;lastWorld=world;return true;}
     public bool EndTurn(int round)=>round==PaidRound;
     public bool Ready(long world)=>world>=Finish&&Actions==required;
 }

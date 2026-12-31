@@ -40,7 +40,7 @@ public sealed partial class TrainingGame
     void StartSensor(Vector2Int p,bool fixedPoint,bool hearing)
     {
         sensor=new RemoteSensor{Cell=p,Scene=map.Scene,Fixed=fixedPoint,Hearing=fixedPoint&&hearing};
-        if(fixedPoint)sensor.Casting=new AnimateDeadCasting(combat.Round,worldRounds,100);
+        if(fixedPoint)sensor.Casting=new AnimateDeadCasting(combat.PlayerRound,worldRounds,100);
         concentrationSpell=fixedPoint?"鹰眼术（施法中）":"秘法眼";
         concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+(fixedPoint?101:600);
         history.Insert(0,concentrationSpell+" · "+GridName(p));
@@ -49,7 +49,7 @@ public sealed partial class TrainingGame
     string SensorChannelTitle=>sensor?.Scry==null?"鹰眼术":ScryTitle;
     void SensorCastingEnd()
     {
-        if(sensor?.Casting!=null&&!sensor.Casting.EndTurn(combat.Round))EndConcentration("本回合未继续"+SensorChannelTitle);
+        if(sensor?.Casting!=null&&!sensor.Casting.EndTurn(combat.PlayerRound))EndConcentration("本回合未继续"+SensorChannelTitle);
     }
     void FinishSensor()
     {
@@ -67,9 +67,9 @@ public sealed partial class TrainingGame
         string spell=sensor?.Scry==null?"Clairvoyance":ScrySpell;
         if(clock==null||rolling||!PlayerTurnAllowed||!PlayerCanSustainCast||!CanCastInCurrentForm||
             !playerResurrectionCaster.CanCast||!SpellVoiceAllowed(true,spell)||!ArmorSpellAllowed(spell)
-            ||!clock.CanContinue(combat.Round,worldRounds))yield break;
+            ||!clock.CanContinue(combat.PlayerRound,worldRounds))yield break;
         if(!(combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()))yield break;
-        clock.Continue(combat.Round,worldRounds);
+        clock.Continue(combat.PlayerRound,worldRounds);
         rolling=true;
         try{
             PlayerCastWhileSubmerged(spell);
@@ -83,7 +83,7 @@ public sealed partial class TrainingGame
         if(sensor==null)return;
         if(sensor.Casting!=null){
             GUILayout.Label(SensorChannelTitle+" · 已完成 "+sensor.Casting.Actions+" / 100 次施法动作",small);
-            if(sensor.Casting.CanContinue(combat.Round,worldRounds)&&GUILayout.Button("继续"+SensorChannelTitle+"（魔法动作）",button))StartCoroutine(SustainSensor());
+            if(sensor.Casting.CanContinue(combat.PlayerRound,worldRounds)&&GUILayout.Button("继续"+SensorChannelTitle+"（魔法动作）",button))StartCoroutine(SustainSensor());
             if(GUILayout.Button("取消"+SensorChannelTitle,button))EndConcentration("取消施法");
             return;
         }

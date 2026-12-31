@@ -122,8 +122,8 @@ public sealed partial class TrainingGame
     IEnumerator FollowPlayerCommand()
     {
         RefreshSteed();
-        if(ControlledSteed&&CompulsionPending(steed.Id)&&commandEffect.Next(steed.Id)==null)yield return FollowCompulsion(steed.Id);
-        if(ControlledSteed&&(commandEffect.Next(steed.Id)!=null||FearSpellActive(steed.Id)||Dominated(steed.Id)||FollowingService(steed.Id)||Confused(steed.Id))){
+        if(!combat.OthersFrozen&&ControlledSteed&&CompulsionPending(steed.Id)&&commandEffect.Next(steed.Id)==null)yield return FollowCompulsion(steed.Id);
+        if(!combat.OthersFrozen&&ControlledSteed&&(commandEffect.Next(steed.Id)!=null||FearSpellActive(steed.Id)||Dominated(steed.Id)||FollowingService(steed.Id)||Confused(steed.Id))){
             var mount=steed;
             var mounted=new CommandResolution();
             bool confusedAtStart=Confused(mount.Id);

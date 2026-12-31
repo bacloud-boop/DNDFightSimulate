@@ -33,7 +33,7 @@ public sealed partial class TrainingGame
    bool old=GUI.enabled;bool near=item.Ground.Scene==map.SceneOf(0)&&(item.Ground.ContainedBy.HasValue?item.Ground.AccessibleFrom(WeaponContainer(true)):item.Ground.WithinReach(map.Player.x,map.Player.y,map.PlayerSpaces,WeaponContainer(true)))&&(!item.Ground.Submerged||map.PlayerAquatic.Submerged);
    GUI.enabled=old&&!rolling&&near&&PlayerTurnAllowed&&!combat.ConditionIncapacitated(true)&&combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerParalyzed&&!combat.PlayerFeignDeath&&!PlayerInBeastForm&&weaponGrip.Stowed&&PlayerCanDrawOrdinaryWeapon;
    if(GUILayout.Button("拾取 "+item.Key+(item.Ground.ContainedBy.HasValue?"（吞咽体内，需空手）":item.Ground.Submerged?"（水下，须潜水，5尺内）":"（5尺内，需空手）"),button)){
-    if(carriedWeapons.PickUp(item.Key,PlayerWeaponLoadFits,()=>weaponGrip.TryInteract(combat.Round,worldRounds,PayEquipmentAction),map.PlayerAquatic.Submerged,WeaponContainer(true))){selectedWeapon=Weapon.Available.First(w=>w.InventoryKey==item.Key);weaponGrip.TrySetStowed(false,combat.Round,worldRounds,()=>true,true);SyncWeaponInventory();history.Insert(0,"拾回 "+item.Key+"。");}else dice="拾取失败：负重或交互额度不足。";
+    if(carriedWeapons.PickUp(item.Key,PlayerWeaponLoadFits,()=>weaponGrip.TryInteract(combat.PlayerRound,worldRounds,PayEquipmentAction),map.PlayerAquatic.Submerged,WeaponContainer(true))){selectedWeapon=Weapon.Available.First(w=>w.InventoryKey==item.Key);weaponGrip.TrySetStowed(false,combat.PlayerRound,worldRounds,()=>true,true);SyncWeaponInventory();history.Insert(0,"拾回 "+item.Key+"。");}else dice="拾取失败：负重或交互额度不足。";
    }GUI.enabled=old;
   }
  }

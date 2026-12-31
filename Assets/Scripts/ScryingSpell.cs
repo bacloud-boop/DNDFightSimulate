@@ -91,7 +91,7 @@ public sealed partial class TrainingGame
             if(!seenPlaces.TryGetValue(scene,out var cells))seenPlaces[scene]=cells=new HashSet<Vector2Int>();
             cells.Add(target.Cell);
         }
-        sensor=new RemoteSensor{Scene=scene,Fixed=true,Scry=target,Casting=new AnimateDeadCasting(combat.Round,worldRounds,100)};
+        sensor=new RemoteSensor{Scene=scene,Fixed=true,Scry=target,Casting=new AnimateDeadCasting(combat.PlayerRound,worldRounds,100)};
         concentrationSpell="探知术（施法中）";
         concentrationExpiresRound=int.MaxValue;
         concentrationExpiresWorld=worldRounds+101;
