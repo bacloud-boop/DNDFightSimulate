@@ -715,6 +715,53 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckInfluences()
+    {
+        var g=MindGame();
+        g.map.VoluntaryMovement=(actor,cell)=>g.FearAllowsMovement(actor,cell);
+        g.monsterProfile.KindTag="地精";
+        AssertHide(g.CurrentMonsterForm().Copy().KindTag=="地精","independent former kind");
+        g.polarityMode=1;g.polarityFilter=1;g.polarityKind="地精";
+        var e=g.ChosenInfluence();e.Dc=12;
+        AssertHide(g.InfluenceError(e)==""&&g.InfluenceMatches(e,-1)&&!g.InfluenceMatches(e,0),"specific tag and caster");
+        g.map.StartMonsterMovementTurn(30);
+        AssertHide(g.map.MoveMonster(new Vector2Int(5,0)),"separate the source");
+        g.results.Enqueue(1);g.RunHide(g.FinishInfluence(e));
+        AssertHide(g.CharmedBy(-1,0)&&g.MonsterAvoidsTarget(0)&&g.HasInfluence(-1),"instant initial sympathy");
+        g.combat.StartMonsterTurn();g.map.StartMonsterMovementTurn(30);
+        g.RunHide(g.FollowInfluence(-1));
+        AssertHide(g.map.DistanceFeet==5&&g.combat.MonsterActionAvailable&&g.map.MonsterMovementRemaining==10,"approach spends only ordinary movement");
+        AssertHide(!g.InfluenceMoveAllowed(-1,new Vector2Int(2,0)),"no voluntary departure");
+        g.NoteCharmDamage(-1,0,1);
+        AssertHide(g.CharmedBy(-1,0)&&g.PendingTerrainCount==1,"harm queues save instead of auto-ending");
+        g.results.Enqueue(20);g.RunHide(g.DrainGreaseEntries());
+        AssertHide(!g.CharmedBy(-1,0)&&!g.HasInfluence(-1),"damage save ends charm");
+        g.worldRounds=9;g.ScanInfluences();AssertHide(g.PendingTerrainCount==0,"ten rounds of immunity");
+        g.worldRounds=10;g.ScanInfluences();g.ScanInfluences();
+        AssertHide(g.PendingTerrainCount==1,"immunity ending triggers once");
+        g.results.Enqueue(1);g.RunHide(g.DrainGreaseEntries());
+        AssertHide(g.HasInfluence(-1),"inside area after immunity ends");
+        g.worldRounds=144000;g.ScanInfluences();
+        AssertHide(!g.HasInfluence(-1)&&!g.CharmedBy(-1,0)&&g.influences.Count==0,"ten day expiry");
+        g=MindGame();g.combat.TryUseReaction(true);
+        g.map.VoluntaryMovement=(actor,cell)=>g.FearAllowsMovement(actor,cell);
+        e=g.ChosenInfluence();e.Dc=12;
+        g.results.Enqueue(1);g.RunHide(g.FinishInfluence(e));
+        AssertHide(g.RepulsionVisible(-1),"frightened in sight of source");
+        g.map.StartMonsterMovementTurn(30);g.RunHide(g.FollowInfluence(-1));
+        AssertHide(g.map.DistanceFeet>5&&g.combat.MonsterActionAvailable&&g.map.MonsterMovementRemaining<5,"flee without dash");
+        g.EndRepulsion(-1);AssertHide(!g.HasInfluence(-1),"cure fright");
+        g=MindGame();g.combat.MonsterWeaponIsHeld=true;
+        g.polarityItem=g.equipmentObjects.Weapon(-1,"custom","手持武器",2,true);
+        g.polarityFilter=1;g.playerKind=g.polarityKind="测试对象";
+        e=g.ChosenInfluence();e.Dc=12;g.results.Enqueue(1);
+        g.RunHide(g.FinishInfluence(e));
+        AssertHide(g.HasInfluence(0)&&!g.HasInfluence(-1),"object source targets player by tag");
+        AssertHide(g.InfluenceOrigin(e,out var p,out _,out _)&&p==g.map.Monster,"carried item follows wearer");
+        g.combat.TryUseReaction(false);g.RunHide(g.FollowInfluence(0));
+        AssertHide(g.map.DistanceFeet>5&&g.combat.ActionsRemaining==1&&g.combat.BonusActionAvailable,"caster retains actions");
+        Console.WriteLine("PASS: New Antipathy and Sympathy, kind, movement, charm, fear, damage save, immunity, expiry");
+    }
     static void CheckStoneMeld()
     {
         var g=MindGame();var origin=g.map.Player;
@@ -1966,6 +2013,7 @@ public sealed partial class TrainingGame
         CheckPalm();
         CheckKinesis();
         CheckSphere();
+        CheckInfluences();
         CheckStoneMeld();
         CheckWeather();
         CheckStoppedTime();

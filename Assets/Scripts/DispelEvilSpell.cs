@@ -33,6 +33,9 @@ public sealed partial class TrainingGame
             changed=true;
             if(apply)EndCharm(e,"驱逐善恶");
         }
+        foreach(var spell in influences)if(!spell.Attract&&spell.Item==null&&Influenced(spell,actor)&&DispelEvilType(spell.Anchor)){
+            changed=true;if(apply)ClearInfluence(spell.Targets[actor],"驱逐善恶");
+        }
         if(steed!=null&&steedFears.ContainsKey(actor)&&DispelEvilType(steed.Id)){
             changed=true;
             if(apply)steedFears.Remove(actor);

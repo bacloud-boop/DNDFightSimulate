@@ -14,6 +14,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator FinishUnitEndEffects(int actor,SummonedUnit unit=null)
     {
+        if(HasInfluence(actor))yield return InfluenceTurnEnd(actor);
         bool sleep=unit!=null&&unit.Alive&&unit.SleepStage==1&&combat.Round>=unit.SleepRepeatRound;
         var arrows=acidArrows.Pending(actor);var greaseEnd=ActorGrease(actor);bool cloud=DaggersEndAvailable(actor),sphere=SphereEndAvailable(actor);
         while(sleep||greaseEnd!=null||cloud||sphere||arrows.Count>0){

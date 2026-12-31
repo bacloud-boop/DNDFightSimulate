@@ -27,6 +27,7 @@ public sealed partial class TrainingGame
         if(RescueTurnAllowed&&map.RescuePosition.HasValue){DrawOrbControl(BattleMap.RescueId);DrawDiskOrders(BattleMap.RescueId);DrawPhantomOrders(BattleMap.RescueId);}
         GUILayout.Label("救援搬运者",heading);if(Laughing(BattleMap.RescueId))GUILayout.Label("狂笑：倒地／失能，不能自行起身，仍可爬行。",small);if(ResistanceStatus(BattleMap.RescueId)!="")GUILayout.Label(ResistanceStatus(BattleMap.RescueId),small);if(Nauseated(BattleMap.RescueId))GUILayout.Label("臭云中毒：不能动作或附赠动作，仍可移动和反应。",small);DrawAftermathPhaseControls();GUILayout.Label("从地图边缘入场；点击地图中的合法目标格移动。资源属于救援者。",small);
         bool old=GUI.enabled;GUI.enabled=!rolling&&combat.Aftermath&&PlayerTurnAllowed&&!map.RescuePosition.HasValue;
+        GUILayout.Label("具体种类（可选）",small);rescueKind=GUILayout.TextField(rescueKind,40);
         rescueCarrier.NativeToTraining=GUILayout.Toggle(rescueCarrier.NativeToTraining,"原生于训练场位面",label);
         GUILayout.Label("力量（3～20整数）",small);rescueStrength=IntegerField(rescueStrength,false);
         GUILayout.Label("敏捷（3～20整数，豁免无熟练）",small);rescueDexterity=IntegerField(rescueDexterity,false);

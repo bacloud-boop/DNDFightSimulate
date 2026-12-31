@@ -154,6 +154,7 @@ public sealed partial class TrainingGame
         DrawMinuteCasting();
         DrawWeatherControls();
         DrawStoneControls();
+        DrawActiveInfluences();
         DrawMemories();
         DrawSpokenOrders();
         DrawOracleSessions();

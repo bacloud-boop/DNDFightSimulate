@@ -65,6 +65,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator RepeatSensorySaves(bool player)
     {
+        if(HasInfluence(player?0:-1))yield return InfluenceTurnEnd(player?0:-1);
         if(player)FinishCrownMaintenance();
         if(PendingTerrainCount>0)yield return DrainGreaseEntries();
         if(player?combat.PlayerDead:combat.Hp==0)yield break;

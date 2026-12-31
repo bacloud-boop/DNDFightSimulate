@@ -15,6 +15,19 @@ public static class AcidSplash {public static int DiceCount(int level)=>level>=1
 public static class PlayerAttributes {public static readonly string[] Names={"力量","敏捷","体质","感知","智力","魅力"};}
 public sealed partial class TrainingGame
 {
+ // The full-combat harness tests these interactions. This fixture has no sphere,
+ // strong weather, stopped time or Antipathy/Sympathy effects in play.
+ bool ExcludedTarget(int target)=>false;
+ bool MonsterPhantom(int target)=>false;
+ System.Collections.IEnumerator FollowService(int actor,object result){yield break;}
+ bool OrbBarrier(int source,int target)=>false;
+ void ObserveStoppedTarget(int source,int? target){}
+ bool DisperseWeatherClouds()=>false;
+ bool HasInfluence(int actor)=>false;
+ System.Collections.IEnumerator FollowInfluence(int actor){yield break;}
+ const string SympathyTitle="关怀术";
+ void InfluenceHarm(int actor,int? source){}
+
     bool DreamingMessenger(int id)=>false;
     bool MemoryFixated(int actor)=>false;
  bool FollowingService(int id)=>false;

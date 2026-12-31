@@ -96,6 +96,9 @@ public sealed partial class TrainingGame
                 ObserveStoppedTarget(0,bondTarget);break;
             case "True Seeing":case "Barkskin":case "Darkvision":
                 ObserveStoppedTarget(0,self?0:-1);break;
+            case PolarityName:
+                if(polarityItem!=null)ObserveStoppedObject(polarityItem);else ObserveStoppedTarget(0,polarityTarget);
+                break;
             case "Light":ObserveStoppedObject(equipmentObjects.Find(lightObjectId));break;
             case "Continual Flame":ObserveStoppedObject(equipmentObjects.Find(continualObject));break;
             case "Heat Metal":ObserveStoppedObject(equipmentObjects.Find(heatObject));break;

@@ -7,6 +7,9 @@ public sealed partial class TrainingGame
     void DrawNativePlaneConfiguration(bool player)
     {
         bool old=GUI.enabled;GUI.enabled=old&&!combat.BattleStarted;
+        GUILayout.Label("具体种类（可选，如红龙或地精，留空按形态或种族判定）",small);
+        if(player)playerKind=GUILayout.TextField(playerKind,40);
+        else monsterProfile.KindTag=GUILayout.TextField(monsterProfile.KindTag,40);
         if(player)attributes.NativeToTraining=GUILayout.Toggle(attributes.NativeToTraining,"原生于训练场位面",label);
         else monsterProfile.NativeToTraining=GUILayout.Toggle(monsterProfile.NativeToTraining,"原生于训练场位面",label);
         GUI.enabled=old;

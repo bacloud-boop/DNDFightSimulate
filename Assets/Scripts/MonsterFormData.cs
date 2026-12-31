@@ -5,6 +5,7 @@ public sealed class MonsterFormData {
  public int ChallengeIndex;
  public int HitDiceCount=1,HitDieSides=8;
  public SpeciesProfile Species=new SpeciesProfile();
+ public string KindTag="";
  public bool NativeToTraining=true;
  public bool Venomous,NoSleep,ExhaustionImmune,HeldWeapon,ReachWeapon;
  public int HeldWeaponOunces=16;
