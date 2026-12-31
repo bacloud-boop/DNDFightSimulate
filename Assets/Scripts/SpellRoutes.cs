@@ -15,6 +15,9 @@ public sealed partial class TrainingGame
             RegisterEffects(routes);
             RegisterSurvey(routes);
             RegisterStoredMagic(routes);
+            foreach(string name in new[]{ProvisionsName,PurifyName,WaterName})
+                routes.Instant(name,()=>DrawSupplies(name),q=>SupplyError(PickSupply(name,q.Slot)),()=>PickSupply(name,directSlotLevel),
+                    (q,c)=>{c.Slot=q.Slot;ApplySupply(c);},aftermath:true);
             routes.Instant(SnowName,DrawSnowPlan,q=>SnowError(PickSnow()),PickSnow,
                 (q,p)=>{p.Slot=q.Slot;StartMinuteCasting(SnowName,()=>FinishSnow(p)," · 冰雪堆",720,()=>SnowError(p));},aftermath:true,startFocus:true);
             routes.Instant(CloneName,DrawVesselChoices,q=>VesselError(CaptureVessel()),CaptureVessel,

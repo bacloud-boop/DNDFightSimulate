@@ -715,6 +715,32 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckProvisions()
+    {
+        var g=MindGame();
+        var cell=new Vector2Int(0,1);
+        g.supplyPoint.Set(cell);
+        g.ApplySupply(g.PickSupply(ProvisionsName,3));
+        var food=g.supplies[0];
+        AssertHide(food.Food==45&&food.Water==30&&!food.Spoiled(14399)&&food.Spoiled(14400),"food spoil time");
+        food.PoisonWater=true;g.worldRounds=14400;
+        var bin=new Supplies{At=new Vector2Int(4,1),Space=45,Capacity=60,PoisonWater=true,Water=5};
+        g.supplies.Add(bin);g.ApplySupply(g.PickSupply(PurifyName,1));
+        AssertHide(!food.Spoiled(g.worldRounds)&&!food.PoisonWater&&bin.PoisonWater,"only purify selected radius");
+        g.chosenBin=bin;g.waterMode=0;g.waterVolume="20";
+        AssertHide(g.SupplyError(g.PickSupply(WaterName,1))!="","no excess water at level 1");
+        g.ApplySupply(g.PickSupply(WaterName,2));
+        AssertHide(bin.Water==25,"level 2 water volume");
+        g.waterMode=1;g.ApplySupply(g.PickSupply(WaterName,2));
+        AssertHide(bin.Water==5,"remove water");
+        g.vision.AddFog(15,10,1,g.worldRounds);
+        g.waterMode=3;g.ApplySupply(g.PickSupply(WaterName,1));
+        AssertHide(!g.vision.FogAt(15,10,g.worldRounds)&&g.vision.FogAt(30,10,g.worldRounds)&&
+            !VisionState.BlocksSegment(g.vision.Zones[0],0,10,20,10)&&VisionState.BlocksSegment(g.vision.Zones[0],0,10,33,10),"partial fog and exact line clipping");
+        bin.Fire=true;g.waterMode=2;g.ApplySupply(g.PickSupply(WaterName,1));
+        AssertHide(!bin.Fire,"rain extinguishes exposed flames");
+        Console.WriteLine("PASS: New supplies, spoilage, purifying, water, rain and fog");
+    }
     static void CheckAnimalDispel()
     {
         var g=MindGame();
@@ -2261,6 +2287,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckProvisions();
         CheckAnimalDispel();
         CheckAntimagic();
         CheckSnowCopy();

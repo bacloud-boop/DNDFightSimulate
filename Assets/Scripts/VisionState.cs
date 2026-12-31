@@ -7,6 +7,15 @@ public sealed class VisionZone
     public double Radius=>Fog?FogRadius:Dark?15:DimRadius;
     // Cleared regions belong to this particular casting, never to the map.
     internal readonly List<VisionZone> Cleared = new List<VisionZone>();
+    internal readonly List<double[]> FogCuts=new List<double[]>();
+    public bool ClearFogSquare(double x,double y,double side)
+    {
+        if(!Fog||side<=0)return false;
+        double dx=Math.Max(x-X,Math.Max(0,X-x-side)),dy=Math.Max(y-Y,Math.Max(0,Y-y-side));
+        if(dx*dx+dy*dy>Radius*Radius)return false;
+        FogCuts.Add(new[]{x,y,x+side,y+side});return true;
+    }
+    public bool FogRemoved(double x,double y)=>FogCuts.Exists(r=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]);
     public bool ClearedAt(double x,double y) =>
         Cleared.Exists(c=>VisionState.Distance(c.X,c.Y,x,y)<=c.Radius+.000001);
 
@@ -93,7 +102,7 @@ public sealed class VisionState
     public void Refresh(long now){Zones.RemoveAll(z=>z.End!=-1&&now>=z.End);}
     public void AddFog(double x,double y,int slot,long now){Refresh(now);Zones.Add(new VisionZone{X=x,Y=y,Fog=true,FogRadius=20*slot,Level=slot,End=now+600});}
     public void EndFog(){Zones.RemoveAll(z=>z.Fog);}
-    public bool FogAt(double x,double y,long now){Refresh(now);return Zones.Exists(z=>z.Fog&&Contains(z,x,y,z.Radius));}
+    public bool FogAt(double x,double y,long now){Refresh(now);return Zones.Exists(z=>z.Fog&&!z.FogRemoved(x,y)&&Contains(z,x,y,z.Radius));}
     public void DispelDarkness(double x,double y,int radius,long now)
     {
         Refresh(now);
@@ -123,6 +132,13 @@ public sealed class VisionState
         double b=2*(ox*dx+oy*dy),c=ox*ox+oy*oy-z.Radius*z.Radius,d=b*b-4*a*c;if(d<0)return false;
         lo=Math.Max(0,(-b-Math.Sqrt(d))/(2*a));hi=Math.Min(1,(-b+Math.Sqrt(d))/(2*a));return lo<=hi;
     }
+    static bool ClipAxis(double a,double delta,double min,double max,ref double lo,ref double hi)
+    {
+        if(Math.Abs(delta)<.000001)return a>=min&&a<=max;
+        double x=(min-a)/delta,y=(max-a)/delta;
+        lo=Math.Max(lo,Math.Min(x,y));hi=Math.Min(hi,Math.Max(x,y));
+        return lo<=hi;
+    }
     public static bool BlocksSegment(VisionZone zone,double ax,double ay,double bx,double by,List<VisionZone> lights=null)
     {
         if(!Interval(zone,ax,ay,bx,by,out var lo,out var hi))return false;
@@ -131,6 +147,11 @@ public sealed class VisionState
             if(Interval(z,ax,ay,bx,by,out var start,out var end))clear.Add(new[]{start,end});
         };
         foreach(var cut in zone.Cleared)add(cut);
+        foreach(var square in zone.FogCuts){
+            double a=0,b=1;
+            if(ClipAxis(ax,bx-ax,square[0],square[2],ref a,ref b)&&ClipAxis(ay,by-ay,square[1],square[3],ref a,ref b))
+                clear.Add(new[]{a,b});
+        }
         if(lights!=null)foreach(var light in lights)if(!light.Dark&&!light.Fog)add(light);
         clear.Sort((a,b)=>a[0].CompareTo(b[0]));
         double covered=lo;
@@ -149,7 +170,7 @@ public sealed class VisionState
     // 0 clear, 1 dim/visual Perception disadvantage, 2 cannot see.
     public int Quality(double ax,double ay,double bx,double by,int darkvision,long now,int blindsight=0,bool truesight=false,bool devilSight=false){
         Refresh(now);double distance=Distance(ax,ay,bx,by);if(blindsight>0&&Math.Round(distance)<=blindsight)return 0;
-        foreach(var fog in Zones)if(fog.Fog){double lo,hi;if(Interval(fog,ax,ay,bx,by,out lo,out hi))return 2;}
+        foreach(var fog in Zones)if(fog.Fog&&BlocksSegment(fog,ax,ay,bx,by))return 2;
         bool obscured=LightObscuration!=null&&LightObscuration(bx,by,now);if(truesight)return obscured?1:0;
         if(devilSight&&Math.Round(distance)<=darkvision)return obscured?1:0;
         if(DarknessPath!=null&&DarknessPath(ax,ay,bx,by,now))return 2;

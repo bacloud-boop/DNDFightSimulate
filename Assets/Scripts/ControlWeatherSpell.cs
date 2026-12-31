@@ -37,7 +37,7 @@ public sealed partial class TrainingGame
     void DrawWeatherConfiguration()
     {
         bool old=GUI.enabled;GUI.enabled=old&&!combat.BattleStarted;
-        DrawStartingClock();
+        DrawStartingClock();DrawBinSetup();
         outdoors=GUILayout.SelectionGrid(outdoors?0:1,new[]{"室外","室内"},2,button)==0;
         if(outdoors){
             GUILayout.Label("初始天气 · "+initialWeather.Label,small);
