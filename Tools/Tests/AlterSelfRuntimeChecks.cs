@@ -33,7 +33,7 @@ public sealed partial class TrainingGame {
  bool CanUseFeature=>!rolling&&combat.PlayerCanAct;string IntegerField(string s,bool negative)=>s;
  void StartCoroutine(IEnumerator r){Run(r);}void SyncTimedBuffs(){}void ObserveWaterBreathing(){}void EndConcentration(string why){EndAlterSelf();concentrationSpell="";}
  bool CharmBlocksHarm(int a,int b)=>false;const string CharmTargetError="charm";int EffectivePlayerAbility(int i)=>scores[i];readonly int[] scores={6,8,10,12,18,16};
- bool MovementFreedom(int id)=>false;bool WaterBreathingActive(bool p)=>false;bool InOrb(int actor)=>false;bool PotionWater(int id)=>false;
+ bool MovementFreedom(int id)=>false;bool WaterBreathingActive(bool p)=>false;bool Confined(int actor)=>false;bool InOrb(int actor)=>false;bool PotionWater(int id)=>false;
  bool Entangled(bool p)=>false;bool FaerieAdvantage(int id,bool seen,int source=0)=>(id==0||id==-1)&&combat.IsStunned(id==0);bool PlayerSeesMonster=>true;bool MonsterSeesPlayer=>true;
  bool EvilGoodAttackPenalty(int a,int b)=>false;bool MonsterDodgeAgainst(int a)=>false;bool ResurrectionD20Disadvantage(bool p)=>false;bool MentalDisadvantage(bool p)=>false;int lastAttackAbility;bool RayAttackDisadvantage(bool p,int a){lastAttackAbility=a;return false;}bool ArmorD20Disadvantage(bool p,int a)=>false;
  bool packSupport;bool BeastPackTactics(int a,int b)=>packSupport;bool Foresight(int id)=>false;int PlayerAquaticD20Penalty=>0;

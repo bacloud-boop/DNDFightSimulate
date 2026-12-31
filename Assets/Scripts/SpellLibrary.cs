@@ -142,7 +142,7 @@ public sealed partial class TrainingGame
         DrawHandControls();
         DrawGlobeControls(0);
         DrawWardReport();
-        DrawForbidReport();DrawGraves(0);DrawFortReport(0);DrawLandscapeStatus();
+        DrawForbidReport();DrawGraves(0);DrawFortReport(0);DrawPrisonStatus(0);DrawLandscapeStatus();
         foreach(var s in sacredSites)if(s.Scene==map.Scene)GUILayout.Label("圣居 #"+s.Serial+" · "+sacredNames[(int)s.Rite]+" · 半径"+s.Radius+"尺",small);
         foreach(int id in BreathActors()){
             var curse=LeadingCurse(id);

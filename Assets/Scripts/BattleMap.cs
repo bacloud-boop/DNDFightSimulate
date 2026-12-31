@@ -77,7 +77,7 @@ public sealed partial class BattleMap
     public static readonly string[] Names={"小地图","中地图","大地图"};
     public static readonly int[] Sizes={10,15,20};
     public System.Func<int,Vector2Int,bool> VoluntaryMovement;
-    public bool VoluntaryMovementAllowed(int id,Vector2Int cell)=>(id!=0||!InStone)&&!shapeNotificationPending&&(VoluntaryMovement==null||VoluntaryMovement(id,cell));
+    public bool VoluntaryMovementAllowed(int id,Vector2Int cell)=>PrisonLock?.Invoke(id)!=true&&(id!=0||!InStone)&&!shapeNotificationPending&&(VoluntaryMovement==null||VoluntaryMovement(id,cell));
     public int Selected {get;private set;}
     public int Size => Sizes[Selected];
     // Positions identify the top-left occupied cell; footprint centers may lie on grid intersections.

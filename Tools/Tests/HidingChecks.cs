@@ -715,6 +715,37 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckImprisonment()
+    {
+        var g=MindGame();
+        g.InitializeLaughter();g.map.PrisonLock=g.PrisonRooted;
+        g.eventLikely=true;g.eventText="open";g.cellKind=PrisonKind.Chains;
+        var p=g.ChoosePrison();p.Dc=10;
+        AssertHide(g.PrisonError(p)=="","target: "+g.PrisonError(p));
+        g.results.Enqueue(16);g.RunHide(g.FinishPrison(p));
+        AssertHide(!g.Confined(-1)&&g.PrisonError(p)!="","pass grants immunity");
+        g.worldRounds=14400;AssertHide(g.PrisonError(p)=="","grace ends");
+        g.results.Enqueue(1);g.RunHide(g.FinishPrison(p));
+        AssertHide(g.Entangled(false)&&g.Nondetected(-1)&&!g.ScreenTeleportAllowed(-1,new Vector2Int(3,3),1),"chains and divination");
+        AssertHide(!g.map.ForceWindStep(-1,new Vector2Int(2,0)),"chain blocks force");
+        var dispel=g.FieldDispels().Find(d=>d.NinthOnly);
+        g.directSlotLevel=8;AssertHide(g.DispelError(dispel)!="","eighth slot rejected");
+        g.directSlotLevel=9;AssertHide(g.DispelError(dispel)=="","ninth slot allowed");
+        dispel.Remove();AssertHide(!g.Confined(-1),"dispel prison");
+        foreach(var kind in new[]{PrisonKind.Hedge,PrisonKind.Burial,PrisonKind.Gem,PrisonKind.Sleep}){
+            g.cellKind=kind;p=g.ChoosePrison();p.Dc=20;
+            g.results.Enqueue(1);g.RunHide(g.FinishPrison(p));
+            AssertHide(g.Confined(-1)&&g.WaterBreathingAllowed(false),"held "+kind);
+            if(kind==PrisonKind.Sleep)AssertHide(g.PrisonSleep(-1)&&g.combat.MonsterProne,"slumber");
+            else AssertHide(!g.map.SameScene(0,-1)&&g.PrisonClosed(-1,0),"private scene");
+            if(kind==PrisonKind.Gem){
+                g.HandleGem(p,0,0);AssertHide(g.HeldPrisons(0)==1,"carry gem");
+                g.RefreshPrisons();AssertHide(p.Gem.Cell==g.map.Player,"gem follows holder");
+            }
+            AssertHide(g.ReleasePrison(p)&&!g.Confined(-1)&&g.map.SameScene(0,-1)&&g.map.Monster!=g.map.Player,"return "+kind);
+        }
+        Console.WriteLine("PASS: New Imprisonment modes, save immunity, ninth-only dispel and gem return");
+    }
     static void CheckFort()
     {
         var g=MindGame();
@@ -2469,6 +2500,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckImprisonment();
         CheckFort();
         CheckTactileLandscape();
         CheckHallow();

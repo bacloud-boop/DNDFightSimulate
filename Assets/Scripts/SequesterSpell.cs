@@ -133,7 +133,8 @@ public sealed partial class TrainingGame
         if(Btn(new Rect(720,125,90,46),"关闭")){panel="";return;}
         GUILayout.BeginArea(new Rect(375,185,430,635));
         seclusionScroll=GUILayout.BeginScrollView(seclusionScroll);
-        GUILayout.Label("隔离术 · 持续到解除",heading);
+        DrawPrisonStatus(0);
+        if(seclusions.Count>0)GUILayout.Label("隔离术 · 持续到解除",heading);
         foreach(var s in seclusions.ToArray()){
             if(!SeclusionIntact(s))continue;
             GUILayout.Label(SeclusionTarget(s)+(s.Item==null?" · 昏迷，无需呼吸":" · 隐形"),label);

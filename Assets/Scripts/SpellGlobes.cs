@@ -25,7 +25,7 @@ public sealed partial class TrainingGame
     bool drainingGlobes;
     int HeldGlobes(int actor)
     {
-        int count=0;foreach(var v in bottles)if(v.Position.Holder==actor)count++;foreach(var g in globes)if(g.Holder==actor)count++;
+        int count=HeldPrisons(actor);foreach(var v in bottles)if(v.Position.Holder==actor)count++;foreach(var g in globes)if(g.Holder==actor)count++;
         return count;
     }
     void ResetGlobes()
@@ -67,7 +67,7 @@ public sealed partial class TrainingGame
     }
     void RefreshGlobes()
     {
-        RefreshVials();
+        RefreshVials();RefreshPrisons();
         if(globes.Count==0)return;
         for(int i=globes.Count-1;i>=0;i--){
             var g=globes[i];

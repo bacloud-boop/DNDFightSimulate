@@ -36,9 +36,9 @@ public sealed partial class TrainingGame
         if(signs.TryGetValue(id,out var s)&&ReferenceEquals(s.Identity,identity))return s;
         return create?signs[id]=new MagicalSignature{Identity=identity}:null;
     }
-    bool Nondetected(int actor)=>Sequestered(actor)||Signature(actor)?.ProtectedUntil>worldRounds||ScreenOnActor(SiteWard.Screen.Divination,actor);
+    bool Nondetected(int actor)=>Confined(actor)||Sequestered(actor)||Signature(actor)?.ProtectedUntil>worldRounds||ScreenOnActor(SiteWard.Screen.Divination,actor);
     bool ConcealedFromSensor(int actor)=>Nondetected(actor)||MindBlank(actor);
-    bool HiddenFromRemoteView(int actor)=>Sequestered(actor)||Signature(actor)?.ProtectedUntil>worldRounds||MindBlank(actor);
+    bool HiddenFromRemoteView(int actor)=>Confined(actor)||Sequestered(actor)||Signature(actor)?.ProtectedUntil>worldRounds||MindBlank(actor);
     bool WardAt(Vector2Int cell)=>shieldedPlaces.Exists(p=>p.Scene==map.Scene&&worldRounds<p.Until
         &&cell.x>=p.Choice.Cell.x&&cell.y>=p.Choice.Cell.y&&cell.x<p.Choice.Cell.x+p.Choice.Width&&cell.y<p.Choice.Cell.y+p.Choice.Height);
     int RealType(int actor)=>CurrentBeastBody(actor)!=null?1:actor==-1?monsterProfile.TypeIndex:

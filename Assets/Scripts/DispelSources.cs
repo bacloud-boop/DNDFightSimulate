@@ -206,6 +206,16 @@ public sealed partial class TrainingGame
         }
         foreach(var s in sacredSites)if(s.Scene==map.Scene)
             Add("hallow:"+s.Serial,HallowName,s.Slot,s.Center,()=>sacredSites.Remove(s),()=>sacredSites.Contains(s));
+        foreach(var prison in prisons.Values){
+            bool gem=prison.Mode==PrisonKind.Gem;
+            int scene=gem?prison.Gem.Scene:prison.HomeScene;
+            if(scene!=map.Scene)continue;
+            var point=gem?prison.Gem.Cell:prison.Home;
+            if(!prison.Separate&&map.SceneBody(prison.Target,out var at,out _))point=at;
+            Add("prison:"+prison.Serial,PrisonName,9,point,()=>ReleasePrison(prison),()=>prisons.TryGetValue(prison.Target,out var active)&&active==prison);
+            list[list.Count-1].Label+=" · "+cellNames[(int)prison.Mode]+" #"+prison.Serial;
+            list[list.Count-1].NinthOnly=true;
+        }
         if(map.Scene==0)foreach(var fort in forts)for(int i=0;i<4;i++)if(fort.Part(i,worldRounds)){
             int part=i;
             var cell=fort.Cells.Keys.OrderBy(p=>map.DistanceToCell(true,p)).First();

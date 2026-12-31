@@ -82,8 +82,8 @@ public sealed partial class TrainingGame
                     history.Insert(0,TransitActorName(home.Actor)+"从临时半位面返回原位置或最近空位。");
                 }
             }
-            foreach(var item in carriedWeapons.Items)if(item.Ground.Dropped&&item.Ground.Scene>0)item.Ground.Scene=item.Ground.ContainedBy.HasValue?map.SceneOf(item.Ground.ContainedBy.Value):0;
-            if(monsterGroundWeapon.Dropped&&monsterGroundWeapon.Scene>0)monsterGroundWeapon.Scene=monsterGroundWeapon.ContainedBy.HasValue?map.SceneOf(monsterGroundWeapon.ContainedBy.Value):0;
+            foreach(var item in carriedWeapons.Items)if(item.Ground.Dropped&&item.Ground.Scene>0&&!PrisonScene(item.Ground.Scene))item.Ground.Scene=item.Ground.ContainedBy.HasValue?map.SceneOf(item.Ground.ContainedBy.Value):0;
+            if(monsterGroundWeapon.Dropped&&monsterGroundWeapon.Scene>0&&!PrisonScene(monsterGroundWeapon.Scene))monsterGroundWeapon.Scene=monsterGroundWeapon.ContainedBy.HasValue?map.SceneOf(monsterGroundWeapon.ContainedBy.Value):0;
             planarHomes.Clear();SyncBanishmentFlags();map.ViewActorScene(0);ObserveWaterBreathing();
         }finally{endingBanishment=false;}
     }

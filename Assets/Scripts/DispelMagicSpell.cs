@@ -8,6 +8,7 @@ public sealed partial class TrainingGame
     const string DispelName="Dispel Magic";
     sealed class Dispelling
     {
+        public bool NinthOnly;
         public int? Actor;
         public EquipmentObjectRecord Item;
         public string Key,Label;
@@ -120,6 +121,7 @@ public sealed partial class TrainingGame
     string DispelError(Dispelling target)
     {
         if(!DispelPosition(target,out var p,out int n))return "请选择当前场景内的生物、装备或持续法术。";
+        if(target.NinthOnly&&directSlotLevel<9)return "解除禁锢术必须使用九环解除魔法。";
         if(target.Actor==0)return "";
         return InSpellPath(p,n,120,false)?"":"目标必须在120尺内且施法路径畅通。";
     }
@@ -192,7 +194,7 @@ public sealed partial class TrainingGame
         if(list.Count==0){history.Insert(0,"解除魔法 · "+target.Label+"没有可解除的持续法术。");yield break;}
         int count=0;
         foreach(var e in list){
-            if(e.Present?.Invoke()==false)continue;
+            if(e.NinthOnly&&slot!=9||e.Present?.Invoke()==false)continue;
             var r=new DispelCheck();
             yield return CheckDispel(caster,slot,e.Level,e.Label,r);
             if(!r.Passed||e.Present?.Invoke()==false)continue;

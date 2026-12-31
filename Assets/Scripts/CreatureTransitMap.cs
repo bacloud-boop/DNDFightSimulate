@@ -46,9 +46,10 @@ public sealed partial class BattleMap
             if(Overlap(to,spaces,cell,n)&&!(transitStepActor==actor&&Overlap(from,spaces,cell,n)))return false;
         }return true;
     }
+    public System.Func<int,bool> PrisonLock;
     bool CanOccupyForMove(int actor,Vector2Int from,Vector2Int to,int spaces)
     {
-        if(!Inside(to,spaces)||!PassesObjects(actor)&&!RemainsClearForMove(actor,from,to,spaces))return false;
+        if(PrisonLock?.Invoke(actor)==true||!Inside(to,spaces)||!PassesObjects(actor)&&!RemainsClearForMove(actor,from,to,spaces))return false;
         if((actor==0||actor==-1)&&(IsContained(actor==0)||IsCarried(actor==0)))return false;
         foreach(var body in TransitBodies(actor))if(Overlap(to,spaces,body.Cell,body.Spaces)&&!(PassesObjects(actor)&&!IsLivingCreature(body.Id))&&!(transitStepActor==actor&&(CanPassBody(actor,spaces,body)||Overlap(from,spaces,body.Cell,body.Spaces))))return false;
         return true;
@@ -58,7 +59,7 @@ public sealed partial class BattleMap
     public Func<Vector2Int,int,bool> WallSpaceBlocked;
     public Func<Vector2Int,Vector2Int,int,bool> WallPathBlocked,QuadrupleStep;
     public Func<int,Vector2Int,Vector2Int,int,bool> PhysicalPathAllowed;
-    public bool PhysicalPathClear(int actor,Vector2Int from,Vector2Int to,int spaces)=>(PassesObjects(actor)?SpiritPathBlocked:WallPathBlocked)?.Invoke(from,to,spaces)!=true&&(PhysicalPathAllowed==null||PhysicalPathAllowed(actor,from,to,spaces));
+    public bool PhysicalPathClear(int actor,Vector2Int from,Vector2Int to,int spaces)=>PrisonLock?.Invoke(actor)!=true&&(PassesObjects(actor)?SpiritPathBlocked:WallPathBlocked)?.Invoke(from,to,spaces)!=true&&(PhysicalPathAllowed==null||PhysicalPathAllowed(actor,from,to,spaces));
     bool CreaturePathClear(int actor,Vector2Int from,Vector2Int to,int spaces)
     {
         if(!PhysicalPathClear(actor,from,to,spaces))return false;
