@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
     {var actors=new List<int>();foreach(var placement in geometry.Placements)actors.Add(placement.Actor);return actors.AsReadOnly();}
 
     // The casting pipeline may supply an already-paid action after counterspell resolution.
-    IEnumerator CommitAnimalBegin(PreparedAnimalShape prepared,Func<bool> spendAction)
+    IEnumerator CommitAnimalBegin(PreparedAnimalShape prepared,Func<bool> spendAction,int slot=8)
     {
         string error;if(prepared==null||prepared.Targets==null||spendAction==null||!ValidatePreparedAnimalShape(prepared,out error)||AnimalInitialTargetsError(prepared.Targets)!="")yield break;
         AnimalShapesLifetime.Casting cast;BattleMap.ShapeNotificationBatch notices;
@@ -18,6 +18,7 @@ public sealed partial class TrainingGame
                 if(!animalShapeCasterTurns.Register(session,0,FriendsIdentity(0),terrainTurn,worldRounds))throw new InvalidOperationException("Animal Shapes caster turn registration failed");
                 ApplyRestoredAnimalBodies(AnimalChangedActors(prepared.Geometry));
             },out cast,out notices))yield break;
+        cast.Slot=slot;
         yield return GrantPendingAnimalShapesTemporaryHp();if(!notices.Dispatch())yield break;
         history.Insert(0,"动物形态："+prepared.Targets.Count+"名自愿目标完成变形，持续24小时且无需专注；原施法者之后回合可用魔法动作再次转形。");
     }

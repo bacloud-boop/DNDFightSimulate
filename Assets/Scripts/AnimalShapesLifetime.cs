@@ -14,7 +14,8 @@ public sealed class AnimalShapesLifetime
         public AnimalShapesSession Session{get;}
         public long Generation{get;}
         public long Expires{get;}
-        public IReadOnlyList<TargetIdentity> Targets{get;}
+        public IReadOnlyList<TargetIdentity> Targets{get;internal set;}
+        public int Slot{get;internal set;}=8;
         internal readonly Dictionary<int,Lease> Leases=new Dictionary<int,Lease>();
         internal Casting(AnimalShapesSession session){Session=session;Generation=session.Generation;Expires=session.Expires;var targets=new List<TargetIdentity>();foreach(var target in session.Targets)targets.Add(new TargetIdentity(target.Actor,target.Identity));Targets=targets.AsReadOnly();}
     }
@@ -120,6 +121,22 @@ public sealed class AnimalShapesLifetime
             offer.Cast.Leases.Add(offer.Actor,new Lease{Identity=offer.Identity,Token=newPoolToken});
         }
         return true;
+    }
+
+    // Dispel Magic on a creature only removes its own connection and temporary HP lease.
+    public TargetIdentity Disconnect(Casting cast,int actor,long now)
+    {
+        if(cast==null||!casts.Contains(cast)||cast.Session.Generation!=cast.Generation)return null;
+        object subject=identity(actor);
+        if(!cast.Session.Disconnect(actor,subject,now))return null;
+        var remaining=new List<TargetIdentity>(cast.Targets);
+        remaining.RemoveAll(t=>t.Actor==actor);
+        cast.Targets=remaining.AsReadOnly();
+        if(cast.Leases.TryGetValue(actor,out var lease)){
+            cast.Leases.Remove(actor);release(actor,lease.Identity,lease.Token);
+        }
+        if(remaining.Count==0){Release(cast);casts.Remove(cast);}
+        return new TargetIdentity(actor,subject);
     }
 
     public IReadOnlyList<Casting> Refresh(long now)

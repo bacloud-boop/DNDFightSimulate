@@ -199,6 +199,7 @@ public sealed partial class TrainingGame
             e.Remove();count++;
             history.Insert(0,"解除魔法 · "+e.Label+"（"+e.Level+"环）"+(e.Level<=slot?"自动解除":"检定通过，已解除")+"。");
         }
+        if(endedAnimalShapeCasts.Count>0)yield return RestoreEndedAnimalShapes();
         RefreshAidEffects();RefreshConcentration();RefreshContinualFlames();RefreshLightSpell();
         ObserveWaterBreathing();SyncTimedBuffs();CheckBattleOutcome();
         dice="解除魔法 · "+target.Label+" · 已解除"+count+"项";

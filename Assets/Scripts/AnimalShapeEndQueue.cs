@@ -8,11 +8,13 @@ public sealed class AnimalShapeEndQueue
     {
         public readonly AnimalShapesLifetime.Casting Cast;
         public readonly List<AnimalShapesLifetime.TargetIdentity> Remaining;
+        public Entry(AnimalShapesLifetime.TargetIdentity target){Remaining=new List<AnimalShapesLifetime.TargetIdentity>{target};}
         public Entry(AnimalShapesLifetime.Casting cast){Cast=cast;Remaining=new List<AnimalShapesLifetime.TargetIdentity>(cast.Targets);}
     }
     readonly List<Entry> entries=new List<Entry>();
     public int Count=>entries.Count;
     public long Revision{get;private set;}
+    public void EnqueueTarget(AnimalShapesLifetime.TargetIdentity target){if(target!=null)entries.Add(new Entry(target));}
     public void Enqueue(AnimalShapesLifetime.Casting cast)
     {if(cast==null)throw new ArgumentNullException(nameof(cast));foreach(var entry in entries)if(ReferenceEquals(entry.Cast,cast))return;entries.Add(new Entry(cast));}
     public IReadOnlyList<AnimalShapesLifetime.TargetIdentity> Pending()

@@ -715,6 +715,28 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckAnimalDispel()
+    {
+        var g=MindGame();
+        var spell=DirectSpell.Find(AnimalShapesName);
+        AssertHide(spell!=null&&spell.Level==8&&spell.Range==30,"Animal Shapes catalog");
+        var form=new BeastRecord{name="Wolf",size="Medium",hp=11,walk=40,armor=13,challenge=.25f,abilities=new[]{12,15,12,12,3,6},saves=new int[6]};
+        g.beastRecords=new BeastRecords{entries=new[]{form}};
+        var session=new AnimalShapesSession();
+        session.Begin(new[]{new AnimalShapesSession.Target(0,g.FriendsIdentity(0),"Wolf",11),
+            new AnimalShapesSession.Target(-1,g.FriendsIdentity(-1),"Wolf",11)},0);
+        var cast=g.RegisterAnimalShapesCast(session);
+        cast.Slot=9;
+        session.TakeInitialGrant(0,g.FriendsIdentity(0),0,out _);
+        var effects=new List<Dispelling>();
+        g.BodyDispels(-1,effects);
+        AssertHide(effects.Exists(e=>e.Level==9)&&g.AnimalShapeVisible(-1),"upcast dispel level");
+        g.dispelActor=-1;g.dispelTab=0;
+        g.RunHide(g.CastDispel(g.CurrentDispelTarget(),1,9));
+        AssertHide(g.AnimalShapeVisible(0)&&!g.AnimalShapeVisible(-1)&&cast.Targets.Count==1&&
+            session.Find(-1,g.FriendsIdentity(-1),0)==null&&g.endedAnimalShapeCasts.Count==0,"dispel removes only one animal shape");
+        Console.WriteLine("PASS: New Animal Shapes catalog and per-target dispelling");
+    }
     static void CheckAntimagic()
     {
         var g=MindGame();
@@ -2239,6 +2261,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckAnimalDispel();
         CheckAntimagic();
         CheckSnowCopy();
         CheckCloneVessels();

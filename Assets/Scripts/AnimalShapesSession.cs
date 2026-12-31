@@ -40,5 +40,6 @@ public sealed class AnimalShapesSession
   if(snapshot.Count==0||!placementValid(snapshot.AsReadOnly())||!spendAction())return false;
   long order=ShapeChangeOrder.Next();for(int i=0;i<entries.Count;i++){entries[i].AppliedOrder=order;entries[i].AppliedAt=now;entries[i].Form=snapshot[i].Form;entries[i].Transformed=true;}return true;
  }
+ internal bool Disconnect(int actor,object identity,long now)=>Find(actor,identity,now)!=null&&targets.Remove(actor);
  public void Clear(){Generation++;targets.Clear();Started=Expires=-1;}
 }

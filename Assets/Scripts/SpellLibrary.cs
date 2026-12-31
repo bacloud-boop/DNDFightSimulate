@@ -492,7 +492,7 @@ public sealed partial class TrainingGame
         string damageType=spell.Name=="Sorcerous Burst"?BurstTypes[burstType]:spell.DamageType;
         string target=targetPlayer?"玩家":"木桩";bool critical=false,saveSucceeded=false;HitRetaliation selfHitRetaliation=null;
         if(spell.Name=="Shillelagh"){ApplyShillelagh(caster);if(!embedded)rolling=false;yield break;}
-        if(spell.Name==AnimalShapesName){yield return CommitAnimalBegin(animalSelected,()=>true);if(!embedded)rolling=false;yield break;}
+        if(spell.Name==AnimalShapesName){yield return CommitAnimalBegin(animalSelected,()=>true,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mage Armor"){ApplyMageArmor(targetPlayer);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Detect Evil and Good"){ApplyDetectEvilGood();if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Jump"){if(jumpBoth){ApplyJumpSpell(true);if(!ExcludedTarget(-1))ApplyJumpSpell(false);}else ApplyJumpSpell(targetPlayer);if(!embedded)rolling=false;yield break;}

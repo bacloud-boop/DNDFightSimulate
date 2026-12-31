@@ -68,6 +68,10 @@ public sealed partial class TrainingGame
         long now=worldRounds;
         void Add(string name,Action end,int? slot=null)=>list.Add(Removal(name,id,end,slot));
         var f=dispelFocus;
+        if(animalShapesLifetime!=null)foreach(var cast in animalShapesLifetime.Casts){
+            if(cast.Session.Find(id,FriendsIdentity(id),worldRounds)!=null)
+                Add(AnimalShapesName,()=>endedAnimalShapeCasts.EnqueueTarget(animalShapesLifetime.Disconnect(cast,id,worldRounds)),cast.Slot);
+        }
         if(snow?.Unit.Id==id){var copy=snow;Add(SnowName,()=>RemoveSnow(copy),copy.Slot);}
         if(FocusAffects(f,id))Add(f.Spell.Name,()=>RemoveBodyFocus(f,id),f.Level);
         foreach(var charm in charms.Entries.ToArray()){
