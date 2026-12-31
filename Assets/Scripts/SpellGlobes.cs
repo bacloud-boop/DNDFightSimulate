@@ -131,6 +131,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator AdvanceGlobes()
     {
+        if(StoneInside&&worldRounds>=stoneUntil)LeaveStone(false);
         yield return AdvanceWeather();
         RefreshIce();RefreshGlobes();
         if(globeBursts.Count>0)yield return DrainGlobes();

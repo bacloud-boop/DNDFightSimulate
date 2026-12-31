@@ -14,6 +14,7 @@ public sealed partial class TrainingGame
         var from=viewerPlayer?map.Player:map.Monster;var target=targetPlayer?map.Player:map.Monster;return VisibilityBetween(viewerPlayer,from.x,from.y,viewerPlayer?map.PlayerSpaces:map.MonsterSpaces,target.x,target.y,targetPlayer?map.PlayerSpaces:map.MonsterSpaces,InvisibleWithFaerie(targetPlayer),ActorDiving(targetPlayer?0:-1));
     }
     int VisibilityAt(bool viewerPlayer,Vector2Int target,int targetSize){
+        if(viewerPlayer&&StoneInside)return 2;
         var from=viewerPlayer?map.Player:map.Monster;
         return VisibilityBetween(viewerPlayer,from.x,from.y,viewerPlayer?map.PlayerSpaces:map.MonsterSpaces,target.x,target.y,targetSize);
     }

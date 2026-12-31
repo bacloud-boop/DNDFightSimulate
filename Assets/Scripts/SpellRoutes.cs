@@ -386,6 +386,8 @@ public sealed partial class TrainingGame
         routes.Instant("Guardian of Faith",DrawGuardChoices,
             q=>VisionPoint(out var p)?GuardError(p):"请填写地图内的列与行。",SelectedSpellPoint,
             (q,p)=>CastFaithGuard(p,q.Caster),aftermath:true);
+        routes.Instant(MeldName,()=>DrawSelfSpell("完整占地须为石质陆地。进入后可在法术面板选择离开，原位置须空闲。"),
+            q=>StoneError(),q=>MeldStone(),aftermath:true);
         routes.Instant(WeatherName,DrawWeatherChoice,q=>WeatherError(WeatherChoice()),WeatherChoice,
             (q,w)=>StartMinuteCasting(WeatherName,()=>ChangeWeather(w,true),minutes:10,contact:()=>ControlOutdoors?"":"需要留在户外"),aftermath:true,startFocus:true);
         routes.Coroutine(TimeStopName,()=>DrawSelfSpell("获得1d4＋1个额外回合。可移动和对自己施法。影响他人或其随身物品时，剩余额外回合结束。"),

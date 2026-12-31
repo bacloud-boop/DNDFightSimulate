@@ -53,7 +53,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator BlinkAtTurnEnd()
     {
-        if(worldRounds>=blinkUntil||combat.PlayerDead||map.SceneOf(0)<0)yield break;
+        if(StoneInside||worldRounds>=blinkUntil||combat.PlayerDead||map.SceneOf(0)<0)yield break;
         int result=Random.Range(1,7);
         yield return PresentRoll(6,new[]{result},"闪现术 · "+result+"（4～6进入以太位面）");
         if(result<4){history.Insert(0,"闪现术 · "+result+"，留在原位面。");yield break;}

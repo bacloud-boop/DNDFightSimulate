@@ -20,6 +20,11 @@ public sealed partial class TrainingGame
     int terrainBrush;
     void DrawMap(Rect board,bool allowDrag)
     {
+        if(StoneInside&&map.SceneOf(0)==map.Scene){
+            Fill(board,new Color(.17f,.14f,.12f));
+            GUI.Label(board,"融身入石中\n无法看见外界\n可在法术面板选择离开",centered);
+            return;
+        }
         bool moving=page=="battle" && map.Locked;
         Surface(new Rect(board.x-5,board.y-5,board.width+10,board.height+10),paperTexture);
         float size=board.width/map.Size;

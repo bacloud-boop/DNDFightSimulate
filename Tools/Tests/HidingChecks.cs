@@ -715,6 +715,28 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckStoneMeld()
+    {
+        var g=MindGame();var origin=g.map.Player;
+        AssertHide(g.StoneError()=="","stone surface");
+        g.MeldStone();
+        AssertHide(g.StoneInside&&!g.map.SameScene(0,-1)&&!g.PlayerSeesMonster&&!g.MonsterSeesPlayer,"mutual separation");
+        AssertHide(!g.map.CanMoveTo(new Vector2Int(0,1))&&g.StoneSpellAllowed(DirectSpell.Find("Cure Wounds"),true)&&!g.StoneSpellAllowed(DirectSpell.Find("Fireball"),false),"self magic only");
+        g.map.ViewActorScene(-1);g.map.StartMonsterMovementTurn(30);
+        AssertHide(g.map.MoveMonster(origin),"freed entry cell");
+        g.map.ViewActorScene(0);int feet=g.map.MovementRemaining;
+        AssertHide(!g.LeaveStone(true)&&g.map.MovementRemaining==feet,"occupied voluntary exit costs nothing");
+        g.worldRounds=4800;g.RunHide(g.AdvanceGlobes());
+        AssertHide(!g.StoneInside&&g.map.DistanceFeet==5&&!g.combat.PlayerProne&&g.map.MovementRemaining==feet,"expiry nearest free cell");
+        g=MindGame();g.MeldStone();g.map.PlaneEntryAllowed=(actor,scene)=>false;
+        AssertHide(g.LeaveStone(true)&&g.map.Player==origin&&g.map.MovementRemaining==feet-5,"exit is not planar travel");
+        g.MeldStone();for(int i=0;i<6;i++)g.results.Enqueue(1);
+        int hp=g.combat.PlayerHp;g.RunHide(g.BreakStone(false));
+        AssertHide(!g.StoneInside&&g.combat.PlayerProne&&g.combat.PlayerHp==hp-6,"stone destruction force damage");
+        g=MindGame();g.map.Unlock();g.map.SetWater(origin,true);g.map.Lock();
+        AssertHide(g.StoneError()!="","water cannot host stone meld");
+        Console.WriteLine("PASS: New Meld into Stone visibility, actions, occupancy, voluntary exit, expiry and ejection");
+    }
     static void CheckWeather()
     {
         var g=MindGame();
@@ -1944,6 +1966,7 @@ public sealed partial class TrainingGame
         CheckPalm();
         CheckKinesis();
         CheckSphere();
+        CheckStoneMeld();
         CheckWeather();
         CheckStoppedTime();
         CheckWave();

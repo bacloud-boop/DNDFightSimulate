@@ -4,6 +4,19 @@ public sealed partial class BattleMap
 {
     readonly System.Collections.Generic.Dictionary<int,int> actorScenes=new System.Collections.Generic.Dictionary<int,int>();
     public System.Func<int,Vector2Int,Vector2Int,int,bool> PermitGateStep;
+    // A private space hides the body from map occupants without teleporting
+    // the caster. Plane travel wards must not trap it on expiry.
+    const int StoneSpace=int.MaxValue;
+    public bool InStone=>SceneOf(0)==StoneSpace;
+    public void EnterStone(){actorScenes[0]=StoneSpace;Scene=StoneSpace;SyncWaterPositions();}
+    public void ClearStone(){actorScenes.Remove(0);Scene=0;}
+    public bool StoneExitFree(Vector2Int entry)
+    {
+        if(!InStone)return false;
+        int saved=Scene;
+        try{Scene=0;return CanPlaceSummon(entry,PlayerSpaces);}
+        finally{Scene=saved;}
+    }
     public int? OrbPassenger;
     public int Scene {get;private set;}
     public int SceneOf(int actor){int scene;return actorScenes.TryGetValue(actor,out scene)?scene:0;}
@@ -29,28 +42,29 @@ public sealed partial class BattleMap
     }
     public bool RestoreSceneBody(int actor,int scene,Vector2Int home,out bool shared)
     {
-        shared=false;Vector2Int old;int n;if(!SceneBody(actor,out old,out n)||scene<0||PlaneEntryAllowed!=null&&!PlaneEntryAllowed(actor,scene))return false;
+        bool emerging=actor==0&&InStone&&scene==0;
+        shared=false;Vector2Int old;int n;if(!SceneBody(actor,out old,out n)||scene<0||!emerging&&PlaneEntryAllowed!=null&&!PlaneEntryAllowed(actor,scene))return false;
         int viewed=Scene;Scene=scene;Vector2Int landing=home;long best=long.MaxValue;
         try{
             for(int y=0;y<=Size-n;y++)for(int x=0;x<=Size-n;x++){
-                var cell=new Vector2Int(x,y);if(PlaneLandingAllowed?.Invoke(cell,n)==false||!CanPlaceSummon(cell,n,actor))continue;
+                var cell=new Vector2Int(x,y);if(!emerging&&PlaneLandingAllowed?.Invoke(cell,n)==false||!CanPlaceSummon(cell,n,actor))continue;
                 long dx=x-home.x,dy=y-home.y,d=dx*dx+dy*dy;
                 if(d<best){best=d;landing=cell;}
             }
             if(best==long.MaxValue){
                 shared=true;
                 for(int y=0;y<=Size-n;y++)for(int x=0;x<=Size-n;x++){
-                    var cell=new Vector2Int(x,y);if(PlaneLandingAllowed?.Invoke(cell,n)==false)continue;
+                    var cell=new Vector2Int(x,y);if(emerging?WallSpaceBlocked?.Invoke(cell,n)==true:PlaneLandingAllowed?.Invoke(cell,n)==false)continue;
                     long dx=x-home.x,dy=y-home.y,d=dx*dx+dy*dy;
                     if(d<best){best=d;landing=cell;}
                 }
                 if(best==long.MaxValue)return false;
             }
-            SetActorScene(actor,scene);
+            if(emerging)ClearStone();else SetActorScene(actor,scene);
             if(actor==0)Player=landing;else if(actor==-1)Monster=landing;else if(actor==RescueId)RescuePosition=landing;
             else foreach(var u in summons)if(u.Id==actor){u.X=landing.x;u.Y=landing.y;break;}
             SyncContainedPosition();SyncWaterPositions();return true;
-        }finally{Scene=viewed;}
+        }finally{Scene=emerging&&!InStone?0:viewed;}
     }
     public void SeparatePlanarContainment(){if(HasContainedCreature){bool hostPlayer=!IsContained(true);containedActor=-1;ContainmentEnded?.Invoke(hostPlayer);}}
     public void SeparatePlanarRider(){riderMountId=0;}
@@ -63,7 +77,7 @@ public sealed partial class BattleMap
     public static readonly string[] Names={"小地图","中地图","大地图"};
     public static readonly int[] Sizes={10,15,20};
     public System.Func<int,Vector2Int,bool> VoluntaryMovement;
-    public bool VoluntaryMovementAllowed(int id,Vector2Int cell)=>!shapeNotificationPending&&(VoluntaryMovement==null||VoluntaryMovement(id,cell));
+    public bool VoluntaryMovementAllowed(int id,Vector2Int cell)=>(id!=0||!InStone)&&!shapeNotificationPending&&(VoluntaryMovement==null||VoluntaryMovement(id,cell));
     public int Selected {get;private set;}
     public int Size => Sizes[Selected];
     // Positions identify the top-left occupied cell; footprint centers may lie on grid intersections.

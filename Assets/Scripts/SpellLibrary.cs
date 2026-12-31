@@ -153,6 +153,7 @@ public sealed partial class TrainingGame
         if(Guiding){UpdateGuidancePath();GUILayout.Label(PathReport(),small);}
         DrawMinuteCasting();
         DrawWeatherControls();
+        DrawStoneControls();
         DrawMemories();
         DrawSpokenOrders();
         DrawOracleSessions();
@@ -278,6 +279,7 @@ public sealed partial class TrainingGame
     {
         if(Befuddled(0))return "摧心术阻止施法与魔法动作。";
         if(!eligible)return "当前职业与种族不可施放。";
+        if(!StoneSpellAllowed(spell,directTargetPlayer))return "融身入石期间只能对自己施法。";
         string hutError=HutCastError(spell,directTargetPlayer,directSlotLevel);if(hutError!="")return hutError;
         if(DivinationTargetError(spell.Name,directTargetPlayer)!="")return DivinationTargetError(spell.Name,directTargetPlayer);
         string charmDamageError=CharmDamageSpellError(spell,directTargetPlayer);if(charmDamageError!="")return charmDamageError;
@@ -381,6 +383,7 @@ public sealed partial class TrainingGame
     IEnumerator ResolveDirectSpellCore(DirectSpell spell,bool targetPlayer,int caster,int slotLevel,bool embedded,bool sanctuaryChecked)
     {
         if(spell.Name==LightningArrowName||spell.Name=="Ensnaring Strike"||spell.Name=="Hail of Thorns"||spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite"||spell.Name=="Staggering Smite"||spell.Name=="Banishing Smite")yield break;
+        if(!StoneSpellAllowed(spell,targetPlayer))yield break;
         if(!embedded&&HutCastError(spell,targetPlayer,slotLevel)!="")yield break;
         if(DivinationTargetError(spell.Name,targetPlayer)!="")yield break;
         if(RevivalRules.Supported(spell.Name)){yield return CastRevival(spell.Name,targetPlayer,false);yield break;}
