@@ -24,7 +24,7 @@ public sealed partial class TrainingGame
     BeastAttack SummonNaturalAttack(SummonedUnit unit)
     {
         var form=unit==null?null:CurrentBeastBody(unit.Id);
-        return form==null?PlantStrike(unit):BeastAttack.Find(form.name);
+        return form!=null?BeastAttack.Find(form.name):SnowUnit(unit)&&snow.Gear.Equipped==null?snow.Natural:PlantStrike(unit);
     }
     void HookAuxiliaryShapeBody(SummonedUnit unit)
     {

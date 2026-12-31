@@ -68,6 +68,7 @@ public sealed partial class TrainingGame
         long now=worldRounds;
         void Add(string name,Action end,int? slot=null)=>list.Add(Removal(name,id,end,slot));
         var f=dispelFocus;
+        if(snow?.Unit.Id==id){var copy=snow;Add(SnowName,()=>RemoveSnow(copy),copy.Slot);}
         if(FocusAffects(f,id))Add(f.Spell.Name,()=>RemoveBodyFocus(f,id),f.Level);
         foreach(var charm in charms.Entries.ToArray()){
             if(charm.Target!=id||charm.Expires<=now||charm.Spell=="妖精步"||charm.Spell==SympathyTitle)continue;

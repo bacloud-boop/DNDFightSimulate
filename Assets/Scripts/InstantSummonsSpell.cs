@@ -60,7 +60,7 @@ public sealed partial class TrainingGame
     int? RecallHolder(EquipmentObjectRecord item,EquipmentPose pose)
     {
         // A follower may be carrying a stowed weapon even when it is not the equipped attack.
-        if(item.Follower.HasValue&&undeadFollowers.TryGetValue(item.Follower.Value,out var follower)&&follower.Unit.Alive){
+        if(item.Follower.HasValue&&GearFollower(item.Follower.Value,out var follower)&&follower.Unit.Alive){
             var weapon=follower.Items.Find(i=>i.Object==item);
             if(weapon==null||!weapon.Ground.Dropped)return item.Follower;
         }

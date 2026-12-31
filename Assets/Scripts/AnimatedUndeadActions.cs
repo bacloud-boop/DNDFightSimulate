@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
         bool changed;unit.ReceiveVerbalOrders(command,out changed);history.Insert(0,"附赠动作精神命令："+unit.Name+"，无需声音；旧指令跨回合保留。");return true;
     }
     bool UndeadLightReady(UndeadFollower f)=>f.Equipped!=null&&f.Equipped.Definition!=null&&f.Equipped.Definition.HasLight&&f.LightRound==combat.Round&&f.LastLightKey!=null&&f.LastLightKey!=f.Equipped.Definition.InventoryKey;
-    int UndeadOpportunityReach(SummonedUnit unit){var profile=ProfileFor(unit);if(profile!=null&&!profile.RangedOnly)return profile.Form.Range;if(CurrentBeastBody(unit.Id)!=null||NativePlant(unit)!=null)return SummonNaturalAttack(unit)?.Reach??5;var f=Undead(unit);return f!=null&&f.Equipped!=null&&f.Equipped.Melee?f.Equipped.Reach:5;}
+    int UndeadOpportunityReach(SummonedUnit unit){var profile=ProfileFor(unit);if(profile!=null&&!profile.RangedOnly)return profile.Form.Range;if(CurrentBeastBody(unit.Id)!=null||NativePlant(unit)!=null)return SummonNaturalAttack(unit)?.Reach??5;var f=SnowUnit(unit)?snow.Gear:Undead(unit);return f!=null&&f.Equipped!=null&&f.Equipped.Melee?f.Equipped.Reach:5;}
     int UndeadReach(UndeadFollower f)=>f.Equipped==null?(IsWightBow(f)?600:5):f.Equipped.Reach;
     void DrawUndeadEquipment(UndeadFollower f)
     {
@@ -52,7 +52,7 @@ public sealed partial class TrainingGame
         if(!unit.Alive||!unit.ControllerReady||combat.Aftermath||combat.BattleFinished||target==unit.Id||!SummonTarget(target,out cell,out spaces,out name))yield break;
         if(f.Equipped!=null&&f.Equipped.Object.Destroyed){history.Insert(0,"武器已毁坏，请改用其他武器或自然攻击。");yield break;}
         var weapon=f.Equipped;
-        bool innate=weapon==null&&f.Rules.Kind!=AnimateDeadControl.Creation.None;
+        bool innate=weapon==null&&f.Rules!=null&&f.Rules.Kind!=AnimateDeadControl.Creation.None;
         bool bow=!opportunity&&IsWightBow(f);
         bool claw=innate&&!opportunity&&f.Strike==1&&!bow;
         bool melee=weapon==null?!bow:weapon.Melee;
@@ -69,7 +69,7 @@ public sealed partial class TrainingGame
         if(!opportunity&&!bonusAttack&&definition!=null&&definition.HasLight){f.LastLightKey=definition.InventoryKey;f.LightRound=combat.Round;}
         bool busy=summonActing;summonActing=true;
         try{
-            var sanctuary=new SanctuaryPlan(target,"本次亡灵攻击");yield return CheckSanctuary(unit.Id,sanctuary,(id,index)=>id!=unit.Id&&(opportunity?id==target:SanctuaryLegal(unit.Id,id,reach)),redirect:!opportunity);if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];if(!SummonTarget(target,out cell,out spaces,out name))yield break;distance=targetAt.HasValue?distance:BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces);
+            var sanctuary=new SanctuaryPlan(target,"本次"+unit.Name+"攻击");yield return CheckSanctuary(unit.Id,sanctuary,(id,index)=>id!=unit.Id&&(opportunity?id==target:SanctuaryLegal(unit.Id,id,reach)),redirect:!opportunity);if(!sanctuary.Accepted)yield break;target=sanctuary.Targets[0];if(!SummonTarget(target,out cell,out spaces,out name))yield break;distance=targetAt.HasValue?distance:BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces);
             bool sees=targetAt.HasValue?SpiritSeesAt(unit,target,unit.X,unit.Y,targetAt.Value.X,targetAt.Value.Y,spaces):SpiritSees(unit,target,cell,spaces),targetSees=TargetSeesSpirit(target,unit);
             if(targetAt.HasValue&&target==-1)targetSees=VisibilityBetween(false,targetAt.Value.X,targetAt.Value.Y,spaces,unit.X,unit.Y,unit.Spaces,ActorInvisible(unit.Id))<2;
             var other=FindSummon(target);bool helpless=target==0?combat.PlayerHelpless:target==-1?combat.MonsterHelpless:other!=null&&other.Helpless;
@@ -83,7 +83,7 @@ public sealed partial class TrainingGame
             disadvantage|=UnderwaterCombatRules.Disadvantage(unit.Aquatic.Submerged,true,melee,SummonSwimSpeed(unit),type==1);
             if(target==0)disadvantage|=senses.Blurred(worldRounds);if(other!=null)disadvantage|=other.Dodging&&other.EffectiveSpeed>0&&targetSees;
             NoteSanctuaryAttack(unit.Id,target);advantage|=Foresight(unit.Id);int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
-            int modifier=innate?RaisedStrikeBonus(f):weapon==null?AcidSplash.Modifier(f.Rules.Ability(0)):UndeadWeaponModifier(f),bonus=2+modifier+unit.Breathing.D20Penalty+EnchantedWeaponAttack(weapon==null?0:weapon.Object.Id);
+            int modifier=innate?RaisedStrikeBonus(f):weapon==null?AcidSplash.Modifier(SummonAbility(unit,0)):UndeadWeaponModifier(f),bonus=(SnowUnit(unit)?snow.Proficiency:2)+modifier+unit.Breathing.D20Penalty+EnchantedWeaponAttack(weapon==null?0:weapon.Object.Id);
             int staticDie=StaticPenalty(unit.Id);
             if(staticDie>0){bonus-=staticDie;yield return ShowStaticPenalty(unit.Id,staticDie);}
             int cover=targetAt.HasValue?map.CreatureCoverAt(unit.Id,target,new CreatureCover.Body(unit.X,unit.Y,1),targetAt.Value):map.CreatureCoverBonus(unit.Id,target),armor=(target==0?combat.PlayerArmorClass:target==-1?combat.MonsterArmorClass:other.Armor)+cover;
@@ -95,7 +95,7 @@ public sealed partial class TrainingGame
             if(innate)yield return RollRaisedStrike(f,claw,bow,critical,raw);
             else if(weapon!=null&&weapon.Custom){var sides=new List<int>();var rolls=new List<int[]>();string details;weapon.Damage.Roll(out details,critical,(s,v,c)=>{sides.Add(s);rolls.Add(v);});raw=weapon.Damage.LastRawTypedDamage;for(int i=0;i<sides.Count;i++)yield return PresentRoll(sides[i],rolls[i],details);}
             else{
-                int sides=definition!=null?definition.DiceSides:f.Rules.Skeleton?0:8,count=definition!=null?definition.DiceCount:f.Rules.Skeleton?0:1,damage=definition!=null?definition.FixedDamage:f.Rules.Skeleton?1:0;
+                int sides=definition!=null?definition.DiceSides:(f.Rules==null||f.Rules.Skeleton)?0:8,count=definition!=null?definition.DiceCount:(f.Rules==null||f.Rules.Skeleton)?0:1,damage=definition!=null?definition.FixedDamage:(f.Rules==null||f.Rules.Skeleton)?1:0;
                 if(sides>0){var rolls=new int[count*(critical?2:1)];for(int i=0;i<rolls.Length;i++){rolls[i]=UnityEngine.Random.Range(1,sides+1);damage+=rolls[i];}yield return PresentRoll(sides,rolls,"伤害骰合计 "+damage+(critical?"（暴击骰翻倍）":""));}
                 raw[type]=Math.Max(0,damage+(bonusAttack?Math.Min(0,modifier):modifier)+timedBuffs.MagicObjectBonus(weapon==null?0:weapon.Object.Id,worldRounds));
             }

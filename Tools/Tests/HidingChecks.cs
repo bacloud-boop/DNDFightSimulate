@@ -715,6 +715,31 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckSnowCopy()
+    {
+        var g=MindGame();
+        g.visionColumn="1";g.visionRow="2";g.directSlotLevel=7;
+        var p=g.PickSnow();
+        AssertHide(g.SnowError(p)=="","touching snow pile: "+g.SnowError(p));
+        g.RunHide(g.FinishSnow(p));
+        var copy=g.snow;var unit=copy.Unit;
+        AssertHide(unit.CreatureType==3&&unit.MaxHp==g.combat.PlayerMaxHp/2&&unit.TurnActive&&
+            g.SummonAbility(unit,0)==g.attributes[0]&&copy.Gear.Equipped==null,"construct snapshot and shared player turn");
+        AssertHide(g.SnowError(p)!=""&&g.snow==copy,"occupied pile cannot replace copy");
+        unit.Damage(2);int hurt=unit.Hp;
+        AssertHide(unit.Heal(5)==0&&unit.Hp==hurt&&!g.HitDiceActorAlive(unit.Id),"no normal healing or resting");
+        g.RepairSnow(copy,1);
+        AssertHide(unit.Hp==hurt+1,"nearby long rest repair");
+        unit.ReceiveVerbalOrders(SummonCommand.AssistCombat,out _);
+        AssertHide(g.SnowOrdered&&g.SummonDamageType(unit)==0,"orders and unarmed type");
+        g.carriedWeapons.BeginBattle();
+        var weapon=System.Linq.Enumerable.First(g.carriedWeapons.Items,i=>i.Location==WeaponLocation.Carried);
+        var definition=System.Linq.Enumerable.First(Weapon.Available,w=>w.InventoryKey==weapon.Key);
+        AssertHide(g.carriedWeapons.Drop(weapon.Key,0,1)&&g.ArmSnow(definition)&&weapon.FollowerId==unit.Id,"transfer actual weapon");
+        g.RemoveSnow(copy);
+        AssertHide(g.snow==null&&weapon.Location==WeaponLocation.Ground&&weapon.FollowerId==0&&g.FindSummon(unit.Id)==null,"equipment survives dispel");
+        Console.WriteLine("PASS: New Simulacrum snapshot, orders, repair and equipment");
+    }
     static void CheckCloneVessels()
     {
         var g=MindGame();
@@ -2182,6 +2207,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckSnowCopy();
         CheckCloneVessels();
         CheckRaiseNight();
         CheckInscriptionEvents();

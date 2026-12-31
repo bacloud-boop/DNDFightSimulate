@@ -31,7 +31,7 @@ public sealed partial class TrainingGame
     int? HeatContact(EquipmentObjectRecord item)
     {
         EquipmentPose pose;if(item==null||!EquipmentObjectPose(item,out pose)||pose.Melded)return null;
-        if(item.Follower.HasValue){UndeadFollower f;if(!undeadFollowers.TryGetValue(item.Follower.Value,out f)||!f.Unit.Alive)return null;return item.Kind==EquipmentObjectKind.Weapon?f.Equipped!=null&&f.Equipped.Object==item?(int?)f.Unit.Id:null:(int?)f.Unit.Id;}
+        if(item.Follower.HasValue){UndeadFollower f;if(!GearFollower(item.Follower.Value,out f)||!f.Unit.Alive)return null;return item.Kind==EquipmentObjectKind.Weapon?f.Equipped!=null&&f.Equipped.Object==item?(int?)f.Unit.Id:null:(int?)f.Unit.Id;}
         int owner=item.Owner;if(owner!=0&&owner!=-1)return null;
         bool held=owner==0?carriedWeapons.Carried(item.InventoryKey??"")&&selectedWeapon.InventoryKey==item.InventoryKey&&!weaponGrip.Stowed:combat.MonsterWeaponIsHeld&&!monsterGroundWeapon.Dropped;
         return HeatMetalEffect.Touching(item.Kind,item.Place,held,pose.Melded,owner==0?!combat.PlayerDead:combat.Hp>0)?(int?)owner:null;

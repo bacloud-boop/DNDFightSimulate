@@ -20,7 +20,7 @@ public sealed partial class TrainingGame
     }
     bool WightSunPenalty(int id)=>undeadControl.Find(id)?.Kind==Creation.Wight&&CurrentBeastBody(id)==null&&SunOn(id);
     bool MummyCursed(int id)=>mummyRot.TryGetValue(id,out var curse)&&ReferenceEquals(curse.body,FriendsIdentity(id));
-    bool IsWightBow(UndeadFollower f)=>f.Equipped==null&&f.Rules.Kind==Creation.Wight&&f.Strike==1;
+    bool IsWightBow(UndeadFollower f)=>f.Equipped==null&&f.Rules?.Kind==Creation.Wight&&f.Strike==1;
     int RaisedStrikeBonus(UndeadFollower f)=>f.Rules.Kind==Creation.Ghoul||f.Rules.Kind==Creation.Wight?2:3;
     int RaisedStrikeType(UndeadFollower f,bool claw,bool bow)=>f.Rules.Kind==Creation.Mummy?0:
         f.Rules.Kind==Creation.Wight?(bow?1:2):claw?2:1;

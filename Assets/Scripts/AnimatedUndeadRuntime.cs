@@ -52,9 +52,14 @@ public sealed partial class TrainingGame
         }
     }
     bool UndeadClaimsCustomWeapon()=>undeadFollowers.Values.Any(f=>f.Unit.Alive&&f.Items.Any(i=>i.Custom));
+    bool GearFollower(int id,out UndeadFollower follower)
+    {
+        if(snow?.Unit.Id==id){follower=snow.Gear;return true;}
+        return undeadFollowers.TryGetValue(id,out follower);
+    }
     bool UndeadEquipmentPose(EquipmentObjectRecord item,out EquipmentPose pose)
     {
-        pose=null;UndeadFollower follower;if(!item.Follower.HasValue||!undeadFollowers.TryGetValue(item.Follower.Value,out follower))return false;
+        pose=null;UndeadFollower follower;if(!item.Follower.HasValue||!GearFollower(item.Follower.Value,out follower))return false;
         var weapon=follower.Items.Find(i=>i.Object==item);
         if(weapon!=null&&weapon.Ground.Dropped){var ground=weapon.Ground;pose=new EquipmentPose{X=(ground.CenterX2-1)*2.5,Y=(ground.CenterY2-1)*2.5,Submerged=ground.Submerged,Location="亡灵掉落武器"};return true;}
         if(follower.Unit.Alive){bool found=EquipmentOnActor(follower.Unit.Id,out pose);if(found&&weapon!=null&&follower.Equipped!=weapon)pose.Carrier=null;return found;}
@@ -62,7 +67,7 @@ public sealed partial class TrainingGame
     }
     int UndeadWeaponModifier(UndeadFollower follower)
     {
-        var weapon=follower.Equipped;int strength=AcidSplash.Modifier(follower.Rules.Ability(0)),dex=AcidSplash.Modifier(follower.Rules.Ability(1));
+        var weapon=follower.Equipped;int strength=AcidSplash.Modifier(SummonAbility(follower.Unit,0)),dex=AcidSplash.Modifier(SummonAbility(follower.Unit,1));
         return weapon==null?strength:weapon.Definition==null?strength:weapon.Definition.HasFinesse?Math.Max(strength,dex):weapon.Definition.IsMelee?strength:dex;
     }
     void RefreshUndeadFollowers()

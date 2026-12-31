@@ -35,7 +35,9 @@ public sealed partial class TrainingGame
                 GUI.enabled=canCommand&&ContractAllowsOrder(unit,SummonCommand.Dodge);
                 if(GUILayout.Button(unit.Orders.Kind==SummonCommandKind.Dodge?"✓ 闪避（持续）":"下令：闪避",button))IssueSummonVerbalCommand(unit,SummonCommand.Dodge);
                 GUI.enabled=old;
-            }else if(summonTurns.Current==unit||!phase&&!combat.OthersFrozen&&ControlledSteed&&unit==steed){
+            }
+            if(SnowUnit(unit)&&SnowOrdered)DrawSnowGear();
+            if(SnowUnit(unit)&&SnowOrdered||summonTurns.Current==unit||!phase&&!combat.OthersFrozen&&ControlledSteed&&unit==steed){
                 DrawAnimalExitControl(unit.Id,unit.BonusAvailable&&unit.TurnActive,unit.TryUseBonus);
                 DrawNativeLeapControl(unit.Id);
                 DrawGlobeControls(unit.Id);
@@ -62,12 +64,12 @@ public sealed partial class TrainingGame
                 foreach(var other in map.SceneSummons)if(other.Alive&&other.Id!=unit.Id&&GUILayout.Button((summonTarget==other.Id?"✓ ":"")+"目标："+other.Name,button))summonTarget=other.Id;
                 DrawFeySpiritStep(unit);
                 DrawProfileControl(unit);
-                var natural=SummonNaturalAttack(unit);Vector2Int target;int spaces;string name;bool legal=SummonTarget(summonTarget,out target,out spaces,out name)&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,target,spaces)<=(natural!=null?natural.Reach:Undead(unit)==null?SpiritAttackRange(unit):UndeadReach(Undead(unit)));
+                var natural=SummonNaturalAttack(unit);Vector2Int target;int spaces;string name;bool legal=SummonTarget(summonTarget,out target,out spaces,out name)&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,target,spaces)<=(natural!=null?natural.Reach:SnowUnit(unit)?UndeadReach(snow.Gear):Undead(unit)==null?SpiritAttackRange(unit):UndeadReach(Undead(unit)));
                 bool attackLegal=!summonActing&&(CurrentBeastBody(unit.Id)==null||natural!=null)&&summonTarget!=unit.Id&&legal&&(!IsSteed(unit)||OtherworldlySteedRules.CanAttack(map.RiderMountId==unit.Id,combat.PlayerHelpless));
                 GUI.enabled=attackLegal&&HasteReady(unit.Id);
                 if(haste.Active(unit.Id)&&GUILayout.Button("加速 · 攻击一次",button))StartCoroutine(ResolveSpiritAttack(unit,summonTarget,hasteAttack:true));
                 GUI.enabled=attackLegal&&(unit.ActionAvailable||unit.AttacksRemaining>0);
-                if(GUILayout.Button(legal?(natural!=null?natural.Chinese+natural.AttackName+" · 逐次结算":IsSteed(unit)?"异界猛击 · 逐次结算":Undead(unit)!=null?"亡灵攻击 · 逐次结算":Animated(unit)!=null?"活化猛击 · 逐次结算":(SpiritRulesFor(unit)?.StrikeName??"攻击")+" · 逐次结算"):"无法攻击 · 目标不合法或超出触及距离",button))StartCoroutine(ResolveSpiritAttack(unit,summonTarget));
+                if(GUILayout.Button(legal?(natural!=null?natural.Chinese+natural.AttackName+" · 逐次结算":SnowUnit(unit)?(snow.Gear.Equipped?.Definition.Name??"徒手")+" · 逐次结算":IsSteed(unit)?"异界猛击 · 逐次结算":Undead(unit)!=null?"亡灵攻击 · 逐次结算":Animated(unit)!=null?"活化猛击 · 逐次结算":(SpiritRulesFor(unit)?.StrikeName??"攻击")+" · 逐次结算"):"无法攻击 · 目标不合法或超出触及距离",button))StartCoroutine(ResolveSpiritAttack(unit,summonTarget));
                 GUI.enabled=!summonActing&&unit.Prone;if(GUILayout.Button("起身（半速移动）",button))unit.Stand();
                 GUI.enabled=!summonActing&&unit.ActionAvailable;if(CanEscapeRestraint(unit.Id)&&(!IsSteed(unit)||!ControlledSteed)&&GUILayout.Button("挣脱束缚（动作）",button))StartCoroutine(EscapeSpiritEntangle(unit));
                 if(GUILayout.Button("疾走（动作）",button))unit.Dash();
@@ -87,8 +89,8 @@ public sealed partial class TrainingGame
         }
         GUILayout.EndScrollView();GUILayout.EndArea();
         Rect board=new Rect(800,230,400,400);DrawMap(board,false);
-        GUI.Label(new Rect(800,650,400,80),phase?"点击绿色格移动；每次确认累计消耗移动力。":"玩家回合发令，结束玩家回合后手动操控。",small);
-        var current=phase?summonTurns.Current:!combat.OthersFrozen&&ControlledSteed?steed:null;if(summonActing||current==null)return;
+        GUI.Label(new Rect(800,650,400,80),phase||SnowOrdered?"点击绿色格移动；每次确认累计消耗移动力。":"玩家回合发令，结束玩家回合后手动操控。",small);
+        var current=phase?summonTurns.Current:SnowOrdered&&(moveSnow||!ControlledSteed)?snow.Unit:!combat.OthersFrozen&&ControlledSteed?steed:null;if(summonActing||current==null)return;
         float size=board.width/map.Size;for(int y=0;y<map.Size;y++)for(int x=0;x<map.Size;x++){var cell=new Vector2Int(x,y);if(map.CanMoveSummon(current.Id,cell))Fill(CellRect(board,cell),new Color(.1f,.6f,.2f,.2f));}
         var e=Event.current;Vector2 pointer=BoardPointer();if(e.type==EventType.MouseDown&&e.button==0&&board.Contains(pointer)){
             var cell=new Vector2Int((int)((pointer.x-board.x)/size),(int)((pointer.y-board.y)/size));

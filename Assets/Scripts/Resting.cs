@@ -22,6 +22,7 @@ public sealed partial class TrainingGame
         if(GUILayout.Button("完成短休",button))StartCoroutine(RestPlayer(false));
         bool allowed=!hasLongRest||worldRounds-lastLongRestStart>=14400;
         GUI.enabled=OutsideCombat&&allowed&&combat.PlayerHp>0;
+        DrawSnowRest();
         if(GUILayout.Button("完成长休",button))StartCoroutine(RestPlayer(true));
         GUI.enabled=previous;
         if(!allowed)GUILayout.Label("距下一次长休尚需 "+((14400-(worldRounds-lastLongRestStart)+599)/600)+" 小时（可通过短休推进时间）。",label);

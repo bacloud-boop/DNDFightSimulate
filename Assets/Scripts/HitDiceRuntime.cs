@@ -31,10 +31,11 @@ public sealed partial class TrainingGame
     void DrawSummonHitDiceChoices(string name){var draft=SummonHitDiceDraft(name);DrawHitDiceFields(ref draft.Count,ref draft.Face);int n;if(!ValidHitDiceInput(draft.Count,draft.Face,out n))GUILayout.Label("生命骰配置无效，请填写非负整数。",small);}
     bool SummonHitDiceValid(string name){var draft=SummonHitDiceDraft(name);int n;return ValidHitDiceInput(draft.Count,draft.Face,out n);}
     void ConfigureSummonHitDice(int actor,string name){var draft=SummonHitDiceDraft(name);int n;if(ValidHitDiceInput(draft.Count,draft.Face,out n))ActorHitDice(actor)?.Configure(n,HitDicePool.Faces[draft.Face]);}
-    bool HitDiceActorAlive(int actor)=>actor==0?!combat.PlayerDead:actor==-1?combat.Hp>0:actor==BattleMap.RescueId?!rescueCarrier.Dead:FindSummon(actor)?.Alive==true;
+    bool HitDiceActorAlive(int actor)=>SnowUnit(FindSummon(actor))?false:actor==0?!combat.PlayerDead:actor==-1?combat.Hp>0:actor==BattleMap.RescueId?!rescueCarrier.Dead:FindSummon(actor)?.Alive==true;
     int HitDiceConstitution(int actor)=>actor==0?EffectivePlayerAbility(2):actor==-1?EffectiveMonsterAbility(2):actor==BattleMap.RescueId?rescueCarrier.EffectiveAbility(2):SummonAbility(FindSummon(actor),2);
     void GrantShortRest(int actor)
     {
+        if(SnowUnit(FindSummon(actor)))return;
         if(actor==0){fighter.ShortRest();druid.ShortRest();playerSpeciesAbilities.ShortRest();shortRestReady=true;RefreshWildShape();}
         else {ActorHitDice(actor)?.ShortRest();if(actor==-1)monsterSpeciesAbilities.ShortRest();else if(actor==BattleMap.RescueId)rescueCarrier.SpeciesAbilities.ShortRest();}
     }

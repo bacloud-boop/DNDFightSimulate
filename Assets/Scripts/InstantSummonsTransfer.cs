@@ -15,7 +15,7 @@ public sealed partial class TrainingGame
     void ReleaseFollowerWeapon(EquipmentObjectRecord item)
     {
         if(!item.Follower.HasValue)return;
-        if(undeadFollowers.TryGetValue(item.Follower.Value,out var follower)){
+        if(GearFollower(item.Follower.Value,out var follower)){
             if(follower.Equipped?.Object==item){follower.Grip.DropHeld();follower.Equipped=null;}
             follower.Items.RemoveAll(w=>w.Object==item);
         }

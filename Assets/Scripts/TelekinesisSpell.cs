@@ -44,7 +44,7 @@ public sealed partial class TrainingGame
         var ground=LooseGround(item);
         if(ground!=null&&ground.AccessibleFrom(null))return true;
         if(item.Kind!=EquipmentObjectKind.Weapon)return DropArmorItem(item,cell);
-        if(item.Follower.HasValue&&undeadFollowers.TryGetValue(item.Follower.Value,out var follower)){
+        if(item.Follower.HasValue&&GearFollower(item.Follower.Value,out var follower)){
             foreach(var piece in follower.Items)if(piece.Object==item){DropUndeadItem(follower,piece);break;}
         }else if(item.Owner==0){
             carriedWeapons.BeginBattle();

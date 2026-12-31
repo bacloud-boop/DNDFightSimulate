@@ -44,9 +44,10 @@ public sealed partial class TrainingGame
     {
         if(unit!=null&&CharmBlocksHarm(unit.Id,targetId)){history.Insert(0,CharmTargetError);yield break;}
         Vector2Int cell;int spaces;string target;
-        if(page!="battle"||combat.Aftermath||combat.BattleFinished||unit==null||!unit.Alive||(unit!=bestialSpirit.Unit&&AllyFor(unit)==null&&unit!=steed&&Undead(unit)==null&&Animated(unit)==null&&NativePlant(unit)==null)||(IsSteed(unit)&&ControlledSteed)||targetId==unit.Id||!SummonTarget(targetId,out cell,out spaces,out target))yield break;
+        if(page!="battle"||combat.Aftermath||combat.BattleFinished||unit==null||!unit.Alive||(!SnowUnit(unit)&&unit!=bestialSpirit.Unit&&AllyFor(unit)==null&&unit!=steed&&Undead(unit)==null&&Animated(unit)==null&&NativePlant(unit)==null)||(IsSteed(unit)&&ControlledSteed)||targetId==unit.Id||!SummonTarget(targetId,out cell,out spaces,out target))yield break;
         var beastBody=CurrentBeastBody(unit.Id);var natural=SummonNaturalAttack(unit);
         if(beastBody!=null&&natural==null)yield break;
+        if(SnowUnit(unit)&&natural==null){yield return ResolveUndeadAttack(snow.Gear,targetId,opportunity,targetAt,hasteAttack:hasteAttack);yield break;}
         if(Undead(unit)!=null&&natural==null){yield return ResolveUndeadAttack(Undead(unit),targetId,opportunity,targetAt,hasteAttack:hasteAttack);yield break;}
         var profile=ProfileFor(unit);
         var strike=opportunity?profile?.Form:profile?.Strike;
@@ -134,6 +135,12 @@ public sealed partial class TrainingGame
             if(checkedBlink)yield return BlinkAtTurnEnd();
             if(TakeStoppedTurn()){yield return StartStoppedTurn();rolling=false;yield break;}
             EndSteedFearsAtPlayerTurnEnd();
+            if(snow!=null&&snow.Unit.TurnActive){
+                var copy=snow.Unit;
+                if(copy.Orders.Kind!=SummonCommandKind.AssistCombat)copy.Dodge();
+                yield return FinishSummonPassiveEffects(copy);
+                copy.EndTurn();
+            }
             if(ControlledSteed&&steed.TurnActive){
                 yield return FinishSummonPassiveEffects(steed);
             }
@@ -147,7 +154,7 @@ public sealed partial class TrainingGame
             }
             int continuing=steed!=null&&steed.TurnActive&&!ControlledSteed?steed.Id:0;
             var followers=new System.Collections.Generic.List<SummonedUnit>();
-            foreach(var follower in map.Summons){if(follower.IsPhantom||map.SceneOf(follower.Id)<0)continue;if(follower==steed&&ControlledSteed&&!follower.Banished){follower.EndTurn();continue;}followers.Add(follower);}
+            foreach(var follower in map.Summons){if(SnowUnit(follower)||follower.IsPhantom||map.SceneOf(follower.Id)<0)continue;if(follower==steed&&ControlledSteed&&!follower.Banished){follower.EndTurn();continue;}followers.Add(follower);}
             web.ExpireMissingSummonOwners(id=>FindSummon(id)!=null);SyncTimedBuffs();summonTurns.Begin(followers,combat.Round,combat.Aftermath,continuing);
             while(summonTurns.Active&&!combat.Aftermath&&!combat.BattleFinished){
                 var unit=summonTurns.Current;if(PendingTerrainCount>0)yield return DrainGreaseEntries();summonEndRequested=false;

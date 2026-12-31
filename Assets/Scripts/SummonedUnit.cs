@@ -188,5 +188,11 @@ public sealed class SummonedUnit
         if(wasAlive&&received>0){SourceDamageReceived?.Invoke(sourceActor,received);ConditionDamageReceived?.Invoke(received);DamageApplied?.Invoke(packet);}return before-Hp;
     }
     public Func<int,bool> SpiritHealingBlocked;
-    public int Heal(int amount){if(!Alive||amount<=0||SpiritHealingBlocked?.Invoke(Id)==true)return 0;int before=Hp;Hp=(int)Math.Min(MaxHp,(long)Hp+amount);return Hp-before;}
+    public bool IsSnowCopy {get;internal set;}
+    internal int RepairCopy(int amount)
+    {
+        if(!IsSnowCopy||!Alive||amount<1)return 0;
+        int restored=Math.Min(amount,MaxHp-Hp);Hp+=restored;return restored;
+    }
+    public int Heal(int amount){if(IsSnowCopy||!Alive||amount<=0||SpiritHealingBlocked?.Invoke(Id)==true)return 0;int before=Hp;Hp=(int)Math.Min(MaxHp,(long)Hp+amount);return Hp-before;}
 }
