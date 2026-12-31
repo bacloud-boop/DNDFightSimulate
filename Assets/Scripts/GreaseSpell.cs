@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
  {
   for(int j=0;j<spaces;j++)for(int i=0;i<spaces;i++){
    int u=x+i,v=y+j;
-   if(!QuakeCell(u,v)&&!BladeTerrain(u,v)&&!TentaclesCell(u,v)&&!PlantDifficulty(u,v)&&!grease.Cell(u,v,worldRounds,map.Scene)&&
+   if(!ReliefRough(u,v)&&!QuakeCell(u,v)&&!BladeTerrain(u,v)&&!TentaclesCell(u,v)&&!PlantDifficulty(u,v)&&!grease.Cell(u,v,worldRounds,map.Scene)&&
       !web.Cell(u,v,worldRounds)&&!iceStorm.Cell(u,v,worldRounds,map.Scene)&&!SleetLandCell(u,v)&&!HadarCell(u,v))
        return false;
   }

@@ -206,6 +206,8 @@ public sealed partial class TrainingGame
         }
         foreach(var s in sacredSites)if(s.Scene==map.Scene)
             Add("hallow:"+s.Serial,HallowName,s.Slot,s.Center,()=>sacredSites.Remove(s),()=>sacredSites.Contains(s));
+        foreach(var image in mirages)if(image.Scene==map.Scene&&worldRounds<image.End)
+            Add("mirage:"+image.Serial,MirageName,image.Slot,image.At,()=>mirages.Remove(image),()=>mirages.Contains(image)&&worldRounds<image.End);
         if(PotOnMap){
             var pot=cauldron;
             Add("cauldron",PotSpell,pot.Slot,pot.Position.Cell,()=>{if(cauldron==pot)cauldron=null;},()=>cauldron==pot&&PotOnMap);

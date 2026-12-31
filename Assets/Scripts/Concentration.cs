@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
     bool IsConcentrating => concentrationSpell!="";
     void EndConcentration(string reason)
     {
-        if(!IsConcentrating)return;EndAntimagic();dispelFocus=null;EndWeather();FinishMemory();ClearGuidancePath();EndFocusedCurse();EndFireBead();tracking=default;sensor=null;EndRadianceStorm();ClearWave();tempest=null;earthquake=null;fixedGlobe=null;gates=null;UnsealOrb();kinesis=null;ClearPalm();EndVine();EndPillar();EndElement();EndAntilifeShell();EndAlterSelf();foresightChannel=null;EndDuel();EndFriends();EndEvilGoodProtection();EndHypnotic();EndBlackTentacles();EndAnimatedObjects();EndEnthrall();EndCompulsion();EndDomination();EndCrown();EndCalmEmotions();EndFearSpell();EndEyebite();EndHadar();EndEnsnaring();prayerChannel=null;EndLaughter();resistanceSpell.Clear();EndMoonbeam();EndGustWind();EndStinkingCloud();EndGuardians();EndSleetStorm();callLightning.Clear();EndAnimalPack();elementalWeapon.Clear();EndFlameBlade();EndSpiritualWeapon();EndShiningSmite();regenerateChannel=null;minuteCast=null;ReleaseSuggestion();witchBolt.Clear();EndBanishment();vampiricTouch.Clear();dragonBreath.Clear();CancelAnimateDead();
+        if(!IsConcentrating)return;excavation=null;EndAntimagic();dispelFocus=null;EndWeather();FinishMemory();ClearGuidancePath();EndFocusedCurse();EndFireBead();tracking=default;sensor=null;EndRadianceStorm();ClearWave();tempest=null;earthquake=null;fixedGlobe=null;gates=null;UnsealOrb();kinesis=null;ClearPalm();EndVine();EndPillar();EndElement();EndAntilifeShell();EndAlterSelf();foresightChannel=null;EndDuel();EndFriends();EndEvilGoodProtection();EndHypnotic();EndBlackTentacles();EndAnimatedObjects();EndEnthrall();EndCompulsion();EndDomination();EndCrown();EndCalmEmotions();EndFearSpell();EndEyebite();EndHadar();EndEnsnaring();prayerChannel=null;EndLaughter();resistanceSpell.Clear();EndMoonbeam();EndGustWind();EndStinkingCloud();EndGuardians();EndSleetStorm();callLightning.Clear();EndAnimalPack();elementalWeapon.Clear();EndFlameBlade();EndSpiritualWeapon();EndShiningSmite();regenerateChannel=null;minuteCast=null;ReleaseSuggestion();witchBolt.Clear();EndBanishment();vampiricTouch.Clear();dragonBreath.Clear();CancelAnimateDead();
         EndPassTrace();EndBeaconHope();EndAuraVitality();EndFlamingSphere();heatMetal.Clear();EndHeroism();ClearStoneskin();ClearSleepEffects();EndFaerieFire();EndDancingLights();
         EndCloudDaggers();EndWeb();spikeGrowth.Clear();spikeEntries.Clear();EndEntangle();if(!sizeChange.FromPotion)EndSizeChange();EndPolymorph();mindSpike.Clear();DismissBestialSpirit();
         enfeeblement.Clear();detectEvilGood.Clear();
@@ -36,7 +36,7 @@ public sealed partial class TrainingGame
     }
     void RefreshConcentration()
     {
-        RefreshAntimagic();
+        TickLandscape();RefreshAntimagic();
         if(weatherControlled&&!ControlOutdoors)EndConcentration("离开户外");
         RefreshMemory();
         RefreshSeclusions();

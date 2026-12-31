@@ -16,7 +16,7 @@ public sealed partial class TrainingGame
             return "须直接接触地面，先离开坐骑、吞咽、承载或隔离状态。";
         int n=map.PlayerSpaces;
         for(int x=0;x<n;x++)for(int y=0;y<n;y++)
-            if(map.TrainingWater(map.Player+new Vector2Int(x,y)))return "完整占地须为石质陆地，冰面与水域不可融入。";
+            if(!map.StoneGround(map.Player+new Vector2Int(x,y)))return "完整占地须为石质陆地，冰面与水域不可融入。";
         return worldRounds>long.MaxValue-4800?"世界时间超出范围。":"";
     }
     void MeldStone()

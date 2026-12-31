@@ -715,6 +715,32 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckTactileLandscape()
+    {
+        var g=MindGame();var cell=new Vector2Int(0,1);
+        g.landOrigin.Set(cell);g.landMode=Relief.Rough;g.landWidth="2";
+        var p=g.CaptureLandPlan(false);
+        AssertHide(g.LandError(p)!=""&&g.map.StoneContact(cell,1),"natural rock excluded");
+        g.map.SetSoil(cell,2);
+        AssertHide(g.LandError(p)==""&&!g.map.StoneContact(cell,1),"sand supports work");
+        g.StartEarth(p);g.worldRounds=99;g.TickLandscape();
+        AssertHide(!g.FullDifficultTerrain(0,1,1),"wait ten minutes");
+        g.worldRounds=100;g.TickLandscape();
+        AssertHide(g.FullDifficultTerrain(0,1,1)&&!g.FullDifficultTerrain(1,1,1),"earth excludes natural stone");
+        g.EndConcentration("done");AssertHide(g.FullDifficultTerrain(0,1,1),"finished work remains");
+        g.landMode=Relief.Flat;
+        g.RunHide(g.CastMirage(g.CaptureLandPlan(true)));
+        AssertHide(!g.FullDifficultTerrain(0,1,1)&&g.map.SoftGround(cell),"illusion makes rough ground smooth");
+        g.worldRounds+=144000;g.TickLandscape();
+        AssertHide(g.FullDifficultTerrain(0,1,1),"underlying ground after ten days");
+        g.landMode=Relief.Barrier;g.RunHide(g.CastMirage(g.CaptureLandPlan(true)));
+        var beyond=new Vector2Int(0,2);
+        AssertHide(g.PhysicalWall(g.map.Player,beyond,1)&&g.WallBetween(g.map.Player,1,beyond,1),"tangible mirage barrier");
+        AssertHide(g.ImageBlocksSight(0,0,0,0,10)&&!g.ImageBlocksSight(0,0,0,0,10,true),"truesight");
+        g.mirages.Clear();g.StartEarth(g.CaptureLandPlan(false));g.EndConcentration("interrupted");g.worldRounds+=100;g.TickLandscape();
+        AssertHide(!g.WallAt(cell,1)&&g.FullDifficultTerrain(0,1,1),"interrupted work not applied");
+        Console.WriteLine("PASS: New terrain, delayed earthwork and tactile mirage");
+    }
     static void CheckHallow()
     {
         var g=MindGame();
@@ -2410,6 +2436,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckTactileLandscape();
         CheckHallow();
         CheckElixirs();
         CheckCrafts();

@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
     WallGeometry focusWall;
     long wallRevision;
     bool LiveWall(WallGeometry w)=>w.Scene==map.Scene&&(!w.Prism||w.Layer<7) && (w.Permanent || worldRounds<w.Expires);
-    bool HasSolidWalls=>walls.Exists(w=>w.Solid&&LiveWall(w)&&w.Edges.Exists(e=>!e.Panel.Broken));
+    bool HasSolidWalls=>HasRelief||walls.Exists(w=>w.Solid&&LiveWall(w)&&w.Edges.Exists(e=>!e.Panel.Broken));
     bool WallBetween(Vector2Int a,int m,Vector2Int b,int n)=>WallBlocks(P.Center(a,m),P.Center(b,n));
     bool BurstReaches(Vector2Int center,bool player,int radius)=>map.DistanceToCell(player,center)<=radius&&
         !WallBetween(center,1,player?map.Player:map.Monster,player?map.PlayerSpaces:map.MonsterSpaces)&&!ExcludedTarget(player?0:-1);
@@ -26,7 +26,7 @@ public sealed partial class TrainingGame
         if(!HasSolidWalls&&!PrismBlocksSpells || name=="Misty Step" || name=="Dimension Door" || name=="Thunder Step")return false;
         var spell=DirectSpell.Find(name);
         if(actor==0){
-            if(name=="Passwall"||name=="Stone Shape"||name==TerrainImageName||name==ProgramName||name==MouthName||name==ProjectName||name==CircleName||name==SanctumName||name==HallowName||name==ForbidName||name==IdentifyName||name==PotSpell||name=="Creation"||name=="Fabricate"||name==FeastName||name==ProvisionsName||name==PurifyName||name==WaterName||name==AnimalShapesName||name==AntiName||name==SnowName||name==CloneName||name==RaiseName||name==ContingencyName||name==RuneName||name==SymbolName||name==DispelName||name==PolarityName||name==MeldName||name==WeatherName||name==TimeStopName||name==TsunamiName||name==VengeanceName||name=="Earthquake"||name==HutName||name==InvulnerabilityName||name==GateName||name==SphereName||name==KinesisName||name==BigbyName||name==BlinkName||name==PhantomName||name==DiskName||name==ServantName||name==DreamName||name==MemoryName||name==SequesterName||name==InstantName||name==BindingName||name==AllyName||name==AwakenName||name==FindPathName||name=="Find Traps"||IsOrder(name)||name=="Remove Curse"||name==PhantasmName||name==DeadSpeechSpell||name==TonguesSpell||name==WhisperSpell||name==GroupLinkSpell||name=="Dominate Beast"||name=="Dominate Person"||name=="Dominate Monster"||name=="Crown of Madness"||name=="Seeming"||name=="Zone of Truth"||name=="Nondetection"||name==MaskSpell||name=="Arcane Eye"||name=="Clairvoyance"||name==BestowName||name=="Contagion"||name=="Grasping Vine"||name=="Maze"||name=="Steel Wind Strike"||name=="Conjure Celestial"||name=="Conjure Elemental"||name=="Summon Undead"||name=="Summon Fiend"||name=="Giant Insect"||name=="Summon Dragon"||name=="Summon Construct"||name=="Summon Aberration"||name=="Summon Celestial"||name=="Summon Fey"||name=="Summon Elemental"||name==HoundName||name=="Guardian of Faith"||name=="Mind Blank"||name=="Otto’s Irresistible Dance"||name=="Prismatic Spray"||name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
+            if(name=="Passwall"||name=="Stone Shape"||name==MoveEarthName||name==MirageName||name==TerrainImageName||name==ProgramName||name==MouthName||name==ProjectName||name==CircleName||name==SanctumName||name==HallowName||name==ForbidName||name==IdentifyName||name==PotSpell||name=="Creation"||name=="Fabricate"||name==FeastName||name==ProvisionsName||name==PurifyName||name==WaterName||name==AnimalShapesName||name==AntiName||name==SnowName||name==CloneName||name==RaiseName||name==ContingencyName||name==RuneName||name==SymbolName||name==DispelName||name==PolarityName||name==MeldName||name==WeatherName||name==TimeStopName||name==TsunamiName||name==VengeanceName||name=="Earthquake"||name==HutName||name==InvulnerabilityName||name==GateName||name==SphereName||name==KinesisName||name==BigbyName||name==BlinkName||name==PhantomName||name==DiskName||name==ServantName||name==DreamName||name==MemoryName||name==SequesterName||name==InstantName||name==BindingName||name==AllyName||name==AwakenName||name==FindPathName||name=="Find Traps"||IsOrder(name)||name=="Remove Curse"||name==PhantasmName||name==DeadSpeechSpell||name==TonguesSpell||name==WhisperSpell||name==GroupLinkSpell||name=="Dominate Beast"||name=="Dominate Person"||name=="Dominate Monster"||name=="Crown of Madness"||name=="Seeming"||name=="Zone of Truth"||name=="Nondetection"||name==MaskSpell||name=="Arcane Eye"||name=="Clairvoyance"||name==BestowName||name=="Contagion"||name=="Grasping Vine"||name=="Maze"||name=="Steel Wind Strike"||name=="Conjure Celestial"||name=="Conjure Elemental"||name=="Summon Undead"||name=="Summon Fiend"||name=="Giant Insect"||name=="Summon Dragon"||name=="Summon Construct"||name=="Summon Aberration"||name=="Summon Celestial"||name=="Summon Fey"||name=="Summon Elemental"||name==HoundName||name=="Guardian of Faith"||name=="Mind Blank"||name=="Otto’s Irresistible Dance"||name=="Prismatic Spray"||name=="Flesh to Stone"||name=="Prismatic Wall"||name=="Disintegrate"||name=="Forcecage"||WallNames.Contains(name)||name=="Plant Growth"||SpiritualWeaponEffect.ValidSpell(name))return false;
             if(spell!=null&&spell.BurstRadius>0||wallPointSpells.Contains(name))
                 return VisionPoint(out var center)&&WallBetween(map.Player,map.PlayerSpaces,center,1);
             if(name=="True Strike")return WallAttackBlocked(0,-1);
@@ -38,21 +38,22 @@ public sealed partial class TrainingGame
         "Fog Cloud","Silence","Darkness","Daylight","Web",MinorImage,SilentImage,MajorImage,"Confusion","Slow","Hypnotic Pattern","Evard’s Black Tentacles",
         "Entangle","Grease","Spike Growth","Sleet Storm","Stinking Cloud","Sleep","Insect Plague","Cloudkill",
         "Incendiary Cloud","Moonbeam","Cloud of Daggers","Hunger of Hadar","Flaming Sphere","Acid Splash"};
-    bool WallAt(Vector2Int cell,int n)=>GuardAt(cell,n)||walls.Exists(w=>LiveWall(w)&&w.Solid&&w.Cuts(cell,n));
-    bool PhysicalWall(Vector2Int a,Vector2Int b,int n)=>CrossGuard(a,b,n)||walls.Exists(w=>LiveWall(w)&&w.Solid&&
+    bool WallAt(Vector2Int cell,int n)=>ReliefBlocks(cell,n)||GuardAt(cell,n)||walls.Exists(w=>LiveWall(w)&&w.Solid&&w.Cuts(cell,n));
+    bool PhysicalWall(Vector2Int a,Vector2Int b,int n)=>ReliefLine(P.Center(a,n),P.Center(b,n),n)||CrossGuard(a,b,n)||walls.Exists(w=>LiveWall(w)&&w.Solid&&
         w.Cross(P.Center(a,n),P.Center(b,n),n*.5));
     bool WallSight(double ax,double ay,double bx,double by)=>HutStopsSight(ax,ay,bx,by)||GateMist(new P(ax/5+.5,ay/5+.5),new P(bx/5+.5,by/5+.5))||ScreenBetween(SiteWard.Screen.Sight,ax/5,ay/5,bx/5,by/5)||walls.Exists(w=>LiveWall(w)&&w.Opaque&&
         w.Cross(new P(ax/5+.5,ay/5+.5),new P(bx/5+.5,by/5+.5)));
-    bool WallBlocks(P a,P b)=>walls.Exists(w=>LiveWall(w)&&(w.Solid&&!w.Bars||w.Prism&&w.Layer<=5)&&w.Cross(a,b));
+    bool WallBlocks(P a,P b)=>ReliefLine(a,b)||walls.Exists(w=>LiveWall(w)&&(w.Solid&&!w.Bars||w.Prism&&w.Layer<=5)&&w.Cross(a,b));
     static P BodyPoint(CreatureCover.Body b)=>new P(b.X+b.Size*.5,b.Y+b.Size*.5);
     bool WallAttackBlocked(int actor,int target,CreatureCover.Body? projected=null,CreatureCover.Body? source=null,bool wind=false,bool spell=false)
     {
         if(OrbBarrier(actor,target))return true;
         if(!spell&&!wind&&!HutOccupantCanReach(actor,target,projected,source))return true;
-        if(walls.Count==0 || actor==target || !map.SameScene(actor,target))return false;
+        if(walls.Count==0&&!HasRelief || actor==target || !map.SameScene(actor,target))return false;
         if(!map.SceneBody(actor,out var a,out int m)||!map.SceneBody(target,out var b,out int n))return false;
         var start=source.HasValue?BodyPoint(source.Value):P.Center(a,m);
         var end=projected.HasValue?BodyPoint(projected.Value):P.Center(b,n);
+        if(!wind&&ReliefLine(start,end))return true;
         bool passBars=spell||actor==-1&&!MonsterInBeastForm&&!MonsterMeleeAttack&&
             (!combat.MonsterAttackIsWeapon||!combat.OrdinaryProjectile);
         return walls.Exists(w=>LiveWall(w)&&(wind?w.Name=="Wind Wall":w.Solid&&(!w.Bars||!passBars)||w.Prism&&(spell?w.Layer<=5:PrismDeflects(w,actor)))&&w.Cross(start,end));
