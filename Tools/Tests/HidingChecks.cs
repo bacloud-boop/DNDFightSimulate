@@ -715,6 +715,34 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckWave()
+    {
+        var g=MindGame();
+        var plan=new Wave{Scene=0,Rear=g.map.Monster,Length=1,Forward=new Vector2Int(1,0)};
+        int before=g.combat.Hp;
+        g.results.Enqueue(1);for(int i=0;i<6;i++)g.results.Enqueue(1);
+        g.RunHide(g.FinishTsunami(plan,6));
+        AssertHide(g.WaveHere&&g.combat.Hp==before-6&&g.map.MonsterAquatic.Submerged&&!g.map.PlayerAquatic.Submerged,"initial impact and immersion");
+        AssertHide(!g.map.SwitchWaterState(false,false)&&!g.map.IsWater(g.map.Monster)&&g.map.MonsterMovementCost(new Vector2Int(2,0))==10,"forced diving, swim cost, no terrain mutation");
+        g.wave.Dc=100;int movement=g.map.MonsterMovementRemaining;
+        g.results.Enqueue(1);g.RunHide(g.TryWaveSwim(-1));g.RunHide(g.TryWaveSwim(-1));
+        AssertHide(g.SwimFailed(-1)&&g.combat.MonsterActionAvailable&&g.map.MonsterMovementRemaining==movement&&g.results.Count==0,"one free swim check");
+        g.wave.Dc=1;g.terrainTurn++;g.results.Enqueue(20);g.RunHide(g.TryWaveSwim(-1));
+        AssertHide(!g.SwimFailed(-1),"reset swim check");
+        g.wave.Dc=100;g.worldRounds++;
+        g.results.Enqueue(1);for(int i=0;i<5;i++)g.results.Enqueue(1);
+        g.RunHide(g.AdvanceWave());g.RunHide(g.AdvanceWave());
+        AssertHide(g.map.Monster==new Vector2Int(11,0)&&g.combat.Hp==before-11&&g.results.Count==0,"50 feet and once per round");
+        g.worldRounds++;g.results.Enqueue(1);for(int i=0;i<4;i++)g.results.Enqueue(1);
+        g.RunHide(g.AdvanceWave());
+        AssertHide(g.map.Monster.x==19&&!g.map.MonsterAquatic.Submerged&&g.combat.Hp==before-15,"map edge landing without collision damage");
+        g.EndConcentration("测试");AssertHide(!g.WaveHere,"wave cleanup");
+        g=MindGame();g.wave=new Wave{Scene=0,Rear=g.map.Player,Forward=new Vector2Int(1,0),Length=1,Dc=5,Until=6};
+        g.SyncWave();g.results.Enqueue(16);g.RunHide(g.TryWaveSwim(0));
+        AssertHide(g.combat.ActionAvailable&&!g.SwimFailed(0)&&g.map.PlayerAquatic.Submerged,"free player swim");
+        g.ClearWave();AssertHide(!g.map.PlayerAquatic.Submerged,"land after concentration");
+        Console.WriteLine("PASS: New tsunami, immersion, swimming checks, carry, damage decay and boundary");
+    }
     static void CheckVengeance()
     {
         var g=MindGame();
@@ -1842,6 +1870,7 @@ public sealed partial class TrainingGame
         CheckPalm();
         CheckKinesis();
         CheckSphere();
+        CheckWave();
         CheckVengeance();
         CheckQuake();
         CheckHut();

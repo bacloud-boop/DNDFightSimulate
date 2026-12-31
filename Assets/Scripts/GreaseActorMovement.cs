@@ -19,6 +19,7 @@ public sealed partial class TrainingGame
   bool previous=rolling;rolling=true;var origin=map.RescuePosition.Value;bool crawling=rescueCarrier.Prone;var meter=map.RouteMeter(origin,target,crawling);var previousCell=origin;
   try{foreach(var cell in BattleMap.MovementAnchors(origin,target)){
    int beforeTravel=meter.Travelled;int cost=map.RouteStepCost(meter,previousCell,cell,map.RescueSpaces,map.RescueSwimmingSpeed,BattleMap.RescueId);previousCell=cell;if(cost<1)continue;bool prone=rescueCarrier.Prone;
+   if(InWave(BattleMap.RescueId)){yield return TryWaveSwim(BattleMap.RescueId);if(SwimFailed(BattleMap.RescueId))break;}
    if(!map.WithCreatureTransitStep(BattleMap.RescueId,()=>map.WithMovementCost(cell,cost,()=>map.MoveRescue(cell,rescueCarrier.Move),meter.Travelled-beforeTravel)))break;
    if(PendingTerrainCount>0)yield return DrainGreaseEntries();
    if(map.RescuePosition!=cell)break;

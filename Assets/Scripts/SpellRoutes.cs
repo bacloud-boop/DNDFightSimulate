@@ -386,6 +386,8 @@ public sealed partial class TrainingGame
         routes.Instant("Guardian of Faith",DrawGuardChoices,
             q=>VisionPoint(out var p)?GuardError(p):"请填写地图内的列与行。",SelectedSpellPoint,
             (q,p)=>CastFaithGuard(p,q.Caster),aftermath:true);
+        routes.Instant(TsunamiName,DrawWaveChoice,q=>WaveError(PlanWave()),PlanWave,
+            (q,p)=>StartMinuteCasting(TsunamiName,()=>FinishTsunami(p,q.Caster)),aftermath:true,startFocus:true);
         routes.Coroutine(VengeanceName,()=>DrawSurveyPoint("复仇风暴 · 半径300尺，覆盖整张训练场地图"),q=>TempestError(),
             SelectedSpellPoint,(q,p)=>BeginTempest(p,q.Caster),aftermath:true,startFocus:true);
         routes.Coroutine("Earthquake",()=>DrawSurveyPoint("震源 · 500尺内可见陆地，半径100尺"),q=>QuakeError(),

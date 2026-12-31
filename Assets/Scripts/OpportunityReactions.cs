@@ -23,6 +23,10 @@ public sealed partial class TrainingGame
         if(!greaseStep&&!jumping&&!nativeLeap&&GreasePathNeeded(movingPlayer,target)){yield return MoveThroughGrease(movingPlayer,target,tactical,preserveBusy);yield break;}
         Vector2Int from=movingPlayer?map.Player:map.Monster;
         if(from==target||jumping&&nativeLeap||jumping&&!CanUseJump(movingPlayer,target,tactical)||nativeLeap&&!CanUseNativeLeap(movingPlayer?0:-1,target,tactical))yield break;
+        int swimmer=movingPlayer?0:-1;
+        if(!jumping&&!nativeLeap&&InWave(swimmer)){
+            yield return TryWaveSwim(swimmer);if(SwimFailed(swimmer))yield break;
+        }
         bool proneAtStart=movingPlayer?combat.PlayerProne:combat.MonsterProne;combat.MarkBattleStarted();rolling=true;
         if(!movingPlayer&&!combat.Aftermath){yield return ResolveMonsterMoveSummonReactions(from,target);if(!reactionMove&&combat.BattleFinished||combat.Hp==0){rolling=false;yield break;}}
         bool defenderPlayer=!movingPlayer;

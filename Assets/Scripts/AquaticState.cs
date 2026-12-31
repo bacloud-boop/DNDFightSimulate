@@ -2,22 +2,28 @@
 public sealed class AquaticState
 {
     public const int SwitchCost=5;
-    public bool Submerged {get;private set;}
+    bool submerged,inWave;
+    public bool Submerged=>inWave||submerged;
+    public void SetWave(bool active)
+    {
+        if(inWave&&!active)submerged=false;
+        inWave=active;
+    }
     public static bool FullyInWater(int waterCells,int occupiedCells)=>occupiedCells>0&&waterCells==occupiedCells;
     public bool TrySetSubmerged(bool value,int waterCells,int occupiedCells)
     {
         if(value&&!FullyInWater(waterCells,occupiedCells))return false;
-        Submerged=value;return true;
+        submerged=value;return true;
     }
     public bool TrySwitch(bool value,int waterCells,int occupiedCells,System.Func<int,bool> spendMovement)
     {
         if(value==Submerged||spendMovement==null||(value&&!FullyInWater(waterCells,occupiedCells)))return false;
         if(!spendMovement(SwitchCost))return false;
-        Submerged=value;return true;
+        submerged=value;return true;
     }
     public void ObservePosition(int waterCells,int occupiedCells)
     {
-        if(!FullyInWater(waterCells,occupiedCells))Submerged=false;
+        if(!FullyInWater(waterCells,occupiedCells))submerged=false;
     }
     public bool CanBreathe(bool air,bool water,int waterCells,bool needsBreath=true)
     {

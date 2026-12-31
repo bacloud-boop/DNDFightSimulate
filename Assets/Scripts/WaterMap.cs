@@ -33,7 +33,7 @@ public sealed partial class BattleMap
     bool ChangeWaterState(int actor,AquaticState state,bool submerged,Vector2Int cell,int spaces,System.Func<int,bool> spendMovement)
     {
         int count=WaterCells(cell,spaces),area=spaces*spaces;
-        if(OnFloatingPlatform?.Invoke(actor)==true||state==null||TouchesIce(cell,spaces)||state.Submerged==submerged||submerged&&!AquaticState.FullyInWater(count,area))return false;
+        if(InWaveWater(actor,cell,spaces)||OnFloatingPlatform?.Invoke(actor)==true||state==null||TouchesIce(cell,spaces)||state.Submerged==submerged||submerged&&!AquaticState.FullyInWater(count,area))return false;
         bool changed;
         if(HasWaterWalking(actor)){
             if(WaterWalkBonus==null||!WaterWalkBonus(actor))return false;
@@ -76,9 +76,15 @@ public sealed partial class BattleMap
             SpendMonsterMovement(cost);return true;
         });
     }
+    public System.Func<int,Vector2Int,int,bool> WaveWater;
+    public bool InWaveWater(int actor,Vector2Int cell,int spaces)=>WaveWater?.Invoke(actor,cell,spaces)==true;
     public System.Func<int,bool> OnFloatingPlatform;
     public void SyncWaterPositions()
     {
+        PlayerAquatic.SetWave(InWaveWater(0,Player,PlayerSpaces));
+        MonsterAquatic.SetWave(InWaveWater(-1,Monster,MonsterSpaces));
+        RescueAquatic.SetWave(RescuePosition.HasValue&&InWaveWater(RescueId,RescuePosition.Value,RescueSpaces));
+        foreach(var unit in summons)unit.Aquatic.SetWave(InWaveWater(unit.Id,new Vector2Int(unit.X,unit.Y),unit.Spaces));
         if(RescuePosition.HasValue)RescueAquatic.ObservePosition(ActorWaterCells(RescueId,RescuePosition.Value,RescueSpaces),RescueSpaces*RescueSpaces);
         if(IsCarried(true))PlayerAquatic.TrySetSubmerged(RescueAquatic.Submerged,ActorWaterCells(RescueId,RescuePosition.Value,RescueSpaces),RescueSpaces*RescueSpaces);else PlayerAquatic.ObservePosition(ActorWaterCells(0,Player,PlayerSpaces),PlayerSpaces*PlayerSpaces);
         if(IsCarried(false))MonsterAquatic.TrySetSubmerged(RescueAquatic.Submerged,ActorWaterCells(RescueId,RescuePosition.Value,RescueSpaces),RescueSpaces*RescueSpaces);else MonsterAquatic.ObservePosition(ActorWaterCells(-1,Monster,MonsterSpaces),MonsterSpaces*MonsterSpaces);
@@ -91,6 +97,7 @@ public sealed partial class BattleMap
     public bool ClearWater(){if(Locked)return false;for(int y=0;y<Size;y++)for(int x=0;x<Size;x++)water[Selected,x,y]=false;return true;}
     public int ActorWaterCells(int actor,Vector2Int anchor,int spaces)
     {
+        if(InWaveWater(actor,anchor,spaces))return spaces*spaces;
         if(SceneOf(actor)!=0||OnFloatingPlatform?.Invoke(actor)==true)return 0;
         return ActorAquatic(actor)?.Submerged==true?BaseWaterCells(anchor,spaces):BaseSurfaceWaterCells(anchor,spaces);
     }

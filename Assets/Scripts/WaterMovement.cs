@@ -21,7 +21,8 @@ public sealed partial class BattleMap
             int part=FeetBetween(previous,cell);total+=part;
             bool fullyWet=WaterCells(cell,spaces)==spaces*spaces;
             if(!fullyWet)submerged=false;
-            if(swimSpeed<=0&&!HasMovementFreedom(actor)&&fullyWet&&(submerged||!TouchesIce(cell,spaces))&&(!waterWalking||submerged))wet+=part;
+            if(swimSpeed<=0&&!HasMovementFreedom(actor)&&(InWaveWater(actor,cell,spaces)||
+                fullyWet&&(submerged||!TouchesIce(cell,spaces))&&(!waterWalking||submerged)))wet+=part;
             previous=cell;
         }
         int extra=total==0?0:Mathf.RoundToInt((float)distance*wet/total);

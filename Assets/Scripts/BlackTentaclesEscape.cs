@@ -11,9 +11,9 @@ public sealed partial class TrainingGame
    history.Insert(0,"脱困成功，其他束缚来源与触手地形保留，已用移动力不返还。");
   });
  }
- IEnumerator EscapeWithAthletics(int actor,long dc,string title,Action onSuccess){
-  if(actor==0){yield return RollSkillCheck(dc,true,success=>{if(success)onSuccess();});yield break;}
-  var unit=actor>0?FindSummon(actor):null;if(actor==-1?!combat.TryUseMonsterAction():actor==BattleMap.RescueId?!rescueCarrier.UseAction():unit==null||!unit.TryUseAction())yield break;
+ IEnumerator EscapeWithAthletics(int actor,long dc,string title,Action onSuccess,bool free=false){
+  if(actor==0){yield return RollSkillCheck(dc,true,success=>{if(success)onSuccess();},movementCheck:free);yield break;}
+  var unit=actor>0?FindSummon(actor):null;if(!free&&(actor==-1?!combat.TryUseMonsterAction():actor==BattleMap.RescueId?!rescueCarrier.UseAction():unit==null||!unit.TryUseAction()))yield break;
   bool busy=rolling,acting=summonActing;rolling=true;summonActing=unit!=null;try{
    long modifier;bool advantage=false,disadvantage=CursedAbility(actor,0)||HeatDisadvantage(actor)||MentalDisadvantage(actor)||Nauseated(actor);
    if(actor==-1){modifier=MonsterPolymorphed?polymorph.Skill(0,0):(long)AcidSplash.Modifier(EffectiveMonsterAbility(0))+(long)EffectiveMonsterSkillTier(0)*combat.MonsterProficiencyBonus;modifier+=combat.MonsterRevivalPenalty+monsterBreathing.D20Penalty;advantage=SizeStrengthAdvantage(false,0)||checkBuff.Advantage(false,0,worldRounds);disadvantage|=SizeStrengthDisadvantage(false,0)||RayStrengthDisadvantage(false,0)||ArmorD20Disadvantage(false,0)||combat.MonsterPoisoned||mark.CheckDisadvantage(false,0);}
@@ -22,7 +22,7 @@ public sealed partial class TrainingGame
    int staticDie=StaticPenalty(actor);
    if(staticDie>0){modifier-=staticDie;yield return ShowStaticPenalty(actor,staticDie);}
    advantage|=Foresight(actor);int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},TransitActorName(actor)+title+" · "+value+" + "+modifier+" / DC "+dc);
-   if((long)value+modifier>=dc)onSuccess();else history.Insert(0,"脱困失败，消耗1动作。");
+   if((long)value+modifier>=dc)onSuccess();else if(!free)history.Insert(0,"脱困失败，消耗1动作。");
   }finally{rolling=busy;summonActing=acting;}
  }
 }
