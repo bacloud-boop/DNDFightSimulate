@@ -45,6 +45,7 @@ public sealed partial class TrainingGame
         powerWordStun.StartTurn(actor);if(actor==-1)combat.EndMonsterDodge();map.ViewActorScene(actor);ScanInfluences();acidArrows.StartTurn(actor);if(actor==0){StartFingerCasterTurn();heatMetal.CasterTurnStarts();}
         bool shared=!independent&&actor>0&&IsSteed(FindSummon(actor))&&ControlledSteed;
         if(!shared){terrainActor=actor;terrainTurn++;}if(actor==0){animalPack.StartPlayerTurn(terrainTurn);ContinueServants();}RegenerationTurnStarts(actor,terrainTurn);QueueSearingStart(actor);QueueEnsnaringStart(actor);web.StartTurn(actor);SyncWeb();
+        QueueStench(actor);
         StartBestowTurn(actor);StartTruth(actor);ElementStart(actor);GuardTurnStart(actor);HoundTurnStart(actor);SpiritTurnStart(actor);QueuePrismStart(actor);QueueCloudDrift(actor);QueueHadar(actor,true);QueueStinkingStart(actor);QueueSleetStart(actor);QueueWebEntry(actor,true);QueueHeroismStart(actor);QueueAuraVitalityStart(actor);SyncTimedBuffs();
     }
     void QueueWebEntry(int actor,bool starting)

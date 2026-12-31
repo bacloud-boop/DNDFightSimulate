@@ -152,6 +152,7 @@ public sealed partial class TrainingGame
         DrawThoughtControls();
         if(Guiding){UpdateGuidancePath();GUILayout.Label(PathReport(),small);}
         DrawMinuteCasting();
+        GUILayout.Label(WorldClockLabel,small);
         DrawWeatherControls();
         DrawStoredControls();
         DrawStoneControls();

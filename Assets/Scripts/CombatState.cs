@@ -10,7 +10,8 @@ public sealed class CombatState
     public int PlayerRevivalPenalty {get;private set;}
     public int MonsterRevivalPenalty {get;private set;}
     public int RevivalPenalty(bool player)=>player?PlayerRevivalPenalty:MonsterRevivalPenalty;
-    public void CompleteLongRest(bool player){if(player)PlayerMaxHpReduction=0;else MonsterMaxHpReduction=0;if(player)PlayerRevivalPenalty=Math.Min(0,PlayerRevivalPenalty+1);else MonsterRevivalPenalty=Math.Min(0,MonsterRevivalPenalty+1);}
+    public Func<bool,bool> RotCursed;
+    public void CompleteLongRest(bool player){if(RotCursed?.Invoke(player)!=true){if(player)PlayerMaxHpReduction=0;else MonsterMaxHpReduction=0;}if(player)PlayerRevivalPenalty=Math.Min(0,PlayerRevivalPenalty+1);else MonsterRevivalPenalty=Math.Min(0,MonsterRevivalPenalty+1);}
     public Func<bool,bool> ExternalPoisoned,ActionBlock;public Action<bool> ExternalPoisonClear;
     public Func<bool,bool> ExtraIncapacitated,ExtraProne,ExtraStunned,ExtraUnconscious;
     public bool PlayerSuspended,MonsterSuspended;

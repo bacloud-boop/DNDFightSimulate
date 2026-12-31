@@ -22,7 +22,7 @@ public sealed class AnimateDeadControl
     {
         var entry=Find(actor);
         if(entry==null||entry.Destroyed||entry.Permanent)return 0;
-        return entry.Kind==Creation.None?60:120;
+        return entry.Kind==Creation.None&&entry.Parent==0?60:120;
     }
     public bool CreateUndead(IEnumerable<int> actors,Creation kind,int slot,long now,bool night)
     {
@@ -31,10 +31,12 @@ public sealed class AnimateDeadControl
         foreach(int id in ids)entries.Add(id,new Entry(id,now+DayRounds){Kind=kind});
         return true;
     }
+    public static bool Compatible(Creation a,Creation b)=>a==b||
+        (a==Creation.Ghast||a==Creation.Wight)&&(b==Creation.Ghast||b==Creation.Wight);
     public bool RenewCreated(IEnumerable<int> actors,Creation kind,int slot,long now,bool night,Func<int,bool> inRange)
     {
         if(!night||!ValidTime(now)||inRange==null||!Selection(actors,CreateUndeadLimit(kind,slot),out var ids))return false;
-        foreach(int id in ids)if(!Controlled(id,now)||Find(id).Kind!=kind||!inRange(id))return false;
+        foreach(int id in ids)if(!Controlled(id,now)||!Compatible(Find(id).Kind,kind)||!inRange(id))return false;
         foreach(int id in ids)Find(id).ControlExpires=now+DayRounds;
         return true;
     }
@@ -43,6 +45,7 @@ public sealed class AnimateDeadControl
     {
         public int Actor {get;}
         public Creation Kind {get;internal set;}
+        public int Parent {get;internal set;}
         public bool Destroyed {get;internal set;}public bool Permanent {get;internal set;}
         public long ControlExpires {get;internal set;}
         internal int Order;
@@ -53,9 +56,18 @@ public sealed class AnimateDeadControl
     public static int CreationLimit(int slot)=>slot>=3&&slot<=9?1+2*(slot-3):0;
     public static int RenewalLimit(int slot)=>slot>=3&&slot<=9?4+2*(slot-3):0;
     public static bool ValidTime(long now)=>now>=0&&now<=long.MaxValue-DayRounds;
+    public bool BindZombie(int actor,int wight,long now)
+    {
+        var parent=Find(wight);
+        if(parent==null||parent.Destroyed||parent.Kind!=Creation.Wight||now<0||actor<1||entries.ContainsKey(actor))return false;
+        int count=0;foreach(var e in entries.Values)if(e.Parent==wight&&!e.Destroyed)count++;
+        if(count>=12)return false;
+        entries.Add(actor,new Entry(actor,long.MaxValue){Parent=wight});
+        return true;
+    }
     public bool Controlled(int actor,long now)
     {
-        var entry=Find(actor);return entry!=null&&!entry.Destroyed&&now>=0&&(entry.Permanent||now<entry.ControlExpires);
+        var entry=Find(actor);return entry!=null&&!entry.Destroyed&&now>=0&&(entry.Parent>0?Controlled(entry.Parent,now):entry.Permanent||now<entry.ControlExpires);
     }
     public bool Neutral(int actor,long now){var entry=Find(actor);return entry!=null&&!entry.Destroyed&&!Controlled(actor,now);}
     public int OrderFor(int actor,long now)=>Controlled(actor,now)?Find(actor).Order:0;
@@ -78,7 +90,7 @@ public sealed class AnimateDeadControl
     public bool Reassert(IEnumerable<int> actors,int slot,long now,Func<int,bool> withinTenFeet)
     {
         List<int> chosen;if(!ValidTime(now)||withinTenFeet==null||!Selection(actors,RenewalLimit(slot),out chosen))return false;
-        foreach(int actor in chosen){var entry=Find(actor);if(entry==null||entry.Permanent||entry.Kind!=Creation.None||entry.Destroyed||!withinTenFeet(actor))return false;}
+        foreach(int actor in chosen){var entry=Find(actor);if(entry==null||entry.Permanent||entry.Parent>0||entry.Kind!=Creation.None||entry.Destroyed||!withinTenFeet(actor))return false;}
         foreach(int actor in chosen){var entry=Find(actor);if(!Controlled(actor,now))entry.Order=0;entry.ControlExpires=now+DayRounds;}return true;
     }
     // One mental Bonus Action gives the same order to the whole chosen group.
@@ -89,7 +101,7 @@ public sealed class AnimateDeadControl
         bool? created=null;
         foreach(int actor in chosen){
             if(!Controlled(actor,now)||Find(actor).Permanent||!inCommandRange(actor))return false;
-            bool fromCreation=Find(actor).Kind!=Creation.None;
+            bool fromCreation=Find(actor).Kind!=Creation.None||Find(actor).Parent>0;
             if(created.HasValue&&created.Value!=fromCreation)return false;
             created=fromCreation;
         }

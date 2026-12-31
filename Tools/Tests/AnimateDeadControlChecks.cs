@@ -20,6 +20,10 @@ class AnimateDeadControlChecks
         C(raised.RenewCreated(new[]{1},ghoul,6,14409,true,id=>true)&&!raised.RenewCreated(new[]{2},ghoul,6,14410,true,id=>true),"must renew before expiration");
         C(AnimateDeadControl.CreateUndeadLimit(AnimateDeadControl.Creation.Ghast,9)==3&&AnimateDeadControl.CreateUndeadLimit(ghoul,9)==6,"level nine options");
         Console.WriteLine("PASS: New Create Undead night, limits, source isolation, command range and strict renewal");
+        var mixedGhast=AnimateDeadControl.Creation.Ghast;
+        C(raised.CreateUndead(new[]{9},mixedGhast,8,10,true)&&raised.RenewCreated(new[]{4,9},mixedGhast,8,20,true,id=>true),"shared ghast and wight cap");
+        C(raised.BindZombie(10,4,30)&&raised.Controlled(10,31)&&raised.CommandRange(10)==120,"wight chain");
+        C(raised.Destroy(4)&&raised.Neutral(10,32)&&!raised.Reassert(new[]{10},3,32,id=>true),"neutral after wight destroyed");
         var control=new AnimateDeadControl();
         C(control.Register(new[]{1},3,10)&&control.Controlled(1,14409)&&!control.Controlled(1,14410),"control lasts exactly twenty-four hours after completion");
         int payments=0;C(control.Command(new[]{1},1,11,id=>true,()=>{payments++;return true;})&&payments==1&&control.OrderFor(1,10000)==1,"a paid mental order persists across turns without repeated payment");

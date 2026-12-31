@@ -39,7 +39,7 @@ public sealed partial class TrainingGame
     readonly StartHost acidArrows=new StartHost(),heatMetal=new StartHost(),animalPack=new StartHost();readonly WebEffect web=new WebEffect();
     bool ControlledSteed=>false;bool IsSteed(SummonedUnit u)=>false;
     void StartFingerCasterTurn(){}void RegenerationTurnStarts(int actor,long turn){}void QueueSearingStart(int actor){}void QueueEnsnaringStart(int actor){}void SyncWeb(){}
-    void QueueHadar(int actor,bool start){}void QueueStinkingStart(int actor){}void QueueSleetStart(int actor){}void QueueWebEntry(int actor,bool start){}void QueueHeroismStart(int actor){}void QueueAuraVitalityStart(int actor){}
+    void QueueStench(int actor){}void QueueHadar(int actor,bool start){}void QueueStinkingStart(int actor){}void QueueSleetStart(int actor){}void QueueWebEntry(int actor,bool start){}void QueueHeroismStart(int actor){}void QueueAuraVitalityStart(int actor){}
 
     SummonedUnit FindSummon(int id){foreach(var u in map.Summons)if(u.Id==id&&u.Alive)return u;return null;}
     IEnumerable<int> BreathActors(){yield return 0;yield return -1;yield return BattleMap.RescueId;foreach(var u in map.Summons)yield return u.Id;}

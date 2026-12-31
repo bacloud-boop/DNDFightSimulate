@@ -15,7 +15,7 @@ public sealed partial class TrainingGame
     sealed class UndeadFollower
     {
         public SummonedUnit Unit;public AnimatedUndeadRules Rules;public int Source,Owner,Corpse;
-        public bool Verbal;public BodyWeight Weight;public int ArmorIndex;public bool Shield;
+        public int Strike;public long LastDrain=-1;public bool Verbal;public BodyWeight Weight;public int ArmorIndex;public bool Shield;
         public readonly List<UndeadItem> Items=new List<UndeadItem>();public UndeadItem Equipped;
         public int LightRound=-1;public string LastLightKey;public AmmunitionState Ammo;
         public readonly WeaponGripState Grip=new WeaponGripState();

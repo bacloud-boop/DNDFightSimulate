@@ -18,7 +18,12 @@ public sealed class SummonedUnit
     public bool NativeToTraining=true;
     public int Id {get;}
     public string Name {get;}
-    public int MaxHp {get;}
+    public int MaxHp {get;private set;}
+    public void DrainMaximum(int amount){
+        if(amount<=0)return;
+        MaxHp=Math.Max(0,MaxHp-amount);
+        Hp=Math.Min(Hp,MaxHp);
+    }
     public int Hp {get;private set;}
     int temporaryHp;public long TemporaryHpRevision {get;private set;}
     public int TemporaryHp {get=>temporaryHp;private set{if(value==0)TemporaryHpRevision++;temporaryHp=value;}}
@@ -154,6 +159,7 @@ public sealed class SummonedUnit
     public bool CanSpendMovement(int cost)=>Alive&&TurnActive&&cost>0&&cost<=MovementRemaining;
     public bool SpendMovement(int cost){if(!CanSpendMovement(cost))return false;movementSpent+=cost;return true;}
     public bool SwitchWaterState(bool submerged,int waterCells)=>Aquatic.TrySwitch(submerged,waterCells,Spaces*Spaces,SpendMovement);
+    public void FinishMultiattack(){AttacksRemaining=0;}
     public bool Attack()
     {
         if(IsPhantom||ActionsBlocked||Banished||!ControllerReady||!Alive||FeignDeath||SleepStage>0||!TurnActive)return false;

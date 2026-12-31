@@ -715,6 +715,13 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckRaiseNight()
+    {
+        var g=MindGame();g.initialHour=18;
+        AssertHide(g.NightAt(0)&&g.TimeOfDay(3600)==0&&g.FullNightMinute(7189)&&!g.FullNightMinute(7190)&&!g.NightAt(7200),"entire casting must fit between dusk and dawn");
+        g.initialHour=12;
+        AssertHide(g.RaiseError(g.CaptureRaise(6)).Contains("夜间"),"creation unavailable at noon");
+    }
     static void CheckInscriptionEvents()
     {
         var g=MindGame();
@@ -2152,6 +2159,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckRaiseNight();
         CheckInscriptionEvents();
         CheckDispelMagic();
         CheckInfluences();

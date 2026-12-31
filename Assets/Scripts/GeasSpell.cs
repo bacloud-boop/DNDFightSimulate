@@ -79,7 +79,7 @@ public sealed partial class TrainingGame
         bool hex=(actor==0||actor==-1)&&mark.RemoveCurse(actor==0);
         if(hex&&concentrationSpell=="脆弱诅咒")EndConcentration("移除诅咒解除脆弱诅咒");
         bool geas=LiftGeas(actor,"移除诅咒");
-        bool bestow=RemoveBestow(actor,true);
+        bool bestow=RemoveBestow(actor,true)|mummyRot.Remove(actor);
         history.Insert(0,"移除诅咒 · "+TransitActorName(actor)+(hex||geas||bestow?"身上的诅咒已解除。":"没有可解除的诅咒。"));
     }
 }

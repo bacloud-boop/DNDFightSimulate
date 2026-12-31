@@ -32,7 +32,7 @@ public sealed partial class TrainingGame
         if(victim!=null)victim.SpiritHealingBlocked=SpiritHealingBlocked;
         history.Insert(0,"史拉蟾爪击 · "+TransitActorName(target)+"不能恢复生命，至灵魄下回合开始。");
     }
-    bool SpiritHealingBlocked(int actor)=>slaadWounds.TryGetValue(actor,out var wound)&&worldRounds<wound.End;
+    bool SpiritHealingBlocked(int actor)=>MummyCursed(actor)||slaadWounds.TryGetValue(actor,out var wound)&&worldRounds<wound.End;
     void SpiritTurnStart(int actor)
     {
         if(turnConditions.StartTurn(actor))SyncTimedBuffs();

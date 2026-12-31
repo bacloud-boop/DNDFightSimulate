@@ -24,7 +24,7 @@ public sealed partial class TrainingGame
     bool KillerPenalty(int actor)=>NightmareActive(actor)&&!nightmare.Weird;
     bool WeirdFear(int actor)=>NightmareActive(actor)&&nightmare.Weird&&!FearConditionImmune(actor);
     bool MentalDisadvantage(bool player)=>MentalDisadvantage(player?0:-1);
-    bool MentalDisadvantage(int actor)=>SymbolAffects(actor,MagicGlyph.Effect.Discord)||KillerPenalty(actor)||FearDisadvantage(actor);
+    bool MentalDisadvantage(int actor)=>WightSunPenalty(actor)||SymbolAffects(actor,MagicGlyph.Effect.Discord)||KillerPenalty(actor)||FearDisadvantage(actor);
     void EndNightmare()
     {
         nightmare=null;

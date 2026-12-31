@@ -50,7 +50,7 @@ public sealed partial class TrainingGame
                 if(actor==0&&contactIncapacitated){contactIncapacitated=false;changed=true;}
                 break;
             case RestorationChoice.Bestow:
-                changed=RemoveBestow(actor,false);break;
+                changed=mummyRot.Remove(actor)||RemoveBestow(actor,false);break;
             case RestorationChoice.Geas:
                 changed=LiftGeas(actor,"高等复原术");
                 break;
