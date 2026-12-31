@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
+ bool outdoorStorm;
  sealed class LightningTurns {public bool Active;}
  readonly LightningTurns summonTurns=new LightningTurns();
  static void LRun(TrainingGame g,IEnumerator r){Run(g,r);}

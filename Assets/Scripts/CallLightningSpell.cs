@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
-    readonly CallLightningEffect callLightning=new CallLightningEffect();bool outdoorStorm;
+    readonly CallLightningEffect callLightning=new CallLightningEffect();
     string cloudColumn="1",cloudRow="1";
     bool CloudPoint(out Vector2Int p){int x,y;bool valid=int.TryParse(cloudColumn,out x)&int.TryParse(cloudRow,out y);p=Vector2Int.zero;if(!valid||x<1||y<1||x>map.Size||y>map.Size)return false;p=new Vector2Int(x-1,y-1);return true;}
     string LightningPointError(Vector2Int cloud)

@@ -715,6 +715,30 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckWeather()
+    {
+        var g=MindGame();
+        g.initialWeather=new Weather{Rain=3,Heat=2,Wind=1};g.ResetWeather();
+        var next=new Weather{Rain=4,Heat=1,Wind=2,Direction=3};
+        g.outdoors=false;
+        AssertHide(g.WeatherError(next)!=""&&!g.outdoorStorm,"indoors");
+        g.outdoors=true;
+        AssertHide(g.WeatherError(next)==""&&g.WeatherError(new Weather{Rain=1,Heat=2,Wind=1})!="","one step at a time");
+        g.results.Enqueue(1);g.RunHide(g.ChangeWeather(next,true));g.worldRounds=99;
+        g.RunHide(g.AdvanceWeather());
+        AssertHide(!g.outdoorStorm&&!g.WindPenalty(-1)&&g.weatherControlled,"weather delayed");
+        g.vision.AddFog(0,0,1,99);g.worldRounds=100;g.RunHide(g.AdvanceWeather());
+        AssertHide(g.outdoorStorm&&g.WindPenalty(-1)&&g.HeavyRain(0)&&g.weather.Direction==3&&g.vision.Zones.Count==0,"storm and wind dispersal");
+        AssertHide(g.Visibility(true,false)==1&&g.HidePerceptionDisadvantage(-1),"light obscuration and perception");
+        next.Wind=3;
+        g.results.Enqueue(4);g.RunHide(g.ChangeWeather(next,false));g.worldRounds=500;g.RunHide(g.AdvanceWeather());
+        g.results.Enqueue(1);g.results.Enqueue(2);g.EndConcentration("测试");
+        g.worldRounds=600;g.RunHide(g.AdvanceWeather());
+        AssertHide(!g.weatherControlled&&g.weather.Wind==2&&!g.outdoorStorm&&g.changeWeatherAt==800,"one recovery stage");
+        g.worldRounds=800;g.RunHide(g.AdvanceWeather());
+        AssertHide(g.weather.Same(g.initialWeather)&&g.changeWeatherAt<0&&!g.WindPenalty(0),"fully recovered");
+        Console.WriteLine("PASS: New control weather, timing, direction, sight, wind and recovery");
+    }
     static void CheckStoppedTime()
     {
         var g=MindGame();
@@ -1920,6 +1944,7 @@ public sealed partial class TrainingGame
         CheckPalm();
         CheckKinesis();
         CheckSphere();
+        CheckWeather();
         CheckStoppedTime();
         CheckWave();
         CheckVengeance();

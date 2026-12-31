@@ -14,6 +14,7 @@ public sealed partial class TrainingGame
 
     bool InsectObscured(int viewer, double x, double y)
     {
+        if(HeavyRain(viewer))return true;
         if (!SurfaceExposed(viewer) || surfaceHazard.Fog) return false;
         double dx=x-surfaceHazard.X*5, dy=y-surfaceHazard.Y*5;
         return dx*dx+dy*dy<=400;

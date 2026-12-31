@@ -77,6 +77,7 @@ public sealed partial class TrainingGame
         concentrationSpell=area.Name;
         concentrationExpiresWorld=area.Expires;
         concentrationExpiresRound=int.MaxValue;
+        if(area.Fog&&DisperseWeatherClouds())yield break;
         foreach (int id in BreathActors()) if (ActorDiving(id)) area.Diving.Add(id);
         if (area.Fire) IgniteWebArea((x,y)=>area.Covers(new Vector2Int(x,y),1));
         var initial=SurfaceTargets(center);

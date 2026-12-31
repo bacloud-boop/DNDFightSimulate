@@ -110,7 +110,7 @@ public sealed partial class TrainingGame
         if(error!=""){history.Insert(0,error);return;}
         if(!WonderLocation(w,out var cell,out int scene))return;
         if(w.Option.Kind==WonderKind.Forecast&&w.Detail=="")
-            w.Detail=outdoorStorm?"风暴预兆":"未设置室外风暴";
+            w.Detail=outdoors?weather.Label:"室内";
         if(w.Option.Rounds>0){
             if(WonderFull(w.Spell))activeWonders.Remove(w.Replace);
             w.Replace=null;

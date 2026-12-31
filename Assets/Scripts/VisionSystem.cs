@@ -43,7 +43,7 @@ public sealed partial class TrainingGame
     bool PlayerSeesMonster=>Visibility(true,false)<2;
     bool MonsterSeesPlayer=>Visibility(false,true)<2;
     void DrawVisionConfiguration(bool player){
-        if(player){bool oldStormEnabled=GUI.enabled;GUI.enabled=oldStormEnabled&&!combat.BattleStarted;outdoorStorm=GUILayout.Toggle(outdoorStorm,"室外风暴（召雷术额外1d10）",label);GUI.enabled=oldStormEnabled;GUILayout.Label("战场基础光照",small);lightDraft=GUILayout.SelectionGrid(lightDraft,new[]{"明亮","微光","黑暗"},3,new GUIStyle(button){fontSize=16,fixedHeight=34});}
+        if(player){DrawWeatherConfiguration();GUILayout.Label("战场基础光照",small);lightDraft=GUILayout.SelectionGrid(lightDraft,new[]{"明亮","微光","黑暗"},3,new GUIStyle(button){fontSize=16,fixedHeight=34});}
         GUILayout.Label("黑暗视觉距离（非负整数尺，当前 "+(player?vision.PlayerRange:vision.MonsterRange)+"）",small);
         if(player)playerVisionInput=IntegerField(playerVisionInput,false);else monsterVisionInput=IntegerField(monsterVisionInput,false);
     }
@@ -73,7 +73,7 @@ public sealed partial class TrainingGame
     }
     void ApplyVisionSpell(DirectSpell spell,bool player,int slot){
         if(spell.Name=="Fog Cloud"){
-            Vector2Int cell;if(!VisionPoint(out cell))return;EndConcentration("开始新的专注法术");vision.AddFog(cell.x*5,cell.y*5,slot,worldRounds);concentrationSpell=spell.Chinese;concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+600;history.Insert(0,"云雾术："+(20*slot)+"尺半径重度遮蔽，专注1小时；普通视觉与黑暗视觉无法穿透，强风环境消散待环境系统接入。");
+            Vector2Int cell;if(!VisionPoint(out cell))return;EndConcentration("开始新的专注法术");vision.AddFog(cell.x*5,cell.y*5,slot,worldRounds);concentrationSpell=spell.Chinese;concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+600;history.Insert(0,"云雾术："+(20*slot)+"尺半径重度遮蔽，专注1小时；普通视觉与黑暗视觉无法穿透，室外强风可驱散。");DisperseWeatherClouds();
         }
         else if(spell.Name=="Darkvision"){vision.GrantDarkvision(player,worldRounds);history.Insert(0,(player?"玩家":"木桩")+"获得150尺黑暗视觉，持续8小时，不降低已有更远的视觉距离。");}
         else {Vector2Int cell;if(!VisionPoint(out cell))return;bool dark=spell.Name=="Darkness";

@@ -115,6 +115,6 @@ public sealed partial class TrainingGame
         var report=new List<string>();
         foreach(var visit in seen.Values)report.Add(visit.name+"（"+(worldRounds-visit.time)+"轮前）");
         history.Insert(0,"植物交谈 · 过去一天经过区域的生物 · "+(report.Count==0?"无记录":string.Join("、",report))+
-            (outdoorStorm?" · 已设置室外风暴。":" · 未设置室外风暴。"));
+            (outdoors?" · 天气为"+weather.Label+"。":" · 室内。"));
     }
 }
