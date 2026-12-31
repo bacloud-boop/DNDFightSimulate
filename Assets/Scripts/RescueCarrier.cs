@@ -20,7 +20,7 @@ public sealed partial class RescueCarrier
     public bool FeignDeath,Restrained;
     public Func<bool> MovementFreedom;
     bool HasMovementFreedom=>MovementFreedom!=null&&MovementFreedom();
-    public bool MovementReady=>!Suspended&&Hp>0&&!Dead&&(!FeignDeath||HasMovementFreedom);
+    public bool MovementReady=>ExtraUnconscious?.Invoke()!=true&&!Suspended&&Hp>0&&!Dead&&(!FeignDeath||HasMovementFreedom);
     public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride;
     public Func<int> ExtraArmor;public Func<int> WardBonus;public int ArmorClass=>(FormArmorOverride?.Invoke()??(10+(int)Math.Floor((Dexterity-10)/2.0)))+(WardBonus==null?0:WardBonus())+(ExtraArmor?.Invoke()??0);
     public Func<bool> FormStatisticsReplaced;
@@ -89,7 +89,7 @@ public sealed partial class RescueCarrier
         if(Dead)return false;if(Breathing.ReconcileRevival(canBreathe))return true;ApplyFatalSuffocation();return false;
     }
     public void CompleteLongRest(){if(!Conscious)return;RevivalPenalty=Math.Min(0,RevivalPenalty+1);SpeciesAbilities.LongRest();SpeciesSpells.LongRest();TemporaryHp=0;Heal(int.MaxValue);}
-    public Func<bool> ExtraIncapacitated,ExtraProne,ExtraStunned;
+    public Func<bool> ExtraIncapacitated,ExtraProne,ExtraStunned,ExtraUnconscious;
     public bool Stunned=>ExtraStunned!=null&&ExtraStunned();public Action<int> ConditionDamageReceived;
     public bool ConditionIncapacitated=>Suspended||ExtraIncapacitated!=null&&ExtraIncapacitated();
     public bool ConditionProne=>Suspended||ExtraProne!=null&&ExtraProne();

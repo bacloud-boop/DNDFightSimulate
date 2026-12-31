@@ -142,6 +142,9 @@ public sealed partial class TrainingGame
     {
         if(!map.OnScene(0)||map.IsContained(true))return "未感知到陷阱。";
         var hazards=new List<string>();
+        foreach(var glyph in glyphs)
+            if(glyph.Armed&&glyph.Scene==map.Scene&&glyph.Active(worldRounds)&&TrapInSight(glyph.Cell)&&!hazards.Contains(glyph.Danger))
+                hazards.Add(glyph.Danger);
         foreach(var area in prohibitions){
             if(!area.Here(map.Scene,worldRounds))continue;
             foreach(var cell in area.Cells)if(TrapInSight(cell)){

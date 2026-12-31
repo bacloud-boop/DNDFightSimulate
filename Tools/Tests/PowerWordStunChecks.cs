@@ -5,6 +5,16 @@ using UnityEngine;
 namespace UnityEngine {public static class GUILayout {public static bool Button(string s,object style)=>false;public static void Label(string s,object style){}}}
 public sealed partial class TrainingGame
 {
+    // This fixture has no resilient sphere, stopped time, polarities or storm.
+    bool OrbBarrier(int source,int target)=>false;
+    void ObserveStoppedTarget(int source,int target){}
+    void ScanInfluences(){}
+    bool TempestDeaf(int id)=>false;
+    sealed class StormFixture {public readonly HashSet<int> Deaf=new HashSet<int>();}
+    readonly StormFixture tempest=new StormFixture();
+    bool SymbolDisables(int id)=>false;
+    bool SymbolAsleep(int id)=>false;
+    void WakeSymbol(int id){}
     bool DreamingMessenger(int id)=>false;
     bool MemoryFixated(int actor)=>false;
     void ContinueServants(){}

@@ -74,10 +74,10 @@ public sealed class SummonedUnit
     public bool PoisonImmune {get=>StoneBody?.Invoke()==true||!ReplacedStatistics&&poisonImmune;set=>poisonImmune=value;}
     public bool NoSleep {get;set;}
     public bool ExhaustionImmune {get;set;}
-    public Func<bool> ExtraIncapacitated,ExtraProne,ExtraStunned;
+    public Func<bool> ExtraIncapacitated,ExtraProne,ExtraStunned,ExtraUnconscious;
     public Func<bool> ExtraParalysis;
     public bool Paralyzed=>!ParalysisImmune&&!HasMovementFreedom&&ExtraParalysis?.Invoke()==true;
-    public bool Helpless=>Suspended||Paralyzed||SleepStage==2;
+    public bool Helpless=>ExtraUnconscious?.Invoke()==true||Suspended||Paralyzed||SleepStage==2;
     public bool Stunned=>Paralyzed||ExtraStunned!=null&&ExtraStunned();public Action<int> ConditionDamageReceived;
     public bool ConditionIncapacitated=>Suspended||Paralyzed||ExtraIncapacitated!=null&&ExtraIncapacitated();
     public bool ConditionProne=>Suspended||ExtraProne!=null&&ExtraProne();
@@ -127,7 +127,7 @@ public sealed class SummonedUnit
     public bool ReceiveVerbalOrders(SummonCommand command,out bool changed)
     {
         changed=false;
-        if(Suspended||FeignDeath||SleepStage==2)return false;
+        if(ExtraUnconscious?.Invoke()==true||Suspended||FeignDeath||SleepStage==2)return false;
         if(Banished||!Alive||(command.Kind!=SummonCommandKind.AssistCombat&&command.Kind!=SummonCommandKind.Dodge))return false;
         changed=!Orders.Equals(command);if(changed)Orders=command;
         return true;

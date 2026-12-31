@@ -12,10 +12,10 @@ public sealed class CombatState
     public int RevivalPenalty(bool player)=>player?PlayerRevivalPenalty:MonsterRevivalPenalty;
     public void CompleteLongRest(bool player){if(player)PlayerMaxHpReduction=0;else MonsterMaxHpReduction=0;if(player)PlayerRevivalPenalty=Math.Min(0,PlayerRevivalPenalty+1);else MonsterRevivalPenalty=Math.Min(0,MonsterRevivalPenalty+1);}
     public Func<bool,bool> ExternalPoisoned,ActionBlock;public Action<bool> ExternalPoisonClear;
-    public Func<bool,bool> ExtraIncapacitated,ExtraProne,ExtraStunned;
+    public Func<bool,bool> ExtraIncapacitated,ExtraProne,ExtraStunned,ExtraUnconscious;
     public bool PlayerSuspended,MonsterSuspended;
     public bool Suspended(bool player)=>player?PlayerSuspended:MonsterSuspended;
-    public bool PlayerHelpless=>PlayerHp==0||PlayerParalyzed||PlayerSuspended;
+    public bool PlayerHelpless=>ExtraUnconscious?.Invoke(true)==true||PlayerHp==0||PlayerParalyzed||PlayerSuspended;
     public bool IsStunned(bool player)=>ExtraStunned!=null&&ExtraStunned(player);
     public bool ConditionIncapacitated(bool player)=>Suspended(player)||ExtraIncapacitated!=null&&ExtraIncapacitated(player);
     public bool ConditionProne(bool player)=>Suspended(player)||ExtraProne!=null&&ExtraProne(player);
@@ -110,22 +110,22 @@ public sealed class CombatState
     public int? MonsterFormArmor {get;set;}
     public Func<int,int> MonsterSpeedTransform;
     public int MonsterSpeed=>MonsterSpeedTransform==null?MonsterUnmodifiedSpeed:Math.Max(0,MonsterSpeedTransform(MonsterUnmodifiedSpeed));
-    public int MonsterUnmodifiedSpeed => MonsterSuspended||MonsterFeignDeath&&!HasMovementFreedom(false)||MonsterRestrained||MonsterSleepStage==2?0:(int)Math.Min(int.MaxValue,Math.Max(0,(long)(MonsterFormSpeed??MonsterBaseSpeed)+MonsterSpeedBonus-(MonsterSlowed?10:0)));
+    public int MonsterUnmodifiedSpeed =>ExtraUnconscious?.Invoke(false)==true|| MonsterSuspended||MonsterFeignDeath&&!HasMovementFreedom(false)||MonsterRestrained||MonsterSleepStage==2?0:(int)Math.Min(int.MaxValue,Math.Max(0,(long)(MonsterFormSpeed??MonsterBaseSpeed)+MonsterSpeedBonus-(MonsterSlowed?10:0)));
     public void ApplyFrostSlow(bool player){if(HasMovementFreedom(player))return;if(player)PlayerSlowed=true;else MonsterSlowed=true;}
     public void BlockOpportunity(bool player){if(player)PlayerOpportunityBlocked=true;else MonsterOpportunityBlocked=true;}
     bool monsterProne;public bool MonsterProne {get=>monsterProne||ConditionProne(false);set=>monsterProne=value;}
     public bool MonsterParalyzed {get=>(monsterParalysisEffect||ExtraParalysis?.Invoke(false)==true)&&!HasMovementFreedom(false);set{if(!value||!HasMovementFreedom(false))monsterParalysisEffect=value;}}
     public int MonsterSleepStage {get;set;}
-    public bool MonsterHelpless=>MonsterSuspended||MonsterParalyzed||MonsterSleepStage==2;
+    public bool MonsterHelpless=>ExtraUnconscious?.Invoke(false)==true||MonsterSuspended||MonsterParalyzed||MonsterSleepStage==2;
     public Action MonsterDamaged {get;set;}
-    public bool MonsterCanMove => !MonsterSuspended&&StoneBody?.Invoke(false)!=true&&!MonsterDeparted&& !Aftermath&&Hp>0&&!MonsterParalyzed&&(!MonsterFeignDeath||HasMovementFreedom(false))&&MonsterSleepStage<2;
+    public bool MonsterCanMove =>ExtraUnconscious?.Invoke(false)!=true&& !MonsterSuspended&&StoneBody?.Invoke(false)!=true&&!MonsterDeparted&& !Aftermath&&Hp>0&&!MonsterParalyzed&&(!MonsterFeignDeath||HasMovementFreedom(false))&&MonsterSleepStage<2;
     public bool MonsterCanAct => !ConditionIncapacitated(false)&& !MonsterBanished&&!MonsterDeparted&& MonsterSleepStage==0&& !Aftermath&&Hp>0&&!MonsterParalyzed&&!MonsterFeignDeath;
     public bool PlayerDead {get;private set;}
     public bool PlayerStable {get;private set;}
     public int DeathSuccesses {get;private set;}
     public int DeathFailures {get;private set;}
     public bool NeedsDeathSave => PlayerHp==0&&!PlayerDead&&!PlayerStable;
-    public bool PlayerMovementReady=>!PlayerSuspended&&PlayerHp>0&&!PlayerDead&&!PlayerParalyzed&&(!PlayerFeignDeath||HasMovementFreedom(true));
+    public bool PlayerMovementReady=>ExtraUnconscious?.Invoke(true)!=true&&!PlayerSuspended&&PlayerHp>0&&!PlayerDead&&!PlayerParalyzed&&(!PlayerFeignDeath||HasMovementFreedom(true));
     public bool PlayerCanMove=>!Aftermath&&Hp>0&&PlayerMovementReady;
     public bool PlayerCanAct => !ConditionIncapacitated(true)&& !PlayerBanished&&!MonsterDeparted&& !Aftermath&&PlayerHp>0&&!PlayerDead&&!PlayerParalyzed&&!PlayerFeignDeath&&Hp>0;
     public bool BattleFinished => PlayerDeparted||MonsterDeparted||PlayerDead || (Hp==0 && (PlayerHp>0||PlayerStable));

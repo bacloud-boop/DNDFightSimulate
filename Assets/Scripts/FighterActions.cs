@@ -35,6 +35,7 @@ public sealed partial class TrainingGame
         dustBodies.Clear();dustChoice=null;
         ResetInfluences();
         ResetDispel();
+        ResetStoredMagic();
         ResetStone();
         ResetWeather();
         ResetStoppedTime();

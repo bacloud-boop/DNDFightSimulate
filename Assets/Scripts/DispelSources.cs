@@ -93,6 +93,8 @@ public sealed partial class TrainingGame
             if(look.Look.Actor==id&&look.Expires>now&&ReferenceEquals(look.Body,FriendsIdentity(id)))
                 Add(look.Spell=="易容术"?"Disguise Self":"Seeming",()=>appearances.Remove(look),look.Slot);
         if(TonguesActive(id))Add(TonguesSpell,()=>tongues.Remove(id));
+        var pending=contingency;
+        if(player&&pending!=null&&pending.Until>now)Add("Contingency",()=>{if(contingency==pending)contingency=null;},pending.Slot);
         if(player&&SpeaksToAnimals)Add(AnimalSpeechSpell,()=>animalSpeechUntil=0);
         foreach(var link in channels.ToArray()){
             if(link.Until<=now||!link.Members.Exists(m=>m.Id==id&&SameContact(m)))continue;
@@ -228,6 +230,11 @@ public sealed partial class TrainingGame
         if(HutHere){var instance=hut;Add("hut",HutName,AppliedLevel(HutName,0),map.Player,()=>EndHut("解除魔法"),()=>hut==instance);}
         foreach(var field in grease.Existing(worldRounds,map.Scene))
             Add("grease:"+field.Id,"Grease",field.Slot,new Vector2Int(field.X,field.Y),()=>grease.Remove(field),()=>field.Active(worldRounds));
+        foreach(var glyph in glyphs)if(glyph.Scene==map.Scene&&glyph.Active(worldRounds)){
+            Add("glyph:"+glyph.GetHashCode(),glyph.Name,glyph.Slot,glyph.Cell,
+                ()=>EndGlyph(glyph),()=>glyphs.Contains(glyph)&&glyph.Active(worldRounds));
+            list[list.Count-1].Label=glyph.IsSymbol?"徽记术 · "+glyph.EffectName:"守卫刻纹 · "+glyph.EffectName;
+        }
         foreach(var w in siteWards)if(w.Active(map.Scene,worldRounds))
             Add("site:"+w.GetHashCode(),w.Circle?CircleName:SanctumName,w.Slot,w.Anchor,()=>siteWards.Remove(w),()=>siteWards.Contains(w));
         foreach(var w in prohibitions)if(w.Here(map.Scene,worldRounds)&&w.Cells.Count>0)

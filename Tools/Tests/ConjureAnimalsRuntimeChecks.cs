@@ -28,6 +28,9 @@ public sealed partial class TrainingGame
  const string SympathyTitle="关怀术";
  void InfluenceHarm(int actor,int? source){}
 
+    bool SymbolDisables(int id)=>false;
+    bool SymbolAsleep(int id)=>false;
+    void WakeSymbol(int id){}
     bool DreamingMessenger(int id)=>false;
     bool MemoryFixated(int actor)=>false;
  bool FollowingService(int id)=>false;

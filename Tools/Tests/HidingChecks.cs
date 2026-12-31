@@ -715,6 +715,57 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckStoredMagic()
+    {
+        var g=MindGame();
+        int target=100,casts=0;
+        IEnumerator Release(int id){target=id;casts++;yield break;}
+        var info=new SpellMetadata{name="Mage Armor",castingTime="动作",level=1};
+        var buff=new StoredMagic(info,5,1,StoredMagic.Aim.Self,Release);
+        g.contingency=new ContingentSpell(6,0,"生效",buff);
+        var first=ContingentSpell.Fire(ref g.contingency,1);
+        AssertHide(g.contingency==null&&ContingentSpell.Fire(ref g.contingency,1)==null,"consume before release");
+        g.RunHide(first);
+        AssertHide(casts==1&&target==0&&!buff.FitsGlyph(6),"contingency targets caster only");
+        g.contingency=new ContingentSpell(6,0,"到期",buff);
+        AssertHide(ContingentSpell.Fire(ref g.contingency,144000)==null,"ten day boundary");
+        info.castingTime="附赠动作";
+        AssertHide(!new StoredMagic(info,2,1,StoredMagic.Aim.Self,Release).FitsContingency,"must cost an action");
+        var stored=new StoredMagic(info,5,1,StoredMagic.Aim.Creature,Release);
+        AssertHide(!stored.FitsGlyph(4)&&stored.FitsGlyph(5)&&!stored.FitsContingency,"stored spell level and target");
+        var glyph=new MagicGlyph(MagicGlyph.Effect.Stored,5,15,0,g.map.Player,0,spell:stored);
+        g.glyphs.Add(glyph);
+        AssertHide(!glyph.Detect(14,0)&&glyph.Detect(15,0)&&g.TrapReport().Contains("储存"),"discovery threshold and anonymous warning");
+        g.RunHide(g.ActivateGlyph(glyph,-1));
+        g.RunHide(g.ActivateGlyph(glyph,0));
+        AssertHide(casts==2&&target==-1&&g.glyphs.Count==0,"store releases once against triggering creature");
+        var rune=new MagicGlyph(MagicGlyph.Effect.Explosion,6,12,0,new Vector2Int(5,0),0,5);
+        g.glyphs.Add(rune);
+        AssertHide(rune.Dice==8&&rune.Sides==8&&rune.Radius==20,"upcast explosive rune");
+        g.results.Enqueue(20);
+        for(int i=0;i<8;i++)g.results.Enqueue(3);
+        int hp=g.combat.Hp;
+        g.RunHide(g.ActivateGlyph(rune,-1));
+        AssertHide(g.combat.Hp==hp-12&&g.results.Count==0,"explosion at 20 feet, successful save halves shared roll");
+        var symbol=new MagicGlyph(MagicGlyph.Effect.Sleep,7,15,0,g.map.Player,0);
+        AssertHide(symbol.Activate(5)&&!symbol.Activate(5)&&symbol.Claim(-1,1,5)&&!symbol.Claim(-1,1,5)&&
+            symbol.Claim(0,1,5)&&symbol.Claim(-1,2,5)&&symbol.Active(104)&&!symbol.Active(105)&&!symbol.Claim(-1,3,105),
+            "one symbol trigger per actor per turn, ten minutes from activation");
+        var pain=new MagicGlyph(MagicGlyph.Effect.Pain,7,15,0,g.map.Player,0);
+        g.glyphs.Add(pain);g.dispelTab=2;g.dispelKey="glyph:"+pain.GetHashCode();
+        g.RunHide(g.CastDispel(g.CurrentDispelTarget(),1,7));
+        AssertHide(!pain.Armed&&!g.glyphs.Contains(pain),"disarm before trigger");
+        g.InitializeLaughter();
+        g.ApplySymbolCondition(pain,0);
+        AssertHide(g.combat.ConditionIncapacitated(true)&&!g.combat.PlayerHelpless,"pain incapacitates without unconsciousness");
+        g.ApplySymbolCondition(symbol,0);
+        AssertHide(g.combat.PlayerHelpless&&!g.combat.PlayerMovementReady&&g.combat.PlayerProne,"symbol sleep is unconsciousness");
+        g.combat.ApplyPlayerDamage(1);
+        AssertHide(!g.combat.PlayerHelpless&&g.combat.ConditionIncapacitated(true),"damage wakes but preserves pain");
+        g.worldRounds=10;
+        AssertHide(!g.combat.ConditionIncapacitated(true),"symbol pain expires after one minute");
+        Console.WriteLine("PASS: New stored spells, contingency expiry, runes, symbol timing, trap sense and dispelling");
+    }
     static void CheckDispelMagic()
     {
         var g=MindGame();
@@ -2068,6 +2119,7 @@ public sealed partial class TrainingGame
         CheckPalm();
         CheckKinesis();
         CheckSphere();
+        CheckStoredMagic();
         CheckDispelMagic();
         CheckInfluences();
         CheckStoneMeld();
