@@ -134,6 +134,7 @@ public sealed partial class TrainingGame
     }
     bool ImageBlocksSight(int actor,double ax,double ay,double bx,double by,bool trueSight=false)
     {
+        if(FortSight(actor,ax,ay,bx,by,trueSight))return true;
         if(ReliefLine(new WallGeometry.Point(ax/5+.5,ay/5+.5),new WallGeometry.Point(bx/5+.5,by/5+.5),trueSight:trueSight))return true;
         if(phantasm!=null&&phantasm.Opaque&&phantasm.Scene==map.SceneOf(actor)&&BelievesPhantasm(actor)&&
             IntersectsImage(phantasm.Origin,phantasm.Size,ax,ay,bx,by,out _))return true;

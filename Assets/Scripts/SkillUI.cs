@@ -133,7 +133,7 @@ public sealed partial class TrainingGame
             tacticalMindDecision=0;tacticalMindPending=true;while(tacticalMindDecision==0)yield return null;tacticalMindPending=false;
             if(tacticalMindDecision==1){int extra=UnityEngine.Random.Range(1,11);yield return PresentRoll(10,new[]{extra},"战术头脑：原总值 "+total+" + "+extra+" / DC "+dc);bool turned=dc>=int.MinValue&&dc<=int.MaxValue&&fighter.TacticalMind(classes[0],total,(int)dc,extra);total+=extra;tacticalBonus=extra;success=turned;history.Insert(0,"战术头脑："+(turned?"检定成功，消耗1次回气":"仍失败，不消耗回气")+"；不治疗、不消耗额外动作或附赠动作。");}
         }
-        if(webEscape&&success&&resolved==null){web.Release(0);SyncTimedBuffs();history.Insert(0,"玩家挣脱蛛网；其他束缚来源仍保留。");}
+        if(webEscape&&success&&resolved==null){Unweb(0);SyncTimedBuffs();history.Insert(0,"玩家挣脱蛛网；其他束缚来源仍保留。");}
         history.Insert(0,dice+"：D20="+raw+(glibCheck.Replaced?"（花言巧语替换为15）":effective!=raw?"（可靠才能10）":"")+" + "+modifier+" + 战术头脑 "+tacticalBonus+" = "+total+" / DC "+dc+"，"+(success?"成功":"失败")+(movementCheck?"，本次游泳检定不消耗动作。":"，消耗1动作。"));if(hidingCheck)CompleteHide(0,success,total);if(searchingCheck)CompleteSearch(0,total);resolved?.Invoke(success);rolling=false;
     }
 }

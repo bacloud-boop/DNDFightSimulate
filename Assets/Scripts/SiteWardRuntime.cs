@@ -65,7 +65,7 @@ public sealed partial class TrainingGame
     }
     bool CircleWalkAllowed(int actor,Vector2Int destination)
     {
-        if(HolyBarrier(actor,destination,0,false))return false;
+        if(FortDoor(actor,destination)||HolyBarrier(actor,destination,0,false))return false;
         if(siteWards.Count==0)return true;
         if(!map.MovementBody(actor,out var from,out int size))return false;
         if(!map.Inside(destination,size))return false;

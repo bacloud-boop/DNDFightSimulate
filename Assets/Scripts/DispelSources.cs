@@ -206,6 +206,12 @@ public sealed partial class TrainingGame
         }
         foreach(var s in sacredSites)if(s.Scene==map.Scene)
             Add("hallow:"+s.Serial,HallowName,s.Slot,s.Center,()=>sacredSites.Remove(s),()=>sacredSites.Contains(s));
+        if(map.Scene==0)foreach(var fort in forts)for(int i=0;i<4;i++)if(fort.Part(i,worldRounds)){
+            int part=i;
+            var cell=fort.Cells.Keys.OrderBy(p=>map.DistanceToCell(true,p)).First();
+            Add("fort:"+fort.Id+":"+part,FortName,fort.Slot,cell,()=>RemovePart(fort,part),()=>forts.Contains(fort)&&fort.Part(part,worldRounds));
+            list[list.Count-1].Label+=" · "+(part==3?fortMagicNames[(int)fort.Magic]:fortParts[part]);
+        }
         foreach(var image in mirages)if(image.Scene==map.Scene&&worldRounds<image.End)
             Add("mirage:"+image.Serial,MirageName,image.Slot,image.At,()=>mirages.Remove(image),()=>mirages.Contains(image)&&worldRounds<image.End);
         if(PotOnMap){

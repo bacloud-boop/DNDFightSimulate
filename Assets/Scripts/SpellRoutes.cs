@@ -162,6 +162,8 @@ public sealed partial class TrainingGame
             routes.Instant(name,()=>DrawWardChoices(isCircle),q=>DraftWardError(isCircle,q.Slot),
                 ()=>CaptureSiteWard(isCircle),(q,w)=>BeginSiteWard(w,q.Caster,q.Slot),aftermath:true,startFocus:true);
         }
+        routes.Instant(FortName,DrawFort,q=>FortError(CopyFort()),CopyFort,
+            (q,f)=>{f.Dc=RouteSaveDc(q.Caster);f.Slot=q.Slot;StartMinuteCasting(FortName,()=>FinishFort(f),minutes:60);},aftermath:true,startFocus:true);
         routes.Instant(HallowName,DrawHallow,q=>HallowError(PickHallow()),PickHallow,
             (q,s)=>{s.Slot=q.Slot;StartMinuteCasting(HallowName,()=>FinishHallow(s)," · "+sacredNames[(int)s.Rite],1440,()=>HallowError(s));},aftermath:true,startFocus:true);
         routes.Instant("Forbiddance",DrawForbidChoices,q=>ForbidError(CopyForbid()),CopyForbid,

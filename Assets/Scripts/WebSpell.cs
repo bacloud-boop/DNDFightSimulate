@@ -45,7 +45,7 @@ public sealed partial class TrainingGame
         powerWordStun.StartTurn(actor);if(actor==-1)combat.EndMonsterDodge();map.ViewActorScene(actor);ScanInfluences();acidArrows.StartTurn(actor);if(actor==0){StartFingerCasterTurn();heatMetal.CasterTurnStarts();}
         bool shared=!independent&&actor>0&&IsSteed(FindSummon(actor))&&ControlledSteed;
         if(!shared){terrainActor=actor;terrainTurn++;}if(actor==0){animalPack.StartPlayerTurn(terrainTurn);ContinueServants();}RegenerationTurnStarts(actor,terrainTurn);QueueSearingStart(actor);QueueEnsnaringStart(actor);web.StartTurn(actor);SyncWeb();
-        QueueStench(actor);
+        QueueStench(actor);FortStart(actor);
         StartBestowTurn(actor);StartTruth(actor);ElementStart(actor);GuardTurnStart(actor);HoundTurnStart(actor);SpiritTurnStart(actor);QueuePrismStart(actor);QueueCloudDrift(actor);QueueHadar(actor,true);QueueStinkingStart(actor);QueueSleetStart(actor);QueueWebEntry(actor,true);QueueHeroismStart(actor);QueueAuraVitalityStart(actor);SyncTimedBuffs();
     }
     void QueueWebEntry(int actor,bool starting)
@@ -69,7 +69,7 @@ public sealed partial class TrainingGame
     }
     bool WebPathNeeded(Vector2Int from,Vector2Int to,int spaces)
     {
-        if(influences.Count>0||focusWall!=null||ChoiceAuraActive||StormActive||truthZones.Count>0||SurfaceActive||TentaclesPathNeeded(from,to,spaces)||MoonbeamPathNeeded(from,to,spaces)||GustPathNeeded(from,to)||GuardianPathNeeded(from,to,spaces)||SleetPathNeeded(from,to,spaces))return true;if(!web.Active(worldRounds))return false;foreach(var cell in BattleMap.MovementAnchors(from,to))if(web.Intersects(cell.x,cell.y,spaces,worldRounds))return true;return false;
+        if(forts.Count>0||influences.Count>0||focusWall!=null||ChoiceAuraActive||StormActive||truthZones.Count>0||SurfaceActive||TentaclesPathNeeded(from,to,spaces)||MoonbeamPathNeeded(from,to,spaces)||GustPathNeeded(from,to)||GuardianPathNeeded(from,to,spaces)||SleetPathNeeded(from,to,spaces))return true;if(!web.Active(worldRounds))return false;foreach(var cell in BattleMap.MovementAnchors(from,to))if(web.Intersects(cell.x,cell.y,spaces,worldRounds))return true;return false;
     }
     int WebLand(Vector2Int anchor){int mask=0;for(int y=0;y<4;y++)for(int x=0;x<4;x++){var p=anchor+new Vector2Int(x,y);if(map.Inside(p,1)&&!map.IsWater(p))mask|=1<<(y*4+x);}return mask;}
     string WebError(){Vector2Int p;if(!VisionPoint(out p))return "蛛网区域左上格须位于地图内。";if(map.DistanceToCell(true,p)>60)return "区域起点超出60尺。";return worldRounds<0||worldRounds>long.MaxValue-600?"世界时间超出范围。":"";}
@@ -87,6 +87,7 @@ public sealed partial class TrainingGame
     }
     void IgniteWebArea(Func<int,int,bool> exposed)
     {
+        BurnStairs(exposed);
         if(!web.Active(worldRounds))return;int count=0;for(int y=0;y<4;y++)for(int x=0;x<4;x++)if(exposed(web.X+x,web.Y+y)&&!ExcludedCell(new Vector2Int(web.X+x,web.Y+y))&&web.Ignite(web.X+x,web.Y+y,terrainActor,worldRounds))count++;
         if(count>0)history.Insert(0,"蛛网遇火："+count+"格燃烧，1回合后烧毁；生物在火中开始回合受到2d4火焰伤害。");
     }

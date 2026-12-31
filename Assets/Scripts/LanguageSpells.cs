@@ -68,6 +68,7 @@ public sealed partial class TrainingGame
     bool UnderstandsSpeech(int from,int to,bool sign,bool knowsLanguage,bool shared)
     {
         if(!CanPerceiveSpeech(from,to,sign))return false;
+        if((HolyRite(from,Consecration.Tongues)||HolyRite(to,Consecration.Tongues))&&SacredAt(from)==SacredAt(to))return true;
         if(!sign&&SharesAwakenedLanguage(from,to))return true;
         if(from==0&&InPlantAudience(to)||to==0&&InPlantAudience(from))return true;
         if(!sign&&SpeaksToAnimals&&(from==0&&CharmBeast(to)||to==0&&CharmBeast(from)))return true;

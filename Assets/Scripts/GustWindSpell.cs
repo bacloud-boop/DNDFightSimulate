@@ -7,7 +7,7 @@ public sealed partial class TrainingGame
     readonly GustWindEffect gustWind=new GustWindEffect();
     readonly BreathChoice gustChoice=new BreathChoice();Vector2 gustScroll;
     readonly Dictionary<int,long> gustEndTurns=new Dictionary<int,long>();
-    void InitializeGustWind(){map.AgainstGust=(actor,from,to,n)=>actor!=0&&(!map.Riding||map.RiderMount.Id!=actor)&&!(actor==BattleMap.RescueId&&map.RescueCargoId==0)&&GustMover(actor,true)&&GustWindEffect.Against(CurrentGust(),from.x,from.y,to.x,to.y,n,new BreathBody(0,map.Player.x,map.Player.y,map.PlayerSpaces));}
+    void InitializeGustWind(){map.AgainstGust=(actor,from,to,n)=>AgainstWardWind(actor,from,to,n)||actor!=0&&(!map.Riding||map.RiderMount.Id!=actor)&&!(actor==BattleMap.RescueId&&map.RescueCargoId==0)&&GustMover(actor,true)&&GustWindEffect.Against(CurrentGust(),from.x,from.y,to.x,to.y,n,new BreathBody(0,map.Player.x,map.Player.y,map.PlayerSpaces));}
     void EndGustWind(){gustWind.Clear();gustEndTurns.Clear();startStatuses.RemoveAll(e=>e.Kind==5);}
     BreathTemplate CurrentGust()=>gustWind.Template(map.Player.x,map.Player.y,map.PlayerSpaces,worldRounds);
     bool GustMover(int actor,bool ignoreDiving=false)=>gustWind.Active(worldRounds)&&(ignoreDiving||!ActorDiving(actor))&&map.SameScene(0,actor)&&!map.IsContained(true)&&!((actor==0||actor==-1)&&(map.IsContained(actor==0)||map.IsCarried(actor==0)));
@@ -41,7 +41,11 @@ public sealed partial class TrainingGame
     IEnumerator ResolveGustSave(int actor,long revision)
     {
         if(revision!=gustWind.Revision||!gustWind.Active(worldRounds)||!GustMover(actor))yield break;
-        double dx=gustWind.Dx,dy=gustWind.Dy;var failed=new HashSet<int>();yield return RollMappedAbilitySave(actor,0,gustWind.Dc,failed,"造风术",0);
+        yield return RollWindPush(actor,gustWind.Dc,gustWind.Dx,gustWind.Dy);
+    }
+    IEnumerator RollWindPush(int actor,long dc,double dx,double dy)
+    {
+        var failed=new HashSet<int>();yield return RollMappedAbilitySave(actor,0,dc,failed,"造风术",0);
         if(!failed.Contains(actor))yield break;
         if(actor==0&&map.Riding&&!map.DismountRider())yield break;
         Vector2Int start;int n;if(!map.MovementBody(actor,out start,out n))yield break;

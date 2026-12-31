@@ -715,6 +715,39 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckFort()
+    {
+        var g=MindGame();
+        var f=new Fort{Slot=6,Dc=18,Password="oak",Magic=FortMagic.Mouth,Text="hello"};
+        var stair=new Vector2Int(1,0);var gate=new Vector2Int(1,1);
+        var hall=new Vector2Int(0,1);var fork=new Vector2Int(0,2);
+        f.Cells[stair]=FloorMark.Stair;f.Cells[gate]=FloorMark.Door;f.Secret.Add(gate);
+        f.Cells[hall]=FloorMark.Corridor;f.Cells[fork]=FloorMark.Fork;
+        f.Points.Add(hall);f.Points.Add(fork);
+        var far=new Vector2Int(8,8);f.Cells[far]=FloorMark.Room;
+        AssertHide(g.FortError(f)!="","disconnected fort invalid");f.Cells.Remove(far);
+        AssertHide(g.FortError(f)=="","valid connected ward "+g.FortError(f));
+        g.RunHide(g.FinishFort(f));
+        AssertHide(g.FortDoor(-1,gate)&&g.FortSight(0,0,0,0,10,false)&&g.WardWebFloor(-1,stair,1),"locked, fogged, webbed");
+        AssertHide(g.FieldDispels().FindAll(d=>d.Key.StartsWith("fort:")).Count==4,"four dispellable parts");
+        g.FortStart(-1);g.FortStart(-1);
+        AssertHide(g.startStatuses.Count==1,"once per turn");
+        g.results.Enqueue(1);g.RunHide(g.ResolveFort(g.startStatuses[0]));g.startStatuses.Clear();
+        AssertHide(g.Webbed(-1)&&g.WebEscapeDc(-1)==18,"failed stair save");
+        g.BurnStairs((x,y)=>x==1&&y==0);
+        AssertHide(!g.Webbed(-1)&&!f.Web(stair,99)&&f.Web(stair,100),"stair regrowth");
+        AssertHide(!g.SayFortPass(f,-1,"bad")&&g.SayFortPass(f,-1,"oak")&&!g.FortDoor(-1,gate),"password exemption");
+        g.RemovePart(f,0);AssertHide(!g.FortSight(0,0,0,0,10,false)&&g.FortDoor(0,gate),"separate dispel");
+        g.RemovePart(f,1);g.RemovePart(f,2);g.RemovePart(f,3);
+        AssertHide(g.forts.Count==0,"fourth dispel ends fort");
+        f.Magic=FortMagic.Wind;f.Points.RemoveAt(1);f.Mask=15;
+        AssertHide(g.FortError(f)==""&&f.Gust.Valid,"fixed wind line");
+        f.Magic=FortMagic.Cloud;f.Points.Add(fork);g.RunHide(g.FinishFort(f));
+        g.outdoors=true;g.weather.Wind=2;g.RefreshForts();
+        AssertHide(!f.Vapor(hall,g.worldRounds)&&f.Vapor(hall,g.worldRounds+100),"ventilation and regrowth");
+        g.worldRounds=f.Until;g.RefreshForts();AssertHide(g.forts.Count==0,"24h expiry");
+        Console.WriteLine("PASS: New Guards and Wards area, fog, door, web, passphrase, regrowth, dispel and expiry");
+    }
     static void CheckTactileLandscape()
     {
         var g=MindGame();var cell=new Vector2Int(0,1);
@@ -2436,6 +2469,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckFort();
         CheckTactileLandscape();
         CheckHallow();
         CheckElixirs();

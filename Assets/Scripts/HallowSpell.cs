@@ -205,7 +205,7 @@ public sealed partial class TrainingGame
             for(int i=0;i<14;i++)ToggleType(i,ref holyTypes);
         }
         if(rite==Consecration.Rest)GUILayout.Label("安息保护已安葬的遗体。战后靠近陆地上的遗体可安葬或掘出。",small);
-        if(rite==Consecration.Tongues)GUILayout.Label("区域内可以跨语言交流。训练场暂未区分语言。",small);
+        if(rite==Consecration.Tongues)GUILayout.Label("区域内指定生物可以与其他生物跨语言交流，仍须能感知对方。",small);
     }
     void ToggleType(int index,ref int bits)
     {
