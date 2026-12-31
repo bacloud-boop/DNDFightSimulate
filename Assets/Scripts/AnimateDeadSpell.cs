@@ -106,7 +106,7 @@ public sealed partial class TrainingGame
     {
         bool InReach(int id){
             var unit=FindSummon(id);
-            return unit!=null&&unit.Alive&&map.SameScene(0,id)&&
+            return unit!=null&&unit.Alive&&!Discordant(0)&&!Discordant(id)&&map.SameScene(0,id)&&
                 BattleMap.BodyDistance(map.Player,map.PlayerSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)<=undeadControl.CommandRange(id);
         }
         foreach(bool created in new[]{false,true}){

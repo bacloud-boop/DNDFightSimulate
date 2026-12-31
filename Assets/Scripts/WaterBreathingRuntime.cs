@@ -87,6 +87,8 @@ public sealed partial class TrainingGame
     }
     bool IssueSummonVerbalCommand(SummonedUnit unit,SummonCommand command)
     {
+        if(unit!=null&&runeBeasts.ContainsKey(unit.Id))return false;
+        if(unit!=null&&!unit.Orders.Equals(command)&&(Discordant(0)||Discordant(unit.Id)))return false;
         if(Animated(unit)!=null)return IssueAnimatedOrder(unit,command);
         if(Undead(unit)!=null&&!Undead(unit).Verbal)return IssueUndeadOrder(unit,command);
         if(unit==null||!map.SameScene(0,unit.Id)||!unit.Alive||!combat.PlayerCanAct||!FormAllowsVerbalCommands(0)||summonTurns.Active||rolling||reactionPending)return false;

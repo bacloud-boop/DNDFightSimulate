@@ -58,6 +58,7 @@ internal sealed class MagicGlyph
     public readonly long Dc;
     public readonly Vector2Int Cell;
     public readonly StoredMagic Spell;
+    public int LightGroup;
     public readonly long Created;
     public bool IsSymbol=>Kind>=Effect.Death;
     public string Name=>IsSymbol?"Symbol":"Glyph of Warding";

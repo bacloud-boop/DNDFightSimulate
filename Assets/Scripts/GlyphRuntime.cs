@@ -52,12 +52,17 @@ public sealed partial class TrainingGame
     }
     void ResetStoredMagic()
     {
-        contingency=null;
-        glyphs.Clear();
+        contingency=null;standingTrigger=null;
+        foreach(var g in glyphs)if(g.LightGroup!=0)vision.ClearLightGroup(g.LightGroup);
+        inscriptions.Clear();passDrafts.Clear();glyphPasses.Clear();glyphId=0;
+        startStatuses.RemoveAll(e=>e.Kind==ContingencyEvent||e.Kind==GlyphEvent);
+        glyphs.Clear();runeBeasts.Clear();
         symbolConditions.Clear();
     }
     void EndGlyph(MagicGlyph glyph)
     {
+        if(glyph.LightGroup!=0)vision.ClearLightGroup(glyph.LightGroup);
+        inscriptions.Remove(glyph);glyphPasses.Remove(glyph);passDrafts.Remove(glyph);
         glyph.End();
         glyphs.Remove(glyph);
     }
@@ -74,7 +79,11 @@ public sealed partial class TrainingGame
     IEnumerator ActivateGlyph(MagicGlyph glyph,int actor)
     {
         if(!glyphs.Contains(glyph)||glyph.Scene!=map.Scene||!glyph.Activate(worldRounds))yield break;
-        if(!glyph.IsSymbol)glyphs.Remove(glyph);
+        if(!glyph.IsSymbol)EndGlyph(glyph);
+        else{
+            glyph.LightGroup=1000000+(++glyphId);
+            vision.SetDimLightGroup(glyph.LightGroup,new[]{new double[]{glyph.Cell.x*5,glyph.Cell.y*5}},60,glyph.Slot,glyph.Until,worldRounds);
+        }
         if(glyph.Spell!=null){
             yield return glyph.Spell.Release(actor);
             yield break;

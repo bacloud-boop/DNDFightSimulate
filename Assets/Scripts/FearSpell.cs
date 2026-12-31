@@ -76,6 +76,7 @@ public sealed partial class TrainingGame
  void DrawFearCommandOrder(){Surface(new Rect(430,220,740,430),paperTexture);GUILayout.BeginArea(new Rect(460,250,680,370));GUILayout.Label(choosingCompulsion?"强迫术与命令术 · 选择先后":"恐惧术与命令术 · 选择先后",heading);GUILayout.Label(choosingCompulsion?"先执行强迫术会先按指定方向移动；命令术优先时跳过其余操作。":"先执行恐惧术会先疾走逃离，再执行命令；先执行命令术会按命令跳过该回合剩余操作。",small);if(GUILayout.Button(choosingCompulsion?"先强迫术，再命令术":"先恐惧术，再命令术",button))fearOrderChoice=1;if(GUILayout.Button("先命令术，跳过剩余操作",button))fearOrderChoice=2;GUILayout.EndArea();}
  IEnumerator FollowCommand(int actor,CommandResolution result)
  {
+  if(symbolConditions.Count!=0)yield return FleeGlyph(actor);
   if(HasInfluence(actor))yield return FollowInfluence(actor);
   if(CompulsionPending(actor)&&commandEffect.Next(actor)!=null){
    choosingCompulsion=true;

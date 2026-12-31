@@ -10,7 +10,7 @@ public sealed partial class TrainingGame
     Vector2Int mindDestination;
     string mindColumn="1",mindRow="1";
 
-    bool CanSendOrder(int actor)=>Dominated(actor)&&map.SameScene(0,actor)&&!combat.Aftermath&&
+    bool CanSendOrder(int actor)=>!Discordant(0)&&!Discordant(actor)&&Dominated(actor)&&map.SameScene(0,actor)&&!combat.Aftermath&&
         !rolling&&!reactionPending&&!summonTurns.Active&&PlayerTurnAllowed&&combat.PlayerCanAct;
     bool MindVictimAllowed(int actor,int target)=>target!=0&&target!=actor&&target!=BattleMap.RescueId&&
         map.SameScene(actor,target)&&SummonTarget(target,out _,out _,out _)&&!CharmBlocksHarm(actor,target)&&

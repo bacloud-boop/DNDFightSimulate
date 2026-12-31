@@ -133,7 +133,7 @@ public sealed partial class TrainingGame
     {
         if(StoneInside&&worldRounds>=stoneUntil)LeaveStone(false);
         yield return AdvanceWeather();
-        ScanInfluences();
+        ScanInfluences();RefreshInscriptions();
         RefreshIce();RefreshGlobes();
         if(globeBursts.Count>0)yield return DrainGlobes();
     }

@@ -81,6 +81,7 @@ public sealed partial class TrainingGame
     }
     string CommunicationError(string name)
     {
+        if(Discordant(0))return "徽记术的纷争使你无法传递消息。";
         if(name==GroupLinkSpell){
             if(bondGroup.Count<1||bondGroup.Count>8)return "请选择1至8名自愿且能用至少一种语言交流的生物。";
             foreach(int id in bondGroup)if(!ContactAlive(id)||!LocalContact(id,30)||ConcealedFromSensor(id))
@@ -185,6 +186,7 @@ public sealed partial class TrainingGame
             link.From<0||link.To<0||link.From>=link.Members.Count||link.To>=link.Members.Count||
             string.IsNullOrWhiteSpace(link.Draft))return false;
         var a=link.Members[link.From];var b=link.Members[link.To];
+        if(Discordant(a.Id)||Discordant(b.Id))return false;
         return SameContact(a)&&SameContact(b)&&map.SameScene(a.Id,b.Id)&&HidingObserverAwake(a.Id);
     }
     void Transmit(MindChannel link)

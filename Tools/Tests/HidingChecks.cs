@@ -715,6 +715,38 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckInscriptionEvents()
+    {
+        var g=MindGame();
+        var metadata=new SpellMetadata{name="Haste",castingTime="动作",level=3,concentration=true};
+        var info=new InscriptionPlan{Slot=6,Scene=0,Name=ContingencyName,Condition="倒地",Event=2,
+            Stored=new StoredMagic(metadata,3,1,StoredMagic.Aim.Self,id=>g.ReleaseStoredSpell(id,"Haste",1,3,true,true))};
+        g.RunHide(g.FinishInscription(info));
+        g.combat.PlayerProne=true;
+        g.ObserveContingency();g.ObserveContingency();
+        AssertHide(g.startStatuses.Count==1,"contingency queues only once");
+        g.RunHide(g.ResolveStartStatus());
+        AssertHide(g.contingency==null&&g.haste.Active(0)&&g.IsConcentrating,"contingency transfers focus");
+        g=MindGame();
+        var trap=new InscriptionPlan{Name=SymbolName,Slot=7,Scene=0,Effect=MagicGlyph.Effect.Pain,Filter=-1,Cell=g.map.Player,
+            Password="回声",Caster=1};
+        g.RunHide(g.FinishInscription(trap));
+        var glyph=g.glyphs[0];
+        AssertHide(g.SpeakGlyphPassword(glyph,-1,"回声"),"say glyph password");
+        g.ObserveInscriptionMove(-1,g.map.Monster,g.map.Player,1,1,true);
+        AssertHide(g.startStatuses.Count==0,"password exempts one passage");
+        g.ObserveInscriptionMove(-1,g.map.Player,g.map.Monster,1,1,true);
+        g.ObserveInscriptionMove(-1,g.map.Monster,g.map.Player,1,1,true);
+        AssertHide(g.startStatuses.Count==1,"password expired on exit");
+        g.results.Enqueue(20);g.results.Enqueue(20);g.RunHide(g.ResolveStartStatus());
+        AssertHide(!glyph.Armed&&glyph.LightGroup!=0&&g.results.Count==0,"entry activates symbol and saves once");
+        g.QueueInscriptionEnd(-1);g.RunHide(g.ResolveStartStatus());
+        g.worldRounds=100;g.RefreshInscriptions();
+        AssertHide(g.glyphs.Count==0&&g.inscriptions.Count==0,"symbol expires with its light");
+        AssertHide(RuneBurstTouches(new Vector2Int(0,0),2,new Vector2Int(2,0),1,10)&&
+            !RuneBurstTouches(new Vector2Int(0,0),2,new Vector2Int(3,0),1,10),"geometric center, not selected corner");
+        Console.WriteLine("PASS: New contingency and inscription event integration");
+    }
     static void CheckStoredMagic()
     {
         var g=MindGame();
@@ -2120,6 +2152,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckInscriptionEvents();
         CheckDispelMagic();
         CheckInfluences();
         CheckStoneMeld();

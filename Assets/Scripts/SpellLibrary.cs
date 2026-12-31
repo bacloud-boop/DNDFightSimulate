@@ -153,6 +153,7 @@ public sealed partial class TrainingGame
         if(Guiding){UpdateGuidancePath();GUILayout.Label(PathReport(),small);}
         DrawMinuteCasting();
         DrawWeatherControls();
+        DrawStoredControls();
         DrawStoneControls();
         DrawActiveInfluences();
         DrawMemories();

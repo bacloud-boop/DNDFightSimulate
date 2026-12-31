@@ -71,6 +71,9 @@ public sealed partial class TrainingGame
         if(!rolling&&DreamUpdateDue())StartCoroutine(ResolveDreams());
         if(!rolling){
             RefreshGlobes();RefreshIce();
+            RefreshInscriptions();
+            if(!greaseResolving&&startStatuses.Exists(s=>s.Kind==ContingencyEvent||s.Kind==GlyphEvent))
+                StartCoroutine(DrainGreaseEntries());
             if(globeBursts.Count>0&&!drainingGlobes)StartCoroutine(DrainGlobes());
         }
         if(!rolling&&!drainingResistance&&resistanceRolls.Count>0)StartCoroutine(DrainResistanceRolls());

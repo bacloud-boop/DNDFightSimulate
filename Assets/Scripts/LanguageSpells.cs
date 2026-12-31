@@ -59,6 +59,7 @@ public sealed partial class TrainingGame
     }
     bool CanPerceiveSpeech(int from,int to,bool sign)
     {
+        if(Discordant(from)||Discordant(to))return false;
         if(from==to||!ContactAlive(from)||!ContactAlive(to)||!map.SameScene(from,to)||
             !HidingObserverAwake(from)||!HidingObserverAwake(to))return false;
         if(!sign)return !ActorDeafened(to)&&HidingCanHear(to,from);
