@@ -5,10 +5,44 @@ using System.Collections.Generic;
 // Orders use 0 = none, 1 = assist combat, 2 = Dodge, matching the follower UI.
 public sealed class AnimateDeadControl
 {
+    public enum Creation { None, Ghoul, Ghast, Wight, Mummy }
+    // Create Undead and Animate Dead are separate sources, even if an
+    // individual creature is later replaced by a different shape.
+    public static int CreateUndeadLimit(Creation kind,int slot)
+    {
+        if(slot<6||slot>9)return 0;
+        switch(kind){
+            case Creation.Ghoul:return slot-3;
+            case Creation.Ghast:case Creation.Wight:return slot>=8?slot-6:0;
+            case Creation.Mummy:return slot==9?2:0;
+            default:return 0;
+        }
+    }
+    public int CommandRange(int actor)
+    {
+        var entry=Find(actor);
+        if(entry==null||entry.Destroyed||entry.Permanent)return 0;
+        return entry.Kind==Creation.None?60:120;
+    }
+    public bool CreateUndead(IEnumerable<int> actors,Creation kind,int slot,long now,bool night)
+    {
+        if(!night||!ValidTime(now)||!Selection(actors,CreateUndeadLimit(kind,slot),out var ids))return false;
+        foreach(int id in ids)if(entries.ContainsKey(id))return false;
+        foreach(int id in ids)entries.Add(id,new Entry(id,now+DayRounds){Kind=kind});
+        return true;
+    }
+    public bool RenewCreated(IEnumerable<int> actors,Creation kind,int slot,long now,bool night,Func<int,bool> inRange)
+    {
+        if(!night||!ValidTime(now)||inRange==null||!Selection(actors,CreateUndeadLimit(kind,slot),out var ids))return false;
+        foreach(int id in ids)if(!Controlled(id,now)||Find(id).Kind!=kind||!inRange(id))return false;
+        foreach(int id in ids)Find(id).ControlExpires=now+DayRounds;
+        return true;
+    }
     public const long DayRounds=14400;
     public sealed class Entry
     {
         public int Actor {get;}
+        public Creation Kind {get;internal set;}
         public bool Destroyed {get;internal set;}public bool Permanent {get;internal set;}
         public long ControlExpires {get;internal set;}
         internal int Order;
@@ -44,15 +78,21 @@ public sealed class AnimateDeadControl
     public bool Reassert(IEnumerable<int> actors,int slot,long now,Func<int,bool> withinTenFeet)
     {
         List<int> chosen;if(!ValidTime(now)||withinTenFeet==null||!Selection(actors,RenewalLimit(slot),out chosen))return false;
-        foreach(int actor in chosen){var entry=Find(actor);if(entry==null||entry.Permanent||entry.Destroyed||!withinTenFeet(actor))return false;}
+        foreach(int actor in chosen){var entry=Find(actor);if(entry==null||entry.Permanent||entry.Kind!=Creation.None||entry.Destroyed||!withinTenFeet(actor))return false;}
         foreach(int actor in chosen){var entry=Find(actor);if(!Controlled(actor,now))entry.Order=0;entry.ControlExpires=now+DayRounds;}return true;
     }
     // One mental Bonus Action gives the same order to the whole chosen group.
     // The caller validates the caster's consciousness and other action locks.
-    public bool Command(IEnumerable<int> actors,int order,long now,Func<int,bool> withinSixtyFeet,Func<bool> payBonusAction)
+    public bool Command(IEnumerable<int> actors,int order,long now,Func<int,bool> inCommandRange,Func<bool> payBonusAction)
     {
-        List<int> chosen;if(order<1||order>2||withinSixtyFeet==null||payBonusAction==null||!Selection(actors,int.MaxValue,out chosen))return false;
-        foreach(int actor in chosen)if(!Controlled(actor,now)||Find(actor).Permanent||!withinSixtyFeet(actor))return false;
+        List<int> chosen;if(order<1||order>2||inCommandRange==null||payBonusAction==null||!Selection(actors,int.MaxValue,out chosen))return false;
+        bool? created=null;
+        foreach(int actor in chosen){
+            if(!Controlled(actor,now)||Find(actor).Permanent||!inCommandRange(actor))return false;
+            bool fromCreation=Find(actor).Kind!=Creation.None;
+            if(created.HasValue&&created.Value!=fromCreation)return false;
+            created=fromCreation;
+        }
         if(!payBonusAction())return false;
         foreach(int actor in chosen)Find(actor).Order=order;return true;
     }

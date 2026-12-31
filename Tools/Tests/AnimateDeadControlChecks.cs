@@ -4,6 +4,22 @@ class AnimateDeadControlChecks
     static void C(bool value,string message){if(!value)throw new Exception(message);}
     static void Main()
     {
+        var raised=new AnimateDeadControl();
+        var ghoul=AnimateDeadControl.Creation.Ghoul;
+        var wight=AnimateDeadControl.Creation.Wight;
+        var mummy=AnimateDeadControl.Creation.Mummy;
+        C(!raised.CreateUndead(new[]{1},ghoul,6,10,false)&&!raised.CreateUndead(new[]{1,2,3,4},ghoul,6,10,true),"night and 6th-level limit");
+        C(raised.CreateUndead(new[]{1,2,3},ghoul,6,10,true)&&raised.CommandRange(1)==120,"ghoul control range");
+        C(raised.Register(new[]{8},3,10)&&raised.CommandRange(8)==60,"ordinary animated undead retain 60 feet");
+        int mixedPayment=0;
+        C(!raised.Command(new[]{1,8},1,30,id=>true,()=>{mixedPayment++;return true;})&&mixedPayment==0,"commands issued separately by spell");
+        C(!raised.Reassert(new[]{1},9,20,id=>true)&&!raised.RenewCreated(new[]{8},ghoul,9,20,true,id=>true),"sources never renew each other");
+        C(!raised.CreateUndead(new[]{4},wight,7,10,true)&&raised.CreateUndead(new[]{4,5},wight,8,10,true),"wight threshold and limit");
+        C(!raised.CreateUndead(new[]{6},mummy,8,10,true)&&raised.CreateUndead(new[]{6,7},mummy,9,10,true),"mummy threshold and limit");
+        C(!raised.RenewCreated(new[]{1,2},ghoul,6,40,true,id=>id==1)&&raised.Find(1).ControlExpires==14410,"renewal validates entire selection");
+        C(raised.RenewCreated(new[]{1},ghoul,6,14409,true,id=>true)&&!raised.RenewCreated(new[]{2},ghoul,6,14410,true,id=>true),"must renew before expiration");
+        C(AnimateDeadControl.CreateUndeadLimit(AnimateDeadControl.Creation.Ghast,9)==3&&AnimateDeadControl.CreateUndeadLimit(ghoul,9)==6,"level nine options");
+        Console.WriteLine("PASS: New Create Undead night, limits, source isolation, command range and strict renewal");
         var control=new AnimateDeadControl();
         C(control.Register(new[]{1},3,10)&&control.Controlled(1,14409)&&!control.Controlled(1,14410),"control lasts exactly twenty-four hours after completion");
         int payments=0;C(control.Command(new[]{1},1,11,id=>true,()=>{payments++;return true;})&&payments==1&&control.OrderFor(1,10000)==1,"a paid mental order persists across turns without repeated payment");

@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
     {
         if(unit==null||rolling||reactionPending||summonTurns.Active||!PlayerTurnAllowed||combat.PlayerHp<=0||combat.PlayerDead||combat.PlayerParalyzed||combat.PlayerFeignDeath)return false;
         int order=command.Kind==SummonCommandKind.AssistCombat?1:command.Kind==SummonCommandKind.Dodge?2:0;
-        if(!undeadControl.Command(new[]{unit.Id},order,worldRounds,id=>BattleMap.BodyDistance(map.Player,map.PlayerSpaces,new Vector2Int(unit.X,unit.Y),1)<=60,()=>combat.Aftermath?combat.TryUseAftermathBonusAction():combat.TryUseBonusAction()))return false;
+        if(!undeadControl.Command(new[]{unit.Id},order,worldRounds,id=>map.SameScene(0,id)&&BattleMap.BodyDistance(map.Player,map.PlayerSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)<=undeadControl.CommandRange(id),()=>combat.Aftermath?combat.TryUseAftermathBonusAction():combat.TryUseBonusAction()))return false;
         bool changed;unit.ReceiveVerbalOrders(command,out changed);history.Insert(0,"附赠动作精神命令："+unit.Name+"，无需声音；旧指令跨回合保留。");return true;
     }
     bool UndeadLightReady(UndeadFollower f)=>f.Equipped!=null&&f.Equipped.Definition!=null&&f.Equipped.Definition.HasLight&&f.LightRound==combat.Round&&f.LastLightKey!=null&&f.LastLightKey!=f.Equipped.Definition.InventoryKey;

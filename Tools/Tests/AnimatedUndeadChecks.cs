@@ -6,6 +6,16 @@ class AnimatedUndeadChecks
     static void C(bool v,string m){if(!v)throw new Exception(m);}
     static void Main()
     {
+        var ghoul=new AnimatedUndeadRules(AnimateDeadControl.Creation.Ghoul);
+        var ghast=new AnimatedUndeadRules(AnimateDeadControl.Creation.Ghast);
+        var wight=new AnimatedUndeadRules(AnimateDeadControl.Creation.Wight);
+        var mummy=new AnimatedUndeadRules(AnimateDeadControl.Creation.Mummy);
+        C(ghoul.Ability(3)==10&&ghoul.Ability(4)==7&&ghoul.Create(17).CharmImmune&&!ghoul.FortitudeEligible(20,null,false),"ghoul mental stats and no zombie fortitude");
+        C(ghast.Save(3)==2&&ghast.Create(18).ResistsType(8)&&ghast.HitDice==8,"ghast Wisdom save and necrotic resistance");
+        C(wight.MaxHp==82&&!wight.Create(19).CharmImmune&&wight.Create(19).PoisonImmune,"wight profile");
+        var small=mummy.Create(20,1);
+        C(small.BaseSize==1&&small.IsDamageImmune(8)&&small.IsDamageVulnerable(5)&&small.FearImmune&&small.ParalysisImmune&&mummy.Save(3)==3,"small mummy defenses");
+        Console.WriteLine("PASS: New four raised undead profiles");
         var skeleton=new AnimatedUndeadRules(true);var zombie=new AnimatedUndeadRules(false);
         C(skeleton.Armor==14&&skeleton.MaxHp==13&&skeleton.Ability(1)==16&&zombie.Armor==8&&zombie.MaxHp==15&&zombie.Save(3)==0,"2024 profiles and zombie Wisdom proficiency, not legacy statistics");
         var s=skeleton.Create(1);int events=0;long[] packet=null;s.DamageApplied=p=>{events++;packet=p;};s.Damage(9,9);C(s.Hp==13&&events==0,"poison immunity causes neither damage nor a transfer event");

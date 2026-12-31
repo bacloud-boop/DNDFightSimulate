@@ -27,7 +27,7 @@ public sealed partial class TrainingGame
             if(!phase&&unit.SleepStage>0){bool enabled=GUI.enabled;GUI.enabled=!rolling&&combat.PlayerCanAct&&BattleMap.BodyDistance(map.Player,map.PlayerSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)<=5;if(GUILayout.Button("摇醒 "+unit.Name+"（动作）",button)&&combat.TryUseAction()){unit.SleepStage=0;RefreshSleepConcentration();}GUI.enabled=enabled;}
             if(!phase&&unit!=steed){bool old=GUI.enabled;GUI.enabled=!rolling&&combat.PlayerCanAct&&!NeutralUnit(unit.Id)&&(FormAllowsVerbalCommands(0)||Animated(unit)!=null||Undead(unit)!=null&&!Undead(unit).Verbal);
                 if(Animated(unit)!=null)GUILayout.Label("更改指令消耗附赠动作，精神传达至500尺内全部活化物件。",small);
-                if(Undead(unit)!=null)GUILayout.Label(Undead(unit).Verbal?"更改指令需要口头传达，不消耗动作；旧指令持续有效。":"亡灵更改指令消耗附赠动作，通过精神传达。",small);
+                if(Undead(unit)!=null)GUILayout.Label(Undead(unit).Verbal?"更改指令需要口头传达，不消耗动作；旧指令持续有效。":"精神指令距离"+undeadControl.CommandRange(unit.Id)+"尺，更改指令消耗附赠动作。",small);
                 bool canCommand=GUI.enabled;
                 if(contract!=null&&!contract.Terms.Assist)GUILayout.Label("当前协议未包含协助战斗。",small);
                 GUI.enabled=canCommand&&ContractAllowsOrder(unit,SummonCommand.AssistCombat);
