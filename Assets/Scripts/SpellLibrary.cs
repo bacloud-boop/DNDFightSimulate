@@ -474,6 +474,10 @@ public sealed partial class TrainingGame
         using(BeginSpellImpact(0,spell.Level==0?0:slotLevel,embedded)){
         if(ExcludedDirectSpell(spell,targetPlayer,prepared!=null)){if(!embedded)rolling=false;yield break;}
         ObserveStoppedSpell(spell,targetPlayer,slotLevel);
+        RememberDispelLevel(spell,targetPlayer,slotLevel);
+        var previousDispelFocus=dispelFocus;
+        string previousFocusName=concentrationSpell;
+        try {
         if (prepared != null)
         {
             var effect = prepared(new SpellInput(targetPlayer, caster, slotLevel));
@@ -498,7 +502,7 @@ public sealed partial class TrainingGame
         if(spell.Name==ForesightName){BeginForesight(foresightSelected);if(!embedded)rolling=false;yield break;}
         if(spell.Name==FriendsName){yield return CastFriends(friendsSelected,caster,friendsFighting,friendsRepeated);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Enthrall"){yield return CastEnthrall(enthrallSelected,caster,enthrallFighting);if(!embedded)rolling=false;yield break;}
-        if(IsCharmSpell(spell.Name)){yield return CastCharm(spell.Name,caster,charmSelected,charmEngagedBeforeCast);if(!embedded)rolling=false;yield break;}
+        if(IsCharmSpell(spell.Name)){yield return CastCharm(spell.Name,caster,charmSelected,charmEngagedBeforeCast,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Calm Emotions"){yield return CastCalmEmotions(entangleAnchor,caster,calmSelectedModes,calmSelectedToward,calmSelectedWilling);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Fear"){yield return CastFear(fearAim,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Color Spray"){yield return ResolveColorSpray(true,caster,burningAim);if(!embedded)rolling=false;yield break;}
@@ -506,7 +510,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Burning Hands"){yield return ResolveBurningHands(true,caster,slotLevel,burningAim);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Light"){ApplyLightSpell(lightTarget,lightR,lightG,lightB);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Spike Growth"){ResolveSpikeGrowth(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Grease"){yield return ResolveGrease(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
+        if(spell.Name=="Grease"){yield return ResolveGrease(entangleAnchor,caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Entangle"){yield return ResolveEntangle(entangleAnchor,caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Enlarge/Reduce"){yield return ResolveSizeChange(targetPlayer,caster,sizeDelta,sizeConsent,chosenSizeAnchor);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Ray of Enfeeblement"){yield return ResolveEnfeeblement(targetPlayer,caster);if(!embedded)rolling=false;yield break;}
@@ -617,6 +621,10 @@ public sealed partial class TrainingGame
         if(spell.Name=="Chill Touch"){combat.BlockHealing(targetPlayer);history.Insert(0,target+"不能恢复生命，持续至玩家下一回合结束。");}
         history.Insert(0,spell.Chinese+"对"+target+(spell.Healing?"实际治疗 ":"造成"+damageType+"伤害 ")+amount+"。");
         dice=spell.Chinese+" · "+amount;CheckBattleOutcome();if(!embedded)rolling=false;
+        }finally{
+            if(IsConcentrating&&(previousFocusName!=concentrationSpell||previousDispelFocus!=dispelFocus||concentrationSpell==spell.Chinese))
+                RecordNewFocus(spell,targetPlayer,slotLevel);
+        }
         }
     }
 }

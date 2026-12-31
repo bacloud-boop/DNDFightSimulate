@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
     sealed class Projection
     {
         public string Name,Description,Sound;
-        public int Scene,Size;
+        public int Scene,Size,Slot;
         public Vector2Int Cell;
         public bool Opaque,Examined,Continuous;
         public Landscape Land;
@@ -62,6 +62,7 @@ public sealed partial class TrainingGame
         if(image.Name==MinorImage)projections.RemoveAll(i=>i.Name==MinorImage);
         if(ImagePlacement(image,image.Cell,false)!="")return;
         image.Dc=RouteSaveDc(caster);
+        image.Slot=image.Name==MinorImage?0:slot;
         image.Expires=image.Name==MajorImage&&slot>=4?long.MaxValue:worldRounds+(image.Name==MinorImage?10:100);
         if(ImageFocus(image.Name,slot)){
             focusedImage=image;

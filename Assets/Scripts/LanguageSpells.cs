@@ -43,8 +43,9 @@ public sealed partial class TrainingGame
             GUI.enabled=old;
         }
     }
-    void CastLanguage(bool animal,int id)
+    void CastLanguage(bool animal,int id,int slot=0)
     {
+        dispelLevels[(animal?AnimalSpeechSpell:TonguesSpell,animal?0:id)]=System.Math.Max(animal?1:3,slot);
         if(animal)animalSpeechUntil=worldRounds+100;
         else tongues[id]=(FriendsIdentity(id),worldRounds+600);
         history.Insert(0,animal?"动物交谈生效，可与野兽口头交流10分钟。":TransitActorName(id)+"获得巧言术，持续1小时。");

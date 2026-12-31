@@ -139,15 +139,15 @@ public sealed partial class TrainingGame
                 ()=>CaptureSiteWard(isCircle),(q,w)=>BeginSiteWard(w,q.Caster,q.Slot),aftermath:true,startFocus:true);
         }
         routes.Instant("Forbiddance",DrawForbidChoices,q=>ForbidError(CopyForbid()),CopyForbid,
-            (q,w)=>StartMinuteCasting(ForbidName,()=>FinishForbid(w),minutes:10),aftermath:true,startFocus:true);
+            (q,w)=>{w.Slot=q.Slot;StartMinuteCasting(ForbidName,()=>FinishForbid(w),minutes:10);},aftermath:true,startFocus:true);
         routes.Instant(BlinkName,()=>GUILayout.Label("自身 · 回合末1d6，4～6闪现",small),
             q=>worldRounds>long.MaxValue-10?"世界时间超出范围。":"",q=>CastBlink(),aftermath:true);
         routes.Instant(PhantomName,DrawPhantomChoices,q=>PhantomError(CapturePhantom()),CapturePhantom,
             (q,c)=>StartMinuteCasting(PhantomName,()=>FinishPhantom(c)),aftermath:true,startFocus:true);
         routes.Instant(DiskName,()=>DrawSurveyPoint("可见空格 · 30尺内"),q=>ForcePlacement(SelectedSpellPoint(),false),
-            SelectedSpellPoint,(q,p)=>CastDisk(p),aftermath:true);
+            SelectedSpellPoint,(q,p)=>CastDisk(p,q.Slot),aftermath:true);
         routes.Instant(ServantName,()=>DrawSurveyPoint("陆地空格 · 60尺内"),q=>ForcePlacement(SelectedSpellPoint(),true),
-            SelectedSpellPoint,(q,p)=>CastServant(p),aftermath:true);
+            SelectedSpellPoint,(q,p)=>CastServant(p,q.Slot),aftermath:true);
         routes.Instant("Mage Hand",()=>DrawHandChoices(true),q=>HandError(CaptureHand(true),true),()=>CaptureHand(true),
             (q,c)=>UseMageHand(c,true),aftermath:true);
         routes.Instant(SequesterName,DrawSeclusion,q=>SeclusionError(CaptureSeclusion()),CaptureSeclusion,
@@ -163,17 +163,17 @@ public sealed partial class TrainingGame
         foreach(string name in new[]{AnimalSpeechSpell,TonguesSpell}){
             bool animal=name==AnimalSpeechSpell;
             routes.Instant(name,()=>DrawLanguageChoice(animal),q=>LanguageError(animal),()=>tonguesTarget,
-                (q,id)=>CastLanguage(animal,id),aftermath:true);
+                (q,id)=>CastLanguage(animal,id,q.Slot),aftermath:true);
         }
         foreach(string name in new[]{WhisperSpell,SendingSpell,MindLinkSpell,GroupLinkSpell})
             routes.Coroutine(name,()=>DrawCommunication(name),q=>CommunicationError(name),()=>CaptureCommunication(name),
-                (q,plan)=>CastCommunication(plan),aftermath:true);
+                (q,plan)=>CastCommunication(plan,q.Slot),aftermath:true);
         routes.Instant("Hallucinatory Terrain",DrawLandscapeChoices,q=>LandscapeError(),CaptureLandscape,
             (q,image)=>StartMinuteCasting(TerrainImageName,()=>CastLandscape(image,q.Caster),minutes:10),aftermath:true,startFocus:true);
         routes.Instant("Programmed Illusion",()=>DrawPerformance(false),q=>PerformanceError(false),()=>CapturePerformance(false),
-            (q,effect)=>PlaceProgram(effect,q.Caster),aftermath:true);
+            (q,effect)=>PlaceProgram(effect,q.Caster,q.Slot),aftermath:true);
         routes.Instant("Magic Mouth",()=>DrawPerformance(true),q=>PerformanceError(true),()=>CapturePerformance(true),
-            (q,effect)=>StartMinuteCasting(MouthName,()=>PlaceMouth(effect)),aftermath:true,startFocus:true);
+            (q,effect)=>StartMinuteCasting(MouthName,()=>PlaceMouth(effect,q.Slot)),aftermath:true,startFocus:true);
         routes.Coroutine("Eyebite",()=>DrawGazeChoices(false),q=>GazeError(gazeTarget,false),
             ()=>(id:gazeTarget,mode:gazeMode),(q,choice)=>CastEyebite(choice.id,choice.mode,q.Caster),startFocus:true);
         routes.Instant("Mislead",()=>DrawDoubleChoices(true),q=>DoubleError(true),()=>CaptureDouble(true),
@@ -186,7 +186,7 @@ public sealed partial class TrainingGame
         foreach(string name in new[]{"Disguise Self","Seeming"}){
             bool self=name=="Disguise Self";
             routes.Coroutine(name,()=>DrawAppearanceChoices(self),q=>AppearanceError(self),
-                ()=>CaptureLooks(self),(q,choices)=>CastAppearance(self,q.Caster,choices),aftermath:true);
+                ()=>CaptureLooks(self),(q,choices)=>CastAppearance(self,q.Caster,choices,q.Slot),aftermath:true);
         }
         routes.Coroutine("Crown of Madness",DrawCrown,q=>CrownError(),()=>crownTarget,
             (q,id)=>CastCrown(id,q.Caster),aftermath:true,startFocus:true);
@@ -263,7 +263,7 @@ public sealed partial class TrainingGame
             (q, choice) => CastDuel(choice, q.Caster), aftermath: true, startFocus: true);
         routes.Instant(SanctuaryName, DrawSanctuaryChoices, q => SanctuaryError(),
             () => sanctuaryTarget,
-            (q, choice) => CastSanctuary(choice, q.Caster), aftermath: true);
+            (q, choice) => CastSanctuary(choice, q.Caster, q.Slot), aftermath: true);
         routes.Instant(EvilGoodName, DrawEvilGoodChoices, q => EvilGoodError(),
             () => evilGoodTarget,
             (q, choice) => CastEvilGoodProtection(choice), aftermath: true, startFocus: true);
@@ -382,12 +382,14 @@ public sealed partial class TrainingGame
             q => CastProduceFlame(q.Caster), aftermath: true);
         routes.Instant(HoundName,DrawHoundChoices,
             q=>VisionPoint(out var p)?HoundError(p):"请填写地图内的列与行。",SelectedSpellPoint,
-            (q,p)=>CastHound(p,q.Caster),aftermath:true);
+            (q,p)=>CastHound(p,q.Caster,q.Slot),aftermath:true);
         routes.Instant("Guardian of Faith",DrawGuardChoices,
             q=>VisionPoint(out var p)?GuardError(p):"请填写地图内的列与行。",SelectedSpellPoint,
-            (q,p)=>CastFaithGuard(p,q.Caster),aftermath:true);
+            (q,p)=>CastFaithGuard(p,q.Caster,q.Slot),aftermath:true);
+        routes.Coroutine(DispelName,DrawDispelChoices,q=>DispelError(CurrentDispelTarget()),CurrentDispelTarget,
+            (q,target)=>CastDispel(target,q.Caster,q.Slot),aftermath:true);
         routes.Instant(PolarityName,DrawInfluence,q=>InfluenceError(ChosenInfluence()),ChosenInfluence,
-            (q,plan)=>BeginInfluence(plan,q.Caster),aftermath:true,startFocus:true);
+            (q,plan)=>BeginInfluence(plan,q.Caster,q.Slot),aftermath:true,startFocus:true);
         routes.Instant(MeldName,()=>DrawSelfSpell("完整占地须为石质陆地。进入后可在法术面板选择离开，原位置须空闲。"),
             q=>StoneError(),q=>MeldStone(),aftermath:true);
         routes.Instant(WeatherName,DrawWeatherChoice,q=>WeatherError(WeatherChoice()),WeatherChoice,
@@ -431,10 +433,10 @@ public sealed partial class TrainingGame
             (q,target)=>BeginScry(target,q.Caster), aftermath:true, startFocus:true);
         routes.Instant("Clairvoyance",()=>DrawSensor(true),q=>SensorError(true),()=>(p:SelectedSpellPoint(),hearing:chooseHearing),
             (q,c)=>StartSensor(c.p,true,c.hearing),aftermath:true,startFocus:true);
-        routes.Instant("Nondetection",()=>DrawWard(false),q=>WardError(wardDraft,false),()=>wardDraft,(q,c)=>CastWard(c,false),aftermath:true);
-        routes.Instant("Nystul’s Magic Aura",()=>DrawWard(true),q=>WardError(wardDraft,true),()=>wardDraft,(q,c)=>CastWard(c,true),aftermath:true);
+        routes.Instant("Nondetection",()=>DrawWard(false),q=>WardError(wardDraft,false),()=>wardDraft,(q,c)=>CastWard(c,false,q.Slot),aftermath:true);
+        routes.Instant("Nystul’s Magic Aura",()=>DrawWard(true),q=>WardError(wardDraft,true),()=>wardDraft,(q,c)=>CastWard(c,true,q.Slot),aftermath:true);
         routes.Coroutine("Contagion",DrawContagion,q=>ContagionError(contagionTarget),
-            ()=>(id:contagionTarget,ability:contagionAbility),(q,c)=>CastContagion(c.id,c.ability,q.Caster));
+            ()=>(id:contagionTarget,ability:contagionAbility),(q,c)=>CastContagion(c.id,c.ability,q.Caster,q.Slot));
         routes.Coroutine("Maze",DrawMazeChoices,q=>MazeError(mazeTarget),()=>mazeTarget,
             (q,id)=>CastMaze(id,q.Caster,q.Slot),startFocus:true);
         routes.Coroutine("Steel Wind Strike",DrawSteelChoices,q=>SteelError(),()=>new List<int>(steelTargets),
@@ -456,7 +458,7 @@ public sealed partial class TrainingGame
         routes.Coroutine("Synaptic Static",()=>DrawMindArea(StaticTitle,120,20),q=>MindAreaError(120,10,true),SelectedSpellPoint,
             (q,p)=>CastStatic(p,q.Caster));
         routes.Instant("Zone of Truth",()=>DrawMindArea("诚实之域",60,15),q=>MindAreaError(60,100),SelectedSpellPoint,
-            (q,p)=>PlaceTruthZone(p,q.Caster),aftermath:true);
+            (q,p)=>PlaceTruthZone(p,q.Caster,q.Slot),aftermath:true);
         routes.Instant("Dispel Evil and Good",()=>DrawSelfSpell("指定五类生物攻击你时具有劣势。施放后可在法术列表中使用解除或驱逐。"),
             q=>LifeAuraError(),q=>CastDispelEvil(q.Caster),aftermath:true,startFocus:true);
         routes.Instant("Fount of Moonlight",()=>DrawSelfSpell("自身发光、获得光耀抗性与近战附伤，受伤后可用反应致盲。"),

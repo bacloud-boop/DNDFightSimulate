@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 public sealed class GreaseField
 {
+ public int Slot=1;
  public readonly long Id,Dc,Begins,Expires;public readonly int X,Y,Land,Scene;
  internal GreaseField(long id,int x,int y,int land,long dc,long now,int scene=0){Scene=scene;Id=id;X=x;Y=y;Land=land;Dc=dc;Begins=now;Expires=now+10;}
  public bool Active(long now)=>now>=Begins&&now<Expires;
@@ -16,5 +17,7 @@ public sealed class GreaseFields
  public GreaseField Current(int x,int y,int spaces,long now,int scene=0){GreaseField best=null;foreach(var f in fields)if(f.Scene==scene&&f.Active(now)&&f.Intersects(x,y,spaces)&&(best==null||f.Dc>best.Dc||f.Dc==best.Dc&&f.Id>best.Id))best=f;return best;}
  public bool Cell(int x,int y,long now,int scene=0){foreach(var f in fields)if(f.Scene==scene&&f.Active(now)&&f.Cell(x,y))return true;return false;}
  public bool Any(long now){foreach(var f in fields)if(f.Active(now)&&f.Land!=0)return true;return false;}
+ public GreaseField[] Existing(long now,int scene)=>fields.FindAll(f=>f.Scene==scene&&f.Active(now)&&f.Land!=0).ToArray();
+ public void Remove(GreaseField field)=>fields.Remove(field);
  public void Clear(){fields.Clear();sequence=0;}
 }

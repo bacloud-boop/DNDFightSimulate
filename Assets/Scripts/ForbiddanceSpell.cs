@@ -16,7 +16,7 @@ public sealed partial class TrainingGame
         public readonly Dictionary<int,object> Admitted=new Dictionary<int,object>();
         public readonly Dictionary<int,long> LastEntry=new Dictionary<int,long>();
         public readonly Dictionary<int,long> LastEnd=new Dictionary<int,long>();
-        public int Scene,Types,Damage=11;
+        public int Scene,Types,Damage=11,Slot=6;
         public string Password="";
         public long Until,Id;
         public bool Here(int scene,long now)=>scene==Scene&&now<Until;

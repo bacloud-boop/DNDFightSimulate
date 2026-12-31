@@ -8,6 +8,7 @@ public sealed partial class TrainingGame
     const int HoundTrigger=34;
     sealed class WatchHound
     {
+        public int Slot=4;
         public Vector2Int Cell;
         public string Password;
         public int Scene;
@@ -42,10 +43,10 @@ public sealed partial class TrainingGame
             else houndSpeakers.Remove(id);
         }
     }
-    void CastHound(Vector2Int p,int caster)
+    void CastHound(Vector2Int p,int caster,int slot=4)
     {
         if(HoundError(p)!="")return;
-        var dog=new WatchHound{Cell=p,Scene=map.Scene,Expires=worldRounds+FaithDuration,
+        var dog=new WatchHound{Slot=slot,Cell=p,Scene=map.Scene,Expires=worldRounds+FaithDuration,
             Password=houndPassword.Trim(),Dc=RouteSaveDc(caster),Revision=++wallRevision,CastTurn=terrainTurn};
         dog.Speakers.UnionWith(houndSpeakers);
         hounds.Add(dog);

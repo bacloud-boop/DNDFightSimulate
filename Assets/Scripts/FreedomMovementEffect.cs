@@ -24,4 +24,5 @@ public sealed class FreedomMovementEffect
         Window window;return targets.TryGetValue(actor,out window)&&now>=window.Begins&&now<window.Expires;
     }
     public void Clear(){targets.Clear();}
+    public void End(int actor)=>targets.Remove(actor);
 }

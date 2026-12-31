@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
     sealed class TruthZone
     {
         public Vector2Int Center;
-        public int Scene;
+        public int Scene,Slot=2;
         public FixedGlobe Exclusion;
         public long End,Dc,Id;
         public readonly Dictionary<int,object> Bound=new Dictionary<int,object>();
@@ -42,10 +42,10 @@ public sealed partial class TrainingGame
         if(WallBetween(map.Player,map.PlayerSpaces,center,1))return "施法路径被阻挡。";
         return worldRounds>long.MaxValue-duration?"世界时间超出范围。":"";
     }
-    void PlaceTruthZone(Vector2Int p,int caster)
+    void PlaceTruthZone(Vector2Int p,int caster,int slot=2)
     {
         truthZones.RemoveAll(z=>worldRounds>=z.End);
-        truthZones.Add(new TruthZone{Center=p,Exclusion=spellExclusion?.Area,Scene=map.Scene,End=worldRounds+100,Dc=RouteSaveDc(caster),Id=++truthSerial});
+        truthZones.Add(new TruthZone{Slot=slot,Center=p,Exclusion=spellExclusion?.Area,Scene=map.Scene,End=worldRounds+100,Dc=RouteSaveDc(caster),Id=++truthSerial});
         history.Insert(0,"诚实之域 · "+GridName(p)+"，半径15尺，持续10分钟。进入或回合开始时进行魅力豁免。");
     }
     void QueueTruth(TruthZone zone,int actor,bool start)

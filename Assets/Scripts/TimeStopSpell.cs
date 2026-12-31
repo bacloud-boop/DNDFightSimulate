@@ -84,7 +84,7 @@ public sealed partial class TrainingGame
     // ends stopped time resolves normally and never refunds its action.
     void ObserveStoppedSpell(DirectSpell spell,bool self,int slot)
     {
-        if(stoppedTime==null||spell.Name==TimeStopName)return;
+        if(stoppedTime==null||spell.Name==TimeStopName||spell.Name==DispelName)return;
         foreach(int id in BreathActors()){
             if(id!=0&&MemoryTargeted(spell,self,slot,id)&&!ExcludedTarget(id)){
                 ObserveStoppedTarget(0,id);

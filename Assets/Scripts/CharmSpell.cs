@@ -22,12 +22,12 @@ public sealed partial class TrainingGame
  int CharmLimit(string name,int slot)=>Math.Max(0,slot-(name=="Charm Monster"?4:1)+1);
  string CharmError(string spell,int slot){if(charmTargets.Count<1||charmTargets.Count>CharmLimit(spell,slot))return "请选择1至"+CharmLimit(spell,slot)+"名不同目标。";foreach(int actor in charmTargets)if(!CharmCanSelect(actor,spell))return "目标必须可见、在30尺内，且符合生物类型与吞咽边界。";return charms.CanAdd(worldRounds,charmTargets.Count,CharmDuration(spell))?"":"世界时间或魅惑记录超出范围。";}
  void DrawCharmChoices(string spell){bool animal=spell=="Animal Friendship";GUILayout.Label(animal?"30尺内可见野兽，感知失败魅惑24小时，无需专注；每升环额外1目标。不追加友善态度、交战豁免优势或结束后的知情效果。":"30尺内可见"+(spell=="Charm Person"?"类人生物":"生物")+"，感知豁免失败魅惑并对施法者友善1小时，无需专注；每升环额外1目标。交战优势按扣除施法动作前的状态决定。",small);GUILayout.Label("施法者或盟友伤害该目标时结束。",small);foreach(int actor in BreathActors()){bool chosen=GUILayout.Toggle(charmTargets.Contains(actor),TransitActorName(actor)+(CharmCanSelect(actor,spell)?"":"（当前不合法）"),label);if(chosen)charmTargets.Add(actor);else charmTargets.Remove(actor);}GUILayout.Label("魅惑禁止攻击魅惑者，或以伤害效果将其设为目标；非伤害控制效果不因此一概禁止。安定心神会抑制已有魅惑。社交互动检定选择对应目标后获得优势。",small);}
- IEnumerator CastCharm(string spell,int caster,List<int> targets,bool engaged)
+ IEnumerator CastCharm(string spell,int caster,List<int> targets,bool engaged,int slot=0)
  {
   long dc=8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);
   foreach(int actor in targets){if(!CharmCanSelect(actor,spell)||ExcludedTarget(actor))continue;if(NewCharmImmune(actor,0)){history.Insert(0,TransitActorName(actor)+"免疫魅惑，不受"+spell+"影响。");continue;}
    bool animal=spell=="Animal Friendship",fighting=!animal&&engaged&&CharmEngagementTarget(actor);var failed=new HashSet<int>();yield return RollMappedAbilitySave(actor,0,dc,failed,spell+(fighting?"（交战优势）":""),3,advantage:fighting,avoidsCharmed:true);
-   if(failed.Contains(actor)&&LaughterAlive(actor)&&!NewCharmImmune(actor,0)){charms.Add(animal?"化兽为友":spell=="Charm Person"?"魅惑类人":"魅惑怪物",0,actor,worldRounds,CharmDuration(spell),!animal,!animal);history.Insert(0,TransitActorName(actor)+(animal?"被魅惑24小时，不改变原态度。":"被魅惑，对施法者友善。")+"施法者与盟友伤害会解除。");}
+   if(failed.Contains(actor)&&LaughterAlive(actor)&&!NewCharmImmune(actor,0)){var added=charms.Add(animal?"化兽为友":spell=="Charm Person"?"魅惑类人":"魅惑怪物",0,actor,worldRounds,CharmDuration(spell),!animal,!animal);if(added!=null)added.Slot=slot;history.Insert(0,TransitActorName(actor)+(animal?"被魅惑24小时，不改变原态度。":"被魅惑，对施法者友善。")+"施法者与盟友伤害会解除。");}
   }
  }
  bool CharmSocialAdvantage(int target)=>target!=0&&CharmedBy(target,0);

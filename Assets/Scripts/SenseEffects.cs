@@ -17,4 +17,6 @@ public sealed class SenseEffects {
  public bool TrueSight(bool player,long now)=>now<trueEnd[player?0:1];
  public void EndConcentration(){blurEnd=invisibleEnd[0]=invisibleEnd[1]=normalEnd[0]=normalEnd[1]=-1;}
  public void Clear(){EndConcentration();seeEnd=trueEnd[0]=trueEnd[1]=-1;}
+ public void EndTrueSeeing(bool player){trueEnd[player?0:1]=-1;}
+ public void EndSeeInvisible(){seeEnd=-1;}
 }

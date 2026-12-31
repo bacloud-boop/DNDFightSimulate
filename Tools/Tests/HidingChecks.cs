@@ -715,6 +715,61 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckDispelMagic()
+    {
+        var g=MindGame();
+        g.combat.MarkBattleStarted();
+        g.dispelActor=0;
+        g.timedBuffs.Barkskin(true,0);
+        g.timedBuffs.Barkskin(false,0);
+        g.deathWard.Cast(true,0);
+        g.aidEffects.Add(true,5,0);
+        g.RefreshAidEffects();
+        g.results.Enqueue(1);
+        g.results.Enqueue(15);
+        g.RunHide(g.CastDispel(g.CurrentDispelTarget(),1,3));
+        AssertHide(g.timedBuffs.ArmorFloor(true,0)==0&&g.timedBuffs.ArmorFloor(false,0)==17,"automatic dispel stays on chosen body");
+        AssertHide(g.deathWard.Active(true,0)&&g.aidEffects.ActiveBonus(true,0)==0&&g.results.Count==0,"independent checks, equal DC succeeds");
+        g.combat.PlayerBlessed=g.combat.MonsterBlessed=true;
+        g.concentrationSpell="祝福术";g.concentrationExpiresWorld=10;g.concentrationExpiresRound=int.MaxValue;
+        g.directBothTargets=true;
+        g.RecordNewFocus(DirectSpell.Find("Bless"),true,4);
+        g.RunHide(g.CastDispel(g.CurrentDispelTarget(),1,4));
+        AssertHide(!g.deathWard.Active(true,0)&&!g.combat.PlayerBlessed&&g.combat.MonsterBlessed&&g.IsConcentrating,"upcast, shared spell continues");
+        g.dispelActor=-1;
+        g.RunHide(g.CastDispel(g.CurrentDispelTarget(),1,4));
+        AssertHide(!g.combat.MonsterBlessed&&!g.IsConcentrating,"last dispelled target ends focus");
+        var field=g.grease.Add(3,3,15,12,0);
+        g.grease.Add(5,5,15,12,0);
+        g.dispelTab=2;g.dispelKey="grease:"+field.Id;
+        g.RunHide(g.CastDispel(g.CurrentDispelTarget(),1,3));
+        AssertHide(!g.grease.Cell(3,3,0)&&g.grease.Cell(5,5,0)&&g.CurrentDispelTarget()==null,"remove one effect, invalidate stale choice");
+        g.combat.MonsterWeaponIsHeld=true;
+        var item=g.equipmentObjects.Weapon(-1,"custom","手持武器",2,true);
+        item.PermanentMagic=true;
+        g.continualFlame.Cast(item.Id,2,out _);
+        g.dispelTab=1;g.dispelItem=item;
+        g.RunHide(g.CastDispel(g.CurrentDispelTarget(),1,3));
+        AssertHide(item.PermanentMagic&&g.continualFlame.All.Length==0,"only active spells removed from equipment");
+        g=MindGame();
+        g.spellMetadata=new SpellMetadataSet{spells=new[]{
+            new SpellMetadata{name=DispelName,components=new[]{"声音","姿势"}},
+            new SpellMetadata{name="Mage Armor",components=new[]{"声音","姿势"}}}};
+        g.dispelTab=2;
+        g.RunHide(g.ResolveDirectSpell(DirectSpell.Find(DispelName),false,1,3));
+        AssertHide(g.combat.ActionAvailable,"missing choice rejected before paying");
+        g.RunHide(g.ResolveDirectSpell(DirectSpell.Find("Mage Armor"),true,1,6,true));
+        AssertHide(g.mageArmor.BaseArmor(true,10,0)==13&&g.AppliedLevel("Mage Armor",0)==6,"record actual upcast target");
+        g.dispelActor=0;g.dispelTab=0;
+        g.results.Enqueue(15);
+        g.RunHide(g.ResolveDirectSpell(DirectSpell.Find(DispelName),false,1,3));
+        AssertHide(!g.combat.ActionAvailable&&!g.rolling&&g.results.Count==0&&g.mageArmor.BaseArmor(true,10,0)==13,"route spends action, DC16 fails on 15");
+        g=MindGame();
+        g.concentrationSpell="力场墙";
+        g.RecordNewFocus(DirectSpell.Find("Wall of Force"),false,5);
+        AssertHide(g.FieldDispels().Count==0,"undispellable wall is excluded");
+        Console.WriteLine("PASS: New Dispel Magic independent checks, upcasts, shared targets, fields and equipment");
+    }
     static void CheckInfluences()
     {
         var g=MindGame();
@@ -2013,6 +2068,7 @@ public sealed partial class TrainingGame
         CheckPalm();
         CheckKinesis();
         CheckSphere();
+        CheckDispelMagic();
         CheckInfluences();
         CheckStoneMeld();
         CheckWeather();

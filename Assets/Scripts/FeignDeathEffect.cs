@@ -9,4 +9,5 @@ public sealed class FeignDeathEffect
     public bool EndBlind(int actor,long now){if(!Blind(actor,now))return false;effects[actor].Blind=false;return true;}
     public long Remaining(int actor,long now)=>Active(actor,now)?effects[actor].End-now:0;
     public void Clear(){effects.Clear();}
+    public void End(int actor)=>effects.Remove(actor);
 }

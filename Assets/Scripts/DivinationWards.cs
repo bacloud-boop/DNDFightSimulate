@@ -11,7 +11,7 @@ public sealed partial class TrainingGame
     {
         public object Identity;
         public long ProtectedUntil,AuraUntil,Day=-2;
-        public int Streak,Appearance;
+        public int Streak,Appearance,AuraSlot=2,ProtectionSlot=3;
         public bool Permanent;
         public bool HasAura(long now)=>Permanent||AuraUntil>now;
         public void Cast(long now,int appearance)
@@ -22,7 +22,7 @@ public sealed partial class TrainingGame
         }
     }
     struct WardChoice {public int Mode,Actor,Item,Width,Height,Appearance;public Vector2Int Cell;public bool Willing;}
-    sealed class WardedPlace {public WardChoice Choice;public int Scene;public long Until;}
+    sealed class WardedPlace {public int Slot;public WardChoice Choice;public int Scene;public long Until;}
     WardChoice wardDraft=new WardChoice{Width=1,Height=1,Appearance=1};
     readonly Dictionary<int,MagicalSignature> bodySigns=new Dictionary<int,MagicalSignature>();
     readonly Dictionary<int,MagicalSignature> itemSigns=new Dictionary<int,MagicalSignature>();
@@ -76,22 +76,22 @@ public sealed partial class TrainingGame
         }
         return "";
     }
-    void CastWard(WardChoice c,bool mask)
+    void CastWard(WardChoice c,bool mask,int slot=0)
     {
         if(WardError(c,mask)!="")return;
         if(c.Mode==2){
             shieldedPlaces.RemoveAll(p=>p.Until<=worldRounds);
-            shieldedPlaces.Add(new WardedPlace{Choice=c,Scene=map.Scene,Until=worldRounds+4800});
+            shieldedPlaces.Add(new WardedPlace{Slot=System.Math.Max(3,slot),Choice=c,Scene=map.Scene,Until=worldRounds+4800});
             history.Insert(0,"回避侦测保护地点8小时，区域内生物不自动受保护。");return;
         }
         var s=Signature(c.Mode==0?c.Actor:c.Item,c.Mode==1,true);
         string name=c.Mode==0?TransitActorName(c.Actor):equipmentObjects.Find(c.Item).Name;
         if(mask){
-            s.Cast(worldRounds,c.Appearance);
+            s.AuraSlot=System.Math.Max(2,slot);s.Cast(worldRounds,c.Appearance);
             history.Insert(0,name+" · 涅斯图魔法灵光 · "+(c.Mode==0?CreatureProfile.TypeNames[c.Appearance]:AuraSchools[c.Appearance])
                 +(s.Permanent?" · 持续至解除":" · 持续24小时，连续第"+s.Streak+"天"));
         }else{
-            s.ProtectedUntil=worldRounds+4800;
+            s.ProtectionSlot=System.Math.Max(3,slot);s.ProtectedUntil=worldRounds+4800;
             history.Insert(0,name+"获得回避侦测保护，持续8小时。");
         }
     }

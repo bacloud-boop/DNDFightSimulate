@@ -10,4 +10,5 @@ public sealed class GlibnessEffect
     public int CheckDie(int actor,int ability,int original,bool replace,long now)=>replace&&CanReplace(actor,ability,now)?15:original;
     public bool MagicReportsTruthful(int actor,long now)=>Active(actor,now);
     public void Clear()=>until.Clear();
+    public void End(int actor)=>until.Remove(actor);
 }

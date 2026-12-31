@@ -13,7 +13,7 @@ public sealed partial class TrainingGame
     {
         public Cue Trigger;
         public string Condition,Voice;
-        public int Rounds;
+        public int Rounds,Slot;
         public bool Repeat;
         public long Ready,Ends;
         public EquipmentObjectRecord Object;
@@ -55,16 +55,18 @@ public sealed partial class TrainingGame
             Voice=mouthVolume.Trim(),Rounds=rounds,Repeat=mouthRepeats,Object=mouth?equipmentObjects.Find(mouthItem):null,
             Image=mouth?new Projection{Name=MouthName,Size=1,Description="",Sound=imageSound.Trim()}:ImageDraft(ProgramName)};
     }
-    void PlaceProgram(Performance effect,int caster)
+    void PlaceProgram(Performance effect,int caster,int slot=6)
     {
+        effect.Slot=slot;
         var image=effect.Image;
         if(ImagePlacement(image,image.Cell,false)!="")return;
         image.Dc=RouteSaveDc(caster);
         performances.Add(effect);
         history.Insert(0,effect.Title+"等待触发 · "+effect.Condition);
     }
-    IEnumerator PlaceMouth(Performance effect)
+    IEnumerator PlaceMouth(Performance effect,int slot=2)
     {
+        effect.Slot=slot;
         if(!MouthAllowed(effect.Object)){history.Insert(0,"魔嘴术失败，目标物件已不合法。");yield break;}
         performances.Add(effect);
         history.Insert(0,effect.Title+"等待触发 · "+effect.Condition);

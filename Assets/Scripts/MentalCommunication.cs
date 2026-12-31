@@ -22,6 +22,7 @@ public sealed partial class TrainingGame
     sealed class MindChannel
     {
         public bool Pair;
+        public int Slot;
         public long Until;
         public List<Correspondent> Members;
         public int From,To=1,Mode;
@@ -110,7 +111,7 @@ public sealed partial class TrainingGame
     }
     bool SendingBlocked(int id)=>sendingBlocks.TryGetValue(id,out var block)&&block.Until>worldRounds&&
         ReferenceEquals(block.Identity,FriendsIdentity(id));
-    IEnumerator CastCommunication(CommunicationPlan plan)
+    IEnumerator CastCommunication(CommunicationPlan plan,int slot=0)
     {
         if(plan.Members.Count==0)yield break;
         if(plan.Name==GroupLinkSpell||plan.Name==MindLinkSpell){
@@ -119,10 +120,10 @@ public sealed partial class TrainingGame
             foreach(var channel in channels)
                 if(channel.Pair==pair&&channel.Members.Count==plan.Members.Count&&channel.Members.TrueForAll(
                     old=>plan.Members.Exists(m=>m.Id==old.Id&&ReferenceEquals(m.Identity,old.Identity)))){
-                    channel.Until=worldRounds+(pair?14400:600);
+                    channel.Slot=System.Math.Max(pair?8:5,slot);channel.Until=worldRounds+(pair?14400:600);
                     history.Insert(0,"心灵联结持续时间已刷新。");yield break;
                 }
-            channels.Add(new MindChannel{Pair=pair,Members=plan.Members,Until=worldRounds+(pair?14400:600)});
+            channels.Add(new MindChannel{Slot=System.Math.Max(pair?8:5,slot),Pair=pair,Members=plan.Members,Until=worldRounds+(pair?14400:600)});
             history.Insert(0,(pair?"心灵感应":"拉瑞心灵联结")+" · "+plan.Members.Count+"名成员，可在法术面板交流。");
             yield break;
         }

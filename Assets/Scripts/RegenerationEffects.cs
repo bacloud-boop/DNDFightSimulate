@@ -34,4 +34,5 @@ public sealed class RegenerationEffects
     }
     public void RestoreBody(int actor){missing.Remove(actor);Effect e;if(effects.TryGetValue(actor,out e))e.RegrowAt=-1;}
     public void Clear(){effects.Clear();missing.Clear();lastTurn.Clear();}
+    public void End(int actor)=>effects.Remove(actor);
 }

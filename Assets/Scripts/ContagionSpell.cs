@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
     const int ContagionTrigger=30;
     sealed class Infection
     {
-        public int Actor,Ability,Passed,Failed;
+        public int Actor,Ability,Passed,Failed,Slot=5;
         public long Until,Dc,Revision;
         public object Identity;
     }
@@ -67,7 +67,7 @@ public sealed partial class TrainingGame
         GUILayout.Label("中毒期间具有劣势的豁免",small);
         contagionAbility=GUILayout.SelectionGrid(contagionAbility,PlayerAttributes.Names,3,button);
     }
-    IEnumerator CastContagion(int actor,int ability,int caster)
+    IEnumerator CastContagion(int actor,int ability,int caster,int slot=5)
     {
         if(ContagionError(actor)!="")yield break;
         var plan=new SanctuaryPlan(actor,"疫病术");
@@ -87,7 +87,7 @@ public sealed partial class TrainingGame
         int damage=ApplyMappedAreaDamage(actor,0,reduced.Amount,8,"疫病术",true);
         if(!ResistsPoison(actor)&&LaughterAlive(actor))
         {
-            infections.Add(new Infection{Actor=actor,Ability=ability,Dc=dc,Identity=FriendsIdentity(actor),
+            infections.Add(new Infection{Slot=slot,Actor=actor,Ability=ability,Dc=dc,Identity=FriendsIdentity(actor),
                 Revision=++infectionSerial,Until=worldRounds+100800});
             history.Insert(0,TransitActorName(actor)+"感染疫病 #"+infectionSerial+" · "+PlayerAttributes.Names[ability]+"豁免劣势，体质 DC "+dc);
         }

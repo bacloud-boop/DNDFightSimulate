@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 public sealed class CharmEffects
 {
- public sealed class Entry {public long Id,Started,Expires;public int Source,Target;public string Spell;public bool Friendly,RevealsCharm,Hypnotic;}
+ public sealed class Entry {public long Id,Started,Expires;public int Source,Target,Slot;public string Spell;public bool Friendly,RevealsCharm,Hypnotic;}
  readonly List<Entry> entries=new List<Entry>();readonly HashSet<long> awareness=new HashSet<long>();long sequence;
  public IReadOnlyList<Entry> Entries=>entries.AsReadOnly();
  static long Pair(int target,int source)=>((long)target<<32)|(uint)source;

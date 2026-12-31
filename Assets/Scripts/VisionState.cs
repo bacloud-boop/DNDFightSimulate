@@ -165,4 +165,5 @@ public sealed class VisionState
         }return best;
     }
     public void ClearEffects(){Zones.Clear();dispelledLightGroups.Clear();darkvisionEnd[0]=darkvisionEnd[1]=-1;}
+    public void EndDarkvision(bool player){darkvisionEnd[player?0:1]=-1;}
 }

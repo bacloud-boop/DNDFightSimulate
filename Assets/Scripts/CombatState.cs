@@ -358,4 +358,5 @@ public sealed class CombatState
     }
     public void EndRound(bool notify=true) {PlayerReactionsBlocked=false;ShieldActive=false;PlayerSlowed=false;MonsterSlowed=false;PlayerOpportunityBlocked=false; BattleStarted=true;Round++;PlayerReactionAvailable=true;RefreshActions();if(notify)TurnStarted?.Invoke(0); }
 
+    public void EndShield()=>ShieldActive=false;
 }

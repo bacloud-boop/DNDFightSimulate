@@ -16,6 +16,7 @@ public sealed partial class TrainingGame
         public IllusionChoice Look;
         public object Body;
         public string Spell;
+        public int Slot;
         public long Expires,Dc;
         public bool ExaminedByMonster;
         public readonly Dictionary<int,object> Recognized=new Dictionary<int,object>();
@@ -75,7 +76,7 @@ public sealed partial class TrainingGame
         }
         return "";
     }
-    IEnumerator CastAppearance(bool self,int caster,List<IllusionChoice> choices)
+    IEnumerator CastAppearance(bool self,int caster,List<IllusionChoice> choices,int slot=0)
     {
         long dc=RouteSaveDc(caster);
         string title=self?"易容术":"伪装术";
@@ -88,7 +89,7 @@ public sealed partial class TrainingGame
                 if(!failed.Contains(actor))continue;
             }
             if(!LaughterAlive(actor))continue;
-            var effect=new AppearanceIllusion{Look=look,Body=FriendsIdentity(actor),Spell=title,Dc=dc,
+            var effect=new AppearanceIllusion{Slot=System.Math.Max(self?1:5,slot),Look=look,Body=FriendsIdentity(actor),Spell=title,Dc=dc,
                 Expires=worldRounds+(self?600:4800)};
             appearances.Add(effect);
             history.Insert(0,title+" · "+TransitActorName(actor)+"显现为"+look.Description+"（"+heightLabels[look.Height]+"）。");

@@ -24,10 +24,10 @@ public sealed partial class TrainingGame
     readonly Dictionary<int,string> transportPounds=new Dictionary<int,string>();
     bool slidingDisk;
     Disk PlatformOf(int id)=>forceCarriers.Find(f=>f is Disk disk&&disk.Bodies.Contains(id)) as Disk;
-    void CastDisk(Vector2Int p)
+    void CastDisk(Vector2Int p,int slot=1)
     {
         if(ForcePlacement(p,false)!="")return;
-        var disk=new Disk{Cell=p,Scene=map.Scene,Until=worldRounds+600,Serial=++nextForce};
+        var disk=new Disk{Slot=slot,Cell=p,Scene=map.Scene,Until=worldRounds+600,Serial=++nextForce};
         forceCarriers.Add(disk);
         history.Insert(0,"谭森浮碟术 #"+disk.Serial+" · 上限500磅，随施法者移动。");
     }

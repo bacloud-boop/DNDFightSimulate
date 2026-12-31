@@ -19,5 +19,6 @@ public sealed class HeroismEffect
         if(!Active(actor,now)||turn<=castingTurn||grantedTurn.ContainsKey(actor)&&grantedTurn[actor]==turn)return false;
         grantedTurn[actor]=turn;return true;
     }
+    public bool EndTarget(int actor){targets.Remove(actor);grantedTurn.Remove(actor);return targets.Count==0;}
     public void Clear(){targets.Clear();grantedTurn.Clear();Revision++;}
 }

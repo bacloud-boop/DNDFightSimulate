@@ -8,6 +8,7 @@ public sealed partial class TrainingGame
     const long FaithDuration=4800;
     sealed class FaithGuard
     {
+        public int Slot=4;
         public Vector2Int Cell;
         public int Scene,Dealt;
         public long Revision,Expires,Dc,LastMove=-1;
@@ -44,11 +45,11 @@ public sealed partial class TrainingGame
             if(PresentGuard(g))GUILayout.Label("守卫 · 列"+(g.Cell.x+1)+" 行"+(g.Cell.y+1)
                 +" · 已造成 "+g.Dealt+" / 60 · 剩余 "+(g.Expires-worldRounds)+" 回合",small);
     }
-    void CastFaithGuard(Vector2Int p,int caster)
+    void CastFaithGuard(Vector2Int p,int caster,int slot=4)
     {
         if(GuardError(p)!="")return;
         faithGuards.RemoveAll(g=>g.Dealt>=60||worldRounds>=g.Expires);
-        faithGuards.Add(new FaithGuard{Cell=p,Scene=map.Scene,Expires=worldRounds+FaithDuration,
+        faithGuards.Add(new FaithGuard{Slot=slot,Cell=p,Scene=map.Scene,Expires=worldRounds+FaithDuration,
             Dc=RouteSaveDc(caster),Revision=++wallRevision});
         history.Insert(0,"信仰守卫显现，持续8小时。出现时不造成伤害。");
     }

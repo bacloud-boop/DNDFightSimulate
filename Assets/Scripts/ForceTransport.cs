@@ -7,7 +7,7 @@ public sealed partial class TrainingGame
     // Forces are not creatures: only their actual passengers occupy the battle grid.
     abstract class ForceCarrier
     {
-        public int Scene,Serial;
+        public int Scene,Serial,Slot=1;
         public long Until;
         public Vector2Int Cell;
         public abstract string Label{get;}

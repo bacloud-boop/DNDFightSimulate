@@ -41,7 +41,7 @@ public sealed partial class TrainingGame
             yield return PresentRoll(20,d20.Dice,value+" + "+modifier+" / DC "+dc);
             if((long)value+modifier>=dc){history.Insert(0,(targetPlayer?"玩家":"木桩")+"通过豁免，不受本次目盲／耳聋影响。");continue;}
             bool blind=targetPlayer?playerBlind:monsterBlind;
-            var added=sensory.Add(targetPlayer,blind,dc,worldRounds);
+            var added=sensory.Add(targetPlayer,blind,dc,worldRounds);added.Slot=slot;
             history.Insert(0,(targetPlayer?"玩家":"木桩")+"本次受到"+(blind?"目盲":"耳聋")+"，持续至多1分钟，DC "+dc+"；"+(sensory.Current(targetPlayer,worldRounds).Id==added.Id?"当前生效":"暂被更高DC施法压制")+"。");
         }
     }

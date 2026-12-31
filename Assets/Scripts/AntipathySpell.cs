@@ -10,6 +10,7 @@ public sealed partial class TrainingGame
     sealed class Influence
     {
         public int Serial,Anchor,Type;
+        public int Level=8;
         public string Kind;
         public EquipmentObjectRecord Item;
         public object Identity;
@@ -85,8 +86,9 @@ public sealed partial class TrainingGame
             }
         }
     }
-    void BeginInfluence(Influence e,int caster)
+    void BeginInfluence(Influence e,int caster,int slot=8)
     {
+        e.Level=slot;
         e.Dc=RouteSaveDc(caster);
         StartMinuteCasting(PolarityName,()=>FinishInfluence(e),e.Title,60,()=>InfluenceError(e));
     }

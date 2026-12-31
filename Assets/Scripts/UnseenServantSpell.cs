@@ -17,10 +17,10 @@ public sealed partial class TrainingGame
         public override void Release(TrainingGame game)=>game.MoveForceCargo(Hand,true,Label);
     }
     static long ServantCapacity=>CarryingRules.CapacityOunces(InvisibleServant.Strength,2);
-    void CastServant(Vector2Int cell)
+    void CastServant(Vector2Int cell,int slot=1)
     {
         if(ForcePlacement(cell,true)!="")return;
-        var s=new InvisibleServant{Serial=++nextForce,Scene=map.Scene,Cell=cell,Until=worldRounds+600,
+        var s=new InvisibleServant{Slot=slot,Serial=++nextForce,Scene=map.Scene,Cell=cell,Until=worldRounds+600,
             X=(cell.x+1).ToString(),Y=(cell.y+1).ToString()};
         s.Hand.Cell=cell;s.Hand.Scene=s.Scene;
         forceCarriers.Add(s);

@@ -4,6 +4,7 @@ public sealed class SensoryAffliction
 {
     public readonly long Id,Dc,Begins,Expires;
     public readonly bool Player,Blind;
+    public int Slot=2;
     internal SensoryAffliction(long id,bool player,bool blind,long dc,long now){Id=id;Player=player;Blind=blind;Dc=dc;Begins=now;Expires=now+10;}
     public bool Active(long now)=>now>=Begins&&now<Expires;
 }
