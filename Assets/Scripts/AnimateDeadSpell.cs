@@ -25,6 +25,7 @@ public sealed partial class TrainingGame
         if(!AnimateDeadControl.ValidTime(worldRounds+10)||nextSummonId>int.MaxValue-chosen.Length)return "时间或单位编号超出范围。";
         foreach(int actor in chosen){
             if(renewal){var unit=FindSummon(actor);var entry=undeadControl.Find(actor);if(unit==null||entry==null||entry.Kind!=AnimateDeadControl.Creation.None||entry.Parent>0||entry.Permanent||entry.Destroyed||BattleMap.BodyDistance(map.Player,map.PlayerSpaces,new Vector2Int(unit.X,unit.Y),unit.Spaces)>10)return "续控目标须为10尺内由本法术创造、尚未被摧毁的亡灵。";continue;}
+            if(PeacefulRest(actor))return "已安葬的遗体受圣居安息保护。";
             Vector2Int p;int n;string name;if(!AnimateBodyInfo(actor,out p,out n,out name)||n!=1)return "需要小型或中型类人生物的遗体／骨堆。";
             int type=actor==0?playerCorpse.Type:actor==-1?monsterCorpse.Type:actor==BattleMap.RescueId?rescueCarrier.Corpse.Type:map.Remains.Find(actor).CreatureType;
             int size=actor==0?EffectiveCreatureSize(true):actor==-1?EffectiveCreatureSize(false):actor==BattleMap.RescueId?rescueCarrier.Size:map.Remains.Find(actor).BodySize;

@@ -22,7 +22,7 @@ public sealed partial class TrainingGame
         nightmare.Targets.TryGetValue(actor,out var identity) && LaughterAlive(actor) &&
         ReferenceEquals(identity,FriendsIdentity(actor));
     bool KillerPenalty(int actor)=>NightmareActive(actor)&&!nightmare.Weird;
-    bool WeirdFear(int actor)=>NightmareActive(actor)&&nightmare.Weird&&!FearConditionImmune(actor);
+    bool WeirdFear(int actor)=>!HolyShield(actor,0)&&NightmareActive(actor)&&nightmare.Weird&&!FearConditionImmune(actor);
     bool MentalDisadvantage(bool player)=>MentalDisadvantage(player?0:-1);
     bool MentalDisadvantage(int actor)=>WightSunPenalty(actor)||SymbolAffects(actor,MagicGlyph.Effect.Discord)||KillerPenalty(actor)||FearDisadvantage(actor);
     void EndNightmare()

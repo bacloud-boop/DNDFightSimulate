@@ -4,8 +4,8 @@ using UnityEngine;
 public sealed partial class TrainingGame
 {
     readonly WrathfulSmiteEffects wrathfulSmite=new WrathfulSmiteEffects();
-    bool WrathfulFear(int target)=>!FearConditionImmune(target)&&wrathfulSmite.Active(target,worldRounds);
-    bool ActorFrightened(int target)=>GhostFearActive(target)||FeyFear(target)||WeirdFear(target)||FearSpellActive(target)||SteedFear(target)||WrathfulFear(target);
+    bool WrathfulFear(int target)=>!HolyShield(target,0)&&!FearConditionImmune(target)&&wrathfulSmite.Active(target,worldRounds);
+    bool ActorFrightened(int target)=>HolyTerror(target)||GhostFearActive(target)||FeyFear(target)||WeirdFear(target)||FearSpellActive(target)||SteedFear(target)||WrathfulFear(target);
     bool WrathfulFearVisible(int target)=>WrathfulFear(target)&&map.SameScene(0,target)&&ConjuredTargetVisible(target==0,0);
     bool WrathfulMovementAllowed(int actor,Vector2Int cell)
     {

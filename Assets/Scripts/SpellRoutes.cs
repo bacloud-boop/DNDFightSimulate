@@ -158,6 +158,8 @@ public sealed partial class TrainingGame
             routes.Instant(name,()=>DrawWardChoices(isCircle),q=>DraftWardError(isCircle,q.Slot),
                 ()=>CaptureSiteWard(isCircle),(q,w)=>BeginSiteWard(w,q.Caster,q.Slot),aftermath:true,startFocus:true);
         }
+        routes.Instant(HallowName,DrawHallow,q=>HallowError(PickHallow()),PickHallow,
+            (q,s)=>{s.Slot=q.Slot;StartMinuteCasting(HallowName,()=>FinishHallow(s)," · "+sacredNames[(int)s.Rite],1440,()=>HallowError(s));},aftermath:true,startFocus:true);
         routes.Instant("Forbiddance",DrawForbidChoices,q=>ForbidError(CopyForbid()),CopyForbid,
             (q,w)=>{w.Slot=q.Slot;StartMinuteCasting(ForbidName,()=>FinishForbid(w),minutes:10);},aftermath:true,startFocus:true);
         routes.Instant(BlinkName,()=>GUILayout.Label("自身 · 回合末1d6，4～6闪现",small),

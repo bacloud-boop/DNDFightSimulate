@@ -39,6 +39,7 @@ public sealed partial class TrainingGame
         try{while(fingerReady.Count>0){
             var pending=fingerReady.Dequeue();var corpse=pending.Target==0?playerCorpse:monsterCorpse;
             ObserveDeaths();if(!FingerOfDeathRaising.SameCorpse(pending,corpse)||!map.BodyPresent(pending.Target)){history.Insert(0,"死亡一指起尸取消：原目标已复活或原遗体已被消耗。");continue;}
+            if(PeacefulRest(pending.Target)){history.Insert(0,"圣居安息阻止死亡一指起尸。");continue;}
             if(corpse.Preserved(worldRounds)){history.Insert(0,"遗体防腐阻止死亡一指起尸，保留遗体。");continue;}
             if(map.IsContained(pending.Target==0)){
                 int host=pending.Target==0?-1:0;var before=host==0?map.Player:map.Monster;int spaces=host==0?map.PlayerSpaces:map.MonsterSpaces;

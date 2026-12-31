@@ -55,6 +55,7 @@ public sealed partial class TrainingGame
         if(map.IsContained(source==0))return;
         double x=center.x*5,y=center.y*5;
         int scene=map.SceneOf(source);
+        foreach(var s in sacredSites)if(s.Scene==scene&&s.Rite==Consecration.Darkness)s.Light.Cut(x,y,60);
         if(scene==0 && vision.HasDarkness(worldRounds)){
             vision.DispelDarkness(x,y,60,worldRounds);
             if(!vision.HasDarkness(worldRounds)&&concentrationSpell=="黑暗术")EndConcentration("阳炎爆驱散全部黑暗");

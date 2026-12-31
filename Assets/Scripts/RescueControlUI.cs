@@ -44,7 +44,7 @@ public sealed partial class TrainingGame
         GUILayout.Label("装备总重（非负整数磅）",small);rescueEquipment=IntegerField(rescueEquipment,false);
         GUI.enabled=old;
         if(map.RescuePosition.HasValue){
-            DrawBottles(BattleMap.RescueId);
+            DrawBottles(BattleMap.RescueId);DrawGraves(BattleMap.RescueId);
             DrawAnimalExitControl(BattleMap.RescueId,rescueCarrier.Conscious&&rescueCarrier.TurnActive&&rescueCarrier.BonusActionAvailable,rescueCarrier.TryUseBonusAction);
             DrawNativeLeapControl(BattleMap.RescueId);
             DrawEnsnaringHelpButton(BattleMap.RescueId);DrawDragonBreathActionButton(BattleMap.RescueId,"rescue");DrawRescueLifeControls();DrawRescueCargoControls();DrawRescueSpeciesActions();DrawRescueWaterLayer();

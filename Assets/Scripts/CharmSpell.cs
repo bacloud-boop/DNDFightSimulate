@@ -8,8 +8,8 @@ public sealed partial class TrainingGame
  bool checkSocial;int checkSocialTarget=-1;
  static bool IsCharmSpell(string name)=>name=="Charm Person"||name=="Charm Monster"||name=="Animal Friendship";
  bool CharmConditionImmune(int actor)=>MindBlank(actor)||CalmConditionImmune(actor)||FindSummon(actor)?.CharmImmune==true;
- bool CharmedBy(int target,int source)=>!CharmConditionImmune(target)&&charms.Active(target,source,worldRounds);
- bool CharmFriendly(int target,int source)=>!CharmConditionImmune(target)&&charms.Friendly(target,source,worldRounds);
+ bool CharmedBy(int target,int source)=>!HolyShield(target,source)&&!CharmConditionImmune(target)&&charms.Active(target,source,worldRounds);
+ bool CharmFriendly(int target,int source)=>!HolyShield(target,source)&&!CharmConditionImmune(target)&&charms.Friendly(target,source,worldRounds);
  bool CharmBeast(int actor)=>MagicalType(actor)==1;
  static long CharmDuration(string spell)=>spell=="Animal Friendship"?14400:600;
  bool MonsterAvoidsTarget(int target)=>target==0&&FollowingService(-1)||CalmIndifferent(-1,target)||CharmedBy(-1,target);

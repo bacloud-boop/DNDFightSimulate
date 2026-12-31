@@ -5,18 +5,18 @@ public sealed partial class TrainingGame
 {
     readonly Dictionary<int,int> steedFears=new Dictionary<int,int>();
     void EndSteedFearsAtPlayerTurnEnd(){var ended=new List<int>();foreach(var pair in steedFears)if(combat.Round>=pair.Value)ended.Add(pair.Key);foreach(int id in ended)steedFears.Remove(id);}
-    bool SteedFear(int id)=>!FearConditionImmune(id)&&steed!=null&&steed.Alive&&steedFears.ContainsKey(id);
+    bool SteedFear(int id)=>!FearConditionImmune(id)&&steed!=null&&!HolyShield(id,steed.Id)&&steed.Alive&&steedFears.ContainsKey(id);
     bool FearDisadvantage(bool player)=>FearDisadvantage(player?0:-1);
     bool FearDisadvantage(int id)
     {
-        if(symbolConditions.Exists(x=>SymbolFearActive(id,x)&&VisibilityAt(id==0,x.Origin.Cell,1)<2)||RepulsionVisible(id)||GhostFearVisible(id)||FeyFearVisible(id)||WeirdFear(id)&&FearSourceSeen(id)||FearSpellVisible(id)||WrathfulFearVisible(id))return true;
+        if(HolyTerror(id)||symbolConditions.Exists(x=>SymbolFearActive(id,x)&&VisibilityAt(id==0,x.Origin.Cell,1)<2)||RepulsionVisible(id)||GhostFearVisible(id)||FeyFearVisible(id)||WeirdFear(id)&&FearSourceSeen(id)||FearSpellVisible(id)||WrathfulFearVisible(id))return true;
         if(!SteedFear(id))return false;
         if(id==0||id==-1){var p=id==0?map.Player:map.Monster;return VisibilityBetween(id==0,p.x,p.y,id==0?map.PlayerSpaces:map.MonsterSpaces,steed.X,steed.Y,steed.Spaces)<2;}
         var unit=FindSummon(id);return unit!=null&&SpiritSees(unit,steed.Id,new Vector2Int(steed.X,steed.Y),steed.Spaces);
     }
     bool FearAllowsMovement(int id,Vector2Int cell)
     {
-        if(!SymbolCanMove(id,cell)||!InfluenceMoveAllowed(id,cell)||!GhostMovementAllowed(id,cell)||!FeyMovementAllowed(id,cell)||!FearSpellMovementAllowed(id,cell,WeirdFear(id))||!WrathfulMovementAllowed(id,cell))return false;
+        if(FearOfSite(id,cell)||!SymbolCanMove(id,cell)||!InfluenceMoveAllowed(id,cell)||!GhostMovementAllowed(id,cell)||!FeyMovementAllowed(id,cell)||!FearSpellMovementAllowed(id,cell,WeirdFear(id))||!WrathfulMovementAllowed(id,cell))return false;
         if(!SteedFear(id))return true;
         Vector2Int from;int spaces;string name;if(!SummonTarget(id,out from,out spaces,out name))return false;
         var source=new Vector2Int(steed.X,steed.Y);int start=BattleMap.BodyDistance(from,spaces,source,steed.Spaces);

@@ -4,7 +4,8 @@ public sealed class VisionZone
 {
     public double X,Y;public int Level;public bool Dark,Fog,Sunlight;public int FogRadius;public long End;
     public int LightGroup,BrightRadius=60,DimRadius=120;
-    public double Radius=>Fog?FogRadius:Dark?15:DimRadius;
+    public int WardRadius;
+    public double Radius=>WardRadius>0?WardRadius:Fog?FogRadius:Dark?15:DimRadius;
     // Cleared regions belong to this particular casting, never to the map.
     internal readonly List<VisionZone> Cleared = new List<VisionZone>();
     internal readonly List<double[]> FogCuts=new List<double[]>();
@@ -71,7 +72,8 @@ public sealed class VisionState
     public Func<double,double,int,int> AmbientLight;
     public Func<double,double,long,bool> LightObscuration,AbsoluteDarkness;
     // Native illumination is suppressed inside magical darkness, never dispelled as a spell.
-    public Func<double,double,int> NaturalLight;
+    public Func<double,double,int> NaturalLight,SiteLight;
+    public Func<double,double,double,double,VisionZone,bool> SiteShadow;
     public Func<double,double,double,double,long,bool> DarknessPath;
     readonly long[] darkvisionEnd={-1,-1};
     public readonly List<VisionZone> Zones=new List<VisionZone>();
@@ -121,7 +123,7 @@ public sealed class VisionState
         Zones.Add(added);
     }
     public int Light(double x,double y,long now){
-        Refresh(now);if(AbsoluteDarkness!=null&&AbsoluteDarkness(x,y,now))return 2;int magical=2;bool dark=false;
+        Refresh(now);int site=SiteLight?.Invoke(x,y)??-1;if(site>=0)return site;if(AbsoluteDarkness!=null&&AbsoluteDarkness(x,y,now))return 2;int magical=2;bool dark=false;
         foreach(var z in Zones){if(z.Fog)continue;if(z.Dark){dark|=Contains(z,x,y,15)&&!z.ClearedAt(x,y);}else if(Contains(z,x,y,z.Radius))magical=Math.Min(magical,z.BrightRadius>0&&Contains(z,x,y,z.BrightRadius)?0:1);}
         return dark?magical:Math.Min(Math.Min(AmbientLight?.Invoke(x,y,BaseLight)??BaseLight,magical),NaturalLight==null?2:NaturalLight(x,y));
     }
@@ -164,7 +166,8 @@ public sealed class VisionState
         return true;
     }
     bool MagicalBlock(double ax,double ay,double bx,double by,long now){
-        foreach(var dark in Zones)if(dark.Dark&&BlocksSegment(dark,ax,ay,bx,by,Zones))return true;
+        if(SiteShadow?.Invoke(ax,ay,bx,by,null)==true)return true;
+        foreach(var dark in Zones)if(dark.Dark&&(SiteShadow?.Invoke(ax,ay,bx,by,dark)??BlocksSegment(dark,ax,ay,bx,by,Zones)))return true;
         return false;
     }
     // 0 clear, 1 dim/visual Perception disadvantage, 2 cannot see.

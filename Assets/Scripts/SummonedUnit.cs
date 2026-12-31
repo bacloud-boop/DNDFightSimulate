@@ -44,7 +44,8 @@ public sealed class SummonedUnit
     public Func<bool> StoneBody,MindWard;
     public Func<int,bool> FormDamageResistance;
     public bool IsDamageImmune(int type)=>type==10&&MindWard?.Invoke()==true||type==9&&StoneBody?.Invoke()==true||!ReplacedStatistics&&IntrinsicImmunity?.Invoke(type)==true;
-    public bool IsDamageVulnerable(int type)=>!ReplacedStatistics&&IntrinsicVulnerability?.Invoke(type)==true;
+    public Func<int,bool> SiteVulnerability;
+    public bool IsDamageVulnerable(int type)=>SiteVulnerability?.Invoke(type)==true||!ReplacedStatistics&&IntrinsicVulnerability?.Invoke(type)==true;
     public Func<int,bool> IntrinsicImmunity,IntrinsicVulnerability,IntrinsicResistance;public Func<int,long[],bool,bool> LethalGuard;
     readonly int baseArmor;public Func<int?> FormArmorOverride,FormSpeedOverride,FormSwimSpeedOverride,FormAttacksPerActionOverride;
     public int Armor=>(FormArmorOverride?.Invoke()??(BaseArmorOverride==null?baseArmor:BaseArmorOverride()))+(WardBonus==null?0:WardBonus())+(ExtraArmor?.Invoke()??0);

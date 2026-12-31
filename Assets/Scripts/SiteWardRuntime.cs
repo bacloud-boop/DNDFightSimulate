@@ -7,7 +7,9 @@ public sealed partial class TrainingGame
 {
     void InitializeSiteWards()
     {
-        silence.PerimeterBlocked=(ax,ay,bx,by)=>ScreenBetween(ScreenRule.Sound,ax,ay,bx,by);
+        map.Interred=Buried;
+        vision.SiteLight=HolyBrightness;vision.SiteShadow=HolyLightBlocks;
+        silence.PerimeterBlocked=(ax,ay,bx,by)=>SacredSilence(ax,ay)||SacredSilence(bx,by)||ScreenBetween(ScreenRule.Sound,ax,ay,bx,by);
         map.OrdinaryStepAllowed=CircleWalkAllowed;
         map.TeleportBoundaryAllowed=ScreenTeleportAllowed;
         map.PlaneLandingAllowed=(p,n)=>!ScreenAt(ScreenRule.Planes,map.Scene,p,n)&&!ForbidLanding(map.Scene,p,n);
@@ -33,7 +35,7 @@ public sealed partial class TrainingGame
         if(AntiActor(actor)||AntiCell(map.SceneOf(actor),to,spaces))return false;
         if(HutLive&&map.SceneOf(actor)==hut.Scene&&!HutAdmits(actor)&&
             map.SceneBody(actor,out var origin,out int n)&&hut.Overlaps(origin,n,out _)!=hut.Overlaps(to,spaces,out _))return false;
-        if(ForbidLanding(map.SceneOf(actor),to,spaces))return false;
+        if(HolyBarrier(actor,to,spaces,true)||ForbidLanding(map.SceneOf(actor),to,spaces))return false;
         if(siteWards.Count==0)return true;
         if(!map.MovementBody(actor,out var from,out int size))return false;
         foreach(var w in siteWards)
@@ -42,7 +44,7 @@ public sealed partial class TrainingGame
     }
     bool PlanarWard(int actor)
     {
-        if(AntiActor(actor))return true;
+        if(AntiActor(actor)||HolyRite(actor,Consecration.Interference))return true;
         if(siteWards.Count==0)return false;
         if(ScreenOnActor(ScreenRule.Planes,actor))return true;
         if(actor==0||actor==-1){
@@ -63,6 +65,7 @@ public sealed partial class TrainingGame
     }
     bool CircleWalkAllowed(int actor,Vector2Int destination)
     {
+        if(HolyBarrier(actor,destination,0,false))return false;
         if(siteWards.Count==0)return true;
         if(!map.MovementBody(actor,out var from,out int size))return false;
         if(!map.Inside(destination,size))return false;

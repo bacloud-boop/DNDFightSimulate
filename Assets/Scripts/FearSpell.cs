@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class TrainingGame
 {
  readonly FearEffect fearSpell=new FearEffect();bool fearCasting,fearOrderPending,fearFirst=true;int fearOrderChoice;
- bool FearSpellActive(int actor)=>fearSpell.Active(actor,worldRounds)&&!FearConditionImmune(actor);
+ bool FearSpellActive(int actor)=>!HolyShield(actor,0)&&fearSpell.Active(actor,worldRounds)&&!FearConditionImmune(actor);
  void EndFearSpell(){fearSpell.Clear();startStatuses.RemoveAll(e=>e.Kind==12);}
  void RefreshFearSpell(){foreach(int actor in fearSpell.Targets())if(!LaughterAlive(actor))fearSpell.Remove(actor);if(!fearCasting&&concentrationSpell=="恐惧术"&&(fearSpell.Count==0||worldRounds>=fearSpell.Expires))EndConcentration("所有恐惧术目标摆脱效果、死亡或持续时间结束");}
  bool FearSourceSeen(int actor)

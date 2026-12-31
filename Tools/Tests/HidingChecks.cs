@@ -715,6 +715,39 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckHallow()
+    {
+        var g=MindGame();
+        g.InitializeLifeAura();
+        g.holyRadius="4";g.holyPoint.Set(new Vector2Int(0,0));g.rite=Consecration.Interference;
+        var site=g.PickHallow();site.Slot=5;site.Excluded=1<<9;
+        g.RunHide(g.FinishHallow(site));
+        AssertHide(g.sacredSites.Count==1&&g.HallowError(site)!="","overlap blocked");
+        AssertHide(!g.CircleWalkAllowed(-1,new Vector2Int(0,0))&&!g.ScreenTeleportAllowed(0,new Vector2Int(0,2),1)&&g.PlanarWard(0),"ward crossing");
+        AssertHide(site.Covers(new Vector2Int(-1,-1),2)&&!site.Covers(new Vector2Int(1,0),2),"any occupied cell center");
+        site.Rite=Consecration.Vulnerability;site.Damage=4;
+        var packet=new long[13];packet[4]=7;
+        AssertHide(g.combat.ResolveIncomingPacket(true,packet)[4]==14&&g.combat.ResolveIncomingPacket(false,packet)[4]==7,"vulnerability");
+        site.Rite=Consecration.Resistance;
+        AssertHide(g.combat.ResolveIncomingPacket(true,packet)[4]==3,"resistance");
+        site.Rite=Consecration.Silence;
+        AssertHide(g.SilenceCentre(true)&&!g.SilenceCentre(false)&&g.silence.BlocksSound(1,0,0,0,0),"silence endpoints");
+        site.Rite=Consecration.Fear;AssertHide(g.ActorFrightened(0),"sacred fear");
+        g.sacredSites.Clear();g.rite=Consecration.Darkness;
+        site=g.PickHallow();site.Slot=5;
+        g.RunHide(g.FinishHallow(site));
+        AssertHide(g.vision.Light(0,0,0)==2&&g.vision.Quality(5,0,0,0,120,0)==2,"magical darkness");
+        g.DispelSunburstDarkness(0,g.map.Player);
+        AssertHide(g.vision.Light(0,0,0)==0,"sunburst cuts hallow darkness");
+        g.sacredSites.Clear();g.rite=Consecration.Rest;g.holyRadius="10";
+        g.RunHide(g.FinishHallow(g.PickHallow()));
+        g.combat.KillMonster();g.combat.Aftermath=true;g.EnsureAftermathTurns();g.ObserveDeaths();
+        AssertHide(!g.PeacefulRest(-1)&&g.TendGrave(0,-1)&&g.PeacefulRest(-1),"burial gates peaceful rest");
+        AssertHide(g.AnimatePlanError(false,new[]{-1},3)!=""&&!g.TendGrave(0,-1),"no free exhumation");
+        g.combat.EndRound(false);
+        AssertHide(g.TendGrave(0,-1)&&!g.PeacefulRest(-1),"exhumation removes protection");
+        Console.WriteLine("PASS: New Hallow movement, sunlight, damage, silence, planar travel and burial");
+    }
     static void CheckElixirs()
     {
         var g=MindGame();
@@ -2377,6 +2410,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckHallow();
         CheckElixirs();
         CheckCrafts();
         CheckFeast();

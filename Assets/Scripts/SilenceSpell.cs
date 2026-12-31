@@ -5,7 +5,7 @@ public sealed partial class TrainingGame
     bool checkHearing;
     void InitializeSilence(){combat.DamageImmunity=(player,type)=>type==12&&SilenceWhole(player);}
     bool SilenceWhole(bool player){var cell=player?map.Player:map.Monster;return silence.WholeInside(cell.x,cell.y,player?map.PlayerSpaces:map.MonsterSpaces,worldRounds);}
-    bool SilenceCentre(bool player){var cell=player?map.Player:map.Monster;return silence.CentreInside(cell.x,cell.y,player?map.PlayerSpaces:map.MonsterSpaces,worldRounds);}
+    bool SilenceCentre(bool player){var cell=player?map.Player:map.Monster;return HolyRite(player?0:-1,Consecration.Silence)||silence.CentreInside(cell.x,cell.y,player?map.PlayerSpaces:map.MonsterSpaces,worldRounds);}
     bool SpellVoiceAllowed(bool player,string name)
     {
         if(AntiActor(player?0:-1)||Befuddled(player?0:-1)||combat.ConditionIncapacitated(player))return false;

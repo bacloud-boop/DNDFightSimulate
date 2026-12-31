@@ -81,7 +81,7 @@ public sealed partial class TrainingGame
     bool Boardable(Disk disk,int id)
     {
         if(!forceCarriers.Contains(disk)||disk.Scene!=map.Scene||worldRounds>=disk.Until||
-            PlatformOf(id)!=null||!TransportFree(id)||!map.PlatformBody(id,out var p,out int n)||
+            PlatformOf(id)!=null||Buried(id)||!TransportFree(id)||!map.PlatformBody(id,out var p,out int n)||
             BattleMap.BodyDistance(p,n,disk.Cell,1)>5||WallBetween(p,n,disk.Cell,1))return false;
         return map.Remains.Find(id)!=null||!ActorDiving(id);
     }

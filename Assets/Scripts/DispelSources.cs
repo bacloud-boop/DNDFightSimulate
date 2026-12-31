@@ -204,6 +204,8 @@ public sealed partial class TrainingGame
             var e=Removal(name,0,end,level);e.Key=key;e.Point=at;e.Scene=map.Scene;e.Present=exists;
             list.Add(e);
         }
+        foreach(var s in sacredSites)if(s.Scene==map.Scene)
+            Add("hallow:"+s.Serial,HallowName,s.Slot,s.Center,()=>sacredSites.Remove(s),()=>sacredSites.Contains(s));
         if(PotOnMap){
             var pot=cauldron;
             Add("cauldron",PotSpell,pot.Slot,pot.Position.Cell,()=>{if(cauldron==pot)cauldron=null;},()=>cauldron==pot&&PotOnMap);
