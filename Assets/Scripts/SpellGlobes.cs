@@ -135,6 +135,7 @@ public sealed partial class TrainingGame
         yield return AdvanceWeather();
         ScanInfluences();RefreshInscriptions();RefreshRaisedEffects();
         RefreshIce();RefreshGlobes();
+        if(suppers.Count!=0||feastGrants.Count!=0)yield return AdvanceFeasts();
         if(globeBursts.Count>0)yield return DrainGlobes();
     }
     IEnumerator DrainGlobes()

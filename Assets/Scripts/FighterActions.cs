@@ -36,7 +36,7 @@ public sealed partial class TrainingGame
         ResetInfluences();
         ResetDispel();
         ResetStoredMagic();
-        ResetRaised();ResetClones();ResetSupplies();ResetAntimagic();snow=null;approvedRepair=0;snowTarget=0;
+        ResetRaised();ResetClones();ResetSupplies();suppers.Clear();feastGrants.Clear();feastGuests.Clear();feastGuests.Add(0);ResetAntimagic();snow=null;approvedRepair=0;snowTarget=0;
         ResetStone();
         ResetWeather();
         ResetStoppedTime();

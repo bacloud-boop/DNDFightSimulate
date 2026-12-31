@@ -6,7 +6,13 @@ public sealed partial class RescueCarrier
     public int Strength {get=>EffectiveAbility(0);private set=>abilityScores[0]=value;}
     public int Dexterity {get=>EffectiveAbility(1);private set=>abilityScores[1]=value;}
     public int BaseMaxHp {get;private set;}=10;
-    public int MaxHp=>(int)Math.Min(int.MaxValue,(long)BaseMaxHp+Species.HpBonus(Species.Level));
+    public int MaxHp=>(int)Math.Min(int.MaxValue,(long)BaseMaxHp+FeastHp+Species.HpBonus(Species.Level));
+    public int FeastHp {get;private set;}
+    public void SetFeast(int amount)
+    {
+        int gain=amount-FeastHp;FeastHp=amount;
+        if(gain>0)Heal(gain);else Hp=Math.Min(Hp,MaxHp);
+    }
     public int Hp {get;private set;}=10;
     public bool Dead {get;private set;}
     public bool Stable {get;private set;}
@@ -29,7 +35,7 @@ public sealed partial class RescueCarrier
     public Func<bool> StoneBody,MindWard;
     public Func<int,bool> FormDamageResistance;
     public Func<int,bool> ExtraResistance;public Action<int,int> DamageApplied;
-    public bool ResistsType(int type)=>StoneBody?.Invoke()==true||(ExtraResistance!=null&&ExtraResistance(type))||SpeciesTraitsAvailable&&Species.Resist(type)||FormDamageResistance?.Invoke(type)==true||FeignDeath&&type>=0&&type!=10;
+    public bool ResistsType(int type)=>type==9&&FeastHp>0||StoneBody?.Invoke()==true||(ExtraResistance!=null&&ExtraResistance(type))||SpeciesTraitsAvailable&&Species.Resist(type)||FormDamageResistance?.Invoke(type)==true||FeignDeath&&type>=0&&type!=10;
     public bool Suspended;
     public bool Conscious=>!Suspended&&Hp>0&&!Dead&&!FeignDeath;
     public bool CanDepart=>Conscious&&!Load.Loaded;
@@ -136,5 +142,5 @@ public sealed partial class RescueCarrier
     public bool Dash(){if(!UseAction())return false;GrantDash();return true;}
     public void GrantDash(){Dashes++;}
     public bool CanMove(int feet)=>MovementReady&&TurnActive&&feet>0&&feet<=MovementRemaining;
-    public void Reset(){Breathing.Reset();Suspended=FeignDeath=Restrained=false;SpeciesAbilities.Reset();SpeciesSpells.LongRest();TemporaryHp=0;BonusActionAvailable=ReactionAvailable=true;Dead=Stable=false;DeathFailures=DeathSuccesses=RevivalPenalty=0;RecoveryAt=lastDeathSave=-1;Corpse.Clear();Hp=MaxHp;Prone=false;EndTurn(false);Load.Clear();MovementSpent=0;Dashes=0;lastTurn=-1;}
+    public void Reset(){FeastHp=0;Breathing.Reset();Suspended=FeignDeath=Restrained=false;SpeciesAbilities.Reset();SpeciesSpells.LongRest();TemporaryHp=0;BonusActionAvailable=ReactionAvailable=true;Dead=Stable=false;DeathFailures=DeathSuccesses=RevivalPenalty=0;RecoveryAt=lastDeathSave=-1;Corpse.Clear();Hp=MaxHp;Prone=false;EndTurn(false);Load.Clear();MovementSpent=0;Dashes=0;lastTurn=-1;}
 }

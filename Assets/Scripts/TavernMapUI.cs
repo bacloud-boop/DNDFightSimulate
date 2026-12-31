@@ -39,7 +39,7 @@ public sealed partial class TrainingGame
             Fill(new Rect(board.x,board.y+i*size,board.width,1),new Color(.32f,.21f,.09f,.45f));
         }
         DrawTreeTerrain(board);
-        DrawVisionMap(board);DrawInscriptionMap(board);DrawVessels(board);DrawSupplyMarkers(board);DrawShellMap(board);
+        DrawVisionMap(board);DrawInscriptionMap(board);DrawVessels(board);DrawSupplyMarkers(board);DrawFeastMap(board);DrawShellMap(board);
         DrawDetectionMap(board);
         DrawMonsterArea(board);
         DrawSilenceMap(board);

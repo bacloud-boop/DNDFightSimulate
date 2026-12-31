@@ -715,6 +715,25 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckFeast()
+    {
+        var g=MindGame();g.feastPoint.Set(new Vector2Int(0,1));g.feastGuests.Add(-1);
+        var meal=g.PlanFeast();int before=g.combat.PlayerMaxHp,monster=g.combat.MaxHp;
+        AssertHide(g.FeastError(meal)=="","feast placement: "+g.FeastError(meal));
+        g.RunHide(g.ServeFeast(meal));g.worldRounds=599;g.RunHide(g.AdvanceFeasts());
+        AssertHide(g.combat.PlayerMaxHp==before,"feast waits full hour");
+        foreach(int roll in new[]{3,4,6,7})g.results.Enqueue(roll);
+        g.worldRounds=600;g.RunHide(g.AdvanceFeasts());
+        AssertHide(g.combat.PlayerMaxHp==before+7&&g.combat.MaxHp==monster+13&&g.combat.PlayerHp==before+7,"independent 2d10");
+        g.combat.ApplyPoison(true);AssertHide(!g.combat.PlayerPoisoned&&g.FearConditionImmune(-1),"feast immunities");
+        var packet=new long[13];packet[9]=9;
+        AssertHide(g.combat.ResolveIncomingPacket(true,packet)[9]==4,"poison resistance");
+        g.worldRounds=15000;g.RunHide(g.AdvanceFeasts());
+        AssertHide(g.combat.PlayerMaxHp==before&&g.combat.PlayerHp==before&&!g.FearConditionImmune(-1),"24h expiry");
+        g.RunHide(g.ServeFeast(g.PlanFeast()));g.combat.KillMonster();g.CheckDiners();
+        AssertHide(g.suppers[0].Guests.Count==1&&g.suppers[0].Guests.ContainsKey(0),"individual interruption");
+        Console.WriteLine("PASS: New Heroes Feast timing, dice, resistance, immunity and individual interruption");
+    }
     static void CheckProvisions()
     {
         var g=MindGame();
@@ -2287,6 +2306,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckFeast();
         CheckProvisions();
         CheckAnimalDispel();
         CheckAntimagic();

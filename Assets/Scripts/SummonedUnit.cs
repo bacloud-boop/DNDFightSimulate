@@ -18,11 +18,18 @@ public sealed class SummonedUnit
     public bool NativeToTraining=true;
     public int Id {get;}
     public string Name {get;}
-    public int MaxHp {get;private set;}
+    int baseMaximum;
+    public int MaxHp=>(int)Math.Max(0,Math.Min(int.MaxValue,(long)baseMaximum+FeastHp));
     public void DrainMaximum(int amount){
         if(amount<=0)return;
-        MaxHp=Math.Max(0,MaxHp-amount);
+        baseMaximum=Math.Max(-FeastHp,baseMaximum-amount);
         Hp=Math.Min(Hp,MaxHp);
+    }
+    public int FeastHp {get;private set;}
+    public void SetFeast(int amount)
+    {
+        int gain=amount-FeastHp;FeastHp=amount;
+        if(gain>0)Heal(gain);else Hp=Math.Min(Hp,MaxHp);
     }
     public int Hp {get;private set;}
     int temporaryHp;public long TemporaryHpRevision {get;private set;}
@@ -65,7 +72,7 @@ public sealed class SummonedUnit
     public Func<bool> MovementFreedom;
     bool HasMovementFreedom=>MovementFreedom!=null&&MovementFreedom();
     public void SetFeignDeath(bool active,bool blind){FeignDeath=active;FeignBlind=blind;if(active){Dodging=false;AttacksRemaining=0;}}
-    public bool ResistsType(int type)=>StoneBody?.Invoke()==true||type>=0&&((!ReplacedStatistics&&IntrinsicResistance?.Invoke(type)==true)||(FormDamageResistance?.Invoke(type)==true)||(WardBonus!=null&&WardBonus()>0)||FeignDeath&&type!=10||Stoneskin&&type<=2);
+    public bool ResistsType(int type)=>type==9&&FeastHp>0||StoneBody?.Invoke()==true||type>=0&&((!ReplacedStatistics&&IntrinsicResistance?.Invoke(type)==true)||(FormDamageResistance?.Invoke(type)==true)||(WardBonus!=null&&WardBonus()>0)||FeignDeath&&type!=10||Stoneskin&&type<=2);
     public int SleepStage {get;set;}
     public int SleepRepeatRound {get;set;}
     public bool Stoneskin {get;set;}
@@ -75,9 +82,9 @@ public sealed class SummonedUnit
     public bool MagicResistance {get=>!ReplacedStatistics&&magicResistance;set=>magicResistance=value;}
     bool charmImmune,fearImmune,paralysisImmune,poisonImmune;
     public bool CharmImmune {get=>!ReplacedStatistics&&charmImmune;set=>charmImmune=value;}
-    public bool FearImmune {get=>!ReplacedStatistics&&fearImmune;set=>fearImmune=value;}
+    public bool FearImmune {get=>FeastHp>0||!ReplacedStatistics&&fearImmune;set=>fearImmune=value;}
     public bool ParalysisImmune {get=>!ReplacedStatistics&&paralysisImmune;set=>paralysisImmune=value;}
-    public bool PoisonImmune {get=>StoneBody?.Invoke()==true||!ReplacedStatistics&&poisonImmune;set=>poisonImmune=value;}
+    public bool PoisonImmune {get=>FeastHp>0||StoneBody?.Invoke()==true||!ReplacedStatistics&&poisonImmune;set=>poisonImmune=value;}
     public bool NoSleep {get;set;}
     public bool ExhaustionImmune {get;set;}
     public Func<bool> ExtraIncapacitated,ExtraProne,ExtraStunned,ExtraUnconscious;
@@ -151,7 +158,7 @@ public sealed class SummonedUnit
     {
         if(id<1||string.IsNullOrEmpty(name)||hp<1||armor<0||speed<0||swimSpeed<0||size<0||size>5||attacks<1)throw new ArgumentException("Invalid summon");
         baseSwimSpeed=swimSpeed;BreathesAir=breathesAir;BreathesWater=breathesWater;
-        ReactionAvailable=true;Id=id;Name=name;MaxHp=Hp=hp;baseArmor=armor;baseSpeed=speed;BaseSize=size;baseAttacksPerAction=attacks;
+        ReactionAvailable=true;Id=id;Name=name;baseMaximum=Hp=hp;baseArmor=armor;baseSpeed=speed;BaseSize=size;baseAttacksPerAction=attacks;
     }
     long lastTurn=-1;
     public bool BeginTurn(long sequence,bool notify=true){if(MagicAbsent||!Alive||TurnActive||sequence<=lastTurn)return false;lastTurn=sequence;multiattackStarted=extraStrikeUsed=false;TurnActive=true;ReactionAvailable=true;movementSpent=0;dashes=0;actionAvailable=true;AttacksRemaining=0;Dodging=Disengaged=false;BonusAvailable=true;if(notify)TurnStarted?.Invoke();return true;}

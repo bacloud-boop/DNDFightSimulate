@@ -37,7 +37,7 @@ public sealed partial class TrainingGame
     {
         "Fly", "Levitate", "Feather Fall", "Gaseous Form", "Wind Walk", "Comprehend Languages",
         "Arcane Lock", "Animal Messenger", "Alarm", "Goodberry", "Find Familiar", "Teleport",
-        "Plane Shift", "Gate", "Spider Climb", "Control Water",
+        "Plane Shift", "Gate", "Spider Climb", "Control Water", "Reverse Gravity",
         "Astral Projection", "Etherealness", "Teleportation Circle", "Transport via Plants", "Word of Recall",
         "Knock", "Demiplane", "Leomund’s Secret Chest", "Mordenkainen’s Magnificent Mansion", "Rope Trick"
     };
@@ -48,6 +48,7 @@ public sealed partial class TrainingGame
 
     static string LearningScopeSummary(string name)
     {
+        if(name=="Reverse Gravity")return "反转重力令未固定的生物和物件向上坠落，结束时再落回地面。平面训练场暂未模拟高度与坠落，当前仅供学习。";
         const string travel="\n训练场外目的地与位面旅行暂缓。可在战斗前学习，不能实际施放。";
         string effect;
         switch(name){
@@ -154,7 +155,7 @@ public sealed partial class TrainingGame
         DrawMinuteCasting();
         GUILayout.Label(WorldClockLabel,small);
         DrawWeatherControls();
-        DrawStoredControls();DrawCloneControls();DrawSupplyInventory();
+        DrawStoredControls();DrawCloneControls();DrawSupplyInventory();DrawFeastStatus();
         DrawStoneControls();
         DrawActiveInfluences();
         DrawMemories();
