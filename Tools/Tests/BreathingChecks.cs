@@ -35,7 +35,7 @@ class BreathingChecks
   Console.WriteLine("PASS: breath duration, choking, own-turn suffocation, recovery and irreversible death");
  }
  static void CheckFixedBodyTiming(){
-  Check(BeastBreathRules.FixedRounds("Crocodile")==600&&BeastBreathRules.FixedRounds("Hippopotamus")==100&&!BeastBreathRules.FixedRounds("Frog").HasValue,"fixed trait durations are six-second rounds, not underwater respiration");
+  Check(BeastBreathRules.FixedRounds("Killer Whale")==300&&BeastBreathRules.FixedRounds("Crocodile")==600&&BeastBreathRules.FixedRounds("Hippopotamus")==100&&!BeastBreathRules.FixedRounds("Frog").HasValue,"fixed trait durations are six-second rounds, not underwater respiration");
   var b=new BreathingState();b.Observe(false,10,10);Check(b.BreathStartedAt==10&&b.BreathEndsAt==20,"native breath starts once");
   b.Observe(false,15,13,fixedHoldRounds:600);Check(b.BreathStartedAt==10&&b.BreathEndsAt==610,"longer beast duration keeps five elapsed rounds instead of refilling from now");
   b.Observe(false,16,13,fixedHoldRounds:600);Check(b.BreathEndsAt==610,"same-body repeated observations cannot refresh deadline");

@@ -56,6 +56,8 @@ IEnumerator AddCrusaderMantleDamage(int source,bool crit,long[] raw){yield break
  static TrainingGame Ready(int mode,int growth=0,int mass=150){var g=new TrainingGame();g.InitializeAlterSelf();g.CastAlterSelf(mode,growth,mass,"appearance",4);return g;}
  static void Choice(TrainingGame g,int mode,int mass=150){g.alterMode=mode;g.alterPounds=mass.ToString();g.alterAppearanceValid=true;}
  static void CheckWoundedPrey(){
+  var hunter=BeastAttack.Find("Hunter Shark");
+  C(hunter.HasWoundedPreyAdvantage(29,30)&&!hunter.HasWoundedPreyAdvantage(30,30)&&!BeastAttack.Find("Reef Shark").HasWoundedPreyAdvantage(29,30),"only hunter shark gains wounded prey among sharks");
   var profile=BeastAttack.Find("Piranha");C(profile.Ability==1&&profile.HitBonus==5&&profile.HasWoundedPreyAdvantage(9,10)&&!profile.HasWoundedPreyAdvantage(10,10)&&!BeastAttack.Find("Wolf").HasWoundedPreyAdvantage(9,10),"wounded prey is a form-specific actual HP comparison");
   var g=Ready(0);g.PlayerInBeastForm=true;g.PlayerBeast.name="Piranha";g.PlayerBeast.actionNames=new[]{"Water Breathing"};g.EndConcentration("native aquatic body test");g.map.PlayerAquatic.TrySetSubmerged(true,1,1);g.map.MonsterAquatic.TrySetSubmerged(true,1,1);C(g.WaterBreathingAllowed(true)&&!g.WaterBreathingAllowed(false),"Piranha's own underwater breathing is independent of spell adaptation and other actor");
   UnityEngine.Random.D20.Clear();g.combat.ChooseTemporaryHp(false,10,true);UnityEngine.Random.D20.Enqueue(2);UnityEngine.Random.D20.Enqueue(15);int hp=g.combat.Hp;Run(g.RollNaturalAttack());C(g.combat.Hp==hp&&g.rolls[0].Length==1&&UnityEngine.Random.D20.Count==1,"full actual HP plus temporary HP does not grant wounded-target advantage");
@@ -84,9 +86,18 @@ IEnumerator AddCrusaderMantleDamage(int source,bool crit,long[] raw){yield break
   g=Ready(0);g.PlayerInBeastForm=true;g.PlayerBeast.name="Hyena";g.packSupport=true;g.combat.ApplyPoison(true);UnityEngine.Random.D20.Clear();UnityEngine.Random.D20.Enqueue(2);UnityEngine.Random.D20.Enqueue(15);hp=g.combat.Hp;Run(g.RollNaturalAttack());C(g.rolls[0].Length==1&&g.combat.Hp==hp&&UnityEngine.Random.D20.Count==1,"pack advantage and poison disadvantage cancel to one D20");UnityEngine.Random.D20.Clear();
  }
  static void CheckSharedBeastDamage(){
-  foreach(var sample in new[]{Tuple.Create("Camel",6,10),Tuple.Create("Giant Badger",9,17),Tuple.Create("Spider",5,9),Tuple.Create("Rat",1,1),Tuple.Create("Frog",1,1),Tuple.Create("Crab",1,1),Tuple.Create("Draft Horse",8,12),Tuple.Create("Giant Weasel",7,11),Tuple.Create("Jackal",3,7),Tuple.Create("Lizard",1,1),Tuple.Create("Scorpion",7,13),Tuple.Create("Venomous Snake",12,22),Tuple.Create("Piranha",1,1),Tuple.Create("Mastiff",7,13),Tuple.Create("Giant Rat",7,11),Tuple.Create("Hyena",6,12),Tuple.Create("Dire Wolf",13,23),Tuple.Create("Giant Fire Beetle",1,1),Tuple.Create("Giant Venomous Snake",16,28)}){
+  foreach(var sample in new[]{Tuple.Create("Camel",6,10),Tuple.Create("Giant Badger",9,17),Tuple.Create("Spider",5,9),Tuple.Create("Rat",1,1),Tuple.Create("Frog",1,1),Tuple.Create("Crab",1,1),Tuple.Create("Draft Horse",8,12),Tuple.Create("Giant Weasel",7,11),Tuple.Create("Jackal",3,7),Tuple.Create("Lizard",1,1),Tuple.Create("Scorpion",7,13),Tuple.Create("Venomous Snake",12,22),Tuple.Create("Piranha",1,1),Tuple.Create("Mastiff",7,13),Tuple.Create("Giant Rat",7,11),Tuple.Create("Hyena",6,12),Tuple.Create("Dire Wolf",13,23),Tuple.Create("Giant Fire Beetle",1,1),Tuple.Create("Giant Venomous Snake",16,28),Tuple.Create("Hunter Shark",22,40),Tuple.Create("Reef Shark",10,18),Tuple.Create("Killer Whale",34,64),Tuple.Create("Giant Lizard",10,18),Tuple.Create("Giant Wolf Spider",15,27)}){
    var attack=BeastAttack.Find(sample.Item1);string detail;var packet=CreateBeastDamagePacket(attack);
    C(packet.Roll(out detail)==sample.Item2,"shared natural normal packet "+sample.Item1);C(packet.Roll(out detail,true)==sample.Item3,"shared natural critical doubles dice only "+sample.Item1);
+   if(sample.Item1=="Giant Wolf Spider"){
+    int pierce=DamageTypes.Index("穿刺"),poison=DamageTypes.Index("毒素");
+    C(packet.LastTypedDamage[pierce]==11&&packet.LastTypedDamage[poison]==16,"critical bite keeps piercing and poison d4 separate");
+    bool[] immune=new bool[DamageTypes.Names.Length];immune[poison]=true;
+    C(DamageTypes.Total(DamageTypes.Resolve(packet.LastRawTypedDamage,null,immune))==11,"poison immunity preserves piercing damage");
+    var groups=new List<int>();
+    packet.Roll(out detail,false,(sides,preview,count)=>groups.Add(count));
+    C(groups.Count==2&&groups[0]==1&&groups[1]==2,"display each damage type as a separate roll");
+   }
    if(sample.Item1=="Spider")C(packet.LastTypedDamage[DamageTypes.Index("穿刺")]==1&&packet.LastTypedDamage[DamageTypes.Index("毒素")]==8,"separate fixed piercing and doubled poison packet types");
   }
   string text;var negative=CreateBeastDamagePacket(new BeastAttack("test","测试","测试",0,0,0,-3,"钝击"));C(negative.Roll(out text,true)==0,"negative fixed-only category floors at zero without critical multiplication");

@@ -48,6 +48,7 @@ public sealed partial class TrainingGame
     }
     void CaptureMonsterAttack(int hit,long total,int armor,int before,int dealt,MonsterDamage packet,List<int[]> rolls,bool critical)
     {
+        if(packet.ExtraCount>0)return;
         int index=-1;
         for(int i=0;i<5;i++)if(packet.Counts[i]>0){if(index>=0)return;index=i;}
         int type=index>=0?packet.Types[index]:packet.Types[5];

@@ -12,6 +12,11 @@ public sealed class BeastAttack
     public BeastAttack(string form,string chinese,string attack,int hit,int count,int sides,int fixedValue,string damage,bool agile=false,bool prone=false,int extraCount=0,int extraSides=0,int ability=0,bool woundedPrey=false,int proneMaximumSize=2,int reach=5)
     {if(reach<1)throw new System.ArgumentOutOfRangeException(nameof(reach));Reach=reach;if(proneMaximumSize<0||proneMaximumSize>5)throw new System.ArgumentOutOfRangeException(nameof(proneMaximumSize));ProneMaximumSize=proneMaximumSize;if(ability<0||ability>5)throw new System.ArgumentOutOfRangeException(nameof(ability));Form=form;Chinese=chinese;AttackName=attack;HitBonus=hit;Count=count;Sides=sides;Fixed=fixedValue;DamageType=damage;Agile=agile;KnockProne=prone;ExtraCount=extraCount;ExtraSides=extraSides;Ability=ability;WoundedPrey=woundedPrey;}
     public static readonly BeastAttack[] Supported={
+        new BeastAttack("Giant Lizard","巨蜥","啮咬",4,1,8,2,"穿刺"),
+        new BeastAttack("Giant Wolf Spider","巨狼蛛","啮咬",5,1,4,3,"穿刺",extraCount:2,extraSides:4,ability:1),
+        new BeastAttack("Reef Shark","礁鲨","啮咬",4,2,4,2,"穿刺"),
+        new BeastAttack("Hunter Shark","猎鲨","啮咬",6,3,6,4,"穿刺",woundedPrey:true),
+        new BeastAttack("Killer Whale","虎鲸","啮咬",6,5,6,4,"穿刺"),
         new BeastAttack("Badger","獾","啮咬",2,0,0,1,"穿刺"),
         new BeastAttack("Giant Badger","巨獾","啮咬",3,2,4,1,"穿刺"),
         new BeastAttack("Camel","骆驼","啮咬",4,1,4,2,"钝击"),

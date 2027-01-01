@@ -32,7 +32,11 @@ public sealed partial class TrainingGame
         packet.Bonus=attack.Fixed;packet.Types[5]=DamageTypes.Index(attack.DamageType);
         for(int i=0;i<MonsterDamage.Sides.Length;i++){
             if(MonsterDamage.Sides[i]==attack.Sides){packet.Counts[i]+=attack.Count;packet.Types[i]=DamageTypes.Index(attack.DamageType);}
-            if(MonsterDamage.Sides[i]==attack.ExtraSides){packet.Counts[i]+=attack.ExtraCount;packet.Types[i]=DamageTypes.Index("毒素");}
+        }
+        if(attack.ExtraCount>0){
+            packet.ExtraCount=attack.ExtraCount;
+            packet.ExtraSides=attack.ExtraSides;
+            packet.ExtraType=DamageTypes.Index("毒素");
         }
         return packet;
     }
