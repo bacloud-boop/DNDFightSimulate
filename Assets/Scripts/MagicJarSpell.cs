@@ -79,7 +79,7 @@ public sealed partial class TrainingGame
     }
     bool PossessionGuard(int id)
     {
-        if(evilGoodProtection.Active(id,worldRounds)||HolyShield(id,0))return true;
+        if(WishImmune(id,JarName)||evilGoodProtection.Active(id,worldRounds)||HolyShield(id,0))return true;
         if(!map.SceneBody(id,out var p,out int n))return true;
         foreach(var w in siteWards)if(w.Circle&&w.Active(map.SceneOf(id),worldRounds)&&w.Protected(p,n))return true;
         return false;

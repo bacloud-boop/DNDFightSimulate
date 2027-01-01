@@ -100,7 +100,8 @@ def outputs(data):
                   for k in combat if by_name[k]['level'] == level]
         rows.append(f'| {label} | {"、".join(titles)} |')
     titles = '、'.join(by_name[k]['chineseName'] for k in learning)
-    rows.extend(['', f'仅供学习的{study}项包括{titles}。其余{pending}项保留元数据与简概，尚不能按完整效果使用。'])
+    note = f'其余{pending}项保留元数据与简概，尚不能按完整效果使用。' if pending else '结算入口的覆盖范围请参阅各法术说明。'
+    rows.extend(['', f'仅供学习的{study}项包括{titles}。{note}'])
     guide = replace_once(guide, r'^以下\d+项按[^\n]*\n\n\| 环阶 \| 法术 \|\n(?:\|[^\n]+\n){11}\n仅供学习的\d+项[^\n]*$',
                          '\n'.join(rows))
     encoded = json.dumps(data, ensure_ascii=False, indent=2) + '\n'

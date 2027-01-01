@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
     {
         Surface(new Rect(350,110,900,745),paperTexture);if(Btn(new Rect(1140,125,90,46),"返回",!rolling)){selectedSpellName="";return;}
         bool spray=selectedSpellName=="Prismatic Spray",fear=selectedSpellName=="Fear",color=selectedSpellName=="Color Spray",cold=selectedSpellName=="Cone of Cold";int reach=fear?30:cold||spray?60:15,minimum=spray?7:fear?3:cold?5:1;
-        var spell=DirectSpell.Find(selectedSpellName);var metadata=SelectedSpellMetadata();var casters=metadata==null?new int[0]:EligibleCasters(metadata).ToArray();
+        var spell=DirectSpell.Find(selectedSpellName);var metadata=SelectedSpellMetadata();var casters=metadata==null?new int[0]:EligibleCasters(SourceMetadata(metadata)).ToArray();
         if(Array.IndexOf(casters,directCastingClass)<0&&casters.Length>0)directCastingClass=casters[0];
         BreathTemplate template;PlayerBurningTemplate(out template,reach);
         GUILayout.BeginArea(new Rect(375,185,390,630));burningScroll=GUILayout.BeginScrollView(burningScroll);

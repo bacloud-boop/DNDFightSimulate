@@ -36,14 +36,14 @@ public sealed partial class TrainingGame
         combat.DamageVulnerability=(player,type)=>HolyRite(player?0:-1,Consecration.Vulnerability,type)||vulnerability?.Invoke(player,type)==true;
         rescueCarrier.SiteVulnerability=type=>HolyRite(BattleMap.RescueId,Consecration.Vulnerability,type);
         var resistance=combat.DamageResistance;
-        combat.DamageResistance=(player,type)=>!player&&AuraResistance(-1,type)||player&&AuraResistance(0,type)||resistance?.Invoke(player,type)==true;
+        combat.DamageResistance=(player,type)=>WishResists(player?0:-1,type)||!player&&AuraResistance(-1,type)||player&&AuraResistance(0,type)||resistance?.Invoke(player,type)==true;
         combat.MaxHpProtected=player=>player&&LifeAuraBenefits(0);
         var rescueResistance=rescueCarrier.ExtraResistance;
-        rescueCarrier.ExtraResistance=type=>AuraResistance(BattleMap.RescueId,type)||rescueResistance?.Invoke(type)==true;
+        rescueCarrier.ExtraResistance=type=>WishResists(BattleMap.RescueId,type)||AuraResistance(BattleMap.RescueId,type)||rescueResistance?.Invoke(type)==true;
         map.SummonAdded+=unit=>{
             unit.SiteVulnerability=type=>HolyRite(unit.Id,Consecration.Vulnerability,type);
             var previous=unit.FormDamageResistance;
-            unit.FormDamageResistance=type=>AuraResistance(unit.Id,type)||previous?.Invoke(type)==true;
+            unit.FormDamageResistance=type=>WishResists(unit.Id,type)||AuraResistance(unit.Id,type)||previous?.Invoke(type)==true;
         };
     }
     string LifeAuraError()=>worldRounds<0||worldRounds>long.MaxValue-100?"世界时间超出范围。":"";

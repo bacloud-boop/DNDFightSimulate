@@ -34,10 +34,10 @@ public sealed partial class TrainingGame
         try{while(searingPromptChoice==0)yield return null;}finally{searingPromptPending=false;}
         if(searingPromptChoice!=1||!SearingSmiteReady||!combat.TryUseBonusAction())yield break;
         int kind=smiteKind,slot=System.Math.Max(OnHitSmiteMinimum,searingSlot);string spell=OnHitSmiteName;spellCastSequence++;if(kind==4||kind==7)EndConcentration(kind==7?"开始新的专注法术：放逐斩":"开始新的专注法术：闪耀斩");PlayerCastWhileSubmerged(spell);
-        var stopped=new SpellInterruption();yield return TryInterruptSpell(true,spell,stopped);
+        var stopped=new SpellInterruption();yield return TryInterruptSpell(true,spell,stopped,castLevel:slot);
         if(stopped.Cancelled){history.Insert(0,(kind==7?"放逐斩":kind==6?"惊惧斩":kind==5?"致盲斩":kind==4?"闪耀斩":kind==3?"激愤斩":kind==2?"雷鸣斩":kind==1?"神圣斩":"炽焰斩")+"被反制，附赠动作已消耗；原武器命中继续结算。");yield break;}
         var sanctuary=new SanctuaryPlan(target,"本次追加法术");yield return PrepareSanctuary(0,sanctuary,int.MaxValue,redirect:false);if(!sanctuary.Accepted)yield break;
-        using(BeginSpellImpact(0,slot))if(ExcludedTarget(target))yield break;
+        using(BeginSpellImpact(0,slot,name:spell))if(ExcludedTarget(target))yield break;
         if(kind==7){
             long banishStarted=worldRounds;concentrationSpell=BanishingSmiteTitle;concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=banishStarted+10;
             int banishCount=BanishingSmiteDice(slot,critical),banishSum=0;var banishRolls=new int[banishCount];

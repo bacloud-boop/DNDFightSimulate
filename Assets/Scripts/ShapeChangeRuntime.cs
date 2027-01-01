@@ -49,7 +49,7 @@ public sealed partial class TrainingGame
     }
 
     int TransformationAbility(int actor,int ability,long beforeOrder=long.MaxValue)=>
-        DrinkerAbility(actor,ability,ShapeAbility(actor,ability,beforeOrder));
+        actor==0&&ability==0&&WishWeak?3:DrinkerAbility(actor,ability,ShapeAbility(actor,ability,beforeOrder));
     int ShapeAbility(int actor,int ability,long beforeOrder)
     {
         if(ability<0 || ability>=6)throw new ArgumentOutOfRangeException(nameof(ability));

@@ -43,12 +43,12 @@ public sealed partial class TrainingGame
                 if(!CanHellishCast||SpeciesSpellCastError(HellishRebukeRules.Name,hellishCaster,hellishSlot)!=""||!HellishTarget(target,out distance,out sees)||distance>60||!sees||!combat.TryUseDamageReaction())continue;
                 int caster=hellishCaster,slot=hellishSlot;
                 NoteDuelSpellTarget(target);ConsumeSpeciesSpell(HellishRebukeRules.Name,caster);PlayerCastWhileSubmerged(HellishRebukeRules.Name);
-                var interruption=new SpellInterruption();yield return TryInterruptSpell(true,HellishRebukeRules.Name,interruption);
+                var interruption=new SpellInterruption();yield return TryInterruptSpell(true,HellishRebukeRules.Name,interruption,castLevel:slot);
                 BreakOrdinaryInvisibility(true,"施放炼狱叱喝");
                 if(interruption.Cancelled)continue;
                 if(!HellishTarget(target,out distance,out sees))continue;
                 var sanctuary=new SanctuaryPlan(target,"本次炼狱叱喝");yield return PrepareSanctuary(0,sanctuary,60,true,redirect:false);if(!sanctuary.Accepted)continue;
-                using(BeginSpellImpact(0,slot))if(ExcludedTarget(target))continue;
+                using(BeginSpellImpact(0,slot,name:HellishRebukeRules.Name))if(ExcludedTarget(target))continue;
                 long dc=8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);
                 var failed=new HashSet<int>();yield return RollMappedDexteritySave(target,0,dc,failed,"炼狱叱喝");
                 int count=HellishRebukeRules.DiceCount(slot),raw=0;var rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=Random.Range(1,11);raw+=rolls[i];}

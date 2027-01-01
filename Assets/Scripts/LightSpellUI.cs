@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
         SyncEquipmentObjects();var candidates=equipmentObjects.Objects.Where(item=>{EquipmentPose p;return EquipmentObjectPose(item,out p);}).ToArray();
         if(!candidates.Any(item=>item.Id==lightObjectId))lightObjectId=candidates.Length==0?0:candidates[0].Id;
         Surface(new Rect(350,110,900,745),paperTexture);if(Btn(new Rect(1140,125,90,46),"返回",!rolling)){selectedSpellName="";return;}
-        var spell=DirectSpell.Find("Light");var metadata=SelectedSpellMetadata();var casters=metadata==null?new int[0]:EligibleCasters(metadata).ToArray();
+        var spell=DirectSpell.Find("Light");var metadata=SelectedSpellMetadata();var casters=metadata==null?new int[0]:EligibleCasters(SourceMetadata(metadata)).ToArray();
         if(Array.IndexOf(casters,directCastingClass)<0&&casters.Length>0)directCastingClass=casters[0];
         GUILayout.BeginArea(new Rect(375,185,390,630));lightScroll=GUILayout.BeginScrollView(lightScroll);
         GUILayout.Label("光亮术",heading);GUILayout.Label(spell.Summary,small);

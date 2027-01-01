@@ -113,6 +113,7 @@ public sealed partial class TrainingGame
         if(yugolothPending!=null){DrawYugolothStep();return;}
         if(constructPending){DrawConstructPrompt();return;}
         if(defenderPending){DrawDefenderWard();return;}
+        if(wishPrompt){DrawWishDecision();return;}
         if(temporaryHpPending){DrawTemporaryHpChoice();return;}
         if(packPromptPending||packOrderPending){DrawPackPrompt();return;}
         if(retaliationOrderPending){DrawRetaliationOrder();return;}

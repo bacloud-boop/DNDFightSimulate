@@ -17,7 +17,7 @@ public sealed partial class TrainingGame
         bool enabled=GUI.enabled;GUI.enabled=enabled&&!rolling;
         int[] casters=new int[0];
         if(!moving){
-            var metadata=SelectedSpellMetadata();casters=metadata==null?new int[0]:EligibleCasters(metadata).ToArray();
+            var metadata=SelectedSpellMetadata();casters=metadata==null?new int[0]:EligibleCasters(SourceMetadata(metadata)).ToArray();
             if(Array.IndexOf(casters,directCastingClass)<0&&casters.Length>0)directCastingClass=casters[0];
             foreach(int caster in casters)if(GUILayout.Button((caster==directCastingClass?"✓ ":"")+CasterLabel(caster),button))directCastingClass=caster;
             if(metadata!=null&&map.PlayerAquatic.Submerged&&!WaterBreathingAllowed(true)&&Array.IndexOf(metadata.components,"声音")>=0)GUILayout.Label("水下声音施法会结束屏息并呛水。",small);

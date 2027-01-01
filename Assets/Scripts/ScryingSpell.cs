@@ -95,6 +95,7 @@ public sealed partial class TrainingGame
         concentrationSpell="探知术（施法中）";
         concentrationExpiresRound=int.MaxValue;
         concentrationExpiresWorld=worldRounds+101;
+        if(wishCasting){instantMinute=()=>FinishScry(true);return;}
         history.Insert(0,"开始探知术，须维持专注并连续施法100回合。");
     }
     // A mobile sensor is intangible. Its requested offset is relative to the edge of the target footprint.
@@ -118,15 +119,15 @@ public sealed partial class TrainingGame
         return true;
     }
     bool ScryDue=>sensor?.Scry!=null&&sensor.Casting!=null&&worldRounds>=sensor.Casting.Finish;
-    IEnumerator FinishScry()
+    IEnumerator FinishScry(bool instant=false)
     {
-        if(!ScryDue)yield break;
+        if(!instant&&!ScryDue||sensor?.Scry==null)yield break;
         var eye=sensor;
         var target=eye.Scry;
         var clock=eye.Casting;
         bool busy=rolling;rolling=true;
         try{
-            if(!clock.Ready(worldRounds)||!PlayerCanSustainCast||eye.Scene!=map.SceneOf(0)||!SyncScryPosition(eye)){
+            if(!instant&&!clock.Ready(worldRounds)||!PlayerCanSustainCast||eye.Scene!=map.SceneOf(0)||!SyncScryPosition(eye)){
                 EndConcentration("探知术未完成或目标已不可探知");yield break;
             }
             if(!target.Place){
@@ -140,7 +141,7 @@ public sealed partial class TrainingGame
                 }
                 if(!SyncScryPosition(eye)){EndConcentration("目标已不可探知");yield break;}
             }
-            concentrationSpell=ScryTitle;concentrationExpiresWorld=clock.Finish+100;
+            concentrationSpell=ScryTitle;concentrationExpiresWorld=(instant?worldRounds:clock.Finish)+100;
             eye.Casting=null;
             history.Insert(0,"探知术的隐形感官已建立，可同时看见和听见，专注至多10分钟。");
         }finally{rolling=busy;}

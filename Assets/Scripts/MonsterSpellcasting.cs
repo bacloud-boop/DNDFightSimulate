@@ -60,7 +60,7 @@ public sealed partial class TrainingGame
         if(!stopped.Cancelled){
             var sanctuaryTargets=new SanctuaryPlan(new System.Collections.Generic.List<int>{target},"整次木桩法术");if(spell.Name=="Scorching Ray")for(int i=1;i<spell.DiceCount(monsterSpells.CasterLevel,entry.Slot);i++)sanctuaryTargets.Targets.Add(target);bool guarded=spell.Name!="Melf’s Acid Arrow"&&spell.Name!="Dissonant Whispers"&&!area&&!cone&&!storm&&!meteors&&!spell.Healing&&(spell.Attack||!string.IsNullOrEmpty(spell.DamageType));if(guarded){yield return CheckSanctuary(-1,sanctuaryTargets,(id,index)=>MonsterHostileTo(id)&&ShellSpellError(-1,id,spell.Name)==""&&SanctuaryLegal(-1,id,spell.Range,MonsterSpellNeedsSight(spell)),true,separateAttacks:spell.Name=="Scorching Ray");if(!sanctuaryTargets.Accepted)stopped.Cancelled=true;else target=sanctuaryTargets.Targets[0];}
             if(!stopped.Cancelled){
-            using(BeginSpellImpact(-1,entry.Slot)){
+            using(BeginSpellImpact(-1,entry.Slot,name:spell.Name)){
             commandVictims?.RemoveAll(ExcludedTarget);
             divineVictims?.RemoveAll(ExcludedTarget);
             if(narration!=null){

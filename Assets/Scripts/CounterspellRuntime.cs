@@ -9,9 +9,11 @@ public sealed partial class TrainingGame
     bool MonsterSpellReady=>!Befuddled(-1)&&combat.MonsterCanAct&&!MonsterInBeastForm&&!monsterArmor.Untrained(monsterArmorTraining);
     bool CanPlayerCounterspell=>combat.PlayerCanAct&&!combat.PlayerReactionsBlocked&&combat.PlayerReactionAvailable&&CanCastInCurrentForm&&ArmorSpellAllowed("Counterspell")&&(classes[1]>0||classes[3]>0||classes[4]>0);
     long MonsterSpellDc=>MonsterSpellSequence.SaveDc(combat.MonsterProficiencyBonus,EffectiveMonsterAbility(monsterSpells.Ability));
-    IEnumerator TryInterruptSpell(bool casterPlayer,string name,SpellInterruption result,bool? slowAtCast=null)
+    IEnumerator TryInterruptSpell(bool casterPlayer,string name,SpellInterruption result,bool? slowAtCast=null,int? castLevel=null)
     {
-        HiddenVoice(casterPlayer?0:-1,name);var metadata=SpellInfo(name);if(metadata!=null)EndSanctuary(casterPlayer?0:-1,"施放法术");
+        HiddenVoice(casterPlayer?0:-1,name);var metadata=SpellInfo(name);
+        if(casterPlayer&&wishStress){yield return WishBacklash(castLevel??metadata?.level??0,result);if(result.Cancelled)yield break;}
+        if(metadata!=null)EndSanctuary(casterPlayer?0:-1,"施放法术");
         yield return CheckSlowCasting(slowAtCast??Slowed(casterPlayer?0:-1),metadata?.components,result);
         if(result.Cancelled)yield break;
         bool hasComponents=metadata!=null&&metadata.components!=null&&metadata.components.Length>0;
@@ -34,7 +36,7 @@ public sealed partial class TrainingGame
         var reply=new SpellInterruption();yield return TryInterruptSpell(counterPlayer,"Counterspell",reply);
         BreakOrdinaryInvisibility(counterPlayer,"施放法术反制");
         if(reply.Cancelled){history.Insert(0,"法术反制本身被打断，原法术继续。");yield break;}
-        using(BeginSpellImpact(counterPlayer?0:-1,3)){
+        using(BeginSpellImpact(counterPlayer?0:-1,3,name:"Counterspell")){
             if(ExcludedTarget(casterPlayer?0:-1))yield break;
         }
         NoteFriendsSave(counterPlayer?0:-1);var d20=RollD20Test(casterPlayer,advantage:PowerBenefits(casterPlayer?0:-1),ability:2);int value=d20.Value;

@@ -33,7 +33,8 @@ public sealed partial class TrainingGame
         public string Form;
         public CraftStock Stock;
         public int Index,Size,Ounces,Threshold,Slot,Tool,Scene;
-        public bool Fragile,Temporary;
+        public bool Fragile,Temporary,Wish;
+        public int Copper;
         public RawPile Source;
         public Vector2Int Cell;
         public int Spaces=>Math.Max(1,Size-1);
@@ -118,7 +119,14 @@ public sealed partial class TrainingGame
     string ProductError(CraftPlan p)
     {
         if(p.Form.Length==0||p.Ounces<1&&p.Kind!=EquipmentObjectKind.Weapon||p.Threshold<0)return "请填写物件名称、正整数盎司和非负伤害阈值。";
-        if(p.Temporary){
+        if(p.Wish){
+            if(p.Copper<0||p.Copper>2500000)return "估价应为0～25000整数金币。";
+            if(!map.Inside(p.Cell,p.Spaces)||!InSpellPath(p.Cell,p.Spaces,300))return "需要可见的空位。";
+            for(int x=0;x<p.Spaces;x++)for(int y=0;y<p.Spaces;y++){
+                var cell=p.Cell+new Vector2Int(x,y);
+                if(map.IsWater(cell)&&!FrozenCell(cell))return "物件需要地面支撑。";
+            }
+        }else if(p.Temporary){
             int rounds=ShadowTime(p.Stock);
             if(rounds==0)return "限植物或矿物。普通铁没有明确的造物持续时间，暂不能选择。";
             if(worldRounds>long.MaxValue-rounds)return "持续时间超出训练场时钟。";
@@ -136,7 +144,7 @@ public sealed partial class TrainingGame
         }
         if(p.Kind==EquipmentObjectKind.Weapon&&carriedWeapons.Find(p.Form)?.Location!=WeaponLocation.Stored)
             return "本场已有这件武器，单双手长剑共用一把。";
-        if(map.SceneOf(0)!=p.Scene||!InSpellPath(p.Cell,p.Spaces,p.Temporary?30:120,false)||
+        if(map.SceneOf(0)!=p.Scene||!InSpellPath(p.Cell,p.Spaces,p.Wish?300:p.Temporary?30:120,false)||
             !map.CanPlaceSummon(p.Cell,p.Spaces)||WallAt(p.Cell,p.Spaces))return "请选择射程内放得下成品的空位。";
         return "";
     }
@@ -155,9 +163,9 @@ public sealed partial class TrainingGame
             w.Location=WeaponLocation.Ground;w.X=p.Cell.x;w.Y=p.Cell.y;
         }else looseArmor.Add(item,ground);
         if(p.Temporary)shadowProducts.Add(new ShadowProduct{Item=item,End=worldRounds+ShadowTime(p.Stock),Slot=p.Slot});
-        else p.Source.Ounces-=p.Ounces;
+        else if(!p.Wish)p.Source.Ounces-=p.Ounces;
         SyncWeaponInventory();ObserveCrafts();
-        history.Insert(0,(p.Temporary?"造物术":"鬼斧神工")+"制成"+p.Form+" · "+WeightUnits.Format(p.Ounces)+" · HP "+item.Integrity.Hp);
+        history.Insert(0,(p.Wish?"祈愿术":p.Temporary?"造物术":"鬼斧神工")+"制成"+p.Form+" · "+WeightUnits.Format(p.Ounces)+" · HP "+item.Integrity.Hp);
     }
     void DismissProduct(ShadowProduct product)
     {

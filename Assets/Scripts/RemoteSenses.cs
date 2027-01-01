@@ -40,6 +40,7 @@ public sealed partial class TrainingGame
     void StartSensor(Vector2Int p,bool fixedPoint,bool hearing)
     {
         sensor=new RemoteSensor{Cell=p,Scene=map.Scene,Fixed=fixedPoint,Hearing=fixedPoint&&hearing};
+        if(wishCasting&&fixedPoint){concentrationSpell="鹰眼术";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+100;return;}
         if(fixedPoint)sensor.Casting=new AnimateDeadCasting(combat.PlayerRound,worldRounds,100);
         concentrationSpell=fixedPoint?"鹰眼术（施法中）":"秘法眼";
         concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+(fixedPoint?101:600);
@@ -74,7 +75,7 @@ public sealed partial class TrainingGame
         try{
             PlayerCastWhileSubmerged(spell);
             var stopped=new SpellInterruption();
-            yield return TryInterruptSpell(true,spell,stopped);
+            yield return TryInterruptSpell(true,spell,stopped,castLevel:0);
             if(stopped.Cancelled&&clock==sensor?.Casting)EndConcentration(SensorChannelTitle+"被反制");
         }finally{rolling=false;}
     }

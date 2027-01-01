@@ -104,6 +104,7 @@ public sealed partial class TrainingGame
     {
         var e=p.Exchange;
         if(e.Kind==ExchangeKind.ToItem){
+            if(ExcludedTarget(e.Actor))yield break;
             if(!p.Willing){
                 var failed=new HashSet<int>();
                 yield return RollMappedAbilitySave(e.Actor,0,RouteSaveDc(caster),failed,TrueTitle,3);

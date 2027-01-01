@@ -31,7 +31,7 @@ public sealed partial class TrainingGame
     void ResetCombat()
     {
         if(rolling || panel!="" || draggingToken>=0)return;
-        ClearSpiritActions();
+        ResetWish();ClearSpiritActions();
         dustBodies.Clear();dustChoice=null;
         ResetInfluences();
         ResetDispel();

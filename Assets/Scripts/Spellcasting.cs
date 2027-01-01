@@ -24,10 +24,10 @@ public sealed partial class TrainingGame
         if(!AcidCastingSourceValid)castingClass=classes[1]>=1?1:classes[3]>=1?3:SpeciesSpellRules.Caster;
         if(Btn(new Rect(x+20,235,135,48),(castingClass==1?"✓ ":"")+"法师 · 智力",classes[1]>=1))castingClass=1;
         if(Btn(new Rect(x+165,235,135,48),(castingClass==3?"✓ ":"")+"术士 · 魅力",classes[3]>=1))castingClass=3;
-        if(Btn(new Rect(x+310,235,135,48),(castingClass==SpeciesSpellRules.Caster?"✓ ":"")+"血统法术",PlayerSpeciesSpell("Acid Splash")!=null))castingClass=SpeciesSpellRules.Caster;
+        if(Btn(new Rect(x+310,235,135,48),(castingClass==SpeciesSpellRules.Caster?"✓ ":"")+"血统法术",!WishCopy("Acid Splash")&&PlayerSpeciesSpell("Acid Splash")!=null))castingClass=SpeciesSpellRules.Caster;
         int dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(castingClass)]);
         GUI.Label(new Rect(x+20,305,440,70),"敏捷豁免 DC "+dc+" · "+AcidSplash.DiceCount(classes.TotalLevel)+"d6 强酸\n射程 60 尺 · 5 尺半径球状",label);
-        bool previous=GUI.enabled;GUI.enabled=page=="battle"&&map.Locked&&!rolling&&combat.MagicActionAvailable&&playerResurrectionCaster.CanCast&&SpellVoiceAllowed(true,"Acid Splash")&&CanCastInCurrentForm&&ArmorSpellAllowed("Acid Splash");
+        bool previous=GUI.enabled;GUI.enabled=page=="battle"&&map.Locked&&!rolling&&combat.MagicActionAvailable&&playerResurrectionCaster.CanCast&&SpellVoiceAllowed(true,"Acid Splash")&&CanCastInCurrentForm&&ArmorSpellAllowed(WishCopy("Acid Splash")?WishName:"Acid Splash");
         if(GUI.Button(new Rect(x+20,400,440,65),new GUIContent("酸液飞溅 · 选择施法位置",AcidSplash.Summary),button)){
             panel="";thunderwaveTargeting=false;spellTargeting=true;spellCenterChosen=false;
         }
@@ -54,15 +54,15 @@ public sealed partial class TrainingGame
         GUI.Label(new Rect(1025,125,195,42),"酸液飞溅",heading);
         string target=spellCenterChosen?AcidTargets(spellCenter):"请点击地图选择中心";
         GUI.Label(new Rect(1025,180,195,160),"射程 60 尺\n半径 5 尺\n选定目标："+target+(hover?"\n悬停范围内："+AcidTargets(preview):"")+"\n范围内玩家也需豁免",label);
-        if(Btn(new Rect(1025,355,195,48),"确认施法",spellCenterChosen&&combat.MagicActionAvailable&&!rolling&&CanCastInCurrentForm&&ArmorSpellAllowed("Acid Splash")))CastAcidSplash();
+        if(Btn(new Rect(1025,355,195,48),"确认施法",spellCenterChosen&&combat.MagicActionAvailable&&!rolling&&CanCastInCurrentForm&&ArmorSpellAllowed(WishCopy("Acid Splash")?WishName:"Acid Splash")))CastAcidSplash();
         if(Btn(new Rect(1025,420,195,48),"取消施法")){spellTargeting=false;spellCenterChosen=false;}
     }
     void CastAcidSplash()
     {
         if(spellCenterChosen&&HutCrossing(0,spellCenter,1)){dice=HutPathError;return;}
         if(spellCenterChosen&&!CharmSafeCircle(0,spellCenter,1,5)){dice=CharmTargetError;return;}
-        if(page!="battle" || !map.Locked || !spellTargeting || !spellCenterChosen || !CanCastAcid || !AcidCastingSourceValid || !playerResurrectionCaster.CanCast || !SpellVoiceAllowed(true,"Acid Splash") || !CanCastInCurrentForm || !ArmorSpellAllowed("Acid Splash") || rolling || map.DistanceToCell(true,spellCenter)>60 || WallBetween(map.Player,map.PlayerSpaces,spellCenter,1) || !CharmSafeCircle(0,spellCenter,1,5) || !combat.TryUseMagicAction())return;
-        NoteDuelCircle(spellCenter,1,5);PlayerCastWhileSubmerged("Acid Splash");
+        if(page!="battle" || !map.Locked || !spellTargeting || !spellCenterChosen || !CanCastAcid || !AcidCastingSourceValid || !playerResurrectionCaster.CanCast || !SpellVoiceAllowed(true,"Acid Splash") || !CanCastInCurrentForm || !ArmorSpellAllowed(WishCopy("Acid Splash")?WishName:"Acid Splash") || rolling || map.DistanceToCell(true,spellCenter)>60 || WallBetween(map.Player,map.PlayerSpaces,spellCenter,1) || !CharmSafeCircle(0,spellCenter,1,5) || !combat.TryUseMagicAction())return;
+        NoteDuelCircle(spellCenter,1,5);PlayerCastWhileSubmerged(WishCopy("Acid Splash")?WishName:"Acid Splash");
         bool hits=combat.Hp>0&&BurstReaches(spellCenter,false,5);
         bool hitsPlayer=!combat.PlayerDead&&BurstReaches(spellCenter,true,5);
         int dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(castingClass)]);
@@ -81,9 +81,11 @@ public sealed partial class TrainingGame
     IEnumerator ResolveAcidSplashCore(bool hitsMonster,bool hitsPlayer,int dc,int count)
     {
         rolling=true;logScroll=Vector2.zero;
-        var interruption=new SpellInterruption();yield return TryInterruptSpell(true,"Acid Splash",interruption);
+        bool copy=WishCopy("Acid Splash");wishCopy="";
+        var interruption=new SpellInterruption();yield return TryInterruptSpell(true,copy?WishName:"Acid Splash",interruption,castLevel:copy?9:0);
         if(interruption.Cancelled){rolling=false;yield break;}
-        using(BeginSpellImpact(0,0)){
+        using(BeginSpellImpact(0,copy?9:0,name:"Acid Splash")){
+        hitsPlayer=hitsPlayer&&!ExcludedTarget(0);
         hitsMonster=hitsMonster&&!ExcludedTarget(-1);
         bool[] hit={hitsMonster,hitsPlayer},failed=new bool[2];
         var summonTargets=SummonsInBurst(spellCenter,5);var failedSummons=new System.Collections.Generic.List<SummonedUnit>();

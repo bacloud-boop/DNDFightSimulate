@@ -61,6 +61,7 @@ public sealed partial class TrainingGame
 
     void StartMinuteCasting(string spell,Func<IEnumerator> resolve,string subject="",int minutes=1,Func<string> contact=null)
     {
+        if(wishCasting){instantMinute=resolve;return;}
         int required=minutes*10;
         if(!PlayerCanSustainCast||minutes<1||worldRounds>long.MaxValue-required-1)return;
         var title=DirectSpell.Find(spell).Chinese;
@@ -107,7 +108,7 @@ public sealed partial class TrainingGame
         try{
             PlayerCastWhileSubmerged(cast.Name);
             var stopped=new SpellInterruption();
-            yield return TryInterruptSpell(true,cast.Name,stopped);
+            yield return TryInterruptSpell(true,cast.Name,stopped,castLevel:0);
             if(stopped.Cancelled&&cast==minuteCast)EndConcentration(cast.Title+"被反制");
         }finally{rolling=false;}
     }

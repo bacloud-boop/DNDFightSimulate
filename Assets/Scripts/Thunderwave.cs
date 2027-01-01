@@ -20,17 +20,18 @@ public sealed partial class TrainingGame
         GUILayout.Label("沿源点所在面调整区域",small);thunderAlignment=GUILayout.SelectionGrid(thunderAlignment,new[]{"前端","居中","后端"},1,new GUIStyle(button){fontSize=16,fixedHeight=32});
         thunderwaveIncludeSelf=GUILayout.Toggle(thunderwaveIncludeSelf,"将源点自身纳入范围",label);
         GUILayout.Label("15尺立方（3×3格）\n目标："+(monster?"木桩":"无木桩")+(thunderwaveIncludeSelf?"、玩家":"")+"\n体质豁免；失败推离10尺。",small);
-        bool previous=GUI.enabled;GUI.enabled=!rolling&&CharmSafeTargets(0,thunderwaveIncludeSelf?new[]{0,-1}:monster?new[]{-1}:new int[0])&&combat.MagicActionAvailable&&CanCastInCurrentForm&&ArmorSpellAllowed("Thunderwave");
-        if(GUILayout.Button("确认施法",button)){var origin=map.Player;int originSpaces=map.PlayerSpaces;int dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(thunderCaster)]);if(SpellVoiceAllowed(true,"Thunderwave")&&combat.TryUseMagicAction()){if(monster)NoteDuelSpellTarget(-1);PlayerCastWhileSubmerged("Thunderwave");spellTargeting=false;thunderwaveTargeting=false;StartCoroutine(ResolveThunderwave(monster,thunderwaveIncludeSelf,dc,thunderSlot,origin,originSpaces));}}
+        bool previous=GUI.enabled;GUI.enabled=!rolling&&CharmSafeTargets(0,thunderwaveIncludeSelf?new[]{0,-1}:monster?new[]{-1}:new int[0])&&combat.MagicActionAvailable&&CanCastInCurrentForm&&ArmorSpellAllowed(WishCopy("Thunderwave")?WishName:"Thunderwave");
+        if(GUILayout.Button("确认施法",button)){var origin=map.Player;int originSpaces=map.PlayerSpaces;int dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(thunderCaster)]);if(SpellVoiceAllowed(true,"Thunderwave")&&combat.TryUseMagicAction()){if(monster)NoteDuelSpellTarget(-1);PlayerCastWhileSubmerged(WishCopy("Thunderwave")?WishName:"Thunderwave");spellTargeting=false;thunderwaveTargeting=false;StartCoroutine(ResolveThunderwave(monster,thunderwaveIncludeSelf,dc,thunderSlot,origin,originSpaces));}}
         GUI.enabled=previous;if(GUILayout.Button("取消",button)){spellTargeting=false;thunderwaveTargeting=false;}
         GUILayout.EndArea();
     }
     IEnumerator ResolveThunderwave(bool monster,bool player,int dc,int slot,Vector2Int origin,int originSpaces){long token=senses.Token(true,worldRounds);yield return ResolveThunderwaveCore(monster,player,dc,slot,origin,originSpaces);if(PendingTerrainCount>0){rolling=true;yield return DrainGreaseEntries();rolling=false;}BreakOrdinaryInvisibility(true,"施法",token);}
     IEnumerator ResolveThunderwaveCore(bool monster,bool player,int dc,int slot,Vector2Int origin,int originSpaces)
     {
-        var interruption=new SpellInterruption();yield return TryInterruptSpell(true,"Thunderwave",interruption);
+        bool copy=WishCopy("Thunderwave");wishCopy="";rolling=true;
+        var interruption=new SpellInterruption();yield return TryInterruptSpell(true,copy?WishName:"Thunderwave",interruption,castLevel:copy?9:slot);
         if(interruption.Cancelled){rolling=false;yield break;}
-        using(BeginSpellImpact(0,slot))monster=monster&&!ExcludedTarget(-1);
+        using(BeginSpellImpact(0,copy?9:slot,name:"Thunderwave")){monster=monster&&!ExcludedTarget(-1);player=player&&!ExcludedTarget(0);}
         rolling=true;bool[] targets={monster,player},failed=new bool[2];
         if(!monster&&!player){history.Insert(0,"雷鸣波：范围无生物，已消耗动作。声响可传至300尺，当前无听觉警戒系统。");rolling=false;yield break;}
         for(int i=0;i<2;i++)if(targets[i]){

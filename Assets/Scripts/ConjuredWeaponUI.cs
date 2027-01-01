@@ -7,7 +7,7 @@ public sealed partial class TrainingGame
     {
         var spell=DirectSpell.Find("Conjure Barrage");var metadata=SelectedSpellMetadata();if(metadata==null){selectedSpellName="";return;}
         Surface(new Rect(350,110,900,745),paperTexture);if(Btn(new Rect(1140,125,90,46),"返回",!rolling)){selectedSpellName="";return;}
-        var casters=EligibleCasters(metadata).ToArray();if(Array.IndexOf(casters,directCastingClass)<0&&casters.Length>0)directCastingClass=casters[0];
+        var casters=EligibleCasters(SourceMetadata(metadata)).ToArray();if(Array.IndexOf(casters,directCastingClass)<0&&casters.Length>0)directCastingClass=casters[0];
         BreathTemplate template;PlayerBarrageTemplate(out template);
         GUILayout.BeginArea(new Rect(375,185,390,630));barrageScroll=GUILayout.BeginScrollView(barrageScroll);
         GUILayout.Label(spell.Chinese,heading);GUILayout.Label(spell.Summary,small);bool enabled=GUI.enabled;GUI.enabled=enabled&&!rolling;

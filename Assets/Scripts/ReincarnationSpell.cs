@@ -49,7 +49,7 @@ public sealed partial class TrainingGame
             yield return AdvanceRevivalTime("Reincarnate",external);
             error=RevivalRules.CompletionError("Reincarnate",CurrentCorpse(actor),worldRounds);
             if(revivalFailedGesture)error="缓慢术导致姿势施法失败。";
-            else if(!external&&(!aftermathAdvanceCompleted||!CanPlayerAftermathCast))error="施法者在施法期间失能，转生失败。";
+            else if(!external&&(!aftermathAdvanceCompleted||!(wishRevival?PlayerCanSustainCast:CanPlayerAftermathCast)))error="施法者在施法期间失能，转生失败。";
             if(error!=""){history.Insert(0,"转生术失败："+error);yield break;}
             int result=Random.Range(1,11);dice="转生术 · 新种族 D10";
             yield return PresentRoll(10,new[]{result},"转生术："+SpeciesProfile.Names[result-1]);

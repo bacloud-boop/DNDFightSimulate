@@ -22,7 +22,7 @@ public sealed partial class TrainingGame
         if(hailChoice!=1||!HailReady||!combat.TryUseBonusAction())yield break;
         Vector2Int origin;int spaces;string name;if(!HealingHandsTarget(target,out origin,out spaces,out name))yield break;
         int slot=hailSlot;bool before=hailBefore;spellCastSequence++;NoteDuelCircle(origin,spaces,5);PlayerCastWhileSubmerged("Hail of Thorns");
-        var stopped=new SpellInterruption();yield return TryInterruptSpell(true,"Hail of Thorns",stopped);
+        var stopped=new SpellInterruption();yield return TryInterruptSpell(true,"Hail of Thorns",stopped,castLevel:slot);
         if(stopped.Cancelled){history.Insert(0,"荆棘之雨被反制，附赠动作已消耗，原武器命中继续。");yield break;}
         result.Slot=slot;result.Dc=8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(2)]);result.Origin=origin;result.Spaces=spaces;result.Before=before;
         bool inside=map.IsContained(true)||map.IsContained(false);
@@ -32,7 +32,7 @@ public sealed partial class TrainingGame
             if((actor==0||actor==-1)&&map.IsContained(actor==0))continue;
             if(BattleMap.BodyDistance(origin,spaces,p,n)<=5)result.Targets.Add(actor);
         }
-        using(BeginSpellImpact(0,slot))ImpactTargets(result.Targets);
+        using(BeginSpellImpact(0,slot,name:"Hail of Thorns"))ImpactTargets(result.Targets);
         history.Insert(0,"荆棘之雨已施放："+(before?"先法术伤害，再武器伤害":"先武器伤害，再法术伤害")+"；命中处与范围目标已记录。");
     }
     IEnumerator ResolveHailThorns(HailHit hit)

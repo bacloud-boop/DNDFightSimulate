@@ -29,6 +29,7 @@ public sealed partial class TrainingGame
     }
     void BeginPrayer(ICollection<int> targets,int slot)
     {
+        if(wishCasting){var quick=new PrayerCasting(targets,slot,combat.PlayerRound,worldRounds);instantMinute=()=>ResolvePrayer(quick);return;}
         EndConcentration("开始治疗祷言的持续施法");prayerChannel=new PrayerCasting(targets,slot,combat.PlayerRound,worldRounds);
         concentrationSpell="治疗祷言（施法中）";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=prayerChannel.Finish+1;
         history.Insert(0,"开始治疗祷言：本回合已花魔法动作，之后每回合须继续，持续10分钟。");RefreshPrayerTargets();
@@ -62,7 +63,7 @@ public sealed partial class TrainingGame
         var channel=prayerChannel;if(channel==null||!automatic&&rolling||!PlayerTurnAllowed||!PlayerCanSustainCast||!SpellVoiceAllowed(true,PrayerCasting.Name)||!ArmorSpellAllowed(PrayerCasting.Name)||!channel.CanContinue(combat.PlayerRound,worldRounds))yield break;
         if(!(combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()))yield break;
         channel.Continue(combat.PlayerRound,worldRounds);bool busy=rolling;rolling=true;PlayerCastWhileSubmerged(PrayerCasting.Name);
-        try{var stopped=new SpellInterruption();yield return TryInterruptSpell(true,PrayerCasting.Name,stopped);if(stopped.Cancelled)EndConcentration("治疗祷言持续施法被反制");}finally{rolling=busy;}
+        try{var stopped=new SpellInterruption();yield return TryInterruptSpell(true,PrayerCasting.Name,stopped,castLevel:0);if(stopped.Cancelled)EndConcentration("治疗祷言持续施法被反制");}finally{rolling=busy;}
     }
     IEnumerator AutoContinuePrayer()
     {
@@ -89,6 +90,10 @@ public sealed partial class TrainingGame
         RefreshPrayerTargets();prayerChannel=null;
         bool success=channel.Ready(worldRounds)&&PlayerCanSustainCast;EndConcentration("治疗祷言持续施法结束");
         if(!success){history.Insert(0,"治疗祷言失败：未连续完成施法，或没有始终在射程内的目标。");yield break;}
+        yield return ResolvePrayer(channel);
+    }
+    IEnumerator ResolvePrayer(PrayerCasting channel)
+    {
         bool busy=rolling;rolling=true;prayerFinishing=true;
         try{
             var targets=new List<int>();foreach(int actor in channel.Targets)if(PrayerInRange(actor)&&!prayerUsed.Contains(actor)){targets.Add(actor);prayerUsed.Add(actor);}

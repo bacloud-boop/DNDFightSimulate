@@ -92,6 +92,8 @@ public sealed partial class TrainingGame
     }
     void DrawSpellPanel()
     {
+        if(!wishCasting&&!WishCopy(selectedSpellName))wishCopy="";
+        if(WishCopy(selectedSpellName)&&selectedSpellName!="Acid Splash")directSlotLevel=Math.Min(directSlotLevel,8);
         if(selectedSpellName=="Acid Splash"){DrawAcidSpellPanel();return;}
         if(selectedSpellName!=""){DrawDirectSpellPanel();return;}
         Surface(new Rect(350,110,480,745),paperTexture);
@@ -143,7 +145,7 @@ public sealed partial class TrainingGame
         DrawHandControls();
         DrawGlobeControls(0);
         DrawWardReport();
-        DrawForbidReport();DrawGraves(0);DrawFortReport(0);DrawPrisonStatus(0);DrawLandscapeStatus();
+        DrawWishStatus();DrawForbidReport();DrawGraves(0);DrawFortReport(0);DrawPrisonStatus(0);DrawLandscapeStatus();
         foreach(var s in sacredSites)if(s.Scene==map.Scene)GUILayout.Label("圣居 #"+s.Serial+" · "+sacredNames[(int)s.Rite]+" · 半径"+s.Radius+"尺",small);
         foreach(int id in BreathActors()){
             var curse=LeadingCurse(id);
@@ -192,6 +194,7 @@ public sealed partial class TrainingGame
         GUILayout.EndScrollView();GUILayout.EndArea();
     }
     SpellMetadata SelectedSpellMetadata() => SpellInfo(selectedSpellName);
+    SpellMetadata SourceMetadata(SpellMetadata info)=>WishCopy(info.name)?SpellInfo(WishName):info;
     void DrawDirectSpellPanel()
     {
         if(RevivalRules.Supported(selectedSpellName)){selectedSpellName="";panel="aftermath";DrawAftermath();return;}
@@ -204,18 +207,20 @@ public sealed partial class TrainingGame
         var definition=DirectSpell.Find(selectedSpellName);var metadata=SelectedSpellMetadata();
         if(definition==null||metadata==null){selectedSpellName="";return;}
         Surface(new Rect(350,110,480,745),paperTexture);
-        if(Btn(new Rect(720,125,90,46),"返回")){selectedSpellName="";return;}
+        bool copy=WishCopy(definition.Name);
+        if(Btn(new Rect(720,125,90,46),"返回")){selectedSpellName=copy?WishName:"";wishCopy="";directSlotLevel=9;return;}
         GUILayout.BeginArea(new Rect(375,185,430,635));
         directSpellScroll=GUILayout.BeginScrollView(directSpellScroll);
+        if(copy)GUILayout.Label("祈愿术复制 · 九环动作，仅需声音，使用祈愿术施法属性",label);
         GUILayout.Label(definition.Chinese,heading);GUILayout.Label(definition.Summary,label);
-        if(map.PlayerAquatic.Submerged&&!WaterBreathingAllowed(true)&&Array.IndexOf(metadata.components,"声音")>=0)GUILayout.Label("水下声音施法会立即结束屏息并呛水，本回合末开始累积窒息力竭。",small);
-        var casters=System.Linq.Enumerable.ToArray(EligibleCasters(metadata));
+        if(map.PlayerAquatic.Submerged&&!WaterBreathingAllowed(true)&&(copy||Array.IndexOf(metadata.components,"声音")>=0))GUILayout.Label("水下声音施法会立即结束屏息并呛水，本回合末开始累积窒息力竭。",small);
+        var casters=System.Linq.Enumerable.ToArray(EligibleCasters(copy?SpellInfo(WishName):metadata));
         if(Array.IndexOf(casters,directCastingClass)<0&&casters.Length>0)directCastingClass=casters[0];
         foreach(int caster in casters)if(GUILayout.Button((caster==directCastingClass?"✓ ":"")+CasterLabel(caster)+" · "+PlayerAttributes.Names[SpellAbilityIndex(caster)],button))directCastingClass=caster;
         int modifier=AcidSplash.Modifier(attributes[SpellAbilityIndex(directCastingClass)]);
         GUILayout.Label("施法调整值 "+modifier+" · 法术命中 +"+(classes.ProficiencyBonus+modifier+PlayerAquaticD20Penalty)+" · 豁免DC "+(8+classes.ProficiencyBonus+modifier),small);
-        DrawSpeciesSpellResource(definition);
-        if(definition.Level>0){bool slotEnabled=GUI.enabled;GUI.enabled=slotEnabled&&!(directCastingClass==SpeciesSpellRules.Caster&&useSpeciesFreeCast);GUILayout.Label("施法环阶（法术位资源暂不扣除）",small);directSlotLevel=GUILayout.SelectionGrid(directSlotLevel-definition.Level,System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(definition.Level,10-definition.Level),x=>x.ToString())),Math.Min(9,10-definition.Level),new GUIStyle(button){fontSize=16,fixedHeight=34})+definition.Level;GUI.enabled=slotEnabled;}
+        if(!copy)DrawSpeciesSpellResource(definition);
+        if(definition.Level>0){bool slotEnabled=GUI.enabled;GUI.enabled=slotEnabled&&!(directCastingClass==SpeciesSpellRules.Caster&&useSpeciesFreeCast);GUILayout.Label("施法环阶（法术位资源暂不扣除）",small);directSlotLevel=GUILayout.SelectionGrid(directSlotLevel-definition.Level,System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(definition.Level,(copy?9:10)-definition.Level),x=>x.ToString())),Math.Min(9,10-definition.Level),new GUIStyle(button){fontSize=16,fixedHeight=34})+definition.Level;GUI.enabled=slotEnabled;}
         var route = SpellRoutes.Find(definition.Name);
         if (route != null) route.Draw();
         else if(definition.Name=="Conjure Volley")DrawVolleyChoices();
@@ -276,7 +281,7 @@ public sealed partial class TrainingGame
         if(definition.Name=="Barkskin"&&!directTargetPlayer)energyTargetWilling=GUILayout.Toggle(energyTargetWilling,"确认木桩自愿接受树肤术",label);
         if(definition.Name=="Protection from Energy"){energyChoice=GUILayout.SelectionGrid(energyChoice,new[]{"强酸","寒冷","火焰","闪电","雷鸣"},3,new GUIStyle(button){fontSize=16,fixedHeight=34});if(!directTargetPlayer)energyTargetWilling=GUILayout.Toggle(energyTargetWilling,"确认木桩自愿接受该法术",label);}
         string reason=DirectSpellInvalidReason(definition,casters.Length>0);
-        GUILayout.Label(reason==""?"距离合法 · 消耗"+(definition.Bonus?"附赠动作":"动作"):reason,small);
+        GUILayout.Label(reason==""?"距离合法 · 消耗"+(!copy&&definition.Bonus?"附赠动作":"动作"):reason,small);
         bool previous=GUI.enabled;GUI.enabled=reason=="";
         if(GUILayout.Button("确认施法",button)){panel="";if(definition.Name=="Thunderwave")BeginThunderwave(directCastingClass,directSlotLevel);else StartCoroutine(ResolveDirectSpell(definition,directTargetPlayer,directCastingClass,directSlotLevel));}
         GUI.enabled=previous;GUILayout.EndScrollView();GUILayout.EndArea();
@@ -284,6 +289,9 @@ public sealed partial class TrainingGame
     string DirectSpellInvalidReason(DirectSpell spell,bool eligible)
     {
         if(Befuddled(0))return "摧心术阻止施法与魔法动作。";
+        bool copy=WishCopy(spell.Name);
+        if((copy||spell.Name==WishName)&&wishLost)return "本次训练已失去祈愿术。";
+        if(copy&&(!CopySupported(spell)||directSlotLevel>8))return "只能复制已开放的八环及以下法术。";
         if(!eligible)return "当前职业与种族不可施放。";
         if(!StoneSpellAllowed(spell,directTargetPlayer))return "融身入石期间只能对自己施法。";
         string hutError=HutCastError(spell,directTargetPlayer,directSlotLevel);if(hutError!="")return hutError;
@@ -294,7 +302,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="Hail of Thorns")return "仅在自己的回合远程武器命中后立即触发。";
         if(spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite"||spell.Name=="Staggering Smite"||spell.Name=="Banishing Smite")return "仅在自身回合的近战命中后立即触发，不能直接施放。";
         if(banishment.Concentrating&&map.SceneOf(0)>0&&(SelectedSpellMetadata()?.concentration==true||spell.Name=="Prayer of Healing")&&spell.Name!="Banishment")return "请先结束当前半位面法术的专注，再选择返回场景中的新法术目标。";
-        string speciesError=SpeciesSpellCastError(spell.Name,directCastingClass,directSlotLevel);if(speciesError!="")return speciesError;
+        string speciesError=copy?"":SpeciesSpellCastError(spell.Name,directCastingClass,directSlotLevel);if(speciesError!="")return speciesError;
         if(page!="battle"||!map.Locked)return "部署完成后可施法。";
         if(rolling||spellTargeting||draggingToken>=0)return "请等待当前操作结束。";
         if(InOrb(0)&&spell.Name!="Disintegrate"&&spell.Range>0&&
@@ -306,11 +314,11 @@ public sealed partial class TrainingGame
         if(!playerResurrectionCaster.CanCast)return "复生术疲惫：完成长休前不能施法。";
         if(!CanCastInCurrentForm)return PlayerFormReplacesStatistics?"当前变形形态不能施法。":"荒野形态不能施法（德鲁伊18级解锁兽形施法）。";
         if(AntiActor(0))return "反魔法场内不能施法。";
-        if(!SpellVoiceAllowed(true,spell.Name))return "当前处于沉默或光辉风暴中，不能进行声音施法。";
+        if(!SpellVoiceAllowed(true,copy?WishName:spell.Name))return "当前处于沉默或光辉风暴中，不能进行声音施法。";
         if(MockeryTargetError(spell,directTargetPlayer)!="")return MockeryTargetError(spell,directTargetPlayer);
-        if(!ArmorSpellAllowed(spell.Name))return PlayerArmorUntrained?"未受训护甲使玩家不能施法。":"双手被武器／盾牌／焰刃占用，请先空出一只手执行姿势成分。";
+        if(!ArmorSpellAllowed(copy?WishName:spell.Name))return PlayerArmorUntrained?"未受训护甲使玩家不能施法。":"双手被武器／盾牌／焰刃占用，请先空出一只手执行姿势成分。";
         if(spell.Name=="True Strike"&&(weaponGrip.Stowed||WeaponHandError(selectedWeapon)!=""))return "克敌机先需要可使用的已持握武器。";
-        if(spell.Bonus?!combat.BonusActionAvailable:!(aftermathLight?combat.AftermathMagicActionAvailable:combat.MagicActionAvailable))return "没有可用的"+(spell.Bonus?"附赠动作":"施法动作")+"。";
+        if(!copy&&spell.Bonus?!combat.BonusActionAvailable:!(aftermathLight?combat.AftermathMagicActionAvailable:combat.MagicActionAvailable))return "没有可用的"+(spell.Bonus?"附赠动作":"施法动作")+"。";
         var route = SpellRoutes.Find(spell.Name);
         if (route != null)
         {
@@ -382,19 +390,32 @@ public sealed partial class TrainingGame
     int spellCastSequence;
     IEnumerator ResolveDirectSpell(DirectSpell spell,bool targetPlayer,int caster,int slotLevel,bool embedded=false,bool sanctuaryChecked=false){
         long token=senses.Token(true,worldRounds);int sequence=spellCastSequence;
-        yield return ResolveDirectSpellCore(spell,targetPlayer,caster,slotLevel,embedded,sanctuaryChecked);
+        bool copy=!embedded&&WishCopy(spell.Name);
+        if(copy)wishCasting=true;
+        try{
+            yield return ResolveDirectSpellCore(spell,targetPlayer,caster,slotLevel,embedded,sanctuaryChecked);
+            if(copy&&instantMinute!=null){
+                rolling=true;var finish=instantMinute;instantMinute=null;yield return finish();
+            }
+        }finally{
+            if(copy){wishCasting=false;instantMinute=null;wishCopy="";rolling=false;}
+        }
         yield return DrainObjectOverflows();
         if(PendingTerrainCount>0){bool restoreBusy=embedded||rolling;rolling=true;yield return DrainGreaseEntries();rolling=restoreBusy;}
         if(!embedded&&sequence!=spellCastSequence)BreakOrdinaryInvisibility(true,"施法",token);
     }
     IEnumerator ResolveDirectSpellCore(DirectSpell spell,bool targetPlayer,int caster,int slotLevel,bool embedded,bool sanctuaryChecked)
     {
+        bool copy=!embedded&&wishCasting&&WishCopy(spell.Name);
+        if((copy||spell.Name==WishName)&&wishLost)yield break;
+        if(copy&&(!CopySupported(spell)||slotLevel>8||slotLevel<spell.Level||
+            !System.Linq.Enumerable.Contains(EligibleCasters(SpellInfo(WishName)),caster)))yield break;
         if(spell.Name==LightningArrowName||spell.Name=="Ensnaring Strike"||spell.Name=="Hail of Thorns"||spell.Name=="Searing Smite"||spell.Name=="Divine Smite"||spell.Name=="Thunderous Smite"||spell.Name=="Wrathful Smite"||spell.Name=="Shining Smite"||spell.Name=="Blinding Smite"||spell.Name=="Staggering Smite"||spell.Name=="Banishing Smite")yield break;
         if(!StoneSpellAllowed(spell,targetPlayer))yield break;
         if(!embedded&&HutCastError(spell,targetPlayer,slotLevel)!="")yield break;
         if(DivinationTargetError(spell.Name,targetPlayer)!="")yield break;
         if(RevivalRules.Supported(spell.Name)){yield return CastRevival(spell.Name,targetPlayer,false);yield break;}
-        if(SpeciesSpellCastError(spell.Name,caster,slotLevel)!="")yield break;
+        if(!copy&&SpeciesSpellCastError(spell.Name,caster,slotLevel)!="")yield break;
         var route = SpellRoutes.Find(spell.Name);
         if ((spell.Name=="Prismatic Wall"||System.Array.IndexOf(WallNames,spell.Name)>=0) && PlanWall(spell.Name).Error!="") yield break;
         if(spell.Name=="Forcecage"&&PlanCage().Error!=""||spell.Name=="Dimension Door"&&PlanDoor().Error!="")yield break;
@@ -417,9 +438,9 @@ public sealed partial class TrainingGame
         bool blindnessBoth=directBothTargets,blindnessPlayer=blindnessPlayerMode==0,blindnessMonster=blindnessMonsterMode==0;
         int restorationCondition=lesserRestorationCondition;bool jumpBoth=directBothTargets;
         if(ShellSpellError(0,DirectTouchTarget(spell.Name,targetPlayer),spell.Name)!="")yield break;
-        if(!SpellVoiceAllowed(true,spell.Name))yield break;
+        if(!SpellVoiceAllowed(true,copy?WishName:spell.Name))yield break;
         if(MockeryTargetError(spell,targetPlayer)!="")yield break;
-        if(!ArmorSpellAllowed(spell.Name))yield break;
+        if(!ArmorSpellAllowed(copy?WishName:spell.Name))yield break;
         if(spell.Name=="True Strike"&&(weaponGrip.Stowed||WeaponHandError(selectedWeapon)!=""))yield break;
         if(spell.Name=="Mage Armor"&&MageArmorError(targetPlayer)!="")yield break;
         if(spell.Name=="Detect Evil and Good"&&DetectEvilGoodError(targetPlayer)!="")yield break;
@@ -453,8 +474,13 @@ public sealed partial class TrainingGame
         if(spell.Name=="Lesser Restoration"&&LesserRestorationError(targetPlayer,restorationCondition)!="")yield break;
         if(spell.Name=="Polymorph"&&PolymorphError()!="")yield break;
         if(spell.Name=="Shillelagh"&&(!targetPlayer||ShillelaghError()!=""))yield break;
-        if(!embedded&&!(spell.Bonus?(combat.Aftermath?combat.TryUseAftermathBonusAction():combat.TryUseBonusAction()):AftermathLightSpell(spell.Name)?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()))yield break;
-        if(!embedded){if(spell.Name==ForesightName)foresight.Clear();NoteMemoryTarget(spell,targetPlayer,slotLevel);NoteDuelCast(spell,targetPlayer,slotLevel);if(spell.Name==FriendsName)friendsRepeated=BeginFriendsCast(friendsSelected);spellCastSequence++;ConsumeSpeciesSpell(spell.Name,caster);PlayerCastWhileSubmerged(spell.Name);}
+        if(!embedded){
+            bool paid=!copy&&spell.Bonus
+                ? (combat.Aftermath?combat.TryUseAftermathBonusAction():combat.TryUseBonusAction())
+                : AftermathLightSpell(spell.Name)?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction();
+            if(!paid)yield break;
+        }
+        if(!embedded){if(spell.Name==ForesightName)foresight.Clear();NoteMemoryTarget(spell,targetPlayer,slotLevel);NoteDuelCast(spell,targetPlayer,slotLevel);if(spell.Name==FriendsName)friendsRepeated=BeginFriendsCast(friendsSelected);spellCastSequence++;if(!copy)ConsumeSpeciesSpell(spell.Name,caster);PlayerCastWhileSubmerged(copy?WishName:spell.Name);}
         rolling=true;logScroll=Vector2.zero;
         if(spell.Name==HutName)EndHut("再次尝试施放");
         if(spell.Name=="Produce Flame")EndProduceFlame();
@@ -473,11 +499,11 @@ public sealed partial class TrainingGame
             yield return DrainDamageEffects();
             if(!combat.PlayerCanAct){if(!embedded)rolling=false;yield break;}
         }
-        var interruption=new SpellInterruption();yield return TryInterruptSpell(true,spell.Name,interruption,slowAtCast);
+        var interruption=new SpellInterruption();yield return TryInterruptSpell(true,copy?WishName:spell.Name,interruption,slowAtCast,embedded||spell.Level==0&&!copy?0:copy?9:slotLevel);
         if(interruption.Cancelled){if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mind Spike")EndConcentration("开始新的专注法术");
         if(!sanctuaryChecked&&SanctuaryPrimaryDamage(spell)){var sanctuary=new SanctuaryPlan(targetPlayer?0:-1,"整次法术");yield return PrepareSanctuary(0,sanctuary,spell.EffectiveRange(classes.TotalLevel),SanctuarySpellSight(spell.Name),true);if(!sanctuary.Accepted){if(!embedded)rolling=false;yield break;}targetPlayer=sanctuary.Targets[0]==0;NoteDuelSpellTarget(sanctuary.Targets[0]);}
-        using(BeginSpellImpact(0,spell.Level==0?0:slotLevel,embedded)){
+        using(BeginSpellImpact(0,copy?9:spell.Level==0?0:slotLevel,embedded,spell.Name)){
         if(ExcludedDirectSpell(spell,targetPlayer,prepared!=null)){if(!embedded)rolling=false;yield break;}
         ObserveStoppedSpell(spell,targetPlayer,slotLevel);
         RememberDispelLevel(spell,targetPlayer,slotLevel);

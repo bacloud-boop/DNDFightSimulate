@@ -715,6 +715,62 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckWish()
+    {
+        var g=MindGame();
+        g.InitializeLifeAura();
+        g.wishMode=WishMode.Resistance;g.wishType=5;g.wishTargets.Add(-1);
+        var w=g.PickWish();
+        AssertHide(g.WishError(w)=="","wish target "+g.WishError(w));
+        g.results.Enqueue(1);g.results.Enqueue(4);g.results.Enqueue(34);g.RunHide(g.GrantWish(w));
+        AssertHide(g.wishStress&&!g.wishLost&&g.wishWeakUntil==72000&&g.EffectivePlayerAbility(0)==3,"wish price");
+        AssertHide(g.combat.AdjustIncomingTypedDamage(false,7,5)==3,"resistance");
+        int hp=g.combat.PlayerHp;g.results.Enqueue(3);g.results.Enqueue(2);
+        g.RunHide(g.WishBacklash(2,new SpellInterruption()));
+        AssertHide(g.combat.PlayerHp==hp-5,"damage by spell level");
+        g.wishMode=WishMode.Immunity;g.results.Enqueue(2);g.results.Enqueue(1);g.results.Enqueue(33);g.RunHide(g.GrantWish(g.PickWish()));
+        AssertHide(g.wishLost&&g.WishError(g.PickWish())!="","wish lost on 33");
+        using(g.BeginSpellImpact(0,3,name:"Fireball"))AssertHide(g.ExcludedTarget(-1)&&!g.ExcludedTarget(0),"named immunity");
+        using(g.BeginSpellImpact(0,3,name:"Lightning Bolt"))AssertHide(!g.ExcludedTarget(-1),"other spells still work");
+        g.worldRounds=4800;AssertHide(!g.WishImmune(-1,"Fireball"),"immunity expires");
+        g.ResetWish();AssertHide(!g.wishLost&&!g.WishWeak&&!g.wishStress&&!g.WishResists(-1,5),"wish reset");
+        foreach(var weapon in Weapon.Available)AssertHide(weaponPrices.ContainsKey(weapon.InventoryKey),"weapon price "+weapon.InventoryKey);
+        g.wishMode=WishMode.Object;g.craftKind=EquipmentObjectKind.Generic;g.craftMass="16";g.craftForm="测试物件";g.craftThreshold="0";
+        g.craftPoint.Set(new Vector2Int(0,1));g.wishPrice="25001";AssertHide(g.WishError(g.PickWish())!="","value too high");
+        g.wishPrice="25000";var plan=g.PickWish();
+        AssertHide(g.WishError(plan)=="","value ceiling "+g.WishError(plan));
+        g.RunHide(g.FinishProduct(plan.Craft));AssertHide(g.looseArmor.Count==1,"wish product needs no stock");
+        g=MindGame();
+        g.combat.ApplyDamage(7);g.CaptureAttack(false,"sword",14,17,12,1000,7,new[]{4,2},2,6,1,2,false,false);
+        g.selectedReplay=g.wishRolls[0];g.redoIndex=1;g.redoMode=1;
+        g.results.Enqueue(3);g.results.Enqueue(6);var replay=g.ReplayWish();
+        while(replay.MoveNext()){if(replay.Current is IEnumerator nested)g.RunHide(nested);if(g.wishPrompt)g.wishDecision=2;}
+        AssertHide(g.combat.Hp==989&&g.wishRolls.Count==0,"redo one die, retain the other");
+        g.CaptureAttack(true,"miss",4,5,10,10,0,Array.Empty<int>(),1,6,0,2,false,false);
+        g.selectedReplay=g.wishRolls[0];g.worldRounds=2;AssertHide(g.WishReplayError()!="","stale rolls excluded");
+        AssertHide(CopySupported(DirectSpell.Find("Healing Word"))&&!CopySupported(DirectSpell.Find("Wish")),"copy candidates");
+        g=MindGame();
+        g.classes.TryApply(new[]{"0","17","0","0","0","0","0","0","0","0","0","0"},1);
+        var verbal=new[]{"声音"};
+        g.spellMetadata=new SpellMetadataSet{spells=new[]{
+            new SpellMetadata{name=WishName,chineseName="祈愿术",components=verbal,classes=new[]{"Wizard","Sorcerer"},level=9},
+            new SpellMetadata{name="Healing Word",components=verbal,classes=new[]{"Cleric"},level=1},
+            new SpellMetadata{name="Clairvoyance",components=verbal,classes=new[]{"Wizard"},level=3}}};
+        g.combat.ApplyPlayerDamage(7);g.wishCopy=g.selectedSpellName="Healing Word";
+        g.directSlotLevel=1;g.directCastingClass=1;g.directTargetPlayer=true;
+        g.results.Enqueue(3);g.results.Enqueue(2);
+        g.RunHide(g.ResolveDirectSpell(DirectSpell.Find("Healing Word"),true,1,1));
+        AssertHide(g.combat.PlayerHp==8&&g.combat.ActionsRemaining==0&&g.combat.BonusActionAvailable&&!g.wishStress&&!g.wishCasting,"wish duplicates off-class bonus spell as single action");
+        g.wishCasting=true;g.StartSensor(new Vector2Int(1,1),true,false);
+        AssertHide(g.sensor.Casting==null&&g.concentrationExpiresWorld==100,"clairvoyance immediate");
+        g.BeginRegenerate(0);AssertHide(g.instantMinute!=null&&g.regenerateChannel==null,"wish skips regenerate channel");
+        g=MindGame();g.combat.ApplyPlayerDamage(5);g.combat.ApplyDamage(10);
+        g.WishHealth(0);g.WishHealth(-1);AssertHide(g.combat.PlayerHp==g.combat.PlayerMaxHp&&g.combat.Hp==g.combat.MaxHp,"wish heals");
+        g.wishMode=WishMode.Feat;g.results.Enqueue(1);g.results.Enqueue(1);g.results.Enqueue(56);
+        g.RunHide(g.GrantWish(g.PickWish()));AssertHide(g.playerSpecies.OriginFeat==9&&g.combat.PlayerMaxHp==12,"tough feat");
+        g.ResetWish();AssertHide(g.playerSpecies.OriginFeat==7&&g.combat.PlayerMaxHp==10,"original feat restored");
+        Console.WriteLine("PASS: New Wish stress, loss, costs, immunity, timed expiration, snapshot replay and reset");
+    }
     static void CheckTrueExchange()
     {
         var g=MindGame();
@@ -2583,6 +2639,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckWish();
         CheckTrueExchange();
         CheckGreaterForms();
         CheckJar();

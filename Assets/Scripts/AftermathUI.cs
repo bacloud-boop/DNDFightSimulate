@@ -9,7 +9,17 @@ public sealed partial class TrainingGame {
  void AdvanceAftermathClock(long rounds){ObserveDeaths();worldRounds+=rounds;playerCorpse.Age(worldRounds);monsterCorpse.Age(worldRounds);if(rounds>1)combat.ClearShortDurationEffects();RefreshAidEffects();RefreshConcentration();RefreshWildShape();SyncTimedBuffs();UpdateStableRecovery();ObserveDeaths();}
  bool CanPlayerAftermathCast=>!combat.PlayerDeparted&&combat.Aftermath&&PlayerTurnAllowed&&combat.PlayerHp>0&&!combat.PlayerDead&&!combat.PlayerParalyzed&&!combat.PlayerFeignDeath&&CanCastInCurrentForm&&playerResurrectionCaster.CanCast&&combat.AftermathMagicActionAvailable;
  bool KnowsRevival(string name){var metadata=SpellInfo(name);return metadata!=null&&EligibleCasters(metadata).Any();}
- string RevivalError(string name,bool player,bool external){ObserveDeaths();string absent=MissingBodyError(name,player?0:-1,external);if(absent!="")return absent;if(!combat.Aftermath)return "请在战后阶段使用。";if(!(external?externalResurrectionCaster:playerResurrectionCaster).CanCast)return "施法者受复生术疲惫影响，必须先完成长休。";if(!external&&!SpellVoiceAllowed(true,name))return "单位中心位于沉默范围，不能进行声音施法。";if(!external&&!ArmorSpellAllowed(name))return "未受训护甲禁止施法，或需要先收起武器腾出空手。";if(!external&&!CanPlayerAftermathCast)return "玩家当前不能施法。";if(!external&&!KnowsRevival(name))return "当前职业不能施放该法术。";if(!external&&!player&&map.BodyPresent(-1)&&map.DistanceFeet>5)return "玩家必须先接近尸体至5尺内。";if(name=="True Resurrection"&&!player&&monsterCorpse.Type==13&&!CanRestoreOriginalMonster)return "生前形态在原位置越界或与玩家占地重叠，禁止施法且不推进时间。";if(name!="Gentle Repose"&&!revivalWilling)return "请确认目标愿意复活。";if(name=="Reincarnate"){string placement=ReincarnationPlacementError(player?0:-1);if(placement!="")return placement;}return RevivalRules.Error(name,player?playerCorpse:monsterCorpse,worldRounds);}
+ string WishRevivalError(string name){
+  if(!combat.Aftermath||wishLost||DirectSpell.Find(name).Level>8||!KnowsRevival(WishName)||AntiActor(0))return "当前无法使用祈愿术。";
+  wishRevival=true;
+  try{return RevivalError(name,false,false);}finally{wishRevival=false;}
+ }
+ IEnumerator CopyRevival(string name){
+  if(WishRevivalError(name)!="")yield break;
+  wishRevival=true;
+  try{yield return CastRevival(name,false,false);}finally{wishRevival=false;}
+ }
+ string RevivalError(string name,bool player,bool external){ObserveDeaths();string absent=MissingBodyError(name,player?0:-1,external);if(absent!="")return absent;if(!combat.Aftermath)return "请在战后阶段使用。";if(!(external?externalResurrectionCaster:playerResurrectionCaster).CanCast)return "施法者受复生术疲惫影响，必须先完成长休。";if(!external&&!SpellVoiceAllowed(true,name))return "单位中心位于沉默范围，不能进行声音施法。";if(!external&&!ArmorSpellAllowed(wishRevival?WishName:name))return "未受训护甲禁止施法，或需要先收起武器腾出空手。";if(!external&&!CanPlayerAftermathCast)return "玩家当前不能施法。";if(!external&&!wishRevival&&!KnowsRevival(name))return "当前职业不能施放该法术。";if(!external&&!player&&map.BodyPresent(-1)&&map.DistanceFeet>5)return "玩家必须先接近尸体至5尺内。";if(name=="True Resurrection"&&!player&&monsterCorpse.Type==13&&!CanRestoreOriginalMonster)return "生前形态在原位置越界或与玩家占地重叠，禁止施法且不推进时间。";if(name!="Gentle Repose"&&!revivalWilling)return "请确认目标愿意复活。";if(name=="Reincarnate"){string placement=ReincarnationPlacementError(player?0:-1);if(placement!="")return placement;}return wishRevival?RevivalRules.CompletionError(name,monsterCorpse,worldRounds):RevivalRules.Error(name,player?playerCorpse:monsterCorpse,worldRounds);}
  void DrawAftermath(){
   Surface(new Rect(350,110,540,745),paperTexture);if(Btn(new Rect(780,125,90,46),"关闭")){panel="";return;}
   GUILayout.BeginArea(new Rect(375,185,490,635));aftermathScroll=GUILayout.BeginScrollView(aftermathScroll);
@@ -23,6 +33,9 @@ public sealed partial class TrainingGame {
   revivalWilling=GUILayout.Toggle(revivalWilling,"确认目标灵魂愿意复活",label);
   foreach(string name in new[]{"Revivify","Raise Dead","Resurrection","Reincarnate","Gentle Repose","True Resurrection"}){
    var spell=DirectSpell.Find(name);GUILayout.Label(spell.Summary,small);if(name=="True Resurrection"&&monsterCorpse.Dead&&monsterCorpse.Type==13)GUILayout.Label("生前："+CreatureProfile.TypeNames[originalMonster.Type]+" · "+CreatureProfile.SizeNames[originalMonster.Size]+" · 原位置"+(CanRestoreOriginalMonster?"可容纳（绿色）":"不可容纳（红色），禁止施法"),small);
+   if(spell.Level<=8&&!rolling&&WishRevivalError(name)==""&&GUILayout.Button("祈愿术复制 · "+spell.Chinese+"（立即）",button)){
+    panel="";StartCoroutine(CopyRevival(name));
+   }
    foreach(bool external in new[]{false,true}){
     bool targetPlayer=external;string reason=RevivalError(name,targetPlayer,external);bool old=GUI.enabled;GUI.enabled=!rolling&&reason=="";
     if(GUILayout.Button((external?"外部施法者 → 玩家：":"玩家 → 木桩：")+spell.Chinese,button)){panel="";StartCoroutine(CastRevival(name,targetPlayer,external));}GUI.enabled=old;if(reason!="")GUILayout.Label(reason,small);
@@ -52,7 +65,7 @@ public sealed partial class TrainingGame {
   string error=RevivalRules.CompletionError(name,player?playerCorpse:monsterCorpse,worldRounds);if(error=="")error=MissingBodyError(name,player?0:-1,external);
   if(name=="True Resurrection"&&!player&&monsterCorpse.Type==13&&!CanRestoreOriginalMonster)error="原位置无法容纳生前形态，复生失败。";
   if(!external&&error==""){
-   using(BeginSpellImpact(0,DirectSpell.Find(name).Level))
+   using(BeginSpellImpact(0,wishRevival?9:DirectSpell.Find(name).Level,name:name))
     if(ExcludedTarget(player?0:-1))error="法术无效结界阻止了本次施法效果。";
   }
   if(revivalFailedGesture)error="缓慢术导致姿势施法失败。";
@@ -66,7 +79,7 @@ public sealed partial class TrainingGame {
     if((name!="True Resurrection"||RestoreMissingBody(player?0:-1,external))&&combat.Revive(player,full?(player?combat.PlayerMaxHp:combat.MaxHp):1,RevivalRules.Ordeal(name))){if(name=="Resurrection"||name=="True Resurrection")regeneration.RestoreBody(player?0:-1);RecordResurrectionExertion(external,taxesCaster);(player?playerCorpse:monsterCorpse).Clear();survivedRevival=RestoreBreathingAfterRevival(player);}
     if(name=="True Resurrection"){combat.ClearPoison(player);if(mark.Active&&mark.Hex&&mark.Applies(player))EndConcentration("完全复生术解除诅咒");}
     if(RevivalRules.Ordeal(name))combat.ClearPoison(player);stableRecoveryAt=-1;ObserveDeaths();}
-   history.Insert(0,(external?"外部救援：":"战后施法：")+chinese+"对"+(player?"玩家":"木桩")+"生效，耗时 "+RevivalRules.Duration(name)*6+" 秒。"+(RevivalRules.Ordeal(name)?"复活者d20检定减4，每次完成长休减轻1。":""));dice=chinese+(survivedRevival?" · 已完成":" · 复活后窒息再次死亡");if(!survivedRevival)history.Insert(0,"复活后的致死窒息仍在，目标立即再次死亡；本次施法耗时已经推进。");
+   history.Insert(0,(external?"外部救援：":"战后施法：")+chinese+"对"+(player?"玩家":"木桩")+"生效，耗时 "+(wishRevival?0:RevivalRules.Duration(name)*6)+" 秒。"+(RevivalRules.Ordeal(name)?"复活者d20检定减4，每次完成长休减轻1。":""));dice=chinese+(survivedRevival?" · 已完成":" · 复活后窒息再次死亡");if(!survivedRevival)history.Insert(0,"复活后的致死窒息仍在，目标立即再次死亡；本次施法耗时已经推进。");
   }else {history.Insert(0,chinese+"失败："+error);dice=chinese+" · 失败";}if(!external)BreakOrdinaryInvisibility(true,"施法",invisibilityToken);rolling=false;
  }
  IEnumerator AftermathTick(){yield return EndAftermathTurn();}

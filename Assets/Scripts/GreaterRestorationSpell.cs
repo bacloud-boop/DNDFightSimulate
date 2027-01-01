@@ -24,9 +24,9 @@ public sealed partial class TrainingGame
             if(entry.Target==actor&&entry.Expires>worldRounds){EndCharm(entry,reason);count++;}
         return count;
     }
-    void ApplyGreaterRestoration(int actor,RestorationChoice choice)
+    void ApplyGreaterRestoration(int actor,RestorationChoice choice,bool wish=false)
     {
-        if(GreaterError(actor)!=""){history.Insert(0,"高等复原术：目标已不能接触。");return;}
+        if(!wish&&GreaterError(actor)!=""){history.Insert(0,"高等复原术：目标已不能接触。");return;}
         RestoreMemory(actor,"高等复原术");
         bool primary=actor==0||actor==-1;
         bool changed=false;
@@ -62,6 +62,7 @@ public sealed partial class TrainingGame
                 break;
         }
         SyncTimedBuffs();
+        if(wish)return;
         dice="高等复原术 · "+TransitActorName(actor)+" · "+(changed?greaterRestorationLabels[(int)choice]:"无匹配效果");
         history.Insert(0,dice+"。");
     }

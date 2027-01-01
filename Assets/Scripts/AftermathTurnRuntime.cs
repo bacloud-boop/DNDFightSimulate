@@ -69,7 +69,13 @@ public sealed partial class TrainingGame
         if(!external){
             if(!combat.TryUseAftermathMagicAction())yield break;
             bool affected=Slowed(0);
-            PlayerCastWhileSubmerged(name);
+            PlayerCastWhileSubmerged(wishRevival?WishName:name);
+            if(wishStress){
+                var price=new SpellInterruption();
+                yield return WishBacklash(wishRevival?9:DirectSpell.Find(name).Level,price);
+                if(price.Cancelled)yield break;
+            }
+            if(wishRevival){aftermathAdvanceCompleted=true;yield break;}
             if(RevivalRules.Duration(name)>1)EndConcentration("开始长时间施法");
             if(affected){
                 var interruption=new SpellInterruption();

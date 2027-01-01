@@ -162,6 +162,7 @@ public sealed partial class TrainingGame
             routes.Instant(name,()=>DrawWardChoices(isCircle),q=>DraftWardError(isCircle,q.Slot),
                 ()=>CaptureSiteWard(isCircle),(q,w)=>BeginSiteWard(w,q.Caster,q.Slot),aftermath:true,startFocus:true);
         }
+        routes.Coroutine(WishName,DrawWish,q=>WishError(PickWish()),PickWish,(q,p)=>GrantWish(p),aftermath:true);
         foreach(bool retain in new[]{true,false})
             routes.Coroutine(retain?ShapeName:TrueFormName,()=>DrawGreaterForms(retain,false),
                 q=>GreaterError(PickGreater(retain)),()=>PickGreater(retain),

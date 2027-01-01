@@ -156,6 +156,7 @@ public sealed partial class TrainingGame
         string error=GreaterError(p);if(error!=""){history.Insert(0,error);yield break;}
         if(p.Exchange!=null){yield return ApplyExchange(p,caster);yield break;}
         int actor=p.Player?0:-1;
+        if(ExcludedTarget(actor))yield break;
         if(!p.Retain&&!p.Willing){
             var failed=new HashSet<int>();
             yield return RollMappedAbilitySave(actor,0,RouteSaveDc(caster),failed,TrueTitle,3);

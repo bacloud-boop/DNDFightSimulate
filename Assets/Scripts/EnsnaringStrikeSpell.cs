@@ -37,7 +37,7 @@ public sealed partial class TrainingGame
         if(!hit.Cast||hit.Resolved)yield break;hit.Resolved=true;
         if(!PlayerCanSustainCast||!playerResurrectionCaster.CanCast||!ArmorSpellAllowed("Ensnaring Strike")||!SpellVoiceAllowed(true,"Ensnaring Strike"))yield break;
         spellCastSequence++;EndConcentration("开始新的专注法术：捕获打击");PlayerCastWhileSubmerged("Ensnaring Strike");
-        var stopped=new SpellInterruption();yield return TryInterruptSpell(true,"Ensnaring Strike",stopped);
+        var stopped=new SpellInterruption();yield return TryInterruptSpell(true,"Ensnaring Strike",stopped,castLevel:hit.Slot);
         if(stopped.Cancelled){history.Insert(0,"捕获打击被反制，附赠动作已消耗，原武器命中仍继续。");yield break;}
         var sanctuary=new SanctuaryPlan(hit.Target,"本次捕获打击");yield return PrepareSanctuary(0,sanctuary,int.MaxValue,redirect:false);if(!sanctuary.Accepted)yield break;
         if(!ensnare.Begin(hit.Target,hit.Slot,8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(2)]),worldRounds))yield break;

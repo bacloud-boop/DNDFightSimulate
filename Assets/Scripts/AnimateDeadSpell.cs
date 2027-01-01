@@ -58,6 +58,7 @@ public sealed partial class TrainingGame
         if(AnimatePlanError(animateRenew,animateTargets,slot)!=""||!animateRenew&&!SummonHitDiceValid("Animate Dead"))return;
         int hitCount;if(!int.TryParse(SummonHitDiceDraft("Animate Dead").Count,out hitCount))hitCount=2;
         var channel=new AnimateChannel{HitCount=hitCount,HitSides=HitDicePool.Faces[SummonHitDiceDraft("Animate Dead").Face],Caster=caster,Slot=slot,Renew=animateRenew,Targets=animateTargets.ToArray(),Bones=new HashSet<int>(animateBones),Clock=new AnimateDeadCasting(combat.PlayerRound,worldRounds)};
+        if(wishCasting){CompleteDeadChannel(channel);return;}
         EndConcentration("开始操纵死尸的长时间施法");animateChannel=channel;concentrationSpell="操纵死尸（施法中）";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=channel.Finish+1;
         history.Insert(0,"开始操纵死尸：已花本回合魔法动作；之后每回合继续施法，满1分钟结算。未继续、失能或专注中断均失败。");
     }
@@ -76,7 +77,7 @@ public sealed partial class TrainingGame
         if(animateChannel==null||rolling||animateChannel.PaidRound==combat.PlayerRound||!PlayerTurnAllowed||!PlayerCanSustainCast||!SpellVoiceAllowed(true,"Animate Dead")||!ArmorSpellAllowed("Animate Dead"))yield break;
         if(!animateChannel.Clock.CanContinue(combat.PlayerRound,worldRounds)||!(combat.Aftermath?combat.TryUseAftermathMagicAction():combat.TryUseMagicAction()))yield break;
         var channel=animateChannel;channel.Clock.Continue(combat.PlayerRound,worldRounds);rolling=true;PlayerCastWhileSubmerged("Animate Dead");
-        try{var stopped=new SpellInterruption();yield return TryInterruptSpell(true,"Animate Dead",stopped);if(stopped.Cancelled)EndConcentration("操纵死尸被法术反制中断");}
+        try{var stopped=new SpellInterruption();yield return TryInterruptSpell(true,"Animate Dead",stopped,castLevel:0);if(stopped.Cancelled)EndConcentration("操纵死尸被法术反制中断");}
         finally{rolling=false;}
     }
     void RefreshAnimateDead()
@@ -84,6 +85,10 @@ public sealed partial class TrainingGame
         RefreshUndeadFollowers();if(animateChannel==null||rolling||worldRounds<animateChannel.Finish)return;
         var channel=animateChannel;animateChannel=null;EndConcentration("操纵死尸施法结束");
         if(!channel.Clock.Ready(worldRounds)){history.Insert(0,"操纵死尸失败：未连续完成10次魔法动作，未创造亡灵或延长控制。");return;}
+        CompleteDeadChannel(channel);
+    }
+    void CompleteDeadChannel(AnimateChannel channel)
+    {
         string error=PlayerCanSustainCast?AnimatePlanError(channel.Renew,channel.Targets,channel.Slot):"施法者失能，施法失败。";
         if(error!=""){history.Insert(0,"操纵死尸失败："+error);return;}
         if(channel.Renew){undeadControl.Reassert(channel.Targets,channel.Slot,worldRounds,id=>true);history.Insert(0,"操纵死尸：所选亡灵的控制恢复／延长至24小时后，HP不变，失控前旧指令不恢复。");return;}
