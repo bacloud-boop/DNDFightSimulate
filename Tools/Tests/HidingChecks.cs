@@ -8,7 +8,13 @@ public sealed partial class TrainingGame
     GameObject gameObject=>throw new NotSupportedException();
     Coroutine StartCoroutine(IEnumerator flow)=>throw new NotSupportedException();
     readonly Queue<int> results = new Queue<int>();
-    internal static int PacketTestDie(int min,int max)=>throw new Exception("unexpected packet roll");
+    static readonly Queue<int> packetTests=new Queue<int>();
+    internal static int PacketTestDie(int min,int max)
+    {
+        int value=packetTests.Dequeue();
+        AssertHide(value>=min&&value<max,"packet die out of range");
+        return value;
+    }
     int TestDie(int min,int max)
     {
         int result=results.Dequeue();
@@ -715,6 +721,51 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckWishGroups()
+    {
+        var g=MindGame();
+        g.combat.ApplyDamage(6);g.CaptureWeaponAttack(Weapon.Available[2],12,15,10,1000,6,1,false,new[]{5});
+        g.combat.ApplyDamage(5);g.CaptureWeaponAttack(Weapon.Available[2],13,16,10,994,5,1,false,new[]{4});
+        AssertHide(g.wishRolls.Count==2&&g.Replayable(g.wishRolls[0]),"earlier hits preserved");
+        g.selectedReplay=g.wishRolls[0];g.redoIndex=-1;g.results.Enqueue(1);
+        g.AcceptReplay();
+        AssertHide(g.combat.Hp==995&&g.wishRolls.Count==0,"first misses, second retains 5");
+        var packet=new MonsterDamage();
+        int fire=DamageTypes.Index("火焰"),cold=DamageTypes.Index("寒冷");
+        packet.Counts[0]=3;packet.Types[0]=fire;packet.Counts[1]=1;packet.Types[1]=cold;
+        packet.Bonus=-2;packet.Types[5]=cold;
+        foreach(int die in new[]{1,1,1,1,1,1,3,1})packetTests.Enqueue(die);
+        string details;int preview=0;
+        packet.Roll(out details,true,(s,v,c)=>preview+=v.Length);
+        AssertHide(preview==4&&packet.LastRolls.Length==8&&packetTests.Count==0,"previews stay bounded, replay keeps hidden dice");
+        g.combat.DamageImmunity=(victim,type)=>victim&&type==fire;
+        g.combat.ApplyPlayerDamage(2);g.CaptureMonsterAttack(20,21,10,10,2,packet,true);
+        g.combat.DamageImmunity=null;
+        g.selectedReplay=g.wishRolls[0];
+        AssertHide(g.selectedReplay.Die(6).Type==cold&&g.selectedReplay.Die(5).Type==fire,"each roll retains its type");
+        g.redoIndex=-1;g.results.Enqueue(15);g.AcceptReplay();
+        AssertHide(g.combat.PlayerHp==9,"critical to normal keeps first cold die and original fire immunity");
+        g.CaptureMonsterAttack(1,2,10,9,0,packet,false,true);
+        g.selectedReplay=g.wishRolls[0];g.results.Enqueue(20);
+        foreach(int die in new[]{1,1,1,1,1,1,1,2})g.results.Enqueue(die);
+        g.AcceptReplay();
+        AssertHide(g.combat.PlayerHp==2&&g.results.Count==0,"miss to critical creates both doubled groups without doubling the negative bonus");
+        g=MindGame();g.mark.Cast(false,false,0);g.timedBuffs.DivineFavor(0);
+        g.CaptureWeaponAttack(Weapon.Available[2],1,5,10,1000,0,1);
+        g.selectedReplay=g.wishRolls[0];g.redoIndex=-1;
+        foreach(int die in new[]{13,6,4,5})g.results.Enqueue(die);
+        g.AcceptReplay();
+        AssertHide(g.combat.Hp==984&&g.results.Count==0,"miss to hit uses weapon, favor and mark once");
+        g.combat.ApplyDamage(16);g.CaptureWeaponAttack(Weapon.Available[2],13,17,10,984,16,1,false,new[]{6},new[]{4},new[]{5});
+        g.selectedReplay=g.wishRolls[0];g.redoIndex=1;g.results.Enqueue(1);g.AcceptReplay();
+        AssertHide(g.combat.Hp==971,"redo only radiant die, preserve weapon and hunter mark");
+        Console.WriteLine("PASS: New Wish grouped dice, multiple attacks, immunity, miss and critical transitions");
+    }
+    void AcceptReplay()
+    {
+        var replay=ReplayWish();
+        while(replay.MoveNext()){if(replay.Current is IEnumerator nested)RunHide(nested);if(wishPrompt)wishDecision=2;}
+    }
     static void CheckWish()
     {
         var g=MindGame();
@@ -741,12 +792,12 @@ public sealed partial class TrainingGame
         AssertHide(g.WishError(plan)=="","value ceiling "+g.WishError(plan));
         g.RunHide(g.FinishProduct(plan.Craft));AssertHide(g.looseArmor.Count==1,"wish product needs no stock");
         g=MindGame();
-        g.combat.ApplyDamage(7);g.CaptureAttack(false,"sword",14,17,12,1000,7,new[]{4,2},2,6,1,2,false,false);
+        g.combat.ApplyDamage(7);g.CaptureWeaponAttack(new Weapon("巨剑",6,diceCount:2),14,17,12,1000,7,1,false,new[]{4,2});
         g.selectedReplay=g.wishRolls[0];g.redoIndex=1;g.redoMode=1;
         g.results.Enqueue(3);g.results.Enqueue(6);var replay=g.ReplayWish();
         while(replay.MoveNext()){if(replay.Current is IEnumerator nested)g.RunHide(nested);if(g.wishPrompt)g.wishDecision=2;}
         AssertHide(g.combat.Hp==989&&g.wishRolls.Count==0,"redo one die, retain the other");
-        g.CaptureAttack(true,"miss",4,5,10,10,0,Array.Empty<int>(),1,6,0,2,false,false);
+        g.CaptureMonsterAttack(4,5,10,10,0,new MonsterDamage(),false,true);
         g.selectedReplay=g.wishRolls[0];g.worldRounds=2;AssertHide(g.WishReplayError()!="","stale rolls excluded");
         AssertHide(CopySupported(DirectSpell.Find("Healing Word"))&&!CopySupported(DirectSpell.Find("Wish")),"copy candidates");
         g=MindGame();
@@ -2639,6 +2690,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckWishGroups();
         CheckWish();
         CheckTrueExchange();
         CheckGreaterForms();

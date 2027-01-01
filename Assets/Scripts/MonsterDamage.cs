@@ -8,11 +8,17 @@ public sealed class MonsterDamage
     // A natural attack can roll the same die size for two different damage types.
     internal int ExtraCount,ExtraSides,ExtraType;
     public readonly int[] Types=new int[6];
+    // The animation previews two dice per group. A replay needs all of them.
+    internal int[] LastRolls {get;private set;}
     public long[] LastRawTypedDamage {get;private set;}=new long[13];
     public int[] LastTypedDamage {get;private set;}=new int[13];
     public int Roll(out string details, bool critical = false, Action<int,int[],int> observe = null)
     {
         var typed=new long[DamageTypes.Names.Length];typed[Types[5]]=Bonus;var text=new StringBuilder();
+        int baseCount=ExtraCount;
+        foreach(int count in Counts)baseCount+=count;
+        LastRolls=baseCount<=32?new int[baseCount*(critical?2:1)]:null;
+        int recorded=0;
         void RollGroup(int sides,int number,int type)
         {
             if(number==0)return;
@@ -21,6 +27,7 @@ public sealed class MonsterDamage
             int[] preview=new int[Math.Min(count,2)];
             for(int n=0;n<count;n++) {
                 int value=UnityEngine.Random.Range(1,sides+1);subtotal+=value;
+                if(LastRolls!=null)LastRolls[recorded++]=value;
                 if(n<preview.Length)preview[n]=value;
             }
             observe?.Invoke(sides,preview,count);

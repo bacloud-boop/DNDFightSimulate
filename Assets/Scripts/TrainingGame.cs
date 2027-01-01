@@ -162,10 +162,9 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(lightningArrow.Replaced){history.Insert(0,hitDetails+"，此次攻击的原伤害与附带效果已由闪电箭矢替换。");rolling=false;yield break;}
         if(!weaponHit) {
             dice=hitDetails+(windMiss?"，风墙弹开投射物，自动未命中":underwaterMiss?"，水下超过通常射程，自动未命中":"，未命中")+"，伤害 0";
-            if(!windMiss&&!underwaterMiss&&!shillelaghAttack&&!trueStrike&&!combat.MonsterHelpless)
-                CaptureAttack(false,attackWeapon.Name,hitRoll,hitTotal,targetArmor,combat.Hp,0,System.Array.Empty<int>(),attackWeapon.DiceCount,attackWeapon.DiceSides,
-                    attackWeapon.FixedDamage+magicBonus+(attackWeapon.DiceCount==0?0:attackKind=="轻型附赠攻击"?Mathf.Min(0,abilityModifier):abilityModifier),
-                    DamageTypes.Index(attackWeapon.DamageType),false,false);
+            if(!windMiss&&!underwaterMiss&&!shillelaghAttack&&!trueStrike&&elementalBonus==0)
+                CaptureWeaponAttack(attackWeapon,hitRoll,hitTotal,targetArmor,combat.Hp,0,
+                    attackWeapon.FixedDamage+magicBonus+(attackWeapon.DiceCount==0?0:attackKind=="轻型附赠攻击"?Mathf.Min(0,abilityModifier):abilityModifier));
             history.Insert(0,attackWeapon.Name+" "+dice);
             rolling=false; yield break;
         }
@@ -191,7 +190,8 @@ public sealed partial class TrainingGame : MonoBehaviour
         yield return ApplySizeWeaponDamage(true,rawWeapon,DamageTypes.Index(trueStrike&&radiantWeapon?"光耀":forceWeapon?"力场":attackWeapon.DamageType),critical,sizedWeapon);
         for(int i=0;i<weaponDamageByType.Length;i++)weaponDamageByType[i]=(int)sizedWeapon.Raw[i];
         if(trueStrike){int count=(AcidSplash.DiceCount(classes.TotalLevel)-1)*(critical?2:1);if(count>0){int[] extra=new int[count];int radiant=0;for(int i=0;i<count;i++){extra[i]=Random.Range(1,7);radiant+=extra[i];}yield return PresentRoll(6,extra,"克敌机先强化：额外 "+radiant+" 光耀");weaponDamageByType[DamageTypes.Index("光耀")]+=radiant;}}
-        if(timedBuffs.DivineActive(worldRounds)){int[] favor=new int[critical?2:1];int radiant=0;for(int i=0;i<favor.Length;i++){favor[i]=Random.Range(1,5);radiant+=favor[i];}yield return PresentRoll(4,favor,"神恩额外 "+radiant+" 光耀伤害");weaponDamageByType[DamageTypes.Index("光耀")]+=radiant;history.Insert(0,"神恩：额外"+radiant+"光耀伤害。");}
+        int[] favor=null;
+        if(timedBuffs.DivineActive(worldRounds)){favor=new int[critical?2:1];int radiant=0;for(int i=0;i<favor.Length;i++){favor[i]=Random.Range(1,5);radiant+=favor[i];}yield return PresentRoll(4,favor,"神恩额外 "+radiant+" 光耀伤害");weaponDamageByType[DamageTypes.Index("光耀")]+=radiant;history.Insert(0,"神恩：额外"+radiant+"光耀伤害。");}
         if(elementalBonus>0)history.Insert(0,"元素武器：本次攻击检定＋"+elementalBonus+"，额外能量骰见投骰记录。");
         if(magicBonus>0)history.Insert(0,"魔化武器：本次命中与伤害 +"+magicBonus+"（固定加值不因暴击翻倍）。");
         var markDamage=new ExtraMarkDamage();yield return RollMarkDamage(false,critical,markDamage);
@@ -210,9 +210,10 @@ public sealed partial class TrainingGame : MonoBehaviour
         searingHit.HpBefore=combat.Hp;
         if(combat.Hp>0){damage=combat.AdjustIncomingDamagePacket(false,WithCurseDamage(-1,reduced.Raw,critical));weaponTypes=combat.CaptureAdjustedDamage(false);combat.ApplyDamage(damage,resolvedTypes:weaponTypes);}else damage=0;
         searingHit.HpAfter=combat.Hp;
-        if(!trueStrike&&!shillelaghAttack&&!forceWeapon&&!combat.MonsterHelpless&&!markDamage.Rolled&&!timedBuffs.DivineActive(worldRounds)&&!sizeChange.Applies(true))
-            CaptureAttack(false,attackWeapon.Name,hitRoll,hitTotal,targetArmor,searingHit.HpBefore,damage,damageRolls,attackWeapon.DiceCount,
-                damageSides,attackWeapon.FixedDamage+magicBonus+damageModifier,DamageTypes.Index(attackWeapon.DamageType),critical,false);
+        if(!trueStrike&&!shillelaghAttack&&!forceWeapon&&!ensnaringHit.Cast&&hailHit.Slot==0&&elementalBonus==0&&
+            searingHit.Fire==0&&searingHit.Radiant==0&&searingHit.Thunder==0&&searingHit.Necrotic==0&&searingHit.Psychic==0&&searingHit.Force==0)
+            CaptureWeaponAttack(attackWeapon,hitRoll,hitTotal,targetArmor,searingHit.HpBefore,damage,
+                attackWeapon.FixedDamage+magicBonus+damageModifier,critical,damageRolls,favor,markDamage.Dice);
         if(!hailHit.Before)yield return ResolveHailThorns(hailHit);
         if(!ensnaringHit.Before)yield return ResolveEnsnaringHit(ensnaringHit);
         dice=hitLabel+" · "+damageDice+"，"+abilityLabel+" "+modifierText+"，伤害 "+damage;
@@ -336,15 +337,15 @@ public sealed partial class TrainingGame : MonoBehaviour
             if(damage!=rawDamage)details+="；抗性后伤害 "+damage;
             int hpBeforeAttack=combat.PlayerHp;
             combat.ApplyPlayerDamage(damage,critical);
-            if(!MonsterInBeastForm&&!combat.PlayerHelpless&&!sizeChange.Applies(false)&&!combat.ShieldActive)
-                CaptureMonsterAttack(hitRoll,hitTotal,targetArmor,hpBeforeAttack,damage,damagePacket,results,critical);
+            if(!MonsterInBeastForm&&!combat.PlayerHelpless&&!sizeChange.Applies(false)&&!combat.ShieldActive&&!RayWeakened(false)&&elementalWeapon.AttackBonus(MonsterWeaponObject,worldRounds)==0)
+                CaptureMonsterAttack(hitRoll,hitTotal,targetArmor,hpBeforeAttack,damage,damagePacket,critical);
             if(MonsterInBeastForm&&CurrentMonsterNaturalAttack.CanKnockProne(EffectiveCreatureSize(true))&&combat.PlayerHp>0)combat.PlayerProne=true;
             yield return ResolveHitRetaliation(-1,retaliation);
             yield return MaintainConcentration(damage);
             dice=(critical?"木桩暴击":"木桩命中")+" · 伤害 "+damage;
             history.Insert(0,hitDetails+(critical?"，暴击；":"，命中；")+details);
-        } else {if(!MonsterInBeastForm&&!combat.ShieldActive&&!sizeChange.Applies(false)&&!combat.PlayerHelpless)
-                CaptureMonsterAttack(hitRoll,hitTotal,targetArmor,combat.PlayerHp,0,monster,new List<int[]>(),false);
+        } else {if(!MonsterInBeastForm&&!combat.ShieldActive&&!sizeChange.Applies(false)&&!combat.PlayerHelpless&&!RayWeakened(false)&&elementalWeapon.AttackBonus(MonsterWeaponObject,worldRounds)==0)
+                CaptureMonsterAttack(hitRoll,hitTotal,targetArmor,combat.PlayerHp,0,monster,false,true);
             dice="木桩未命中 · 伤害 0";history.Insert(0,hitDetails+"，未命中，伤害 0。");}
         CheckBattleOutcome();
         if(endTurn && !combat.PlayerDead) {
