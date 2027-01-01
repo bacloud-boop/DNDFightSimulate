@@ -8,13 +8,20 @@ public sealed partial class TrainingGame
  sealed class GreaseEntry {public int Actor;public GreaseField Field;public long MoveEvent;public int MoveStep;}
  readonly Queue<GreaseEntry> greaseEntries=new Queue<GreaseEntry>();
  void InitializeGrease(){map.MovementObserved=ObserveGreaseMovement;map.SwimmingTerrain=(cell,spaces)=>map.WaterCells(cell,spaces)==spaces*spaces;}
- bool FullDifficultTerrain(int x,int y,int spaces)
+ bool FullDifficultTerrain(int x,int y,int spaces,int actor=int.MaxValue)
  {
   for(int j=0;j<spaces;j++)for(int i=0;i<spaces;i++){
    int u=x+i,v=y+j;
-   if(!ReliefRough(u,v)&&!QuakeCell(u,v)&&!BladeTerrain(u,v)&&!TentaclesCell(u,v)&&!PlantDifficulty(u,v)&&!grease.Cell(u,v,worldRounds,map.Scene)&&
-      !web.Cell(u,v,worldRounds)&&!iceStorm.Cell(u,v,worldRounds,map.Scene)&&!SleetLandCell(u,v)&&!HadarCell(u,v))
-       return false;
+   if(ReliefRough(u,v)||PlantDifficulty(u,v,actor))continue;
+   if(QuakeCell(u,v)&&!WishImmune(actor,"Earthquake")||
+      BladeTerrain(u,v)&&!WishImmune(actor,"Blade Barrier")||
+      TentaclesCell(u,v)&&!WishImmune(actor,"Evard’s Black Tentacles")||
+      grease.Cell(u,v,worldRounds,map.Scene)&&!WishImmune(actor,"Grease")||
+      web.Cell(u,v,worldRounds)&&!WishImmune(actor,"Web")||
+      iceStorm.Cell(u,v,worldRounds,map.Scene)&&!WishImmune(actor,"Ice Storm")||
+      SleetLandCell(u,v)&&!WishImmune(actor,"Sleet Storm")||
+      HadarCell(u,v)&&!WishImmune(actor,"Hunger of Hadar"))continue;
+   return false;
   }
   return spaces>0;
  }
@@ -24,10 +31,10 @@ public sealed partial class TrainingGame
   RefreshAntimagic();
   ObserveImageContact(actor,from,to,spaces,landing);
   ObserveShellMovement(actor,from,to,oldSpaces,spaces,landing);ObservePrayerMovement(actor,from,to,spaces,landing);BondBonus(0);RefreshFireShield();RefreshSunbeamLight();RefreshMoonlight();RefreshFlameBlade();RefreshShiningSmite();RefreshWitchBolt();terrainMovementEvent++;RefreshFaerieFire();RefreshDancingLights();RefreshLightSpell();ObserveTentaclesMovement(actor,from,to,oldSpaces,spaces,landing);ObserveSpikeMovement(actor,from,to,spaces,landing);ObserveWebMovement(actor,from,to,oldSpaces,spaces,landing);ObserveDaggersMovement(actor,from,to,oldSpaces,spaces,landing);ObservePackMovement(actor,from,to,oldSpaces,spaces,landing);ObserveSleetMovement(actor,from,to,oldSpaces,spaces,landing);ObserveGuardianMovement(actor,from,to,oldSpaces,spaces,landing);ObserveMoonbeamMovement(actor,from,to,oldSpaces,spaces,landing);ObserveCordonMovement(actor,from,to,oldSpaces,spaces,landing);RefreshGustClouds();
-  if(!map.Locked||!grease.Any(worldRounds))return;var path=landing?new List<Vector2Int>{to}:BattleMap.MovementAnchors(from,to);var previous=from;int previousSpaces=oldSpaces,step=0;
+  if(!map.Locked||!grease.Any(worldRounds)||WishImmune(actor,"Grease"))return;var path=landing?new List<Vector2Int>{to}:BattleMap.MovementAnchors(from,to);var previous=from;int previousSpaces=oldSpaces,step=0;
   foreach(var cell in path){var field=grease.Current(cell.x,cell.y,spaces,worldRounds,map.Scene);if(field!=null&&!field.Intersects(previous.x,previous.y,previousSpaces))greaseEntries.Enqueue(new GreaseEntry{Actor=actor,Field=field,MoveEvent=terrainMovementEvent,MoveStep=step});previous=cell;previousSpaces=spaces;step++;}
  }
- GreaseField ActorGrease(int actor){if((actor==0||actor==-1)&&(map.IsContained(actor==0)||map.IsCarried(actor==0)))return null;if(actor==0)return grease.Current(map.Player.x,map.Player.y,map.PlayerSpaces,worldRounds,map.SceneOf(actor));if(actor==-1)return grease.Current(map.Monster.x,map.Monster.y,map.MonsterSpaces,worldRounds,map.SceneOf(actor));if(actor==BattleMap.RescueId&&map.RescuePosition.HasValue)return grease.Current(map.RescuePosition.Value.x,map.RescuePosition.Value.y,map.RescueSpaces,worldRounds,map.SceneOf(actor));var unit=FindSummon(actor);return unit==null?null:grease.Current(unit.X,unit.Y,unit.Spaces,worldRounds,map.SceneOf(actor));}
+ GreaseField ActorGrease(int actor){if(WishImmune(actor,"Grease"))return null;if((actor==0||actor==-1)&&(map.IsContained(actor==0)||map.IsCarried(actor==0)))return null;if(actor==0)return grease.Current(map.Player.x,map.Player.y,map.PlayerSpaces,worldRounds,map.SceneOf(actor));if(actor==-1)return grease.Current(map.Monster.x,map.Monster.y,map.MonsterSpaces,worldRounds,map.SceneOf(actor));if(actor==BattleMap.RescueId&&map.RescuePosition.HasValue)return grease.Current(map.RescuePosition.Value.x,map.RescuePosition.Value.y,map.RescueSpaces,worldRounds,map.SceneOf(actor));var unit=FindSummon(actor);return unit==null?null:grease.Current(unit.X,unit.Y,unit.Spaces,worldRounds,map.SceneOf(actor));}
  int GreaseLand(Vector2Int anchor){int mask=0;for(int y=0;y<2;y++)for(int x=0;x<2;x++){var cell=anchor+new Vector2Int(x,y);if(map.Inside(cell,1)&&!map.IsWater(cell)&&!ExcludedCell(cell))mask|=1<<(y*2+x);}return mask;}
  string GreaseError(){Vector2Int cell;if(!VisionPoint(out cell))return "油脂区域左上格须位于地图内。";return GreaseDistance(cell)>60?"区域中心超出60尺。":grease.CanAdd(worldRounds)?"":"时间或区域编号超出范围。";}
  int GreaseDistance(Vector2Int anchor){double best=double.MaxValue;for(int y=0;y<map.PlayerSpaces;y++)for(int x=0;x<map.PlayerSpaces;x++){double dx=anchor.x+.5-map.Player.x-x,dy=anchor.y+.5-map.Player.y-y;best=System.Math.Min(best,System.Math.Sqrt(dx*dx+dy*dy)*5);}return Mathf.RoundToInt((float)best);}
@@ -36,7 +43,7 @@ public sealed partial class TrainingGame
  IEnumerator ResolveGrease(Vector2Int anchor,int caster,int slot=1){var added=grease.Add(anchor.x,anchor.y,GreaseLand(anchor),8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]),worldRounds,map.Scene);added.Slot=slot;var actors=new List<int>{-1,0};foreach(var unit in map.SceneSummons)if(unit.Alive)actors.Add(unit.Id);if(map.RescuePosition.HasValue)actors.Add(BattleMap.RescueId);foreach(int actor in actors)if(ActorGrease(actor)==added)yield return ResolveGreaseSave(actor,added,"油脂出现");history.Insert(0,"油腻术：仅陆地形成非易燃油脂，非专注1分钟；出现、进入和回合末敏捷豁免失败倒地。");}
  IEnumerator ResolveGreaseSave(int actor,GreaseField field,string reason)
  {
-  if(field==null||!field.Active(worldRounds))yield break;
+  if(field==null||!field.Active(worldRounds)||WishImmune(actor,"Grease"))yield break;
   bool player=actor==0,monsterActor=actor==-1,rescue=actor==BattleMap.RescueId;var unit=actor>0?FindSummon(actor):null;
   if(player&&combat.PlayerDead||monsterActor&&combat.Hp==0||rescue&&(!map.RescuePosition.HasValue||rescueCarrier.Dead)||!player&&!monsterActor&&!rescue&&(unit==null||!unit.Alive))yield break;
   NoteFriendsSave(0);int value,modifier;int[] shown;bool automatic=false;string name=player?"玩家":monsterActor?"木桩":rescue?"救援者":unit.Name;

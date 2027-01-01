@@ -10,7 +10,7 @@ public sealed partial class TrainingGame
     void InitializeGustWind(){map.AgainstGust=(actor,from,to,n)=>AgainstWardWind(actor,from,to,n)||actor!=0&&(!map.Riding||map.RiderMount.Id!=actor)&&!(actor==BattleMap.RescueId&&map.RescueCargoId==0)&&GustMover(actor,true)&&GustWindEffect.Against(CurrentGust(),from.x,from.y,to.x,to.y,n,new BreathBody(0,map.Player.x,map.Player.y,map.PlayerSpaces));}
     void EndGustWind(){gustWind.Clear();gustEndTurns.Clear();startStatuses.RemoveAll(e=>e.Kind==5);}
     BreathTemplate CurrentGust()=>gustWind.Template(map.Player.x,map.Player.y,map.PlayerSpaces,worldRounds);
-    bool GustMover(int actor,bool ignoreDiving=false)=>gustWind.Active(worldRounds)&&(ignoreDiving||!ActorDiving(actor))&&map.SameScene(0,actor)&&!map.IsContained(true)&&!((actor==0||actor==-1)&&(map.IsContained(actor==0)||map.IsCarried(actor==0)));
+    bool GustMover(int actor,bool ignoreDiving=false)=>gustWind.Active(worldRounds)&&!WishImmune(actor,"Gust of Wind")&&(ignoreDiving||!ActorDiving(actor))&&map.SameScene(0,actor)&&!map.IsContained(true)&&!((actor==0||actor==-1)&&(map.IsContained(actor==0)||map.IsCarried(actor==0)));
     bool InGust(int actor)
     {
         Vector2Int p;int n;string name;return actor!=0&&GustMover(actor)&&HealingHandsTarget(actor,out p,out n,out name)&&CurrentGust().Intersects(p.x,p.y,n);

@@ -15,7 +15,7 @@ public sealed partial class TrainingGame
   startStatuses.RemoveAll(e=>e.Kind==6&&!moonbursts.ContainsKey(e.Group));vision.ClearLightGroup(MoonbeamLightGroup);
  }
  void FinishMoonburst(long id,Moonburst burst){if(--burst.Remaining>0)return;moonbursts.Remove(id);if(burst.Held){burst.Held=false;outcomeDeferDepth--;}}
- bool MoonBody(int actor,out Vector2Int p,out int n){p=Vector2Int.zero;n=0;string name;return moonbeam.Active(worldRounds)&&map.SceneOf(actor)==moonbeam.Scene&&HealingHandsTarget(actor,out p,out n,out name)&&!((actor==0||actor==-1)&&map.IsContained(actor==0));}
+ bool MoonBody(int actor,out Vector2Int p,out int n){p=Vector2Int.zero;n=0;string name;return moonbeam.Active(worldRounds)&&!WishImmune(actor,"Moonbeam")&&map.SceneOf(actor)==moonbeam.Scene&&HealingHandsTarget(actor,out p,out n,out name)&&!((actor==0||actor==-1)&&map.IsContained(actor==0));}
  bool InMoonbeam(int actor){Vector2Int p;int n;return MoonBody(actor,out p,out n)&&moonbeam.Intersects(p.x,p.y,n,worldRounds);}
  bool MoonbeamShapeBlocked(int actor){if(!InMoonbeam(actor)){moonbeam.Leave(actor);return false;}return moonbeam.Barred(actor);}
  bool MoonbeamEndAvailable(int actor)=>InMoonbeam(actor)&&moonbeam.Available(actor,terrainTurn,worldRounds);

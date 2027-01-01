@@ -721,6 +721,44 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckWishAreas()
+    {
+        var g=MindGame();
+        var wards=g.wishImmunity[-1]=new Dictionary<string,long>();
+        foreach(string name in new[]{"Spike Growth","Moonbeam","Cloud of Daggers","Insect Plague","Cloudkill","Incendiary Cloud","Hunger of Hadar","Evard’s Black Tentacles","Entangle"})
+            wards[name]=1;
+        var origin=new Vector2Int(0,0);
+        g.spikeGrowth.Begin(0,0,12,0);
+        AssertHide(!g.FullDifficultTerrain(0,0,1,-1)&&g.FullDifficultTerrain(0,0,1,0),"spike terrain per actor");
+        AssertHide(!g.map.EnemyTerrain(-1,1,1)&&g.map.EnemyTerrain(0,1,1),"movement callback keeps actor");
+        g.ObserveSpikeMovement(-1,origin,g.map.Monster,1,false);
+        AssertHide(g.spikeEntries.Count==0,"spikes should not accumulate immune movement");
+        g.spikeGrowth.Clear();g.hadar.Begin(0,0,0,3,15,true,0);
+        AssertHide(g.InHadar(0)&&!g.InHadar(-1)&&!g.HadarBlind(-1),"Hadar damage and blindness");
+        g.hadar.Clear();
+        g.moonbeam.Begin(0,0,0,2,14,0,1);
+        AssertHide(g.InMoonbeam(0)&&!g.InMoonbeam(-1),"moonbeam entry");
+        g.cloudDaggers.Begin(1,0,2,1,0);
+        g.QueueDaggers(new[]{-1},"test");
+        AssertHide(!g.InDaggers(-1)&&g.daggerEntries.Count==0,"dagger movement queue");
+        foreach(SurfaceKind kind in Enum.GetValues(typeof(SurfaceKind))){
+            g.surfaceHazard=new SurfaceHazard{Kind=kind,Scene=0,Expires=10};
+            AssertHide(!g.SurfaceExposed(-1)&&g.SurfaceExposed(0),"surface immunity "+kind);
+            g.RunHide(g.ResolveSurfaceDamage(g.surfaceHazard,new List<int>{-1}));
+        }
+        g.blackTentacles.Begin(0,0,65535,12,0);
+        AssertHide(!g.InTentacles(-1)&&g.InTentacles(0),"tentacle entry");
+        var wall=new WallGeometry("Wall of Thorns"){Scene=0,Slot=6,Dc=12,Expires=10};
+        wall.Line(new WallGeometry.Point(.5,0),new WallGeometry.Point(.5,4));g.walls.Add(wall);
+        wards[wall.Name]=1;
+        AssertHide(!g.map.QuadrupleStep(-1,origin,g.map.Monster,1)&&g.map.QuadrupleStep(0,origin,g.map.Monster,1),"thorns movement only affects unprotected actors");
+        g.RunHide(g.WallDamage(wall,new List<int>{-1},true));
+        g.blackTentacles.Clear();g.entangle.Begin(0,0,12,0);g.entangle.Bind(-1,0);
+        AssertHide(!g.MagicalRestraint(-1)&&!g.FullDifficultTerrain(1,0,1,-1),"entangle suppression");
+        g.worldRounds=1;
+        AssertHide(g.MagicalRestraint(-1)&&g.InMoonbeam(-1)&&g.InDaggers(-1)&&g.SurfaceExposed(-1)&&g.FullDifficultTerrain(1,0,1,-1),"expiry restores each effect");
+        Console.WriteLine("PASS: New Wish area immunity across terrain, movement, damage, restraint, senses and expiry");
+    }
     static void CheckWishGroups()
     {
         var g=MindGame();
@@ -2690,6 +2728,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckWishAreas();
         CheckWishGroups();
         CheckWish();
         CheckTrueExchange();

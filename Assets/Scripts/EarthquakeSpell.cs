@@ -20,7 +20,7 @@ public sealed partial class TrainingGame
     }
     bool OnQuakingGround(int id)
     {
-        if(!QuakeHere||!map.OnScene(id)||!map.SceneBody(id,out var p,out int n)||ActorDiving(id)||
+        if(!QuakeHere||WishImmune(id,"Earthquake")||!map.OnScene(id)||!map.SceneBody(id,out var p,out int n)||ActorDiving(id)||
             InsideActor(map,id).HasValue||InOrb(id)||PlatformOf(id)!=null||PhantomRiding(id)||
             id==0&&map.Riding||id<=0&&map.RescueCargoId==id&&!map.RescueCargoDragging)return false;
         for(int y=0;y<n;y++)for(int x=0;x<n;x++)if(QuakeCell(p.x+x,p.y+y))return true;

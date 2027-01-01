@@ -194,7 +194,7 @@ public sealed partial class TrainingGame
             }
             if(p.Mode==WishMode.Immunity){
                 if(!wishImmunity.TryGetValue(actor,out var spells))wishImmunity[actor]=spells=new Dictionary<string,long>();
-                spells[p.Immunity]=worldRounds+4800;history.Insert(0,"祈愿术 · "+TransitActorName(actor)+"免疫 "+p.Immunity+" 八小时。");
+                spells[p.Immunity]=worldRounds+4800;SyncEntangleActors();history.Insert(0,"祈愿术 · "+TransitActorName(actor)+"免疫 "+p.Immunity+" 八小时。");
             }
         }
         int a=UnityEngine.Random.Range(1,5),b=UnityEngine.Random.Range(1,5),roll=UnityEngine.Random.Range(1,101);

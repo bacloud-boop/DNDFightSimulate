@@ -15,6 +15,7 @@ public static class AcidSplash {public static int DiceCount(int level)=>level>=1
 public static class PlayerAttributes {public static readonly string[] Names={"力量","敏捷","体质","感知","智力","魅力"};}
 public sealed partial class TrainingGame
 {
+ bool WishImmune(int actor,string spell)=>false;
  // The full-combat harness tests these interactions. This fixture has no sphere,
  // strong weather, stopped time or Antipathy/Sympathy effects in play.
  bool ExcludedTarget(int target)=>false;

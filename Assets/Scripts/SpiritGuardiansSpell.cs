@@ -9,7 +9,7 @@ public sealed partial class TrainingGame
     void EndGuardians(){guardians.Clear();startStatuses.RemoveAll(e=>e.Kind==3);}
     bool GuardianBody(int actor,out Vector2Int p,out int n)
     {
-        string name;if(!guardians.Affects(actor,worldRounds)||combat.PlayerHp<=0||combat.PlayerDead||combat.PlayerParalyzed||combat.PlayerFeignDeath||combat.PlayerBanished||!map.SameScene(0,actor)||!HealingHandsTarget(actor,out p,out n,out name)){p=Vector2Int.zero;n=0;return false;}
+        string name;if(WishImmune(actor,"Spirit Guardians")||!guardians.Affects(actor,worldRounds)||combat.PlayerHp<=0||combat.PlayerDead||combat.PlayerParalyzed||combat.PlayerFeignDeath||combat.PlayerBanished||!map.SameScene(0,actor)||!HealingHandsTarget(actor,out p,out n,out name)){p=Vector2Int.zero;n=0;return false;}
         return map.IsContained(true)?actor==-1:!((actor==0||actor==-1)&&map.IsContained(actor==0));
     }
     bool GuardianAffected(int actor){Vector2Int p;int n;return GuardianBody(actor,out p,out n)&&BattleMap.BodyDistance(map.Player,map.PlayerSpaces,p,n)<=15;}
@@ -54,7 +54,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ResolveGuardianSave(int actor,long revision,Vector2Int origin,int spaces)
     {
-        if(revision!=guardians.Revision||!guardians.Active(worldRounds))yield break;
+        if(WishImmune(actor,"Spirit Guardians")||revision!=guardians.Revision||!guardians.Active(worldRounds))yield break;
         Vector2Int p;int n;string name;if(!HealingHandsTarget(actor,out p,out n,out name))yield break;
         int count=guardians.Slot,type=guardians.Type;long dc=guardians.Dc;int sum=0;var rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=Random.Range(1,9);sum+=rolls[i];}
         outcomeDeferDepth++;try{yield return PresentRoll(8,rolls,"灵体卫士："+count+"d8 = "+sum+" "+DamageTypes.Names[type]);

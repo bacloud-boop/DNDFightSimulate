@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
     bool InsectTerrain(int actor, int x, int y)
     {
         if(HurricaneHere&&(actor==int.MaxValue||map.SceneOf(actor)==tempest.Scene))return true;
-        if (!SurfaceActive || surfaceHazard.Fog || !surfaceHazard.Covers(new Vector2Int(x,y),1)) return false;
+        if (!SurfaceActive || surfaceHazard.Fog || WishImmune(actor,"Insect Plague") || !surfaceHazard.Covers(new Vector2Int(x,y),1)) return false;
         return actor==int.MaxValue ? surfaceHazard.Scene==map.Scene : surfaceHazard.Scene==map.SceneOf(actor);
     }
 

@@ -63,9 +63,10 @@ public sealed partial class TrainingGame
     bool WallBladeCover(CreatureCover.Body source,CreatureCover.Body target)=>
         walls.Exists(w=>LiveWall(w)&&(w.Bars&&w.Cross(BodyPoint(source),BodyPoint(target))||w.Name=="Blade Barrier"&&w.BladeCover(source,target)));
     bool BladeTerrain(int x,int y)=>walls.Exists(w=>LiveWall(w)&&w.Name=="Blade Barrier"&&w.Cuts(new Vector2Int(x,y),1));
-    bool QuadStep(Vector2Int from,Vector2Int to,int n)
+    bool QuadStep(int actor,Vector2Int from,Vector2Int to,int n)
     {
-        if(PlantOvergrowth(to,n))return true;
+        if(PlantOvergrowth(to,n)&&!WishImmune(actor,"Plant Growth"))return true;
+        if(WishImmune(actor,"Wall of Thorns"))return false;
         return walls.Exists(w=>LiveWall(w)&&w.Name=="Wall of Thorns"&&
             w.Cross(P.Center(from,n),P.Center(to,n),n*.5));
     }
@@ -139,7 +140,7 @@ public sealed partial class TrainingGame
     bool WallEndAvailable(int id)
     {
         var w=focusWall;
-        if(w==null || !LiveWall(w) || !WallBody(id,out var p,out int n))return false;
+        if(w==null || !LiveWall(w) || WishImmune(id,w.Name) || !WallBody(id,out var p,out int n))return false;
         if(w.Name=="Wall of Fire")return w.Hot(p,n)&&(!w.EndTurns.TryGetValue(id,out long end)||end!=terrainTurn);
         return (w.Name=="Blade Barrier"||w.Name=="Wall of Thorns")&&w.Cuts(p,n)&&
             (!w.Entries.TryGetValue(id,out long turn)||turn!=terrainTurn);
@@ -158,7 +159,7 @@ public sealed partial class TrainingGame
     void ObserveWallMovement(int id,Vector2Int from,Vector2Int to,int oldSize,int size,bool landing)
     {
         var w=focusWall;
-        if(w==null || !LiveWall(w)||!LaughterAlive(id)||w.Entries.TryGetValue(id,out long turn)&&turn==terrainTurn)return;
+        if(w==null || !LiveWall(w)||WishImmune(id,w.Name)||!LaughterAlive(id)||w.Entries.TryGetValue(id,out long turn)&&turn==terrainTurn)return;
         bool broken=w.Name=="Wall of Ice";
         if(!broken && w.Name!="Wall of Fire"&&w.Name!="Wall of Thorns"&&w.Name!="Blade Barrier")return;
         if(oldSize>0&&w.Cuts(from,oldSize,broken))return;
@@ -172,6 +173,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator WallDamage(WallGeometry wall,List<int> targets,bool initial)
     {
+        targets.RemoveAll(id=>WishImmune(id,wall.Name));
         if(targets.Count==0)yield break;
         int count,sides,type,save=1;
         switch(wall.Name)

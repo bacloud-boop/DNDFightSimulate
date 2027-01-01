@@ -80,14 +80,15 @@ public sealed partial class TrainingGame
         }
         return false;
     }
-    bool PlantDifficulty(int x,int y)
+    bool PlantDifficulty(int x,int y,int actor)
     {
         var p=new Vector2Int(x,y);
         for(int i=audiences.Count-1;i>=0;i--){
             var a=audiences[i];
             if(a.Mode!=0&&a.Scene==map.Scene&&a.Until>worldRounds&&a.Vegetation.Contains(p))return a.Mode==2;
         }
-        return ExistingPlantTerrain(x,y);
+        return entangle.FullFootprint(x,y,1,worldRounds)&&!WishImmune(actor,"Entangle")||
+            spikeGrowth.Cell(x,y,worldRounds)&&!WishImmune(actor,"Spike Growth");
     }
     bool PlantsHear(PlantAudience area)
     {

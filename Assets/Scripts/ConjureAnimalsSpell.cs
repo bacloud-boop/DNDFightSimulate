@@ -10,7 +10,7 @@ public sealed partial class TrainingGame
     Vector2Int PackCell=>new Vector2Int(animalPack.X,animalPack.Y);
     bool PackActor(int actor,out Vector2Int cell,out int spaces)
     {
-        string name;if(!HealingHandsTarget(actor,out cell,out spaces,out name)||map.SceneOf(actor)!=animalPack.Scene)return false;
+        string name;if(!HealingHandsTarget(actor,out cell,out spaces,out name)||map.SceneOf(actor)!=animalPack.Scene||WishImmune(actor,"Conjure Animals"))return false;
         return !((actor==0||actor==-1)&&map.IsContained(actor==0));
     }
     bool PackNear(int actor,int feet)
@@ -77,7 +77,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator ResolvePackEntry(PackEntry entry)
     {
-        if(entry.Revision!=animalPack.Revision||!animalPack.Available(entry.Actor,entry.Turn,worldRounds))yield break;
+        if(WishImmune(entry.Actor,"Conjure Animals")||entry.Revision!=animalPack.Revision||!animalPack.Available(entry.Actor,entry.Turn,worldRounds))yield break;
         Vector2Int cell;int n;string name;if(!HealingHandsTarget(entry.Actor,out cell,out n,out name))yield break;
         packPromptActor=entry.Actor;packDecision=0;packPromptPending=true;try{while(packDecision==0&&entry.Revision==animalPack.Revision&&animalPack.Active(worldRounds))yield return null;}finally{packPromptPending=false;}
         if(packDecision!=1||entry.Revision!=animalPack.Revision||!animalPack.Claim(entry.Actor,entry.Turn,worldRounds))yield break;

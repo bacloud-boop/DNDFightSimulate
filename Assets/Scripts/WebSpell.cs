@@ -26,7 +26,7 @@ public sealed partial class TrainingGame
     }
     bool WebBody(int actor,out Vector2Int cell,out int spaces)
     {
-        cell=Vector2Int.zero;spaces=0;string name;if(map.SceneOf(actor)!=0||!HealingHandsTarget(actor,out cell,out spaces,out name))return false;
+        cell=Vector2Int.zero;spaces=0;string name;if(map.SceneOf(actor)!=0||!HealingHandsTarget(actor,out cell,out spaces,out name)||WishImmune(actor,"Web"))return false;
         return !((actor==0||actor==-1)&&(map.IsContained(actor==0)||map.IsCarried(actor==0)));
     }
     bool InWeb(int actor){Vector2Int p;int n;return WebBody(actor,out p,out n)&&web.Intersects(p.x,p.y,n,worldRounds);}

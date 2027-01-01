@@ -212,7 +212,7 @@ public sealed partial class TrainingGame
         foreach(var f in forts)if(f.Bound.Contains(actor)&&WardWebAt(actor,p,n,f)&&(best==null||f.Dc>=best.Dc))best=f;
         return best;
     }
-    bool Webbed(int actor)=>web.Restrained(actor,worldRounds)||BindingWard(actor)!=null;
+    bool Webbed(int actor)=>web.Restrained(actor,worldRounds)&&!WishImmune(actor,"Web")||BindingWard(actor)!=null;
     long WebEscapeDc(int actor)=>Math.Max(web.Restrained(actor,worldRounds)?web.Dc:0,BindingWard(actor)?.Dc??0);
     void Unweb(int actor)
     {

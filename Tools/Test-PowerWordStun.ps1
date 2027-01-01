@@ -6,6 +6,8 @@ function Read-StunMethod([string]$path,[string]$start,[string]$end){
     if($a -lt 0 -or $b -le $a){throw "Stun production method missing in $path"};return $s.Substring($a,$b-$a)
 }
 $adapter='using System;using System.Collections;using System.Collections.Generic;using UnityEngine;public sealed partial class TrainingGame {'
+# No Imprisonment or Guards and Wards in this isolated encounter.
+$adapter+='bool PrisonSleep(int id)=>false;void FortStart(int actor){}'
 $adapter+=Read-StunMethod 'Assets/Scripts/HealingHands.cs' '    bool HealingHandsTarget(' '    bool HealingHandsCanTouch('
 $adapter+=Read-StunMethod 'Assets/Scripts/LaughterSpell.cs' '    void InitializeLaughter()' '    void EndLaughter()'
 $adapter+=Read-StunMethod 'Assets/Scripts/BreathWeapon.cs' '    IEnumerator RollMappedAbilitySave(' '    IEnumerator UseBreath('

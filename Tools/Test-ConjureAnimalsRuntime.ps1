@@ -32,12 +32,13 @@ if($HailThorns){
  $adapter+='IEnumerator ProductionHailOrder(HailHit hailHit,int damage){bool critical=false;(int HpBefore,int HpAfter) searingHit=(0,0);var ensnaringHit=new EnsnaringHit();var weaponTypes=combat.CaptureAdjustedDamage(false);var reduced=new RayDamage{Raw=weaponTypes};if(reduced.Raw==null){reduced.Raw=new long[14];reduced.Raw[13]=damage;}'+$weapon.Substring($a,$b-$a)+'yield break;}'
 }
 if($SleetStorm -or $Hadar -or $Tentacles){
- # These isolated terrain fixtures have no Blade Barrier walls.
+ # These fixtures do not create custom relief, quakes or blade walls.
+ $adapter+='bool ReliefRough(int x,int y)=>false;bool QuakeCell(int x,int y)=>false;'
  $adapter+='bool BladeTerrain(int x,int y)=>false;'
  if($Hadar){$adapter+='bool FeyShadowBlocks(double ax,double ay,double bx,double by,long now)=>false;'}
  $grease=Get-Content Assets/Scripts/GreaseSpell.cs -Raw -Encoding utf8
  # No Speak with Plants casting in these isolated fixtures.
- $adapter+='bool PlantDifficulty(int x,int y)=>entangle.FullFootprint(x,y,1,worldRounds)||spikeGrowth.Cell(x,y,worldRounds);'
+ $adapter+='bool PlantDifficulty(int x,int y,int actor)=>entangle.FullFootprint(x,y,1,worldRounds)||spikeGrowth.Cell(x,y,worldRounds);'
  $a=$grease.IndexOf(' bool FullDifficultTerrain(');$b=$grease.IndexOf(' void ObserveGreaseMovement(')
  if($a -lt 0 -or $b -le $a){throw 'Production terrain adapter not found'}
  $adapter+=$grease.Substring($a,$b-$a)
@@ -46,9 +47,11 @@ if($SleetStorm){
  $vision=Get-Content Assets/Scripts/VisionSystem.cs -Raw -Encoding utf8
  $a=$vision.IndexOf('if(sleetStorm.Scene==');$b=$vision.IndexOf('if(SensoryAfflictions.BlocksSight',$a)
  if($a -lt 0 -or $b -lt 0){throw 'Production Sleet visibility adapter not found'}
- $adapter+='int SleetVision(double ax,double ay,double bx,double by,int blind){bool viewerPlayer=true;double distance=Vector2Int.Distance(new Vector2Int((int)ax,(int)ay),new Vector2Int((int)bx,(int)by));int quality=0;'+$vision.Substring($a,$b-$a)+'return quality;}'
+ $adapter+='int SleetVision(double ax,double ay,double bx,double by,int blind){bool viewerPlayer=true;int sightScene=map.SceneOf(0);double distance=Vector2Int.Distance(new Vector2Int((int)ax,(int)ay),new Vector2Int((int)bx,(int)by));int quality=0;'+$vision.Substring($a,$b-$a)+'return quality;}'
 }
+if($StinkingCloud -or $Calm -or $Charm -or $Tentacles){$adapter+='bool FeastProtected(int actor)=>false;enum Consecration{Courage}bool HolyRite(int actor,Consecration rite)=>false;bool HolyShield(int target,int source)=>false;'}
 if($SpiritGuardians){
+ $adapter+='bool PowerStunSpeedZero(int actor)=>false;'
  $movement=Get-Content Assets/Scripts/BattleMap.cs -Raw -Encoding utf8
  $a=$movement.IndexOf('    public System.Func<int> MonsterTurnSpeed;');$b=$movement.IndexOf('    public int TacticalMovementRemaining',$a)
  if($a -lt 0 -or $b -lt 0){throw 'Production live movement budget not found'}
@@ -84,10 +87,11 @@ if($Charm){
  if($a -lt 0 -or $b -lt 0){throw 'Production source-aware damage hook missing'}
  $adapter+='void InstallCharmProductionDamageHook(){'+$game.Substring($a,$b-$a)+';}'
  $library=Get-Content Assets/Scripts/SpellLibrary.cs -Raw -Encoding utf8
- $a=$library.IndexOf('bool charmEngagedBeforeCast=combat.BattleStarted');$b=$library.IndexOf('if(!embedded&&!(spell.Bonus?', $a)
+ $a=$library.IndexOf('bool charmEngagedBeforeCast=combat.BattleStarted');$b=$library.IndexOf('bool paid=!copy&&spell.Bonus', $a)
  if($a -lt 0 -or $b -le $a){throw 'Charm engagement must be snapshotted before action payment'}
 }
 if($Hypnotic){
+ $adapter+='bool PrisonSleep(int id)=>false; sealed partial class Unit{public bool IsPhantom;}'
  $hooks=Get-Content Assets/Scripts/LaughterSpell.cs -Raw -Encoding utf8
  $a=$hooks.IndexOf('combat.ExtraIncapacitated=');$b=$hooks.IndexOf('combat.ConditionDamageReceived=',$a)
  $adapter+='void InstallHypnoticProductionConditionHooks(){'+$hooks.Substring($a,$b-$a)+'}'

@@ -5,9 +5,9 @@ using UnityEngine;
 public sealed partial class TrainingGame
 {
  const string TentaclesName="Evard’s Black Tentacles",TentaclesTitle="艾伐黑触手";readonly BlackTentaclesEffect blackTentacles=new BlackTentaclesEffect();
- bool Tentacled(int actor)=>blackTentacles.Restrained(actor,worldRounds)&&!MovementFreedom(actor);
+ bool Tentacled(int actor)=>!WishImmune(actor,TentaclesName)&&blackTentacles.Restrained(actor,worldRounds)&&!MovementFreedom(actor);
  bool TentaclesCell(int x,int y)=>map.Scene==0&&blackTentacles.Cell(x,y,worldRounds);
- bool TentaclesBody(int actor,out Vector2Int p,out int n){string name;return HealingHandsTarget(actor,out p,out n,out name)&&map.SceneOf(actor)==0&&!((actor==0||actor==-1)&&map.IsContained(actor==0));}
+ bool TentaclesBody(int actor,out Vector2Int p,out int n){string name;return HealingHandsTarget(actor,out p,out n,out name)&&map.SceneOf(actor)==0&&!WishImmune(actor,TentaclesName)&&!((actor==0||actor==-1)&&map.IsContained(actor==0));}
  bool InTentacles(int actor){Vector2Int p;int n;return TentaclesBody(actor,out p,out n)&&blackTentacles.Intersects(p.x,p.y,n,worldRounds);}
  void EndBlackTentacles(){blackTentacles.Clear();startStatuses.RemoveAll(e=>e.Kind==13);SyncEntangleActors();}
  void RefreshBlackTentacles(){if(concentrationSpell==TentaclesTitle&&!blackTentacles.Active(worldRounds))EndConcentration("艾伐黑触手到期");}

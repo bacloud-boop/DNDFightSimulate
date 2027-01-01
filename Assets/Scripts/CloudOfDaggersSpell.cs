@@ -12,7 +12,7 @@ public sealed partial class TrainingGame
     bool daggersInsideMonster;
     bool DaggersBody(int actor,out Vector2Int cell,out int spaces)
     {
-        string name;if(!HealingHandsTarget(actor,out cell,out spaces,out name))return false;
+        string name;if(!HealingHandsTarget(actor,out cell,out spaces,out name)||WishImmune(actor,"Cloud of Daggers"))return false;
         if(daggersInsideMonster)return actor==0||actor==-1;
         return !((actor==0||actor==-1)&&map.IsContained(actor==0));
     }
@@ -35,7 +35,7 @@ public sealed partial class TrainingGame
     }
     void QueueDaggers(IEnumerable<int> actors,string reason,long moveEvent=-1,int moveStep=-1)
     {
-        var targets=new List<int>();foreach(int actor in actors)if(cloudDaggers.Claim(actor,terrainTurn,worldRounds))targets.Add(actor);
+        var targets=new List<int>();foreach(int actor in actors)if(!WishImmune(actor,"Cloud of Daggers")&&cloudDaggers.Claim(actor,terrainTurn,worldRounds))targets.Add(actor);
         if(targets.Count==0)return;
         if(moveEvent>=0)foreach(var pending in daggerEntries)if(pending.Revision==cloudDaggers.Revision&&pending.MoveEvent==moveEvent&&pending.MoveStep==moveStep){pending.Actors.AddRange(targets);return;}
         daggerEntries.Enqueue(new DaggersEntry{Revision=cloudDaggers.Revision,Count=cloudDaggers.Dice,Actors=targets,Reason=reason,MoveEvent=moveEvent,MoveStep=moveStep});

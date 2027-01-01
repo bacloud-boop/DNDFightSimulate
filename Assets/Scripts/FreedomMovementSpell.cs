@@ -6,7 +6,7 @@ public sealed partial class TrainingGame
     readonly HashSet<int> freedomTargets=new HashSet<int>{0};
     bool freedomWilling;
     bool MovementFreedom(int actor)=>!AntiActor(actor)&&freedomMovement.Active(actor,worldRounds);
-    bool MagicalRestraint(int actor)=>prisons.TryGetValue(actor,out var locked)&&locked.Mode==PrisonKind.Chains||!MovementFreedom(actor)&&(KineticBound(actor)||BindingIce(actor)!=null||ElementHeld(actor)||IndigoBound(actor)||blackTentacles.Restrained(actor,worldRounds)||ensnare.Restrained(actor,worldRounds)||entangle.Restrained(actor,worldRounds)||Webbed(actor));
+    bool MagicalRestraint(int actor)=>prisons.TryGetValue(actor,out var locked)&&locked.Mode==PrisonKind.Chains||!MovementFreedom(actor)&&(KineticBound(actor)||BindingIce(actor)!=null||ElementHeld(actor)||IndigoBound(actor)||Tentacled(actor)||ensnare.Restrained(actor,worldRounds)||entangle.Restrained(actor,worldRounds)&&!WishImmune(actor,"Entangle")||Webbed(actor));
     void InitializeFreedomMovement()
     {
         map.MovementFreedom=MovementFreedom;

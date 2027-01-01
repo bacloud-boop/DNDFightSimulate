@@ -7,7 +7,7 @@ public sealed partial class TrainingGame
     void EndSleetStorm(){sleetStorm.Clear();startStatuses.RemoveAll(e=>e.Kind==2);}
     bool SleetBody(int actor,out Vector2Int p,out int n)
     {
-        string name;if(!HealingHandsTarget(actor,out p,out n,out name)||map.SceneOf(actor)!=sleetStorm.Scene)return false;
+        string name;if(!HealingHandsTarget(actor,out p,out n,out name)||map.SceneOf(actor)!=sleetStorm.Scene||WishImmune(actor,"Sleet Storm"))return false;
         return !((actor==0||actor==-1)&&map.IsContained(actor==0));
     }
     bool SleetLandCell(int x,int y)=>sleetStorm.Scene==map.Scene&&sleetStorm.Cell(x,y,worldRounds)&&!map.IsWater(new Vector2Int(x,y));

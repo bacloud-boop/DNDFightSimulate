@@ -3,6 +3,13 @@ using System.Collections.Generic;
 using UnityEngine;
 public sealed partial class TrainingGame
 {
+    sealed class CloudStub {public int X,Y,Scene;}
+    CloudStub surfaceHazard;
+    bool CloudActive=>surfaceHazard!=null;
+    void EndSurfaceHazard(){surfaceHazard=null;}
+    void EndConcentration(string reason){concentrationSpell="";}
+    bool AgainstWardWind(int actor,Vector2Int from,Vector2Int to,int n)=>false;
+    void CheckAllPrismElements(){}
     sealed class BreathChoice{public int Edge,Offset=-1;public double AimX=-1,AimY;}
     sealed class Turns{public bool Active;}readonly Turns summonTurns=new Turns();
     readonly VisionState vision=new VisionState();readonly StinkingCloudEffect stinkingCloud=new StinkingCloudEffect();
@@ -27,6 +34,9 @@ public sealed partial class TrainingGame
         g=Gust();g.map.Units.Add(new Unit{Id=9,X=3,Y=0});g.CastGust();C(g.FindSummon(9).X==6,"allies and summons are included");
         g=Gust();g.map.MonsterScene=1;g.CastGust();C(g.map.PushSteps==0,"other-plane creatures unaffected");
         g=Gust();g.CastGust();g.terrainTurn++;g.gustChoice.AimX=1;g.gustChoice.AimY=20;g.gustChoice.Edge=2;g.TurnGustWind();C(!g.combat.BonusActionAvailable&&g.gustWind.Expires==10&&g.map.PushSteps==3,"later-turn rotation spends only bonus action, does not push or refresh timer");
+        g=Gust();g.CastGust();g.surfaceHazard=new CloudStub{X=4,Y=0,Scene=1};
+        g.RefreshGustClouds();C(g.CloudActive,"other planes are isolated");
+        g.surfaceHazard.Scene=0;g.RefreshGustClouds();C(!g.CloudActive,"overlapping surface cloud disperses");
         g=Gust();g.CastGust();g.vision.Zones.Add(new VisionZone{Fog=true,X=45,Y=20,FogRadius=20,End=100});g.vision.Zones.Add(new VisionZone{Fog=true,X=45,Y=60,FogRadius=20,End=100});g.stinkingCloud.Begin(4,0,0,12,0);g.stinkingCloud.Poison(-1,g.terrainTurn,0);g.RefreshGustClouds();C(g.vision.Zones.Count==1&&!g.stinkingCloud.Active(0)&&g.stinkingCloud.Poisoned(-1,g.terrainTurn,0),"partial intersection disperses whole cloud, preserving existing poison and unrelated clouds");
         g=Gust();g.CastGust();g.map.Player=new Vector2Int(0,10);C(g.CurrentGust().Cell(3,10)&&!g.CurrentGust().Cell(3,0),"line follows caster without following old aim point");
         g=Gust();g.CastGust();long revision=g.gustWind.Revision;g.EndGustWind();Run(g,g.ResolveGustSave(-1,revision));C(g.map.PushSteps==3&&g.startStatuses.Count==0,"ending concentration invalidates queued saves");g=Gust();g.CastGust();g.worldRounds=10;C(!g.gustWind.Active(10)&&!g.GustEndAvailable(-1),"expires at one minute");

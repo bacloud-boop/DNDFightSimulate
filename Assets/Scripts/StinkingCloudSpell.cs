@@ -5,7 +5,7 @@ public sealed partial class TrainingGame
 {
     readonly StinkingCloudEffect stinkingCloud=new StinkingCloudEffect();
     bool ActorDiving(int actor)=>actor==0?map.PlayerAquatic.Submerged:actor==-1?map.MonsterAquatic.Submerged:actor==BattleMap.RescueId?map.RescueAquatic.Submerged:FindSummon(actor)!=null&&FindSummon(actor).Aquatic.Submerged;
-    bool Nauseated(int actor)=>!FeastProtected(actor)&&!Petrified(actor)&&FindSummon(actor)?.PoisonImmune!=true&&!Feigning(actor)&&stinkingCloud.Poisoned(actor,terrainTurn,worldRounds);
+    bool Nauseated(int actor)=>!WishImmune(actor,"Stinking Cloud")&&!FeastProtected(actor)&&!Petrified(actor)&&FindSummon(actor)?.PoisonImmune!=true&&!Feigning(actor)&&stinkingCloud.Poisoned(actor,terrainTurn,worldRounds);
     void InitializeStinkingCloud()
     {
         combat.ExternalPoisoned=player=>Nauseated(player?0:-1)||VenomPoisoned(player?0:-1)||LeadingInfection(player?0:-1)!=null;
@@ -34,12 +34,12 @@ public sealed partial class TrainingGame
     }
     void QueueStinkingStart(int actor)
     {
-        Vector2Int p;int n;string name;if(ActorDiving(actor)||map.SceneOf(actor)!=stinkingCloud.Scene||!HealingHandsTarget(actor,out p,out n,out name)||(actor==0||actor==-1)&&map.IsContained(actor==0))return;
+        Vector2Int p;int n;string name;if(WishImmune(actor,"Stinking Cloud")||ActorDiving(actor)||map.SceneOf(actor)!=stinkingCloud.Scene||!HealingHandsTarget(actor,out p,out n,out name)||(actor==0||actor==-1)&&map.IsContained(actor==0))return;
         if(stinkingCloud.Intersects(p.x,p.y,n,worldRounds)&&stinkingCloud.ClaimStart(actor,terrainTurn,worldRounds))startStatuses.Add(new StartStatus{Actor=actor,Kind=4,Revision=stinkingCloud.Revision});
     }
     IEnumerator ResolveStinkingSave(int actor,long revision)
     {
-        if(revision!=stinkingCloud.Revision||!stinkingCloud.Active(worldRounds)||ActorDiving(actor))yield break;
+        if(WishImmune(actor,"Stinking Cloud")||revision!=stinkingCloud.Revision||!stinkingCloud.Active(worldRounds)||ActorDiving(actor))yield break;
         Vector2Int p;int n;string name;if(!HealingHandsTarget(actor,out p,out n,out name))yield break;
         if(actor>0&&Undead(FindSummon(actor))!=null){history.Insert(0,name+"免疫中毒，臭云术不能限制其动作。");yield break;}
         var failed=new HashSet<int>();yield return RollMappedAbilitySave(actor,0,stinkingCloud.Dc,failed,"臭云术",2,avoidsPoisoned:true);
@@ -50,7 +50,7 @@ public sealed partial class TrainingGame
     bool StinkingBlocksActor(int actor,double ax,double ay,double bx,double by)
     {
         if(CloudBlocks(actor,ax,ay,bx,by))return true;
-        if(!stinkingCloud.Active(worldRounds)||stinkingCloud.Scene!=map.SceneOf(actor)||ActorDiving(actor))return false;
+        if(WishImmune(actor,"Stinking Cloud")||!stinkingCloud.Active(worldRounds)||stinkingCloud.Scene!=map.SceneOf(actor)||ActorDiving(actor))return false;
         double dx=bx-ax,dy=by-ay,length=dx*dx+dy*dy,t=length==0?0:System.Math.Max(0,System.Math.Min(1,((stinkingCloud.X*5-ax)*dx+(stinkingCloud.Y*5-ay)*dy)/length));double x=ax+t*dx-stinkingCloud.X*5,y=ay+t*dy-stinkingCloud.Y*5;return x*x+y*y<=400.000001;
     }
     void DrawStinkingCloudArea(Rect board)

@@ -21,7 +21,7 @@ public sealed partial class TrainingGame
         int blind=CurrentBeastBody(unit.Id)?.blindsight??SpiritBlindsight(unit);
         int range=BodyDarkvision(unit.Id,unit.IsPhantom||IsSteed(unit)||NativePlant(unit)!=null?0:BestialSpiritRules.Darkvision,0);
         if(blind>0&&map.SameScene(unit.Id,id)&&unit.SleepStage!=2&&SummonGeometry.Distance(new CreatureCover.Body(fromX,fromY,unit.Spaces),new CreatureCover.Body(targetX,targetY,targetSpaces))<=blind)return true;
-        if(!map.SameScene(unit.Id,id)||ActorOtherBlinded(unit.Id)||HadarBlindAt(map.SceneOf(unit.Id),fromX,fromY,unit.Spaces)||unit.SleepStage==2)return false;
+        if(!map.SameScene(unit.Id,id)||ActorOtherBlinded(unit.Id)||!WishImmune(unit.Id,"Hunger of Hadar")&&HadarBlindAt(map.SceneOf(unit.Id),fromX,fromY,unit.Spaces)||unit.SleepStage==2)return false;
         bool invisible=!pointTarget&&(ignoreHiding?IntrinsicInvisible(id):ActorInvisible(id));
         if(invisible)return false;
         bool devil=HasDevilSight(unit);

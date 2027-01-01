@@ -16,6 +16,7 @@ public sealed partial class TrainingGame
         public bool Fire => Kind==SurfaceKind.Incendiary;
         public int Sides => Fog ? 8 : 10;
         public int DamageType => Fire ? 5 : Fog ? 9 : 1;
+        public string Spell => Fire ? "Incendiary Cloud" : Fog ? "Cloudkill" : "Insect Plague";
         public string Name => Fire ? "焚云术" : Fog ? "死云术" : "疫病虫群";
         public int Scene, Dice;
         public long Expires, Dc, Revision;
@@ -33,7 +34,7 @@ public sealed partial class TrainingGame
     SurfaceHazard surfaceHazard;
     string SurfaceSaveLabel => " · "+surfaceHazard.Name+(surfaceHazard.Fire?"敏捷豁免":"体质豁免");
     bool SurfaceActive => surfaceHazard != null && worldRounds < surfaceHazard.Expires;
-    bool SurfaceExposed(int actor) => SurfaceActive && map.SceneOf(actor)==surfaceHazard.Scene &&
+    bool SurfaceExposed(int actor) => SurfaceActive && !WishImmune(actor,surfaceHazard.Spell) && map.SceneOf(actor)==surfaceHazard.Scene &&
         !ActorDiving(actor) && !((actor==0 || actor==-1) && map.IsContained(actor==0));
 
     void InitializeSurfaceHazards()
@@ -142,6 +143,8 @@ public sealed partial class TrainingGame
 
     IEnumerator ResolveSurfaceDamage(SurfaceHazard area,List<int> actors)
     {
+        actors.RemoveAll(id=>WishImmune(id,area.Spell));
+        if(actors.Count==0)yield break;
         var failed=new HashSet<int>();
         bool priorFire=webAreaFire;
         outcomeDeferDepth++;
