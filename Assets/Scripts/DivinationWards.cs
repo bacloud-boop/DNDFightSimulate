@@ -41,7 +41,7 @@ public sealed partial class TrainingGame
     bool HiddenFromRemoteView(int actor)=>Confined(actor)||Sequestered(actor)||Signature(actor)?.ProtectedUntil>worldRounds||MindBlank(actor);
     bool WardAt(Vector2Int cell)=>shieldedPlaces.Exists(p=>p.Scene==map.Scene&&worldRounds<p.Until
         &&cell.x>=p.Choice.Cell.x&&cell.y>=p.Choice.Cell.y&&cell.x<p.Choice.Cell.x+p.Choice.Width&&cell.y<p.Choice.Cell.y+p.Choice.Height);
-    int RealType(int actor)=>CurrentBeastBody(actor)!=null?1:actor==-1?monsterProfile.TypeIndex:
+    int RealType(int actor)=>actor==0&&Shapechanging?9:CurrentBeastBody(actor)!=null?GreaterBodyType(CurrentBeastBody(actor).name):actor==-1?monsterProfile.TypeIndex:
         actor==0||actor==BattleMap.RescueId?9:FindSummon(actor)?.CreatureType??9;
     int MagicalType(int actor)
     {

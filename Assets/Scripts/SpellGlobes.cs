@@ -25,7 +25,7 @@ public sealed partial class TrainingGame
     bool drainingGlobes;
     int HeldGlobes(int actor)
     {
-        int count=HeldPrisons(actor)+(SoulInside(actor)?1:0);foreach(var v in bottles)if(v.Position.Holder==actor)count++;foreach(var g in globes)if(g.Holder==actor)count++;
+        int count=HeldPrisons(actor)+(HeldMorph(actor)?1:0)+(SoulInside(actor)?1:0);foreach(var v in bottles)if(v.Position.Holder==actor)count++;foreach(var g in globes)if(g.Holder==actor)count++;
         return count;
     }
     void ResetGlobes()

@@ -24,7 +24,7 @@ public sealed partial class TrainingGame
     sealed class UndeadSave {public int[] Dice;public long Total,Dc;public string Name;public bool Success;}
     readonly Queue<UndeadSave> undeadSaves=new Queue<UndeadSave>();bool drainingUndeadSaves;
     UndeadFollower Undead(SummonedUnit unit){UndeadFollower value;return unit!=null&&undeadFollowers.TryGetValue(unit.Id,out value)?value:null;}
-    bool NeutralUnit(int actor)=>ServiceEnded(actor)||awakenedPlants.ContainsKey(actor)||undeadControl.Neutral(actor,worldRounds);
+    bool NeutralUnit(int actor)=>UncontrolledForm(actor)||ServiceEnded(actor)||awakenedPlants.ContainsKey(actor)||undeadControl.Neutral(actor,worldRounds);
     bool UndeadFortitude(UndeadFollower follower,int damage,long[] types,bool critical)
     {
         if(!follower.Rules.FortitudeEligible(damage,types,critical))return false;

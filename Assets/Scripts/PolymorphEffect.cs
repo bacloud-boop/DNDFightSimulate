@@ -29,11 +29,25 @@ public sealed class PolymorphEffect
         for(int i=0;i<6;i++)if(nextScores[i]<1||nextScores[i]>30)throw new ArgumentException("Invalid beast ability");
         long order=ShapeChangeOrder.Next();AppliedOrder=order;AppliedAt=now;
         TargetPlayer=player;Form=form;Expires=now+600;Armor=armor;Speed=speed;Darkvision=darkvision;Blindsight=blindsight;Spaces=spaces;
-        abilities=nextScores;saves=nextSaves;skills=nextSkills;Active=true;
+        Permanent=RetainMind=TrueForm=false;OriginalSpaces=0;abilities=nextScores;saves=nextSaves;skills=nextSkills;Active=true;
+    }
+    public bool RetainMind {get;private set;}
+    public bool TrueForm {get;private set;}
+    public bool Permanent {get;private set;}
+    public int OriginalSpaces {get;private set;}
+    public void ConfigureGreater(bool retainMind,int originalSpaces,long until)
+    {
+        if(!Active||originalSpaces<1||originalSpaces>4||until<=AppliedAt||until>Expires)throw new InvalidOperationException();
+        RetainMind=retainMind;TrueForm=!retainMind;OriginalSpaces=originalSpaces;Expires=until;
+    }
+    public bool CompleteHour(long now)
+    {
+        if(!Active||!TrueForm||Permanent||now<Expires)return false;
+        Permanent=true;Expires=long.MaxValue;return true;
     }
     public int Ability(int index)=>abilities[index];
     public int Save(int index)=>saves[index];
     public int Skill(int index,int ability)=>skills[index]>-999?skills[index]:(int)Math.Floor((abilities[ability]-10)/2.0);
     public bool ShouldEnd(long now,int temporaryHp,bool dead)=>Active&&(now>=Expires||temporaryHp<=0||dead);
-    public void Clear(){Active=false;Form="";AppliedOrder=0;}
+    public void Clear(){Active=Permanent=TrueForm=RetainMind=false;Form="";AppliedOrder=0;}
 }

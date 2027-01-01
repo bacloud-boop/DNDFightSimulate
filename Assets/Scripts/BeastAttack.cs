@@ -41,5 +41,15 @@ public sealed class BeastAttack
         new BeastAttack("Giant Fire Beetle","巨型火甲虫","啮咬",1,0,0,1,"火焰"),
         new BeastAttack("Giant Venomous Snake","巨型毒蛇","啮咬",6,1,4,4,"穿刺",extraCount:1,extraSides:8,ability:1,reach:10)
     };
-    public static BeastAttack Find(string form){foreach(var attack in Supported)if(attack.Form==form)return attack;return null;}
+    // Keep non-Beasts out of wild shape and ordinary Polymorph selection.
+    public static readonly BeastAttack[] GreaterForms={
+        new BeastAttack("Guard","卫兵","矛刺",3,1,6,1,"穿刺"),
+        new BeastAttack("Bandit","强盗","弯刀",3,1,6,1,"挥砍",ability:1),
+        new BeastAttack("Ogre","食人魔","巨棒",6,2,8,4,"钝击")
+    };
+    public static BeastAttack Find(string form){
+        foreach(var attack in Supported)if(attack.Form==form)return attack;
+        foreach(var attack in GreaterForms)if(attack.Form==form)return attack;
+        return null;
+    }
 }

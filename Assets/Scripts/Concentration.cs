@@ -12,9 +12,9 @@ public sealed partial class TrainingGame
     bool IsConcentrating => concentrationSpell!="";
     void EndConcentration(string reason)
     {
-        if(!IsConcentrating)return;excavation=null;EndAntimagic();dispelFocus=null;EndWeather();FinishMemory();ClearGuidancePath();EndFocusedCurse();EndFireBead();tracking=default;sensor=null;EndRadianceStorm();ClearWave();tempest=null;earthquake=null;fixedGlobe=null;gates=null;UnsealOrb();kinesis=null;ClearPalm();EndVine();EndPillar();EndElement();EndAntilifeShell();EndAlterSelf();foresightChannel=null;EndDuel();EndFriends();EndEvilGoodProtection();EndHypnotic();EndBlackTentacles();EndAnimatedObjects();EndEnthrall();EndCompulsion();EndDomination();EndCrown();EndCalmEmotions();EndFearSpell();EndEyebite();EndHadar();EndEnsnaring();prayerChannel=null;EndLaughter();resistanceSpell.Clear();EndMoonbeam();EndGustWind();EndStinkingCloud();EndGuardians();EndSleetStorm();callLightning.Clear();EndAnimalPack();elementalWeapon.Clear();EndFlameBlade();EndSpiritualWeapon();EndShiningSmite();regenerateChannel=null;minuteCast=null;ReleaseSuggestion();witchBolt.Clear();EndBanishment();vampiricTouch.Clear();dragonBreath.Clear();CancelAnimateDead();
+        if(!IsConcentrating)return;excavation=null;EndAntimagic();dispelFocus=null;EndWeather();FinishMemory();ClearGuidancePath();EndFocusedCurse();EndFireBead();tracking=default;sensor=null;EndRadianceStorm();ClearWave();tempest=null;earthquake=null;fixedGlobe=null;gates=null;UnsealOrb();kinesis=null;ClearPalm();EndVine();EndPillar();EndElement();EndAntilifeShell();EndAlterSelf();foresightChannel=null;EndDuel();EndFriends();EndEvilGoodProtection();EndHypnotic();EndBlackTentacles();EndAnimatedObjects();RestoreExchange(focusedExchange);EndEnthrall();EndCompulsion();EndDomination();EndCrown();EndCalmEmotions();EndFearSpell();EndEyebite();EndHadar();EndEnsnaring();prayerChannel=null;EndLaughter();resistanceSpell.Clear();EndMoonbeam();EndGustWind();EndStinkingCloud();EndGuardians();EndSleetStorm();callLightning.Clear();EndAnimalPack();elementalWeapon.Clear();EndFlameBlade();EndSpiritualWeapon();EndShiningSmite();regenerateChannel=null;minuteCast=null;ReleaseSuggestion();witchBolt.Clear();EndBanishment();vampiricTouch.Clear();dragonBreath.Clear();CancelAnimateDead();
         EndPassTrace();EndBeaconHope();EndAuraVitality();EndFlamingSphere();heatMetal.Clear();EndHeroism();ClearStoneskin();ClearSleepEffects();EndFaerieFire();EndDancingLights();
-        EndCloudDaggers();EndWeb();spikeGrowth.Clear();spikeEntries.Clear();EndEntangle();if(!sizeChange.FromPotion)EndSizeChange();EndPolymorph();mindSpike.Clear();DismissBestialSpirit();
+        EndCloudDaggers();EndWeb();spikeGrowth.Clear();spikeEntries.Clear();EndEntangle();if(!sizeChange.FromPotion)EndSizeChange();if(!polymorph.Permanent)EndPolymorph();mindSpike.Clear();DismissBestialSpirit();
         enfeeblement.Clear();detectEvilGood.Clear();
         silence.Clear();
         history.Insert(0,concentrationSpell+"专注结束："+reason+"。");
@@ -36,6 +36,7 @@ public sealed partial class TrainingGame
     }
     void RefreshConcentration()
     {
+        SettleGreaterDuration();
         TickLandscape();RefreshAntimagic();
         if(weatherControlled&&!ControlOutdoors)EndConcentration("离开户外");
         RefreshMemory();
@@ -58,7 +59,7 @@ public sealed partial class TrainingGame
     int BasePlayerSavingThrowModifier(int ability)
     {
         var animal=CurrentAnimalShapeStats(0);if(animal!=null)return animal.Save(ability);
-        if(PlayerPolymorphed)return polymorph.Save(ability);
+        if(PlayerPolymorphed)return Shapechanging?Mathf.Max(polymorph.Save(ability),AcidSplash.Modifier(EffectivePlayerAbility(ability))+(classes.SavingThrowProficient(ability)?classes.ProficiencyBonus:0)):polymorph.Save(ability);
         int modifier=AcidSplash.Modifier(EffectivePlayerAbility(ability));
         bool beastProficient=IsWildShaped&&wildForm.saves[ability]>AcidSplash.Modifier(wildForm.abilities[ability]);
         int result=modifier+((classes.SavingThrowProficient(ability)||beastProficient)?classes.ProficiencyBonus:0);

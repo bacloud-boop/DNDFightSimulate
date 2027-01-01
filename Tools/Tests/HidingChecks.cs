@@ -715,6 +715,65 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckTrueExchange()
+    {
+        var g=MindGame();
+        g.greaterDraft.Kind=ExchangeKind.ToItem;g.greaterDraft.Player=false;g.greaterDraft.Willing=true;
+        var p=g.PickGreater(false);
+        int hp=g.combat.Hp;
+        AssertHide(g.GreaterError(p)=="","to object "+g.GreaterError(p));
+        g.RunHide(g.ApplyGreater(p,1));var e=g.focusedExchange;
+        AssertHide(g.ReturningObject(-1)&&!g.combat.MonsterCanAct&&!g.map.OnScene(-1),"temporary object");
+        AssertHide(g.TakeExchange(e,0)&&g.HeldMorph(0)&&g.HeldGlobes(0)==1,"carry transformed object");
+        e.Item.Integrity.ApplySection(0,e.Item.Integrity.Hp+3);g.TickExchanges();
+        AssertHide(!g.ReturningObject(-1)&&!g.HeldMorph(0)&&g.map.OnScene(-1)&&g.combat.Hp==hp-3&&!g.IsConcentrating,"restore before overflow");
+        g=MindGame();
+        var item=g.equipmentObjects.CreateProduct(EquipmentObjectKind.Generic,"木椅",0,2,64,new ObjectIntegrity(2,ObjectMaterial.Wood));
+        var ground=new GroundWeaponState(0);ground.Drop(0,1,1);g.looseArmor.Add(item,ground);
+        g.greaterDraft.Kind=ExchangeKind.FromItem;g.exchangeItem=item.Id;g.greaterDraft.Cell=new Vector2Int(0,1);
+        p=g.PickGreater(false);
+        AssertHide(g.GreaterError(p)=="","from object "+g.GreaterError(p));
+        g.RunHide(g.ApplyGreater(p,1));e=g.focusedExchange;
+        AssertHide(ground.Unavailable&&e.Unit.Hp==11&&g.SummonBaseAbility(e.Unit,0)==13&&g.SummonNaturalAttack(e.Unit).Form=="Guard","controlled creature stats");
+        g.worldRounds=600;g.TickExchanges();
+        AssertHide(g.NeutralUnit(e.Actor)&&!g.IsConcentrating&&!e.Enemy.HasValue,"independent creature");
+        e.Unit.Damage(3,0,sourceActor:-1);AssertHide(e.Enemy==-1,"self defense");
+        e.Unit.Damage(50,0);AssertHide(!item.AnimatedActor.HasValue&&!ground.Unavailable&&ground.Dropped&&g.exchanges.Count==0,"object restored");
+        Console.WriteLine("PASS: New True Polymorph object carrying, damage overflow, autonomy, self defense and reversion");
+    }
+    static void CheckGreaterForms()
+    {
+        var g=MindGame();
+        g.attributes.TryApply(new[]{"11","10","10","14","18","12"});
+        g.classes.TryApply(new[]{"0","17","0","0","0","0","0","0","0","0","0","0"},1);
+        var p=g.PickGreater(true);p.Cell=g.map.Player;
+        AssertHide(g.GreaterError(p)!="","unseen form");
+        g.preparedBodies.Add("Guard");g.preparedBodies.Add("Ogre");
+        AssertHide(g.GreaterError(p)=="","guard "+g.GreaterError(p));
+        int hp=g.combat.PlayerHp;
+        g.RunHide(g.ApplyGreater(p,1));
+        AssertHide(g.Shapechanging&&g.CanCastInCurrentForm&&g.EffectivePlayerAbility(0)==13&&g.EffectivePlayerAbility(4)==18&&
+            g.combat.PlayerHp==hp&&g.combat.PlayerTemporaryHp==11&&g.RealType(0)==9,"retained mind and base HP");
+        g.worldRounds=27;p.Again=true;p.Name="Ogre";
+        AssertHide(g.GreaterError(p)!="","occupied form rejected");
+        g.map.ForceWindStep(-1,new Vector2Int(2,0));
+        AssertHide(g.GreaterError(p)=="","ogre "+g.GreaterError(p));
+        g.combat.ClearPlayerTemporaryHp();
+        g.RunHide(g.ApplyGreater(p,1));
+        AssertHide(g.polymorph.Expires==600&&g.combat.PlayerTemporaryHp==68&&g.map.PlayerSpaces==2&&g.RealType(0)==9,"shape switch expiry");
+        g.EndConcentration("test");AssertHide(!g.Shapechanging&&g.map.PlayerSpaces==1,"restore original body");
+        p=g.PickGreater(false);p.Cell=g.map.Player;p.Willing=true;p.Name="Ogre";
+        AssertHide(g.GreaterError(p)=="","true form "+g.GreaterError(p));
+        g.RunHide(g.ApplyGreater(p,1));
+        AssertHide(!g.CanCastInCurrentForm&&g.EffectivePlayerAbility(4)==5&&g.RealType(0)==8,"true creature type");
+        g.worldRounds+=600;g.RefreshPolymorph();
+        AssertHide(!g.IsConcentrating&&g.polymorph.Permanent&&g.PlayerPolymorphed,"full hour retained");
+        g.concentrationSpell="test";g.EndConcentration("test");
+        AssertHide(g.PlayerPolymorphed,"independent lifetime");
+        g.combat.ClearPlayerTemporaryHp();g.RefreshPolymorph();
+        AssertHide(!g.PlayerPolymorphed&&g.map.PlayerSpaces==1&&g.combat.PlayerHp==hp,"permanent form loses temporary HP");
+        Console.WriteLine("PASS: New Shapechange and True Polymorph, placement, retained mind, duration and restoration");
+    }
     static void CheckJar()
     {
         var g=MindGame();
@@ -2524,6 +2583,8 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckTrueExchange();
+        CheckGreaterForms();
         CheckJar();
         CheckImprisonment();
         CheckFort();

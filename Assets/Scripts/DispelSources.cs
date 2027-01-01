@@ -64,6 +64,8 @@ public sealed partial class TrainingGame
     }
     void BodyDispels(int id,List<Dispelling> list)
     {
+        foreach(var e in exchanges)if(e.Unit!=null&&e.Actor==id)list.Add(Removal(TrueFormName,id,()=>RestoreExchange(e),9));
+        if(polymorph.Permanent&&(polymorph.TargetPlayer?0:-1)==id)list.Add(Removal(TrueFormName,id,EndPolymorph,9));
         if(soulJar!=null&&(id==0||OccupiedSoul(id)))list.Add(Removal(JarName,id,()=>BreakJar(),soulJar.Slot));
         bool player=id==0;
         long now=worldRounds;
@@ -149,6 +151,7 @@ public sealed partial class TrainingGame
     void ItemDispels(EquipmentObjectRecord item,List<Dispelling> list)
     {
         int id=item.Id;
+        foreach(var e in exchanges)if(e.Unit==null&&e.Item==item)list.Add(Removal(TrueFormName,id,()=>RestoreExchange(e),9));
         if(soulJar!=null&&soulJar.Item==item)list.Add(Removal(JarName,id,()=>BreakJar(),soulJar.Slot));
         foreach(var p in shadowProducts)if(p.Item==item)list.Add(Removal("Creation",id,()=>DismissProduct(p),p.Slot));
         SignatureDispels(id,true,list);

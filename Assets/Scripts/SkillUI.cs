@@ -97,7 +97,7 @@ public sealed partial class TrainingGame
         int kind=special?1:checkKind,skill=forcedSkill>=0?forcedSkill:webEscape?0:hidingCheck?3:searchingCheck?12:kind==1?checkSkill:-1,tool=special?-1:kind==2?checkTool:kind==1?checkAuxTool:-1;
         int ability=kind==0?checkAbility:kind==1?SkillCheckRules.Abilities[skill]:SkillSourceTables.ToolAbilities[tool];
         int tier=skill>=0?EffectivePlayerSkillTier(skill):0;bool toolProf=tool>=0&&EffectivePlayerSkillTier(18+tool)>0;
-        if(PlayerFormReplacesStatistics){tier=0;toolProf=false;}
+        if(PlayerFormReplacesStatistics&&!Shapechanging){tier=0;toolProf=false;}
         int effectiveTier=Math.Max(tier,toolProf?1:0),score=EffectivePlayerAbility(ability);
         int modifier=SkillCheckRules.Modifier(score,effectiveTier,classes.ProficiencyBonus,skill>=0,!PlayerFormReplacesStatistics&&classes[5]>=2);
         bool beastProficient=false;
@@ -107,6 +107,7 @@ public sealed partial class TrainingGame
         }
         var animal=CurrentAnimalShapeStats(0);
         if(animal!=null)modifier=skill>=0?animal.Skill(skill):AcidSplash.Modifier(score);
+        else if(Shapechanging&&skill>=0)modifier=Math.Max(modifier,polymorph.Skill(skill,ability));
         else if(PlayerPolymorphed)modifier=skill>=0?polymorph.Skill(skill,ability):AcidSplash.Modifier(score);
         modifier+=PlayerAquaticD20Penalty;
         modifier+=enthrall.CheckPenalty(0,ability,skill,worldRounds);

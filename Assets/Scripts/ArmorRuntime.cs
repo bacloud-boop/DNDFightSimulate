@@ -8,7 +8,7 @@ public sealed partial class TrainingGame
     ArmorTraining monsterArmorTraining=ArmorTraining.Light|ArmorTraining.Medium|ArmorTraining.Heavy|ArmorTraining.Shield;
     bool clericProtector,druidWarden;
     ArmorTraining PlayerArmorTraining=>ArmorEquipment.ForPlayer(classes,clericProtector,druidWarden);
-    bool PlayerArmorMelded=>PlayerInBeastForm;
+    bool PlayerArmorMelded=>PlayerInBeastForm&&!Shapechanging;
     bool PlayerArmorUntrained=>playerArmor.Untrained(PlayerArmorTraining,PlayerArmorMelded);
     bool PlayerHasShield=>playerArmor.Shield&&!PlayerArmorMelded;
     bool PlayerWeaponReactionReady=>UseAlterNatural||PlayerInBeastForm||!weaponGrip.Stowed&&WeaponHandError(selectedWeapon)=="";
@@ -43,6 +43,7 @@ public sealed partial class TrainingGame
         mageArmor.Observe(true,MageArmorTargetWearing(true),worldRounds);mageArmor.Observe(false,MageArmorTargetWearing(false),worldRounds);
         int dex=EffectivePlayerAbility(1);
         int armor=ArmorFormulaRules.BestBase(playerArmor,dex,EffectivePlayerAbility(2),EffectivePlayerAbility(3),!PlayerFormReplacesStatistics&&classes[10]>0,!PlayerFormReplacesStatistics&&classes[8]>0,PlayerArmorMelded?PlayerBeast.armor:-1,PlayerArmorMelded,AntiActor(0)?0:mageArmor.BaseArmor(true,dex,worldRounds));
+        if(Shapechanging)armor=Math.Max(armor,PlayerBeast.armor);
         combat.PlayerEquipmentArmor=armor+playerArmor.ShieldBonus(PlayerArmorTraining,PlayerArmorMelded);
         int monsterBase=MonsterInBeastForm?MonsterBeast.armor:monsterArmor.Custom?combat.MonsterBaseArmorClass:monsterArmor.BaseArmor(EffectiveMonsterAbility(1));
         monsterBase=Math.Max(monsterBase,AntiActor(-1)?0:mageArmor.BaseArmor(false,EffectiveMonsterAbility(1),worldRounds));

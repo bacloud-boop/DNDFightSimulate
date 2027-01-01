@@ -16,6 +16,7 @@ public sealed class CombatState
     public Func<bool,bool> ExtraIncapacitated,ExtraProne,ExtraStunned,ExtraUnconscious;
     public bool PlayerSuspended,MonsterSuspended;
     public bool Suspended(bool player)=>player?PlayerSuspended:MonsterSuspended;
+    public bool ObjectBody,ObjectMonster;
     public bool SoulAway,SoulHasMonster;
     public bool SpendSoulAction(bool magic)
     {
@@ -24,11 +25,11 @@ public sealed class CombatState
         if(!magic&&RestrictedActionsRemaining>0)RestrictedActionsRemaining--;
         return true;
     }
-    public bool PlayerHelpless=>SoulAway||ExtraUnconscious?.Invoke(true)==true||PlayerHp==0||PlayerParalyzed||PlayerSuspended;
+    public bool PlayerHelpless=>ObjectBody||SoulAway||ExtraUnconscious?.Invoke(true)==true||PlayerHp==0||PlayerParalyzed||PlayerSuspended;
     public bool IsStunned(bool player)=>ExtraStunned!=null&&ExtraStunned(player);
     public bool ConditionIncapacitated(bool player)=>Suspended(player)||ExtraIncapacitated!=null&&ExtraIncapacitated(player);
     public bool ConditionProne(bool player)=>Suspended(player)||ExtraProne!=null&&ExtraProne(player);
-    bool ActionsBlocked(bool player)=>player&&SoulAway||ConditionIncapacitated(player)||ActionBlock!=null&&ActionBlock(player);
+    bool ActionsBlocked(bool player)=>player&&(ObjectBody||SoulAway)||ConditionIncapacitated(player)||ActionBlock!=null&&ActionBlock(player);
     public void ClearPoison(bool player){ExternalPoisonClear?.Invoke(player);if(player)playerPoisonUntil=0;else monsterPoisonUntil=0;}
     public bool Revive(bool player,int hp,bool ordeal){
         if(hp<1)return false;
@@ -128,15 +129,15 @@ public sealed class CombatState
     public bool MonsterHelpless=>ExtraUnconscious?.Invoke(false)==true||MonsterSuspended||MonsterParalyzed||MonsterSleepStage==2;
     public Action MonsterDamaged {get;set;}
     public bool MonsterCanMove =>ExtraUnconscious?.Invoke(false)!=true&& !MonsterSuspended&&StoneBody?.Invoke(false)!=true&&!MonsterDeparted&& !Aftermath&&Hp>0&&!MonsterParalyzed&&(!MonsterFeignDeath||HasMovementFreedom(false))&&MonsterSleepStage<2;
-    public bool MonsterCanAct => !ConditionIncapacitated(false)&& !MonsterBanished&&!MonsterDeparted&& MonsterSleepStage==0&& !Aftermath&&Hp>0&&!MonsterParalyzed&&!MonsterFeignDeath;
+    public bool MonsterCanAct => !ObjectMonster&&!ConditionIncapacitated(false)&& !MonsterBanished&&!MonsterDeparted&& MonsterSleepStage==0&& !Aftermath&&Hp>0&&!MonsterParalyzed&&!MonsterFeignDeath;
     public bool PlayerDead {get;private set;}
     public bool PlayerStable {get;private set;}
     public int DeathSuccesses {get;private set;}
     public int DeathFailures {get;private set;}
     public bool NeedsDeathSave => PlayerHp==0&&!PlayerDead&&!PlayerStable;
-    public bool PlayerMovementReady=>!SoulAway&&ExtraUnconscious?.Invoke(true)!=true&&!PlayerSuspended&&PlayerHp>0&&!PlayerDead&&!PlayerParalyzed&&(!PlayerFeignDeath||HasMovementFreedom(true));
+    public bool PlayerMovementReady=>!ObjectBody&&!SoulAway&&ExtraUnconscious?.Invoke(true)!=true&&!PlayerSuspended&&PlayerHp>0&&!PlayerDead&&!PlayerParalyzed&&(!PlayerFeignDeath||HasMovementFreedom(true));
     public bool PlayerCanMove=>!Aftermath&&Hp>0&&PlayerMovementReady;
-    public bool PlayerCanAct => !SoulAway&&!ConditionIncapacitated(true)&& !PlayerBanished&&!MonsterDeparted&& !Aftermath&&PlayerHp>0&&!PlayerDead&&!PlayerParalyzed&&!PlayerFeignDeath&&Hp>0;
+    public bool PlayerCanAct => !ObjectBody&&!SoulAway&&!ConditionIncapacitated(true)&& !PlayerBanished&&!MonsterDeparted&& !Aftermath&&PlayerHp>0&&!PlayerDead&&!PlayerParalyzed&&!PlayerFeignDeath&&Hp>0;
     public bool BattleFinished => PlayerDeparted||MonsterDeparted||PlayerDead || (Hp==0 && (PlayerHp>0||PlayerStable));
     public string PlayerLifeLabel => PlayerDead?"死亡":PlayerSuspended?"隔离 / 昏迷":PlayerFeignDeath?"假死 / 失能":PlayerParalyzed?"麻痹":PlayerHp>0?"清醒":PlayerStable?"稳定 / 昏迷":"倒地 / 昏迷";
     public void ResolveDeathSave(int die,int adjustment=0) {
@@ -247,8 +248,8 @@ public sealed class CombatState
     public bool Confused(bool player)=>SpellConfusion?.Invoke(player)==true;
     public Func<bool,bool> SpellSlow;
     public bool Slowed(bool player)=>SpellSlow?.Invoke(player)==true;
-    bool playerReactionAvailable=true;public bool PlayerReactionAvailable {get=>!SoulAway&&playerReactionAvailable&&!Confused(true)&&!Slowed(true)&&!ConditionIncapacitated(true);private set=>playerReactionAvailable=value;}
-    bool monsterReactionAvailable=true;public bool MonsterReactionAvailable {get=>!SoulHasMonster&&!OthersFrozen&&monsterReactionAvailable&&!Confused(false)&&!Slowed(false)&&!ConditionIncapacitated(false);private set=>monsterReactionAvailable=value;}
+    bool playerReactionAvailable=true;public bool PlayerReactionAvailable {get=>!ObjectBody&&!SoulAway&&playerReactionAvailable&&!Confused(true)&&!Slowed(true)&&!ConditionIncapacitated(true);private set=>playerReactionAvailable=value;}
+    bool monsterReactionAvailable=true;public bool MonsterReactionAvailable {get=>!ObjectMonster&&!SoulHasMonster&&!OthersFrozen&&monsterReactionAvailable&&!Confused(false)&&!Slowed(false)&&!ConditionIncapacitated(false);private set=>monsterReactionAvailable=value;}
     public bool TryUseReaction(bool player) {
         if(player) {if(!PlayerCanAct||PlayerReactionsBlocked||!PlayerReactionAvailable)return false;PlayerReactionAvailable=false;}
         else {if(!MonsterCanAct||MonsterReactionsBlocked||!MonsterReactionAvailable)return false;MonsterReactionAvailable=false;}
@@ -326,7 +327,7 @@ public sealed class CombatState
         }
     }
     void RefreshActions() {ActionsRemaining=1;ActionsThisRound=1;RestrictedActionsRemaining=0;BonusActionAvailable=true;}
-    public void ResetBattle() {SoulAway=SoulHasMonster=false;PlayerFeast=MonsterFeast=0;OthersFrozen=false;extraPlayerTurns=0;PlayerSuspended=MonsterSuspended=false;MonsterDodging=false;PlayerBanished=MonsterBanished=MonsterDeparted=PlayerDeparted=false;pendingTypes[0]=pendingTypes[1]=null;PlayerFeignDeath=MonsterFeignDeath=false;MonsterActionAvailable=true;MonsterBonusActionAvailable=true;MonsterSleepStage=0;PlayerUnderwater=MonsterUnderwater=false;PlayerMaxHpReduction=MonsterMaxHpReduction=0;PlayerProne=false;MonsterFormSpeed=MonsterFormArmor=null;Aftermath=false;AftermathPlayerTurn=true;PlayerRevivalPenalty=MonsterRevivalPenalty=0;PlayerBaned=MonsterBaned=false;PlayerBlessed=MonsterBlessed=false;MonsterTemporaryHp=0;PlayerAidBonus=MonsterAidBonus=0;Array.Clear(playerAidCredits,0,40);Array.Clear(monsterAidCredits,0,40);PlayerArmorBonus=MonsterArmorBonus=PlayerArmorFloor=MonsterArmorFloor=0;PlayerBladeWard=false;PlayerEnergyResistance=MonsterEnergyResistance=-1;MonsterSpeedBonus=0;ClearShortDurationEffects();PlayerTemporaryHp=0;playerArmorOverride=null;PlayerParalyzed=false;MonsterParalyzed=false;MonsterProne=false;PlayerDead=false;PlayerStable=false;DeathSuccesses=0;DeathFailures=0;Hp=MaxHp;PlayerHp=PlayerMaxHp;Round=1;BattleStarted=false;PlayerReactionAvailable=true;MonsterReactionAvailable=true;RefreshActions();}
+    public void ResetBattle() {ObjectBody=ObjectMonster=false;SoulAway=SoulHasMonster=false;PlayerFeast=MonsterFeast=0;OthersFrozen=false;extraPlayerTurns=0;PlayerSuspended=MonsterSuspended=false;MonsterDodging=false;PlayerBanished=MonsterBanished=MonsterDeparted=PlayerDeparted=false;pendingTypes[0]=pendingTypes[1]=null;PlayerFeignDeath=MonsterFeignDeath=false;MonsterActionAvailable=true;MonsterBonusActionAvailable=true;MonsterSleepStage=0;PlayerUnderwater=MonsterUnderwater=false;PlayerMaxHpReduction=MonsterMaxHpReduction=0;PlayerProne=false;MonsterFormSpeed=MonsterFormArmor=null;Aftermath=false;AftermathPlayerTurn=true;PlayerRevivalPenalty=MonsterRevivalPenalty=0;PlayerBaned=MonsterBaned=false;PlayerBlessed=MonsterBlessed=false;MonsterTemporaryHp=0;PlayerAidBonus=MonsterAidBonus=0;Array.Clear(playerAidCredits,0,40);Array.Clear(monsterAidCredits,0,40);PlayerArmorBonus=MonsterArmorBonus=PlayerArmorFloor=MonsterArmorFloor=0;PlayerBladeWard=false;PlayerEnergyResistance=MonsterEnergyResistance=-1;MonsterSpeedBonus=0;ClearShortDurationEffects();PlayerTemporaryHp=0;playerArmorOverride=null;PlayerParalyzed=false;MonsterParalyzed=false;MonsterProne=false;PlayerDead=false;PlayerStable=false;DeathSuccesses=0;DeathFailures=0;Hp=MaxHp;PlayerHp=PlayerMaxHp;Round=1;BattleStarted=false;PlayerReactionAvailable=true;MonsterReactionAvailable=true;RefreshActions();}
     public void ApplyDamage(int damage,bool? sourcePlayer=true,long[] resolvedTypes=null,int? sourceActor=null) { if(damage < 0) throw new ArgumentOutOfRangeException(nameof(damage)); if(IsolatedDamage?.Invoke(false,sourceActor??(sourcePlayer.HasValue?(sourcePlayer.Value?0:-1):(int?)null))==true)return;var eventTypes=DamageEvent(false,damage,resolvedTypes);int absorbed=Math.Min(damage,MonsterTemporaryHp);MonsterTemporaryHp-=absorbed;int remaining=damage-absorbed;if(Hp>0&&remaining>=Hp&&PreventDeath(false))Hp=1;else Hp = Math.Max(0, Hp - remaining);if(damage>0)DamageApplied?.Invoke(false,eventTypes);if(damage>0)DamageReceived?.Invoke(false,sourceActor??(sourcePlayer.HasValue?(int?)(sourcePlayer.Value?0:-1):null),damage);if(damage>0)ConditionDamageReceived?.Invoke(false,damage);if(damage>0)MonsterDamaged?.Invoke();if(damage>0&&sourcePlayer.HasValue)DamageDealt?.Invoke(sourcePlayer.Value); }
     public void ApplyPlayerDamage(int damage,bool critical=false,bool? sourcePlayer=false,long[] resolvedTypes=null,int? sourceActor=null) {
         if(damage<=0||PlayerDead||IsolatedDamage?.Invoke(true,sourceActor??(sourcePlayer.HasValue?(sourcePlayer.Value?0:-1):(int?)null))==true)return;

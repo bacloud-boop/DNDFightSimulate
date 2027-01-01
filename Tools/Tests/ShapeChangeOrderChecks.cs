@@ -62,6 +62,7 @@ public sealed partial class TrainingGame
     readonly PlayerClasses classes=new PlayerClasses();
     readonly Breath monsterBreathing=new Breath();
     int PlayerAquaticD20Penalty=>0;
+    BeastRecord ExchangeBody(int actor)=>null;
     bool PlayerPolymorphed=>polymorph.Active&&polymorph.TargetPlayer;
     bool MonsterPolymorphed=>polymorph.Active&&!polymorph.TargetPlayer;
     bool IsWildShaped=>wildForm!=null;

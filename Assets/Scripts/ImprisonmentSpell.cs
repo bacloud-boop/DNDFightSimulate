@@ -176,6 +176,7 @@ public sealed partial class TrainingGame
     }
     void DrawPrisonStatus(int actor)
     {
+        DrawExchanges(actor);
         if(prisons.Count==0)return;
         foreach(var p in new List<MagicPrison>(prisons.Values)){
             GUILayout.Label("禁锢术 #"+p.Serial+" · "+TransitActorName(p.Target)+" · "+cellNames[(int)p.Mode]+" · "+PrisonReason(p),small);
@@ -203,6 +204,7 @@ public sealed partial class TrainingGame
     }
     void DrawPrisonMap(Rect board)
     {
+        foreach(var e in exchanges)if(e.Unit==null&&e.Position.Scene==map.Scene&&!e.Position.Holder.HasValue)GUI.Label(CellRect(board,e.Position.Cell),"物",centered);
         foreach(var p in prisons.Values){
             if(p.Mode==PrisonKind.Gem&&p.Gem.Scene==map.Scene&&!p.Gem.Holder.HasValue)
                 GUI.Label(CellRect(board,p.Gem.Cell),"宝",centered);

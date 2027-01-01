@@ -21,13 +21,6 @@ class CatalogChecks(unittest.TestCase):
         self.data = json.loads(catalog.read(catalog.RUNTIME))
 
     def test_draft_and_sync(self):
-        entry = next(s for s in self.data['spells'] if s['implementation'] == catalog.PENDING
-                     and s['castingTime'] == '动作' and s['range'] == '30尺')
-        text = draft(entry, point=True)
-        self.assertIn('SelectedSpellPoint', text)
-        self.assertIn(f'{entry["level"]}, 30, 0', text)
-        self.assertIn('TODO_EFFECT', text)
-        self.assertEqual(entry['implementation'], catalog.PENDING)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for src in (catalog.README, catalog.GUIDE, catalog.RUNTIME, catalog.MIRROR,
@@ -36,8 +29,22 @@ class CatalogChecks(unittest.TestCase):
             with patch.multiple(catalog, ROOT=root, SCRIPTS=root, RUNTIME=root / catalog.RUNTIME.name,
                                 MIRROR=root / catalog.MIRROR.name, GUIDE=root / catalog.GUIDE.name,
                                 README=root / catalog.README.name):
-                before = catalog.sync(self.data)
+                # Generate the pending case in the fixture so the test also runs with a full catalog.
                 definitions = root / 'DirectSpell.cs'
+                key = 'True Polymorph'
+                lines = catalog.read(definitions).splitlines(keepends=True)
+                definitions.write_text(''.join(line for line in lines if f'new DirectSpell("{key}"' not in line),
+                                       encoding='utf-8')
+                with redirect_stdout(io.StringIO()):
+                    catalog.sync(self.data, write=True)
+                before = catalog.sync(self.data)
+                entry = next(s for s in self.data['spells'] if s['name'] == key)
+                self.assertEqual(entry['implementation'], catalog.PENDING)
+                text = draft(entry, point=True)
+                self.assertIn('SelectedSpellPoint', text)
+                self.assertIn(f'{entry["level"]}, 30, 0', text)
+                self.assertIn('TODO_EFFECT', text)
+                self.assertEqual(entry['implementation'], catalog.PENDING)
                 source = catalog.read(definitions).replace('Available={', 'Available={\n' + text.splitlines()[1])
                 definitions.write_text(source, encoding='utf-8')
                 with self.assertRaisesRegex(ValueError, 'Incomplete spell draft'):

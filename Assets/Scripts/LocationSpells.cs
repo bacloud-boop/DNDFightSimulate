@@ -86,6 +86,7 @@ public sealed partial class TrainingGame
     }
     void ObserveNearby()
     {
+        foreach(int actor in BreathActors())ObserveGreaterBody(actor);
         if(!map.Locked||!map.OnScene(0)||combat.PlayerDead||combat.PlayerHp==0||combat.ConditionIncapacitated(true))return;
         ObservePlaces();ObserveCrafts();
         foreach(int id in BreathActors()){

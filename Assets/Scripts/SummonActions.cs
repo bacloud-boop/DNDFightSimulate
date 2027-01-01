@@ -44,7 +44,7 @@ public sealed partial class TrainingGame
     {
         if(unit!=null&&CharmBlocksHarm(unit.Id,targetId)){history.Insert(0,CharmTargetError);yield break;}
         Vector2Int cell;int spaces;string target;
-        if(page!="battle"||combat.Aftermath||combat.BattleFinished||unit==null||!unit.Alive||(!SnowUnit(unit)&&unit!=bestialSpirit.Unit&&AllyFor(unit)==null&&unit!=steed&&Undead(unit)==null&&Animated(unit)==null&&NativePlant(unit)==null)||(IsSteed(unit)&&ControlledSteed)||targetId==unit.Id||!SummonTarget(targetId,out cell,out spaces,out target))yield break;
+        if(page!="battle"||combat.Aftermath||combat.BattleFinished||unit==null||!unit.Alive||(!SnowUnit(unit)&&unit!=bestialSpirit.Unit&&AllyFor(unit)==null&&unit!=steed&&Undead(unit)==null&&Animated(unit)==null&&NativePlant(unit)==null&&ExchangeUnit(unit.Id)==null)||(IsSteed(unit)&&ControlledSteed)||targetId==unit.Id||!SummonTarget(targetId,out cell,out spaces,out target))yield break;
         var beastBody=CurrentBeastBody(unit.Id);var natural=SummonNaturalAttack(unit);
         if(beastBody!=null&&natural==null)yield break;
         if(SnowUnit(unit)&&natural==null){yield return ResolveUndeadAttack(snow.Gear,targetId,opportunity,targetAt,hasteAttack:hasteAttack);yield break;}
@@ -58,7 +58,7 @@ public sealed partial class TrainingGame
         if(opportunity&&ranged)yield break;
         if(!ShellAttackAllowed(unit.Id,targetId,range,ranged:ranged,targetAt:targetAt)){history.Insert(0,"生命之壳阻止召唤物穿过壳面攻击，未消耗动作。");yield break;}
         if(!opportunity&&BattleMap.BodyDistance(new Vector2Int(unit.X,unit.Y),unit.Spaces,cell,spaces)>range)yield break;
-        if(!opportunity&&(!unit.TurnActive||(!Dominated(unit.Id)&&!FollowingService(unit.Id)&&!CrownActive(unit.Id)&&!Confused(unit.Id)&&unit.Orders.Kind!=SummonCommandKind.AssistCombat)||!(hasteAttack?SpendHaste(unit.Id):unit.Attack())))yield break;
+        if(!opportunity&&(!unit.TurnActive||(!UncontrolledForm(unit.Id)&&!Dominated(unit.Id)&&!FollowingService(unit.Id)&&!CrownActive(unit.Id)&&!Confused(unit.Id)&&unit.Orders.Kind!=SummonCommandKind.AssistCombat)||!(hasteAttack?SpendHaste(unit.Id):unit.Attack())))yield break;
         bool previousBusy=summonActing;summonActing=true;
         try{
             var sanctuary=new SanctuaryPlan(targetId,"本次召唤物攻击");yield return CheckSanctuary(unit.Id,sanctuary,(id,index)=>id!=unit.Id&&ShellAttackAllowed(unit.Id,id,range,ranged:ranged,targetAt:opportunity?targetAt:null)&&(opportunity?id==targetId:SanctuaryLegal(unit.Id,id,range)),redirect:!opportunity);if(!sanctuary.Accepted)yield break;targetId=sanctuary.Targets[0];if(!SummonTarget(targetId,out cell,out spaces,out target))yield break;
@@ -159,7 +159,8 @@ public sealed partial class TrainingGame
             while(summonTurns.Active&&!combat.Aftermath&&!combat.BattleFinished){
                 var unit=summonTurns.Current;if(PendingTerrainCount>0)yield return DrainGreaseEntries();summonEndRequested=false;
                 var commanded=new CommandResolution();if(!OccupiedSoul(unit.Id))yield return FollowCommand(unit.Id,commanded);
-                if(OccupiedSoul(unit.Id)||NeutralUnit(unit.Id)||commanded.Consumed||unit.FeignDeath&&!MovementFreedom(unit.Id)||unit.Helpless)summonEndRequested=true;
+                if(UncontrolledForm(unit.Id)&&!OccupiedSoul(unit.Id)&&!commanded.Consumed&&!unit.Helpless){yield return DefendExchange(unit);summonEndRequested=true;}
+                else if(OccupiedSoul(unit.Id)||NeutralUnit(unit.Id)||commanded.Consumed||unit.FeignDeath&&!MovementFreedom(unit.Id)||unit.Helpless)summonEndRequested=true;
                 else if(runeBeasts.TryGetValue(unit.Id,out var guardian)){yield return ActRuneBeast(unit,guardian);summonEndRequested=true;}
                 else if(unit.FeignDeath){panel="summons";while(!summonEndRequested&&unit.Alive&&!combat.Aftermath&&!combat.BattleFinished)yield return null;}
                 else if(unit.Orders.Kind!=SummonCommandKind.AssistCombat){unit.Dodge();history.Insert(0,unit.Name+"本回合闪避并尝试避险。");Vector2Int retreat;if(map.ChooseSummonRetreat(unit.Id,out retreat))yield return MoveSpiritWithReactions(unit,retreat);summonEndRequested=true;}

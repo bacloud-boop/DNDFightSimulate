@@ -19,6 +19,7 @@ public sealed partial class TrainingGame
     int EffectivePlayerAbility(int index) => TransformationAbility(0,index);
     BeastRecord FindBeast(string name)
     {
+        if(greaterBodies.TryGetValue(name,out var body))return body;
         if(beastRecords==null)beastRecords=JsonUtility.FromJson<BeastRecords>(Resources.Load<TextAsset>("Rules2024/Beasts").text);
         foreach(var beast in beastRecords.entries)if(beast.name==name)return beast;return null;
     }

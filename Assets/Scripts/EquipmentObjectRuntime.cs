@@ -34,7 +34,7 @@ public sealed partial class TrainingGame
         bool player=actor==0;var cell=player?map.Player:map.Monster;int spaces=player?map.PlayerSpaces:map.MonsterSpaces;
         if(map.IsCarried(player)){EquipmentCenter(pose,map.RescuePosition.Value,map.RescueSpaces);pose.Carrier=BattleMap.RescueId;pose.Submerged=map.RescueAquatic.Submerged;pose.Location="救援者肩扛的遗体装备";}
         else {EquipmentCenter(pose,cell,spaces);pose.Carrier=(player?!combat.PlayerDead:combat.Hp>0)?(int?)actor:null;pose.Submerged=player?map.PlayerAquatic.Submerged:map.MonsterAquatic.Submerged;pose.Location=pose.Carrier.HasValue?(player?"玩家携带／穿戴":"木桩携带／穿戴"):"现身体遗体上的装备";}
-        pose.ScaleActor=actor;pose.Melded=player?PlayerInBeastForm:MonsterInBeastForm;pose.Hidden=map.IsContained(player);return true;
+        pose.ScaleActor=actor;pose.Melded=player?PlayerArmorMelded:MonsterInBeastForm;pose.Hidden=map.IsContained(player);return true;
     }
     bool EquipmentOnRemains(int id,out EquipmentPose pose)
     {
@@ -45,6 +45,7 @@ public sealed partial class TrainingGame
     }
     int EquipmentScene(EquipmentObjectRecord item)
     {
+        foreach(var effect in exchanges)if(effect.Item==item&&effect.Unit==null)return effect.Position.Scene;
         if(soulJar!=null&&soulJar.Item==item)return soulJar.Position.Scene;
         if(item!=null&&looseArmor.TryGetValue(item,out var free))return free.Scene;
         if(item==null)return -1;if(item.AnimatedActor.HasValue)return map.SceneOf(item.AnimatedActor.Value);if(item.Follower.HasValue)return map.SceneOf(item.Follower.Value);
@@ -57,6 +58,11 @@ public sealed partial class TrainingGame
     bool EquipmentObjectPoseCore(EquipmentObjectRecord item,out EquipmentPose pose)
     {
         pose=null;if(item==null||item.Place==EquipmentObjectPlace.Unavailable)return false;
+        foreach(var effect in exchanges)if(effect.Item==item){
+            if(effect.Unit!=null)return false;
+            var pos=effect.Position;
+            pose=new EquipmentPose{X=pos.Cell.x*5,Y=pos.Cell.y*5,Carrier=pos.Holder,Submerged=pos.Holder.HasValue?ActorDiving(pos.Holder.Value):WeaponFallsInWater(pos.Cell,1),Location="完全变形术"};return true;
+        }
         if(soulJar!=null&&soulJar.Item==item){
             var g=soulJar.Position;
             pose=new EquipmentPose{X=g.Cell.x*5,Y=g.Cell.y*5,Carrier=g.Holder,Submerged=g.Holder.HasValue?ActorDiving(g.Holder.Value):WeaponFallsInWater(g.Cell,1),Location="魔魂壶容器"};return true;

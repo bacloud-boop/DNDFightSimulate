@@ -46,5 +46,6 @@ public sealed class ObjectIntegrity
  // threshold grants immunity below its value, rather than subtracting its value.
  public long EligibleDamage(long[] packet){if(packet==null)throw new ArgumentNullException(nameof(packet));long total=0;for(int i=0;i<packet.Length;i++)if(i!=9&&i!=10){long n=Math.Max(0,packet[i]);total=n>long.MaxValue-total?long.MaxValue:total+n;}return total<Threshold?0:total;}
  public int DamageSection(int index,long[] packet){if(index<0||index>=sections.Count)throw new ArgumentOutOfRangeException(nameof(index));return ApplySection(index,EligibleDamage(packet));}
- public int ApplySection(int index,long resolved){if(index<0||index>=sections.Count||resolved<0)throw new ArgumentOutOfRangeException();var s=sections[index];int lost=(int)Math.Min(s.Hp,resolved);s.Hp-=lost;if(lost>0){DamageRevision++;breaks.Add(new Break(index,lost));}return lost;}
+ public long LastOverflow {get;private set;}
+ public int ApplySection(int index,long resolved){if(index<0||index>=sections.Count||resolved<0)throw new ArgumentOutOfRangeException();var s=sections[index];int lost=(int)Math.Min(s.Hp,resolved);s.Hp-=lost;LastOverflow=lost>0&&Destroyed?resolved-lost:0;if(lost>0){DamageRevision++;breaks.Add(new Break(index,lost));}return lost;}
 }

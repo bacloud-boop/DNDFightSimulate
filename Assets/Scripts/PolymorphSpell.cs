@@ -91,8 +91,12 @@ public sealed partial class TrainingGame
     void RefreshPolymorph()
     {
         if(!polymorph.Active)return;
+        SettleGreaterDuration();
         bool player=polymorph.TargetPlayer;
-        if(polymorph.ShouldEnd(worldRounds,player?combat.PlayerTemporaryHp:combat.MonsterTemporaryHp,player?combat.PlayerDead:combat.Hp==0))EndConcentration("变形持续时间结束、死亡或临时生命耗尽");
+        if(polymorph.ShouldEnd(worldRounds,player?combat.PlayerTemporaryHp:combat.MonsterTemporaryHp,player?combat.PlayerDead:combat.Hp==0)){
+            if(polymorph.Permanent||!IsConcentrating)EndPolymorph();
+            else EndConcentration("变形持续时间结束、死亡或临时生命耗尽");
+        }
     }
     void EndPolymorph()
     {

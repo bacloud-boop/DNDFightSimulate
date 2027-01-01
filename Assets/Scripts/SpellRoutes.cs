@@ -162,6 +162,10 @@ public sealed partial class TrainingGame
             routes.Instant(name,()=>DrawWardChoices(isCircle),q=>DraftWardError(isCircle,q.Slot),
                 ()=>CaptureSiteWard(isCircle),(q,w)=>BeginSiteWard(w,q.Caster,q.Slot),aftermath:true,startFocus:true);
         }
+        foreach(bool retain in new[]{true,false})
+            routes.Coroutine(retain?ShapeName:TrueFormName,()=>DrawGreaterForms(retain,false),
+                q=>GreaterError(PickGreater(retain)),()=>PickGreater(retain),
+                (q,p)=>ApplyGreater(p,q.Caster),aftermath:true,startFocus:true);
         routes.Instant(JarName,()=>GUILayout.Label("灵魂移入所在格的可搬运水晶容器。返回本体前，本体无法行动。",small),
                 q=>JarError(),q=>StartMinuteCasting(JarName,()=>BeginSoul(q.Caster,q.Slot),minutes:1,contact:JarError),aftermath:true,startFocus:true);
         routes.Instant(PrisonName,DrawPrison,q=>PrisonError(ChoosePrison()),ChoosePrison,
