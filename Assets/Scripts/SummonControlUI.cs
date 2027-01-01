@@ -38,7 +38,7 @@ public sealed partial class TrainingGame
             }
             if(SnowUnit(unit)&&SnowOrdered)DrawSnowGear();
             if(SnowUnit(unit)&&SnowOrdered||summonTurns.Current==unit||!phase&&!combat.OthersFrozen&&ControlledSteed&&unit==steed){
-                DrawBottles(unit.Id);DrawFortReport(unit.Id);DrawPrisonStatus(unit.Id);
+                DrawBottles(unit.Id);DrawFortReport(unit.Id);DrawPrisonStatus(unit.Id);DrawJarInteraction(unit.Id);
                 DrawAnimalExitControl(unit.Id,unit.BonusAvailable&&unit.TurnActive,unit.TryUseBonus);
                 DrawNativeLeapControl(unit.Id);
                 DrawGlobeControls(unit.Id);

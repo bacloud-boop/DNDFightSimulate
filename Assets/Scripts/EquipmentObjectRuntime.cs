@@ -45,6 +45,7 @@ public sealed partial class TrainingGame
     }
     int EquipmentScene(EquipmentObjectRecord item)
     {
+        if(soulJar!=null&&soulJar.Item==item)return soulJar.Position.Scene;
         if(item!=null&&looseArmor.TryGetValue(item,out var free))return free.Scene;
         if(item==null)return -1;if(item.AnimatedActor.HasValue)return map.SceneOf(item.AnimatedActor.Value);if(item.Follower.HasValue)return map.SceneOf(item.Follower.Value);
         if(item.Kind==EquipmentObjectKind.Weapon){if(item.Owner==-1&&monsterGroundWeapon.Dropped)return monsterGroundWeapon.Scene;
@@ -56,6 +57,10 @@ public sealed partial class TrainingGame
     bool EquipmentObjectPoseCore(EquipmentObjectRecord item,out EquipmentPose pose)
     {
         pose=null;if(item==null||item.Place==EquipmentObjectPlace.Unavailable)return false;
+        if(soulJar!=null&&soulJar.Item==item){
+            var g=soulJar.Position;
+            pose=new EquipmentPose{X=g.Cell.x*5,Y=g.Cell.y*5,Carrier=g.Holder,Submerged=g.Holder.HasValue?ActorDiving(g.Holder.Value):WeaponFallsInWater(g.Cell,1),Location="魔魂壶容器"};return true;
+        }
         if(item.AnimatedActor.HasValue){AnimatedEquipment a;if(animatedObjects.TryGetValue(item.AnimatedActor.Value,out a)){pose=new EquipmentPose{Scene=map.SceneOf(a.Unit.Id),Location="活化物件",Submerged=a.Unit.Aquatic.Submerged};EquipmentCenter(pose,new Vector2Int(a.Unit.X,a.Unit.Y),a.Unit.Spaces);return true;}return false;}
         if(item.Follower.HasValue)return UndeadEquipmentPose(item,out pose);
         if(item.Kind==EquipmentObjectKind.Weapon){

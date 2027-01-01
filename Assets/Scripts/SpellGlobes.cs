@@ -25,7 +25,7 @@ public sealed partial class TrainingGame
     bool drainingGlobes;
     int HeldGlobes(int actor)
     {
-        int count=HeldPrisons(actor);foreach(var v in bottles)if(v.Position.Holder==actor)count++;foreach(var g in globes)if(g.Holder==actor)count++;
+        int count=HeldPrisons(actor)+(SoulInside(actor)?1:0);foreach(var v in bottles)if(v.Position.Holder==actor)count++;foreach(var g in globes)if(g.Holder==actor)count++;
         return count;
     }
     void ResetGlobes()
@@ -132,6 +132,7 @@ public sealed partial class TrainingGame
     }
     IEnumerator AdvanceGlobes()
     {
+        if(soulJar!=null&&soulJar.Host.HasValue&&!SoulHostAlive(soulJar))yield return ResolveHostDeath(soulJar);
         if(StoneInside&&worldRounds>=stoneUntil)LeaveStone(false);
         yield return AdvanceWeather();
         ScanInfluences();RefreshInscriptions();RefreshRaisedEffects();

@@ -67,7 +67,7 @@ public sealed partial class TrainingGame
     }
     void Update()
     {
-        CheckMinuteContact();
+        CheckMinuteContact();RefreshSoul();
         if(!rolling&&DreamUpdateDue())StartCoroutine(ResolveDreams());
         if(!rolling){
             RefreshGlobes();RefreshIce();
@@ -212,6 +212,7 @@ public sealed partial class TrainingGame
             GUI.Label(new Rect(505,80,590,30),"闪现术 · 以太位面 · 原位面视野60尺"+(BlinkSeenByMonster()?" · 木桩可见你，不能跨位面攻击":""),centered);
         }else DrawPlanarStatus();
         if(dreams.Count>0&&dreams.Exists(d=>!d.Released)&&Btn(new Rect(1080,25,210,45),"托梦术 · 梦境",!rolling&&!spellTargeting&&panel==""&&draggingToken<0))OpenPanel("dream");
+        if(soulJar!=null&&Btn(new Rect(35,77,250,30),"魔魂壶 · 灵魂与宿主",!rolling&&!spellTargeting&&panel==""&&draggingToken<0))OpenPanel("soulJar");
         if((seclusions.Count>0||prisons.Count>0)&&Btn(new Rect(310,25,210,45),prisons.Count>0?"禁锢与隔离 · 条件":"隔离术 · 条件",!rolling&&!spellTargeting&&panel==""&&draggingToken<0))OpenPanel("seclusion");
         GUI.Label(new Rect(540,25,520,45),StoppedTurnTitle??("木桩训练场 · 第 "+combat.Round+" 回合"),lightTitle);
         if(Btn(new Rect(35,25,250,48),"← 酒馆桌面",!spellTargeting&&!rolling&&panel==""&&draggingToken<0))page="home";

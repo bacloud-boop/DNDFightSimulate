@@ -162,6 +162,8 @@ public sealed partial class TrainingGame
             routes.Instant(name,()=>DrawWardChoices(isCircle),q=>DraftWardError(isCircle,q.Slot),
                 ()=>CaptureSiteWard(isCircle),(q,w)=>BeginSiteWard(w,q.Caster,q.Slot),aftermath:true,startFocus:true);
         }
+        routes.Instant(JarName,()=>GUILayout.Label("灵魂移入所在格的可搬运水晶容器。返回本体前，本体无法行动。",small),
+                q=>JarError(),q=>StartMinuteCasting(JarName,()=>BeginSoul(q.Caster,q.Slot),minutes:1,contact:JarError),aftermath:true,startFocus:true);
         routes.Instant(PrisonName,DrawPrison,q=>PrisonError(ChoosePrison()),ChoosePrison,
             (q,p)=>{p.Dc=RouteSaveDc(q.Caster);StartMinuteCasting(PrisonName,()=>FinishPrison(p)," · "+cellNames[(int)p.Mode],1,()=>PrisonError(p));},aftermath:true,startFocus:true);
         routes.Instant(FortName,DrawFort,q=>FortError(CopyFort()),CopyFort,

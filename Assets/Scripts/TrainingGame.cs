@@ -236,7 +236,8 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(endTurn) {
             worldRounds++;yield return AdvanceGlobes();if(alliesById.Count!=0)yield return RefreshPlanarAllies();
             if(combat.Hp==0||combat.PlayerDead){CheckBattleOutcome();rolling=false;yield break;}
-            yield return RepeatBefuddlementSaves();RefreshAidEffects();RefreshConcentration();RefreshWildShape();SyncTimedBuffs();yield return FinishPendingRegenerate();yield return FinishMinuteCasting();yield return FinishPendingForesight();yield return FinishPendingPrayer();FinishSensor();if(ScryDue)yield return FinishScry();if(combat.MonsterDeparted){CheckBattleOutcome();rolling=false;yield break;}shortRestReady=false;combat.StartMonsterTurn();map.StartMonsterMovementTurn(combat.MonsterSpeed);DiskMonsterTurn();PhantomMonsterTurn();MonsterOrbInteraction();RecoverLooseMonsterGear();if(PendingTerrainCount>0)yield return DrainGreaseEntries();
+            yield return RepeatBefuddlementSaves();RefreshAidEffects();RefreshConcentration();RefreshWildShape();SyncTimedBuffs();yield return FinishPendingRegenerate();yield return FinishMinuteCasting();yield return FinishPendingForesight();yield return FinishPendingPrayer();FinishSensor();if(ScryDue)yield return FinishScry();if(combat.MonsterDeparted){CheckBattleOutcome();rolling=false;yield break;}shortRestReady=false;combat.StartMonsterTurn();map.StartMonsterMovementTurn(combat.MonsterSpeed);if(!OccupiedSoul(-1)){DiskMonsterTurn();PhantomMonsterTurn();MonsterOrbInteraction();RecoverLooseMonsterGear();}if(PendingTerrainCount>0)yield return DrainGreaseEntries();
+            if(OccupiedSoul(-1)){yield return FinishMonsterSpellTurn();yield break;}
             var commandTurn=new CommandResolution();yield return FollowCommand(-1,commandTurn);if(commandTurn.Consumed){yield return FinishMonsterSpellTurn();yield break;}
             if(InOrb(-1)&&combat.MonsterCanAct){
                 yield return MonsterOrbTurn();yield return FinishMonsterSpellTurn();yield break;
@@ -344,6 +345,7 @@ public sealed partial class TrainingGame : MonoBehaviour
     {
         if(panel=="haste"){DrawHastePanel();return;}
         if(panel=="dream"){DrawDreamPanel();return;}
+        if(panel=="soulJar"){DrawSoulPanel();return;}
         if(panel=="seclusion"){DrawSeclusionPanel();return;}
         if(panel=="jump"){DrawJumpPanel();return;}
         if(panel=="dragonBreath"){DrawDragonBreathPanel();return;}

@@ -715,6 +715,30 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static void CheckJar()
+    {
+        var g=MindGame();
+        g.RunHide(g.BeginSoul(0,6));var j=g.soulJar;
+        AssertHide(j!=null&&!g.combat.PlayerCanAct&&!g.combat.PlayerCanMove&&!g.combat.PlayerReactionAvailable,"catatonic body");
+        AssertHide(g.SoulClaimError(-1)=="","jar selection "+g.SoulClaimError(-1));
+        j.Dc=10;g.results.Enqueue(18);g.RunHide(g.Possess(-1));
+        AssertHide(!j.Host.HasValue&&g.SoulClaimError(-1)!=""&&g.combat.ActionsRemaining==0,"resist possession");
+        g.worldRounds=14400;g.combat.EndRound(false);
+        g.results.Enqueue(1);g.RunHide(g.Possess(-1));
+        AssertHide(g.OccupiedSoul(-1)&&!g.combat.MonsterReactionAvailable&&!g.RecallSoul(),"host uses player action budget");
+        g.combat.EndRound(false);g.RefreshSoul();
+        g.RunHide(g.HostStep(-1,new Vector2Int(2,0)));
+        AssertHide(j.Moved==5&&g.map.Monster.x==2,"host step");
+        g.HandleSoulJar(-1,-1);AssertHide(!j.Position.Holder.HasValue,"cannot reach jar 10 ft away");
+        g.RunHide(g.HostStep(-1,new Vector2Int(1,0)));g.HandleSoulJar(-1,-1);
+        AssertHide(g.SoulInside(-1)&&g.HeldGlobes(-1)==1,"host carries vessel");
+        AssertHide(g.RecallSoul()&&!j.Host.HasValue&&!g.RecallSoul(),"one transition per action");
+        g.combat.EndRound(false);
+        AssertHide(g.RecallSoul()&&g.soulJar==null&&j.Item.Destroyed&&!g.combat.SoulAway,"return to body");
+        g.RunHide(g.BeginSoul(0,6));g.soulJar.Position.Scene++;
+        g.BreakJar();AssertHide(g.combat.PlayerDead,"vessel broken on other plane");
+        Console.WriteLine("PASS: New Magic Jar save immunity, single action budget, vessel, return and death");
+    }
     static void CheckImprisonment()
     {
         var g=MindGame();
@@ -2500,6 +2524,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckJar();
         CheckImprisonment();
         CheckFort();
         CheckTactileLandscape();

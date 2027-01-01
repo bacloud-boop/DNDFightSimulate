@@ -64,6 +64,7 @@ public sealed partial class TrainingGame
     }
     void BodyDispels(int id,List<Dispelling> list)
     {
+        if(soulJar!=null&&(id==0||OccupiedSoul(id)))list.Add(Removal(JarName,id,()=>BreakJar(),soulJar.Slot));
         bool player=id==0;
         long now=worldRounds;
         void Add(string name,Action end,int? slot=null)=>list.Add(Removal(name,id,end,slot));
@@ -148,6 +149,7 @@ public sealed partial class TrainingGame
     void ItemDispels(EquipmentObjectRecord item,List<Dispelling> list)
     {
         int id=item.Id;
+        if(soulJar!=null&&soulJar.Item==item)list.Add(Removal(JarName,id,()=>BreakJar(),soulJar.Slot));
         foreach(var p in shadowProducts)if(p.Item==item)list.Add(Removal("Creation",id,()=>DismissProduct(p),p.Slot));
         SignatureDispels(id,true,list);
         var f=dispelFocus;
