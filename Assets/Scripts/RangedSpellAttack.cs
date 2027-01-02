@@ -20,7 +20,7 @@ public sealed partial class TrainingGame
         if(playerSource)advantage|=fighter.ConsumeAdvantage(classes[0]);if(primary)advantage|=combat.ConsumeGuidingLight(player);
         bool disadvantage=EvilGoodAttackPenalty(source,target)||(target==-1&&MonsterDodgeAgainst(source))||(!sees||prone&&distance>5)|MentalDisadvantage(playerSource)|Entangled(playerSource)|RayAttackDisadvantage(playerSource,playerSource?SpellAbilityIndex(caster):monsterSpells.Ability);
         disadvantage|=playerSource?combat.PlayerPoisoned||combat.PlayerProne||ResurrectionD20Disadvantage(true):combat.MonsterPoisoned||combat.MonsterProne;
-        if(player)disadvantage|=BlurDisadvantage(playerSource,true);
+        if(player)disadvantage|=BlurDisadvantage(playerSource,true)||HunterAttackPenalty(source);
         if(unit!=null)disadvantage|=unit.Dodging&&unit.EffectiveSpeed>0&&targetSees;
         if(!melee&&playerSource)disadvantage|=combat.MonsterCanAct&&MonsterSeesPlayer&&map.DistanceFeet<=5;
         else if(!melee){
@@ -40,6 +40,7 @@ public sealed partial class TrainingGame
         result.Intercepted=mirrorIntercepted;result.Hit=!result.Intercepted&&value!=1&&(value==20||(long)value+bonus>=armor);result.Critical=result.Hit&&(value==20||helpless&&distance<=5);
         dice=title+(melee?" · 近战法术攻击":" · 远程法术攻击");yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},"采用 "+value+" + "+bonus+" / AC "+armor+(result.Intercepted?"，镜像拦截":result.Hit?result.Critical?"，暴击":"，命中":"，未命中"));
         if(bless>0)yield return PresentRoll(4,new[]{bless},"祝福术 +"+bless);if(bane>0)yield return PresentRoll(4,new[]{bane},"灾祸术 -"+bane);if(ward>0)yield return PresentRoll(4,new[]{ward},"剑刃防护 -"+ward);
+        if(player&&result.Hit)HunterHitBy(source);
         if(melee&&result.Hit)yield return HeatedBody(source,target);
         if(playerSource&&!result.Hit&&!result.Intercepted)fighter.RecordMiss(classes[0]);
     }

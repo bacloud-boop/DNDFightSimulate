@@ -24,8 +24,12 @@ public sealed partial class TrainingGame
     static void AssertHide(bool value,string message){if(!value)throw new Exception(message);}
     void RunHide(IEnumerator flow)
     {
-        if(flow.GetType().Name.Contains("<PresentRoll>")||flow.GetType().Name.Contains("<AnimateMonsterMovement>"))return;
-        while(flow.MoveNext())if(flow.Current is IEnumerator nested)RunHide(nested);
+        if(flow is WaitForSecondsRealtime||flow.GetType().Name.Contains("<PresentRoll>")||flow.GetType().Name.Contains("<AnimateMonsterMovement>"))return;
+        int steps=0;
+        while(flow.MoveNext()){
+            AssertHide(++steps<100000,"unhandled prompt: "+flow.GetType().Name);
+            if(flow.Current is IEnumerator nested)RunHide(nested);
+        }
     }
     static void CheckThoughts()
     {
@@ -732,6 +736,41 @@ public sealed partial class TrainingGame
         AssertHide(g.classes.TryApply(levels,job)&&g.classes.TryApplySubclasses(paths),"apply subclass");
         g.combat.UpdatePlayerMaxHp(10,g.classes);
         return g;
+    }
+    static void CheckHunter()
+    {
+        var g=ClassGame(2,3,7);
+        g.combat.DamageImmunity=(p,t)=>!p&&t==5;
+        g.combat.DamageResistance=(p,t)=>!p&&t==1;
+        g.combat.DamageVulnerability=(p,t)=>!p&&t==4;
+        g.mark.Cast(true,false,0);AssertHide(g.HunterLore()=="","hex does not identify prey");
+        g.mark.Cast(false,false,0);string lore=g.HunterLore();
+        AssertHide(lore.Contains("免疫 火焰")&&lore.Contains("抗性 穿刺")&&lore.Contains("易伤 寒冷"),"lore reads active damage traits");
+        g.mark.Clear();
+        AssertHide(!g.SlayerReady&&g.HunterAttackPenalty(-1,true)&&!g.HunterAttackPenalty(-1),"unhurt target and opportunity");
+        var sword=Weapon.Available[1];
+        AssertHide(g.combat.TryUseBonusAction(),"skip optional strike spell");
+        g.results.Enqueue(15);g.results.Enqueue(3);
+        g.RunHide(g.Roll(sword,0,3,"力量",false));
+        AssertHide(g.combat.Hp==997&&g.SlayerReady,"initial damage does not trigger slayer");
+        g.results.Enqueue(15);g.results.Enqueue(2);g.results.Enqueue(6);
+        g.RunHide(g.Roll(sword,0,3,"力量",false));
+        AssertHide(g.combat.Hp==989&&!g.SlayerReady&&g.wishRolls.Count==2&&g.wishRolls[1].Groups.Length==2,"wounded target, typed rider and replay");
+        g.results.Enqueue(15);g.results.Enqueue(3);
+        g.RunHide(g.Roll(sword,0,3,"力量",false));
+        AssertHide(g.combat.Hp==986,"no second bonus same turn");
+        g.terrainTurn++;g.results.Enqueue(20);g.results.Enqueue(1);g.results.Enqueue(2);g.results.Enqueue(3);g.results.Enqueue(4);
+        g.RunHide(g.Roll(sword,0,3,"力量",false,"借机攻击",true));
+        AssertHide(g.combat.Hp==976&&!g.SlayerReady&&g.results.Count==0,"reaction on next turn, both dice double");
+        g.nextHunterDefense=1;g.RenewSubclassUses(false);
+        AssertHide(!g.HunterAttackPenalty(-1,true),"short rest replaces defense");
+        g.HunterHitBy(-1);
+        AssertHide(g.HunterAttackPenalty(-1)&&!g.HunterAttackPenalty(2),"only repeat attacker penalized");
+        g.terrainTurn++;
+        AssertHide(!g.HunterAttackPenalty(-1),"expires next turn");
+        g=ClassGame(2,3,6);AssertHide(!g.HunterAttackPenalty(-1,true),"defense level gate");
+        g.combat.ApplyDamage(1);g.autoSlayer=false;AssertHide(!g.SlayerReady,"opt out");
+        Console.WriteLine("PASS: New Hunter lore, wounded prey, critical reaction attacks, replay, per-attacker defense and rests");
     }
     static TrainingGame EvokerGame(int level)
     {
@@ -2849,6 +2888,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckHunter();
         CheckEvoker();
         CheckLifeDomain();
         CheckSubclasses();

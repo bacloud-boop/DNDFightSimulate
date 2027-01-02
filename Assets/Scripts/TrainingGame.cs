@@ -196,11 +196,13 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(magicBonus>0)history.Insert(0,"魔化武器：本次命中与伤害 +"+magicBonus+"（固定加值不因暴击翻倍）。");
         var markDamage=new ExtraMarkDamage();yield return RollMarkDamage(false,critical,markDamage);
         var rawPacket=new long[DamageTypes.Names.Length];for(int i=0;i<rawPacket.Length;i++)rawPacket[i]=weaponDamageByType[i];if(markDamage.Raw>0)rawPacket[mark.DamageType]+=markDamage.Raw;
+        var slayer=new SlayerHit();
+        yield return RollSlayerDamage(critical,DamageTypes.Index(trueStrike&&radiantWeapon?"光耀":forceWeapon?"力场":attackWeapon.DamageType),rawPacket,slayer);
         yield return AddEnchantedWeaponDamage(attackObject,-1,critical,rawPacket,false);
         yield return AddCrusaderMantleDamage(0,critical,rawPacket);
         if(attackWeapon.IsMelee)yield return AddMoonlightDamage(critical,rawPacket);
         yield return AddMinorDamage(-1,critical,rawPacket);
-        var reduced=new RayDamage();yield return ReduceRayPacket(true,rawPacket,elementalBonus>0||CrusaderMantleBenefits(0)||damageRolls.Length>0||searingHit.Fire>0||searingHit.Radiant>0||searingHit.Thunder>0||searingHit.Necrotic>0||searingHit.Psychic>0||searingHit.Force>0||sizeChange.Applies(true)&&sizeChange.Delta>0||trueStrike&&classes.TotalLevel>=5||timedBuffs.DivineActive(worldRounds)||MinorCanHit(-1)||markDamage.Rolled,attackWeapon.Name,reduced);
+        var reduced=new RayDamage();yield return ReduceRayPacket(true,rawPacket,elementalBonus>0||CrusaderMantleBenefits(0)||damageRolls.Length>0||searingHit.Fire>0||searingHit.Radiant>0||searingHit.Thunder>0||searingHit.Necrotic>0||searingHit.Psychic>0||searingHit.Force>0||sizeChange.Applies(true)&&sizeChange.Delta>0||trueStrike&&classes.TotalLevel>=5||timedBuffs.DivineActive(worldRounds)||MinorCanHit(-1)||markDamage.Rolled||slayer.Dice!=null,attackWeapon.Name,reduced);
         int damage=0;
         long[] weaponTypes=null;
         string modifierText=(damageModifier>=0?"+":"")+damageModifier;
@@ -213,7 +215,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(!trueStrike&&!shillelaghAttack&&!forceWeapon&&!ensnaringHit.Cast&&hailHit.Slot==0&&elementalBonus==0&&
             searingHit.Fire==0&&searingHit.Radiant==0&&searingHit.Thunder==0&&searingHit.Necrotic==0&&searingHit.Psychic==0&&searingHit.Force==0)
             CaptureWeaponAttack(attackWeapon,hitRoll,hitTotal,targetArmor,searingHit.HpBefore,damage,
-                attackWeapon.FixedDamage+magicBonus+damageModifier,critical,damageRolls,favor,markDamage.Dice);
+                attackWeapon.FixedDamage+magicBonus+damageModifier,critical,damageRolls,favor,markDamage.Dice,slayer.Dice);
         if(!hailHit.Before)yield return ResolveHailThorns(hailHit);
         if(!ensnaringHit.Before)yield return ResolveEnsnaringHit(ensnaringHit);
         dice=hitLabel+" · "+damageDice+"，"+abilityLabel+" "+modifierText+"，伤害 "+damage;
@@ -293,6 +295,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         }
         mirrorIntercepted=false;int attackDistance=opportunitySenseDistance??map.DistanceFeet;int firstHit=Random.Range(1,21);
         bool monsterAdvantage=Entangled(true)|combat.ConsumeGuidingLight(true)|(MonsterInBeastForm&&CurrentMonsterNaturalAttack.HasWoundedPreyAdvantage(combat.PlayerHp,combat.PlayerMaxHp))||FaerieAdvantage(0,MonsterSeesPlayer,-1)||!PlayerSeesMonster||combat.PlayerHelpless||(combat.PlayerProne&&attackDistance<=5),monsterDisadvantage=EvilGoodAttackPenalty(-1,0)||MentalDisadvantage(false)||Entangled(false)|RayAttackDisadvantage(false,MonsterCustomAttackAbility)||MonsterArmorAttackDisadvantage||MonsterUnderwaterDisadvantage()||combat.MonsterPoisoned||BlurDisadvantage(false,true)||!MonsterSeesPlayer||combat.MonsterProne||(combat.PlayerProne&&attackDistance>5)||(!MonsterMeleeAttack&&combat.PlayerCanAct&&PlayerSeesMonster&&attackDistance<=5);
+        monsterDisadvantage|=HunterAttackPenalty(-1,!endTurn&&!priorityAction);
         NoteSanctuaryAttack(-1,0);monsterAdvantage|=Foresight(-1);int secondHit=monsterAdvantage!=monsterDisadvantage?Random.Range(1,21):0;
         int hitRoll=secondHit>0?(monsterAdvantage?Mathf.Max(firstHit,secondHit):Mathf.Min(firstHit,secondHit)):firstHit;
         BreakOrdinaryInvisibility(false,"进行攻击检定");
@@ -317,6 +320,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(windMiss){dice="风墙弹开投射物，自动未命中";history.Insert(0,hitDetails+"，"+dice);}
         else if(mirrorIntercepted){dice="镜像术拦截 · 本体伤害0";history.Insert(0,hitDetails+"，攻击转移至镜像，本体伤害0。");}
         else if(hitRoll!=1 && (critical || hitTotal>=targetArmor)) {
+            HunterHitBy(-1);
             if(MonsterMeleeAttack)yield return HolyMeleeHit(-1,0);
             var retaliation=CaptureHitRetaliation(-1,MonsterMeleeAttack,opportunitySenseDistance??map.DistanceFeet);
             string details;

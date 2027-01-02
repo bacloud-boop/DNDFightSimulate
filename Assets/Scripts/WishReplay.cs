@@ -55,7 +55,7 @@ public sealed partial class TrainingGame
     int wishDecision;
     string wishPromptText;
     void CaptureWeaponAttack(Weapon weapon,int hit,long total,int armor,int before,int dealt,int flat,
-        bool critical=false,int[] weaponDice=null,int[] favor=null,int[] marked=null)
+        bool critical=false,int[] weaponDice=null,int[] favor=null,int[] marked=null,int[] slayer=null)
     {
         if(RayWeakened(true)||sizeChange.Applies(true)||CrusaderMantleBenefits(0)||MinorCanHit(-1)||
             weapon.IsMelee&&MoonlightActive||combat.MonsterHelpless)return;
@@ -71,6 +71,10 @@ public sealed partial class TrainingGame
         if(marked!=null||weaponDice==null&&mark.Applies(false)){
             groups.Add(new ReplayGroup(1,6,mark.DamageType));
             if(marked!=null)rolls.AddRange(marked);
+        }
+        if(slayer!=null||weaponDice==null&&SlayerReady){
+            groups.Add(new ReplayGroup(1,8,type));
+            if(slayer!=null)rolls.AddRange(slayer);
         }
         RecordAttack(false,weapon.Name,hit,total,armor,before,dealt,rolls.ToArray(),groups.ToArray(),flat,type,critical,false);
     }

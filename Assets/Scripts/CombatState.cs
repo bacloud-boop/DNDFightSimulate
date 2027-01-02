@@ -48,7 +48,7 @@ public sealed class CombatState
     public int MonsterEnergyResistance {get;set;}=-1;
     public bool PlayerUnderwater {get;set;}
     public bool MonsterUnderwater {get;set;}
-    bool ResistsDamage(bool player,int type)=>type==9&&(player?PlayerFeast:MonsterFeast)>0||type>=0&&((UniversalResistance!=null&&UniversalResistance(player))||((player?PlayerFeignDeath:MonsterFeignDeath)&&type!=10)||(player?PlayerEnergyResistance:MonsterEnergyResistance)==type||(DamageResistance!=null&&DamageResistance(player,type))||(type==5&&(player?PlayerUnderwater:MonsterUnderwater)));
+    public bool ResistsDamage(bool player,int type)=>type==9&&(player?PlayerFeast:MonsterFeast)>0||type>=0&&((UniversalResistance!=null&&UniversalResistance(player))||((player?PlayerFeignDeath:MonsterFeignDeath)&&type!=10)||(player?PlayerEnergyResistance:MonsterEnergyResistance)==type||(DamageResistance!=null&&DamageResistance(player,type))||(type==5&&(player?PlayerUnderwater:MonsterUnderwater)));
     public Func<bool,int> WardBonus;
     public Func<bool,bool> UniversalResistance;public Func<bool,int,bool> DamageVulnerability;
     public Action<bool,long[]> DamageApplied;

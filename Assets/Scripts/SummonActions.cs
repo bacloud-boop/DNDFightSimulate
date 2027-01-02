@@ -69,7 +69,7 @@ public sealed partial class TrainingGame
             bool disadvantage=ranged&&profile.Kind==SpiritKind.Avenger&&WindPenalty(unit.Id)||attackDistance>5&&(targetId==0?combat.PlayerProne:targetId==-1?combat.MonsterProne:FindSummon(targetId)?.Prone==true)||EvilGoodAttackPenalty(unit.Id,targetId)||(targetId==-1&&MonsterDodgeAgainst(unit.Id))||unit.Poisoned!=null&&unit.Poisoned()||MentalDisadvantage(unit.Id)||unit.Prone||unit.Restrained||!sees||ranged&&SpiritThreatened(unit)||!ranged&&UnderwaterCombatRules.Disadvantage(unit.Aquatic.Submerged,true,true,SummonSwimSpeed(unit),(strike?.Type??SummonDamageType(unit))==1);
             var other=FindSummon(targetId);
             if(other?.Helpless==true)advantage=true;
-            if(targetId==0)disadvantage|=senses.Blurred(worldRounds);
+            if(targetId==0)disadvantage|=senses.Blurred(worldRounds)||HunterAttackPenalty(unit.Id,opportunity);
             if(other!=null&&other.Dodging&&other.Speed>other.Breathing.SpeedPenalty&&targetSees)disadvantage=true;
             if(natural!=null)advantage|=targetId==0?natural.HasWoundedPreyAdvantage(combat.PlayerHp,combat.PlayerMaxHp):targetId==-1?natural.HasWoundedPreyAdvantage(combat.Hp,combat.MaxHp):other!=null&&natural.HasWoundedPreyAdvantage(other.Hp,other.MaxHp);
             NoteSanctuaryAttack(unit.Id,targetId);advantage|=Foresight(unit.Id);
@@ -85,6 +85,7 @@ public sealed partial class TrainingGame
             yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},unit.Name+" → "+target+"：采用 "+value+" + "+bonus+" / 护甲 "+armor+(cover>0?"（半掩护+2）":""));
             bool hit=value!=1&&(value==20||(long)value+bonus>=armor);
             if(!hit||mirrorIntercepted){history.Insert(0,unit.Name+"攻击"+target+"："+(mirrorIntercepted?"镜像拦截":"未命中")+"，伤害0。");if(profile?.Kind==SpiritKind.Yugoloth)yield return YugolothStep(unit);yield break;}
+            if(targetId==0)HunterHitBy(unit.Id);
             if(!ranged)yield return MeleeContact(unit.Id,targetId);
             bool infected=profile?.Kind==SpiritKind.Putrid&&SpiritTargetPoisoned(targetId);
             if(profile?.Kind==SpiritKind.Slaad)SlaadHit(unit,targetId);

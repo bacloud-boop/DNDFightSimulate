@@ -132,6 +132,7 @@ public sealed partial class TrainingGame
                 if(combat.PlayerCanAct&&map.DistanceFeet<=5&&PlayerSeesMonster)disadvantage=true;
                 foreach(var ally in map.SceneSummons)if(ally.Alive&&BattleMap.BodyDistance(map.Monster,map.MonsterSpaces,new Vector2Int(ally.X,ally.Y),ally.Spaces)<=5&&SpiritSees(ally,-1,map.Monster,map.MonsterSpaces))disadvantage=true;
             }
+            if(player)disadvantage|=HunterAttackPenalty(-1);
             NoteSanctuaryAttack(-1,target);advantage|=Foresight(-1);int first=Random.Range(1,21),second=advantage!=disadvantage?Random.Range(1,21):0,value=second==0?first:advantage?Mathf.Max(first,second):Mathf.Min(first,second);
             BreakOrdinaryInvisibility(false,"进行攻击检定");
             long bonus=MonsterSpellSequence.AttackBonus(combat.MonsterProficiencyBonus,EffectiveMonsterAbility(monsterSpells.Ability))+combat.MonsterRevivalPenalty+monsterBreathing.D20Penalty;
@@ -147,6 +148,7 @@ public sealed partial class TrainingGame
             if(bane>0)yield return PresentRoll(4,new[]{bane},"灾祸术 -"+bane);
             if(ward>0)yield return PresentRoll(4,new[]{ward},"剑刃防护 -"+ward);
             if(mirrorIntercepted||value==1||value!=20&&total<armor){history.Insert(0,"木桩"+spell.Chinese+"未命中本体，伤害0。");yield break;}
+            if(player)HunterHitBy(-1);
             if(spell.Melee)yield return MeleeContact(-1,target);
             critical=value==20||player&&(combat.PlayerHelpless)&&distance<=5||unit!=null&&unit.Helpless&&distance<=5;
         }

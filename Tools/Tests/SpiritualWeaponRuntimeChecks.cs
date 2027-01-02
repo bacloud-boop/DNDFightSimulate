@@ -37,7 +37,13 @@ public sealed partial class TrainingGame {
   public int BounceCoverCalls,LastCoverSource;public int CreatureCoverAt(int source,int target,CreatureCover.Body origin,CreatureCover.Body body){BounceCoverCalls++;LastCoverSource=source;LastPoint=new Vector2Int((int)origin.X,(int)origin.Y);return 0;}
   public int CreatureCoverFromPoint(Vector2Int p,int target){PointCalls++;LastPoint=p;return 2;}
  }
+ bool HunterAttackPenalty(int source,bool opportunity=false)=>false;
+ void HunterHitBy(int source){}
+ int SubclassSpellDamage(string spell,int caster,string type,int raw)=>raw;
+ bool ExcludedTarget(int id)=>false;
  sealed class CombatStub {
+  public int PlayerRound=>Round;
+  public bool PlayerHelpless=>PlayerParalyzed;
   public int Round=1,PlayerHp=100,PlayerArmorClass=10,MonsterArmorClass=10,MonsterProficiencyBonus=0,MonsterRevivalPenalty=0;public bool PlayerReactionAvailable=true;public bool PlayerDead=false,PlayerFeignDeath=false,MagicActionAvailable=true;public bool PlayerBanished=false;public bool BonusActionAvailable=true,PlayerCanAct=true,MonsterCanAct=true;
   public bool PlayerBlessed=false,MonsterBlessed=false,PlayerBaned=false,MonsterBaned=false,PlayerBladeWard=false,PlayerParalyzed=false,MonsterHelpless=false,PlayerProne=false,MonsterProne=false,PlayerPoisoned=false,MonsterPoisoned=false;
   public bool TryUseMagicAction(){if(!MagicActionAvailable)return false;MagicActionAvailable=false;return true;}public bool TryUseAftermathBonusAction()=>TryUseBonusAction();public bool TryUseBonusAction(){if(!BonusActionAvailable||!PlayerCanAct)return false;BonusActionAvailable=false;return true;}public bool ConsumeGuidingLight(bool player)=>false;

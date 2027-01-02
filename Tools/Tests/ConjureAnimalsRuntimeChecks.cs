@@ -41,6 +41,8 @@ public sealed partial class TrainingGame
     System.Collections.IEnumerator HeatedBody(int attacker,int target){yield break;}
     int StaticPenalty(int actor)=>0;
     System.Collections.IEnumerator ShowStaticPenalty(int actor,int value){yield break;}
+    bool HunterAttackPenalty(int actor,bool opportunity=false)=>false;
+    void HunterHitBy(int actor){}
     bool PowerBenefits(int actor)=>false;
     bool PurityBenefits(int actor)=>false;
     bool ContagionPenalty(int actor,int ability)=>false;

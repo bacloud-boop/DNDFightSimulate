@@ -81,7 +81,7 @@ public sealed partial class TrainingGame
             int type=innate?RaisedStrikeType(f,claw,bow):weapon==null?0:weapon.Type,normal=bow?150:definition==null?reach:definition.ReachFeet;
             disadvantage|=bow&&distance>150||WightSunPenalty(unit.Id);
             disadvantage|=UnderwaterCombatRules.Disadvantage(unit.Aquatic.Submerged,true,melee,SummonSwimSpeed(unit),type==1);
-            if(target==0)disadvantage|=senses.Blurred(worldRounds);if(other!=null)disadvantage|=other.Dodging&&other.EffectiveSpeed>0&&targetSees;
+            if(target==0)disadvantage|=senses.Blurred(worldRounds)||HunterAttackPenalty(unit.Id,opportunity);if(other!=null)disadvantage|=other.Dodging&&other.EffectiveSpeed>0&&targetSees;
             NoteSanctuaryAttack(unit.Id,target);advantage|=Foresight(unit.Id);int first=UnityEngine.Random.Range(1,21),second=advantage!=disadvantage?UnityEngine.Random.Range(1,21):0,value=second==0?first:advantage?Math.Max(first,second):Math.Min(first,second);
             int modifier=innate?RaisedStrikeBonus(f):weapon==null?AcidSplash.Modifier(SummonAbility(unit,0)):UndeadWeaponModifier(f),bonus=(SnowUnit(unit)?snow.Proficiency:2)+modifier+unit.Breathing.D20Penalty+EnchantedWeaponAttack(weapon==null?0:weapon.Object.Id);
             int staticDie=StaticPenalty(unit.Id);
@@ -90,6 +90,7 @@ public sealed partial class TrainingGame
             mirrorIntercepted=false;if(target==0&&value!=1&&(value==20||(long)value+bonus>=armor)){yield return ResolvePlayerHitDefense(value,(long)value+bonus,sees,false,cover);armor=combat.PlayerArmorClass+cover;}
             dice=unit.Name+" · "+(innate?RaisedStrikeName(f,claw,bow):weapon==null?"徒手／猛击":weapon.Object.Name);yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},"采用 "+value+" + "+bonus+" / AC "+armor);
             if(mirrorIntercepted||value==1||value!=20&&(long)value+bonus<armor||UnderwaterCombatRules.AutoMiss(unit.Aquatic.Submerged,true,melee,distance,normal)){history.Insert(0,unit.Name+"未命中，伤害0。");yield break;}
+            if(target==0)HunterHitBy(unit.Id);
             if(melee)yield return MeleeContact(unit.Id,target);
             bool critical=value==20||helpless&&distance<=5;long[] raw=new long[13];
             if(innate)yield return RollRaisedStrike(f,claw,bow,critical,raw);

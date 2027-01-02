@@ -9,6 +9,11 @@ namespace UnityEngine {
 public sealed partial class TrainingGame
 {
  bool HasSolidWalls=>false;
+ bool HutHere=>false;
+ bool HutTravel(int actor,Vector2Int from,Vector2Int to,int n)=>true;
+ bool HutStopsReach(int actor,AntilifeShellEffect.Body from,AntilifeShellEffect.Body to)=>false;
+ bool OrbBarrier(int actor,int target)=>false;
+ const string SphereName="Otiluke’s Resilient Sphere",KinesisName="Telekinesis",BigbyName="Bigby’s Hand";
  bool WallTouchBlocked(int actor,AntilifeShellEffect.Body target,Vector2Int? origin)=>false;
  bool WallSpellBlocked(int actor,int target,string spell)=>false;
  bool WallAttackBlocked(int actor,int target,CreatureCover.Body? at=null,CreatureCover.Body? source=null)=>false;

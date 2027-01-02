@@ -22,6 +22,7 @@ public sealed partial class TrainingGame
         SubclassActive(11,0,10)&&type==SubclassRules.LandTypes[landType];
     void ApplySubclassChoices()
     {
+        hunterDefense=draftHunterDefense;ResetHunterTurns();
         dragonElement=draftDragon;
         fiendElement=nextFiend=draftFiend;
         landType=nextLand=draftLand;
@@ -31,6 +32,7 @@ public sealed partial class TrainingGame
     void RenewSubclassUses(bool longRest)
     {
         clericChannelsSpent=longRest?0:Math.Max(0,clericChannelsSpent-1);
+        hunterDefense=draftHunterDefense=nextHunterDefense;
         fiendElement=draftFiend=nextFiend;
         if(!longRest)return;
         landType=draftLand=nextLand;
@@ -39,6 +41,7 @@ public sealed partial class TrainingGame
     void ResetSubclassUses()
     {
         clericChannelsSpent=wholenessUses=0;preserveAllocation.Clear();
+        ResetHunterTurns();
         nextFiend=fiendElement;nextLand=landType;
         draftFiend=fiendElement;draftLand=landType;draftDragon=dragonElement;
     }
@@ -73,6 +76,7 @@ public sealed partial class TrainingGame
     }
     void DrawSubclassOptions(int job,int path,int level)
     {
+        if(job==2&&path==3&&level>=7)draftHunterDefense=ChooseHunterDefense(draftHunterDefense);
         if(job==3&&path==2&&level>=6)draftDragon=ChooseResistance("元素亲和 · 选择抗性",SubclassRules.DragonTypes,draftDragon);
         if(job==4&&path==2&&level>=10)draftFiend=ChooseResistance("邪魔韧性 · 选择抗性",SubclassRules.FiendTypes,draftFiend);
         if(job==11&&path==0){
@@ -83,6 +87,7 @@ public sealed partial class TrainingGame
     }
     void DrawSubclassRest()
     {
+        if(SubclassRules.Has(classes,2,3,7))nextHunterDefense=ChooseHunterDefense(nextHunterDefense);
         if(SubclassRules.Has(classes,4,2,10))nextFiend=ChooseResistance("邪魔韧性 · 本次短休或长休完成时更换",SubclassRules.FiendTypes,nextFiend);
         if(SubclassRules.Has(classes,11,0)){
             GUILayout.Label("大地结社 · 本次长休完成时更换",small);
@@ -106,6 +111,11 @@ public sealed partial class TrainingGame
             Show(3,"强效戏法 · 造成伤害的戏法失手或被豁免时仍造成半伤，且不会附加命中效果。");
             Show(6,"法术塑形 · 已支持的塑能范围法术可保护至多1＋环阶名可见的其他生物。");
             Show(10,"强效塑能 · 法师塑能法术的一次伤害掷骰可加智力调整值。");
+        }
+        if(job==2&&path==3){
+            Show(3,"猎人学识 · 查看猎人印记目标的伤害免疫、抗性与易伤。");
+            Show(3,"巨像屠夫 · 使用武器命中受伤目标时额外造成1d8同类伤害，每个回合限一次。");
+            Show(7,(draft?draftHunterDefense:hunterDefense)==0?"逃离围攻 · 对你的借机攻击具有劣势。":"多重攻击防御 · 被命中后，该生物本回合再次攻击你时具有劣势。");
         }
         if(job==3&&path==2){
             Show(3,"龙族韧性 · 每级术士增加1 HP。未穿甲时可用10＋敏捷调整值＋魅力调整值作为基础AC。");
@@ -143,6 +153,7 @@ public sealed partial class TrainingGame
             DrawSubclassFeatures(job,path,classes[job],false);
             if(job==1&&path==2&&classes[job]>=10)useEmpowerment=GUILayout.Toggle(useEmpowerment,"强效塑能 · 自动应用正加值",label);
             if(job==3&&path==2&&classes[job]>=6)useAffinity=GUILayout.Toggle(useAffinity,"元素亲和 · 自动应用正加值",label);
+            if(job==2&&path==3)DrawHunterActions();
             if(job==6&&path==0)DrawPreserveLife();
             if(job==8&&path==3&&classes[job]>=6){
                 bool previous=GUI.enabled;GUI.enabled=previous&&CanUseWholeness;
