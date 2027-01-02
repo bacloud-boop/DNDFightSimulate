@@ -102,9 +102,14 @@ public sealed partial class TrainingGame
             Show(15,"卓越重击 · 武器攻击18至20暴击。");
             Show(18,"幸存者 · 死亡豁免有优势，18至20恢复1 HP。回合开始时若负伤过半但仍有生命，恢复5＋体质调整值。");
         }
+        if(job==1&&path==2){
+            Show(3,"强效戏法 · 造成伤害的戏法失手或被豁免时仍造成半伤，且不会附加命中效果。");
+            Show(6,"法术塑形 · 已支持的塑能范围法术可保护至多1＋环阶名可见的其他生物。");
+            Show(10,"强效塑能 · 法师塑能法术的一次伤害掷骰可加智力调整值。");
+        }
         if(job==3&&path==2){
             Show(3,"龙族韧性 · 每级术士增加1 HP。未穿甲时可用10＋敏捷调整值＋魅力调整值作为基础AC。");
-            Show(6,"元素亲和 · "+DamageTypes.Names[SubclassRules.DragonTypes[draft?draftDragon:dragonElement]]+"抗性。");
+            Show(6,"元素亲和 · "+DamageTypes.Names[SubclassRules.DragonTypes[draft?draftDragon:dragonElement]]+"抗性，同类法术的一次伤害掷骰可加魅力调整值。");
         }
         if(job==4&&path==2)Show(10,"邪魔韧性 · "+DamageTypes.Names[SubclassRules.FiendTypes[draft?draftFiend:fiendElement]]+"抗性。");
         if(job==5&&path==2)Show(3,"额外熟练 · 在技能配置中选择三项技能。");
@@ -136,6 +141,8 @@ public sealed partial class TrainingGame
             GUILayout.Space(10);
             GUILayout.Label(PlayerClasses.Names[job]+" "+classes[job]+"级 · "+Subclasses2024.Names[job][path],label);
             DrawSubclassFeatures(job,path,classes[job],false);
+            if(job==1&&path==2&&classes[job]>=10)useEmpowerment=GUILayout.Toggle(useEmpowerment,"强效塑能 · 自动应用正加值",label);
+            if(job==3&&path==2&&classes[job]>=6)useAffinity=GUILayout.Toggle(useAffinity,"元素亲和 · 自动应用正加值",label);
             if(job==6&&path==0)DrawPreserveLife();
             if(job==8&&path==3&&classes[job]>=6){
                 bool previous=GUI.enabled;GUI.enabled=previous&&CanUseWholeness;

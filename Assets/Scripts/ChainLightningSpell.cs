@@ -39,9 +39,11 @@ public sealed partial class TrainingGame
         var plan=new SanctuaryPlan(targets,"整次连锁闪电");yield return CheckSanctuary(0,plan,(id,index)=>!plan.Targets.Exists(x=>x==id&&id!=plan.Targets[index])&&SanctuaryLegal(0,id,index==0?150:int.MaxValue,index==0)&& (index==0?plan.Targets.TrueForAll(x=>x==plan.Targets[0]||SpellTargetDistance(id,x)<=30):id!=plan.Targets[0]&&SpellTargetDistance(plan.Targets[0],id)<=30));if(!plan.Accepted)yield break;NoteDuelSpellTargets(plan.Targets);targets=plan.Targets;first=targets[0];ImpactTargets(targets);if(targets.Count==0)yield break;
         var failed=new HashSet<int>();int dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);
         outcomeDeferDepth++;try{
+            yield return SculptArea("Chain Lightning",slot,targets);
             foreach(int id in targets){var result=new MappedSave();yield return RollMappedSpellSave(id,1,dc,id==first?0:first,"连锁闪电",result);if(result.Failed)failed.Add(id);}
             var rolls=new int[10];int damage=0;for(int i=0;i<rolls.Length;i++){rolls[i]=Random.Range(1,9);damage+=rolls[i];}
             yield return PresentRoll(8,rolls,"连锁闪电共享10d8：失败 "+damage+" 闪电，成功 "+damage/2);
+            damage=SubclassSpellDamage("Chain Lightning",caster,"闪电",damage);
             var ray=new RayDamage();yield return ReduceRayDamage(true,damage,"闪电","连锁闪电共享伤害",ray);damage=ray.Amount;
             int playerDamage=0;
             foreach(int id in targets){string name=SpellTargetName(id);int raw=failed.Contains(id)?damage:PowerBenefits(id)?0:damage/2;

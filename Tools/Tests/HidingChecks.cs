@@ -733,6 +733,50 @@ public sealed partial class TrainingGame
         g.combat.UpdatePlayerMaxHp(10,g.classes);
         return g;
     }
+    static TrainingGame EvokerGame(int level)
+    {
+        var g=ClassGame(1,2,level);
+        g.spellMetadata=new SpellMetadataSet{spells=new[]{
+            new SpellMetadata{name="Ray of Frost",level=0,school="塑能",classes=new[]{"Wizard"},components=new[]{"声音","姿势"}},
+            new SpellMetadata{name="Sacred Flame",level=0,school="塑能",classes=new[]{"Cleric"},components=new[]{"声音","姿势"}},
+            new SpellMetadata{name="Acid Splash",level=0,school="塑能",classes=new[]{"Wizard"},components=new[]{"声音","姿势"}},
+            new SpellMetadata{name="Magic Missile",level=1,school="塑能",classes=new[]{"Wizard"},components=new[]{"声音","姿势"}},
+            new SpellMetadata{name="Scorching Ray",level=2,school="Evocation",classes=new[]{"Wizard"},components=new[]{"声音","姿势"}},
+            new SpellMetadata{name="Fireball",level=3,school="Evocation",classes=new[]{"Wizard"},components=new[]{"声音","姿势"}}}};
+        return g;
+    }
+    static void CheckEvoker()
+    {
+        var g=EvokerGame(3);
+        g.results.Enqueue(1);g.results.Enqueue(1);g.results.Enqueue(7);
+        g.RunHide(g.ResolveDirectSpell(DirectSpell.Find("Ray of Frost"),false,1,1));
+        AssertHide(g.results.Count==0&&g.combat.Hp==997&&!g.combat.MonsterSlowed,"missed ray half damage, no rider");
+        g=EvokerGame(2);g.results.Enqueue(1);g.results.Enqueue(1);
+        g.RunHide(g.ResolveDirectSpell(DirectSpell.Find("Ray of Frost"),false,1,1));
+        AssertHide(g.combat.Hp==1000,"no potent cantrip below level three");
+        g=EvokerGame(3);g.results.Enqueue(20);g.results.Enqueue(7);
+        g.RunHide(g.ResolveDirectSpell(DirectSpell.Find("Sacred Flame"),false,6,1));
+        AssertHide(g.combat.Hp==997,"save against cantrip");
+        g=EvokerGame(3);g.results.Enqueue(20);g.results.Enqueue(5);
+        g.RunHide(g.ResolveAcidSplashCore(true,false,10,1));
+        AssertHide(g.combat.Hp==998&&g.combat.PlayerHp==g.combat.PlayerMaxHp,"shared damage only hits affected targets");
+        g=EvokerGame(6);var ids=new List<int>{0,-1};
+        var flow=g.SculptArea("Acid Splash",0,ids);
+        AssertHide(flow.MoveNext()&&g.sculpt.Limit==1&&!g.sculpt.Select(0)&&g.sculpt.Select(-1),"can sculpt visible other");
+        g.sculpt.Done=true;
+        AssertHide(!flow.MoveNext()&&g.sculpt==null&&ids.Count==1&&ids[0]==0,"sculpt excludes only selected");
+        g=EvokerGame(10);
+        AssertHide(g.classes.TryApply(new[]{"0","10","0","6","0","0","0","0","0","0","0","0"},1)&&
+            g.classes.TryApplySubclasses(new[]{0,2,0,2,0,0,0,0,0,0,0,0}),"wizard sorcerer");
+        g.attributes.TryApply(new[]{"10","10","10","10","18","16"});g.dragonElement=2;
+        AssertHide(g.SubclassSpellDamage("Fireball",1,"火焰",10)==17&&g.SubclassSpellDamage("Fireball",3,"火焰",10)==13,"caster eligibility");
+        AssertHide(g.SubclassSpellDamage("Scorching Ray Beam",1,"火焰",10)==17&&g.SubclassSpellDamage("Scorching Ray Beam",1,"火焰",10)==10,"one bonus per ray cast");
+        g.spellCastSequence++;g.useAffinity=false;
+        AssertHide(g.SubclassSpellDamage("Scorching Ray Beam",1,"火焰",10)==14,"new cast and option");
+        g.results.Enqueue(1);g.results.Enqueue(1);g.results.Enqueue(1);g.RunHide(g.ResolveMagicMissile(3,1));
+        AssertHide(g.combat.Hp==990,"only one missile receives intelligence");
+        Console.WriteLine("PASS: New Evoker and dragon spell bonuses, cantrip misses, saves, sculpt, missiles and rays");
+    }
     static void CheckLifeDomain()
     {
         var g=ClassGame(6,0,6);
@@ -2805,6 +2849,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckEvoker();
         CheckLifeDomain();
         CheckSubclasses();
         CheckWishAreas();

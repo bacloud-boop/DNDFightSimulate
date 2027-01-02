@@ -45,6 +45,7 @@ public sealed partial class TrainingGame
             int count=ChromaticOrbRules.Dice(slot,hit.Critical),sum=0;var rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=UnityEngine.Random.Range(1,9);sum+=rolls[i];}
             bool duplicate=ChromaticOrbRules.Duplicates(rolls);
             yield return PresentRoll(8,rolls,"繁彩球："+count+"d8 = "+sum+" "+DamageTypes.Names[type]+(duplicate?"；出现重复骰值":"；没有重复骰值"));
+            if(used.Count==1)sum=SubclassSpellDamage("Chromatic Orb",caster,DamageTypes.Names[type],sum);
             var raw=new long[13];raw[type]=sum;
             yield return AddMinorDamage(target,hit.Critical,raw);
             if(target==0||target==-1){var extra=new ExtraMarkDamage();yield return RollMarkDamage(target==0,hit.Critical,extra);if(extra.Raw>0)raw[mark.DamageType]+=extra.Raw;}

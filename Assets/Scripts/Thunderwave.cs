@@ -32,6 +32,11 @@ public sealed partial class TrainingGame
         var interruption=new SpellInterruption();yield return TryInterruptSpell(true,copy?WishName:"Thunderwave",interruption,castLevel:copy?9:slot);
         if(interruption.Cancelled){rolling=false;yield break;}
         using(BeginSpellImpact(0,copy?9:slot,name:"Thunderwave")){monster=monster&&!ExcludedTarget(-1);player=player&&!ExcludedTarget(0);}
+        if(monster&&SubclassActive(1,2,6)){
+            var targetsForSculpt=new System.Collections.Generic.List<int>{-1};
+            yield return SculptArea("Thunderwave",slot,targetsForSculpt);
+            monster=targetsForSculpt.Count!=0;
+        }
         rolling=true;bool[] targets={monster,player},failed=new bool[2];
         if(!monster&&!player){history.Insert(0,"雷鸣波：范围无生物，已消耗动作。声响可传至300尺，当前无听觉警戒系统。");rolling=false;yield break;}
         for(int i=0;i<2;i++)if(targets[i]){
@@ -41,6 +46,7 @@ public sealed partial class TrainingGame
         }
         int[] rolls=new int[slot+1];int amount=0;for(int i=0;i<rolls.Length;i++){rolls[i]=Random.Range(1,9);amount+=rolls[i];}
         dice="雷鸣波 · 共享雷鸣伤害骰";yield return PresentRoll(8,rolls,"合计 "+amount+"，成功豁免者减半向下取整");
+        amount=SubclassSpellDamage("Thunderwave",thunderCaster,"雷鸣",amount);
         var rayDamage=new RayDamage();yield return ReduceRayDamage(true,amount,"雷鸣","雷鸣波共享伤害",rayDamage);amount=rayDamage.Amount;
         int playerDamage=0;
         for(int i=0;i<2;i++)if(targets[i]){

@@ -21,7 +21,7 @@ public sealed partial class TrainingGame
         }
         return "";
     }
-    IEnumerator ResolveMagicMissile(int count)
+    IEnumerator ResolveMagicMissile(int count,int caster=-1)
     {
         var targets=new bool[count];var rolls=new int[count];var damages=new int[count];var resolvedPackets=new long[count][];
         var plan=new SanctuaryPlan(System.Array.ConvertAll(missileTargetsPlayer,x=>x?0:-1),"整次魔法飞弹");plan.Targets.RemoveRange(count,plan.Targets.Count-count);yield return PrepareSanctuary(0,plan,120,true,true);if(!plan.Accepted)yield break;NoteDuelSpellTargets(plan.Targets);
@@ -34,7 +34,8 @@ public sealed partial class TrainingGame
         }
         for(int i=0;i<count;i++){
             if(ExcludedTarget(plan.Targets[i]))continue;
-            var reduced=new RayDamage();yield return ReduceRayDamage(true,rolls[i]+1,"力场","魔法飞弹第"+(i+1)+"枚",reduced);
+            int raw=i==0?SubclassSpellDamage("Magic Missile",caster,"力场",rolls[i]+1):rolls[i]+1;
+            var reduced=new RayDamage();yield return ReduceRayDamage(true,raw,"力场","魔法飞弹第"+(i+1)+"枚",reduced);
             damages[i]=targets[i]&&combat.ShieldActive?0:ResolveRayPacket(targets[i],WithCurseDamage(targets[i]?0:-1,reduced.Raw));resolvedPackets[i]=targets[i]&&combat.ShieldActive?new long[13]:combat.CaptureAdjustedDamage(targets[i]);
         }
         int playerDamage=0,monsterDamage=0;

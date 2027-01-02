@@ -564,7 +564,7 @@ public sealed partial class TrainingGame
         if(spell.Name=="True Strike"){yield return Roll(selectedWeapon,modifier,classes.ProficiencyBonus,"施法属性修正",false,"克敌机先",trueStrike:true,radiantWeapon:trueStrikeRadiant);if(!embedded)rolling=false;yield break;}
         if(IsSimpleEmanation(spell.Name)){yield return ResolveSimpleEmanation(spell,caster,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Guidance"||spell.Name=="Enhance Ability"){ApplyCheckBuff(spell,targetPlayer);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Magic Missile"){yield return ResolveMagicMissile(spell.DiceCount(classes.TotalLevel,slotLevel));if(!embedded)rolling=false;yield break;}
+        if(spell.Name=="Magic Missile"){yield return ResolveMagicMissile(spell.DiceCount(classes.TotalLevel,slotLevel),caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Bane"){yield return ResolveBane(targetPlayer,caster,directBothTargets);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Hex"||spell.Name=="Hunter's Mark"){EndConcentration("开始新的专注法术");bool hex=spell.Name=="Hex";mark.Cast(hex,targetPlayer,hexAbility);concentrationSpell=spell.Chinese;concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+MarkEffect.Duration(hex,slotLevel);history.Insert(0,spell.Chinese+"标记"+target+"，攻击检定命中额外1d6"+(hex?"死灵；所选属性检定劣势（不影响豁免）":"力场；寻找目标的察觉/求生优势")+"。玩家技能入口已接入对应属性劣势与寻找目标优势；场景探索结果由手动DC检定表示。");if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Bless"){EndConcentration("开始新的专注法术");concentrationSpell="祝福术";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+10;if(targetPlayer||directBothTargets)combat.PlayerBlessed=true;if(!targetPlayer||directBothTargets)combat.MonsterBlessed=true;history.Insert(0,"祝福术：选定目标攻击与豁免每次+1d4，专注至多1分钟。");if(!embedded)rolling=false;yield break;}
@@ -580,6 +580,8 @@ public sealed partial class TrainingGame
         if(spell.Name=="Power Word Kill"&&(targetPlayer?combat.PlayerHp:combat.Hp)<=100){if(targetPlayer)combat.KillPlayer();else combat.KillMonster();history.Insert(0,"律令死亡："+target+((targetPlayer?combat.PlayerDead:combat.Hp==0)?"生命不超过100，直接死亡。":"防死结界抵消本次直接死亡，生命不变。"));CheckBattleOutcome();if(!embedded)rolling=false;yield break;}
         if(spell.Control){yield return ResolveHoldPerson(spell,targetPlayer,caster,directBothTargets);if(!embedded)rolling=false;yield break;}
         if(spell.Stable){combat.StabilizePlayer();history.Insert(0,"维生术："+target+"稳定。");if(!embedded)rolling=false;yield break;}
+        bool potent=spell.Level==0&&spell.Sides>0&&PotentCantrip&&!copy;
+        bool partialCantrip=false;
         if(spell.Attack){
             bonus+=PlayerAquaticD20Penalty;
             // A hostile creature within 5 feet imposes ranged-attack disadvantage.
@@ -604,10 +606,15 @@ public sealed partial class TrainingGame
             if(bane>0)yield return PresentRoll(4,new[]{bane},"灾祸术：本次攻击 -"+bane);
             if(wardPenalty>0)yield return PresentRoll(4,new[]{wardPenalty},"剑刃防护减值 "+wardPenalty);
             if(mirrorIntercepted){dice="镜像术拦截 · 本体伤害0";if(!embedded)rolling=false;yield break;}
-            if(value==1||(!critical&&value+bonus<armor)){history.Insert(0,spell.Chinese+"对"+target+"：D20="+value+" + "+bonus+"，未命中。");fighter.RecordMiss(classes[0]);if(!embedded)rolling=false;yield break;}
+            if(value==1||(!critical&&value+bonus<armor)){
+                history.Insert(0,spell.Chinese+"对"+target+"：D20="+value+" + "+bonus+"，未命中。");
+                fighter.RecordMiss(classes[0]);
+                if(!potent){if(!embedded)rolling=false;yield break;}
+                partialCantrip=true;
+            }
         }
-        if(spell.Attack&&targetPlayer&&spell.Melee)selfHitRetaliation=CaptureHitRetaliation(0,true);
-        if(spell.Attack&&!targetPlayer&&combat.MonsterHelpless&&map.DistanceFeet<=5)critical=true;
+        if(!partialCantrip&&spell.Attack&&targetPlayer&&spell.Melee)selfHitRetaliation=CaptureHitRetaliation(0,true);
+        if(!partialCantrip&&spell.Attack&&!targetPlayer&&combat.MonsterHelpless&&map.DistanceFeet<=5)critical=true;
         if(spell.SaveAbility>=0){
             int targetModifier=AcidSplash.Modifier((targetPlayer?attributes:monsterAttributes)[spell.SaveAbility]);
             if(targetPlayer)targetModifier=PlayerSavingThrowModifier(spell.SaveAbility);
@@ -617,7 +624,8 @@ public sealed partial class TrainingGame
             var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(targetPlayer,automatic,adjustment,spell.SaveAbility,ignoreCover:spell.Name=="Sacred Flame");targetModifier+=adjustment.Value;
             if(!automatic)yield return PresentRoll(20,armorSave.Dice,value+" + "+targetModifier+" / DC "+dc);
             saveSucceeded=!automatic&&value+targetModifier>=dc;
-            if(saveSucceeded&&(!spell.HalfSave||PowerBenefits(targetPlayer?0:-1))){history.Insert(0,spell.Chinese+"："+target+"豁免成功，伤害0。");if(!embedded)rolling=false;yield break;}
+            partialCantrip=saveSucceeded&&potent;
+            if(saveSucceeded&&(!spell.HalfSave&&!partialCantrip||PowerBenefits(targetPlayer?0:-1))){history.Insert(0,spell.Chinese+"："+target+"豁免成功，伤害0。");if(!embedded)rolling=false;yield break;}
         }
         if(spell.Name=="Mind Spike"&&!saveSucceeded){mindSpike.Cast(targetPlayer,worldRounds);concentrationSpell=spell.Chinese;concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+600;history.Insert(0,"心灵尖刺：持续知晓"+(targetPlayer?"玩家":"木桩")+"位置，目标的隐形对施法者失去效果；黑暗与云雾仍会遮挡视觉。");}
         int damageSides=spell.Name=="Toll the Dead"&&(targetPlayer?combat.PlayerHp<combat.PlayerMaxHp:combat.Hp<combat.MaxHp)?12:spell.Sides;
@@ -634,6 +642,17 @@ public sealed partial class TrainingGame
         if(spell.Name=="Sorcerous Burst"){var burst=new BurstDamage();yield return RollSorcerousBurstExtra(rolls,modifier,critical,burst);amount+=burst.Extra;}
         if(spell.Name=="False Life"){combat.GrantPlayerTemporaryHp(amount);history.Insert(0,"虚假生命：掷出临时生命 "+amount+"，当前保留 "+combat.PlayerTemporaryHp+"（不叠加）。");if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Mass Healing Word"&&directBothTargets){int playerHeal=combat.HealPlayer(LifeHealingAmount(0,amount,(long)count*damageSides+modifier,healingSlot)),monsterHeal=ExcludedTarget(-1)?0:combat.HealMonster(LifeHealingAmount(-1,amount,(long)count*damageSides+modifier,healingSlot));ApplySteedLifeBond(playerHeal,spell.Level);BlessedHealer(healingSlot,monsterHeal>0);history.Insert(0,"群体治愈真言：玩家实际恢复 "+playerHeal+"，木桩实际恢复 "+monsterHeal+"；使用同组治疗骰结果。");dice="群体治愈真言 · 已结算";if(!embedded)rolling=false;yield break;}
+        if(!spell.Healing&&spell.Sides>0)amount=SubclassSpellDamage(spell.Name,caster,damageType,amount);
+        if(partialCantrip){
+            var cantrip=new RayDamage();
+            yield return ReduceRayDamage(true,amount,damageType,"强效戏法",cantrip);
+            int half=AdjustCasterDamage(targetPlayer,cantrip.Amount/2,DamageTypes.Index(damageType));
+            if(targetPlayer){combat.ApplyPlayerDamage(half,sourcePlayer:true);yield return MaintainConcentration(half);}
+            else combat.ApplyDamage(half);
+            dice="强效戏法 · "+half+" "+damageType;
+            history.Insert(0,spell.Chinese+" · "+target+"受到 "+half+" 点半伤，不附加其他效果。");
+            CheckBattleOutcome();if(!embedded)rolling=false;yield break;
+        }
         if(spell.Name=="Ray of Sickness"){combat.ApplyPoison(targetPlayer);history.Insert(0,target+"中毒，至施法者下一回合结束；攻击与属性检定具有劣势。");}
         if(spell.Name=="Mind Sliver"){combat.ApplySliver(targetPlayer);history.Insert(0,target+"下一次豁免减1d4，至玩家下一回合结束失效。");}
         if(!spell.Healing){

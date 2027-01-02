@@ -30,6 +30,7 @@ public sealed partial class TrainingGame {
   Vector2Int center;if(!VisionPoint(out center))yield break;
   bool[] targets={combat.Hp>0&&BurstReaches(center,false,spell.BurstRadius)&&(!spell.Healing||burstHealMonster),!combat.PlayerDead&&BurstReaches(center,true,spell.BurstRadius)&&(!spell.Healing||burstHealPlayer)};bool[] failed=new bool[2];
   var summonTargets=SummonsInBurst(center,spell.BurstRadius);if(spell.Healing)summonTargets.RemoveAll(x=>!burstHealSummons.Contains(x.Id));
+  if(!spell.Healing)yield return SculptBurst(spell.Name,slot,targets,summonTargets);
   var failedSummons=new System.Collections.Generic.HashSet<int>();
   if(!targets[0]&&!targets[1]&&summonTargets.Count==0){history.Insert(0,spell.Chinese+"：范围内没有生物，已消耗动作。");yield break;}
   int dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);
@@ -57,6 +58,7 @@ public sealed partial class TrainingGame {
    yield break;
   }
   dice=spell.Chinese+" · 共享范围伤害";yield return PresentRoll(spell.Sides,rolls,"失败伤害 "+damage+"，成功 "+damage/2+"，类型："+spell.DamageType);
+  damage=SubclassSpellDamage(spell.Name,caster,spell.DamageType,damage);
   var rayDamage=new RayDamage();yield return ReduceRayDamage(true,damage,spell.DamageType,"范围法术共享伤害",rayDamage);damage=rayDamage.Amount;
         int monsterDamage=targets[0]?AdjustCasterDamage(false,failed[0]?damage:damage/2,DamageTypes.Index(spell.DamageType)):0,playerDamage=targets[1]?AdjustCasterDamage(true,failed[1]?damage:PowerBenefits(0)?0:damage/2,DamageTypes.Index(spell.DamageType)):0;
   if(targets[0])combat.ApplyDamage(monsterDamage);if(targets[1])combat.ApplyPlayerDamage(playerDamage,sourcePlayer:true);

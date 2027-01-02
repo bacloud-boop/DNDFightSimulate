@@ -72,12 +72,14 @@ public sealed partial class TrainingGame
         var failed=new HashSet<int>();
         outcomeDeferDepth++;
         try{
+            if(player)yield return SculptArea("Sunburst",8,targets);
             foreach(int actor in targets)yield return RollMappedAbilitySave(actor,source,dc,failed,"阳炎爆",2,center,otherPurityCondition:true);
             var diceRolls=new int[12];
             for(int i=0;i<diceRolls.Length;i++)diceRolls[i]=Random.Range(1,7);
             int sum=diceRolls.Sum();
             dice="阳炎爆 · 共享光耀伤害";
             yield return PresentRoll(6,diceRolls,"12d6 = "+sum);
+            if(player)sum=SubclassSpellDamage("Sunburst",caster,"光耀",sum);
             var reduced=new RayDamage();
             yield return ReduceRayDamage(player,sum,"光耀","阳炎爆",reduced);
             DispelSunburstDarkness(source,center);

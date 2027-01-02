@@ -32,10 +32,12 @@ public sealed partial class TrainingGame
         bool oldPreview=burningPreview;var oldTemplate=burningTemplate;int oldSource=burningSource;
         burningPreview=true;burningTemplate=template;burningSource=source;outcomeDeferDepth++;
         try{
+            if(player)yield return SculptArea("Lightning Bolt",slot,targets);
             foreach(int target in targets)yield return RollMappedDexteritySave(target,source,dc,failed,"闪电束");
             int damage=0;var rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=Random.Range(1,7);damage+=rolls[i];}
             dice="闪电束 · 共享闪电伤害";
             yield return PresentRoll(6,rolls,count+"d6 = "+damage+"；豁免成功 "+damage/2+" 闪电");
+            if(player)damage=SubclassSpellDamage("Lightning Bolt",casterClass,"闪电",damage);
             var reduced=new RayDamage();yield return ReduceRayDamage(player,damage,"闪电","闪电束共享伤害",reduced);damage=reduced.Amount;
             int playerDamage=0;
             foreach(int target in targets){int applied=ApplyMappedAreaDamage(target,source,failed.Contains(target)?damage:damage/2,7,"闪电束",failed.Contains(target));if(target==0)playerDamage=applied;}

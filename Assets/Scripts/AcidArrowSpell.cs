@@ -32,6 +32,7 @@ public sealed partial class TrainingGame
         if(attack.Intercepted){history.Insert(0,"马友夫强酸箭命中镜像而非本体，未对本体生成初始或残留伤害。");yield break;}
         int count=AcidArrowResidue.InitialDice(slot,attack.Critical),sum=0;var rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=Random.Range(1,5);sum+=rolls[i];}
         dice="马友夫强酸箭 · 初始强酸";yield return PresentRoll(4,rolls,count+"d4 = "+sum+(attack.Hit?attack.Critical?"（暴击）":"":"，未命中仅溅射半伤"));
+        if(source==0)sum=SubclassSpellDamage("Melf’s Acid Arrow",caster,"强酸",sum);
         var packet=new long[13];packet[3]=sum;
         if(attack.Hit&&source==0)yield return AddMinorDamage(target,attack.Critical,packet);
         if(attack.Hit&&source==0&&(target==0||target==-1)){var extra=new ExtraMarkDamage();yield return RollMarkDamage(target==0,attack.Critical,extra);if(extra.Raw>0)packet[mark.DamageType]+=extra.Raw;}

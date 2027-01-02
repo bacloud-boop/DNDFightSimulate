@@ -24,9 +24,11 @@ public sealed partial class TrainingGame
         bool previousPreview=burningPreview;var previousTemplate=burningTemplate;int previousSource=burningSource;
         burningPreview=true;burningTemplate=template;burningSource=source;outcomeDeferDepth++;bool oldWebFire=webAreaFire;webAreaFire=true;IgniteWebArea(template.Cell);
         try{
+            if(player)yield return SculptArea("Burning Hands",slot,targets);
             foreach(int target in targets)yield return RollMappedDexteritySave(target,source,dc,failed,"燃烧之手");
             int count=spell.DiceCount(player?classes.TotalLevel:monsterSpells.CasterLevel,slot),damage=0;var rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=Random.Range(1,7);damage+=rolls[i];}
             dice="燃烧之手 · 共享火焰伤害";yield return PresentRoll(6,rolls,count+"d6：失败 "+damage+"，成功 "+damage/2+" 火焰");
+            if(player)damage=SubclassSpellDamage("Burning Hands",casterClass,"火焰",damage);
             var reduced=new RayDamage();yield return ReduceRayDamage(player,damage,"火焰","燃烧之手共享伤害",reduced);damage=reduced.Amount;
             int playerDamage=0;foreach(int target in targets){int amount=ApplyMappedAreaDamage(target,source,failed.Contains(target)?damage:damage/2,5,"燃烧之手",failed.Contains(target));if(target==0)playerDamage=amount;}
             if(playerDamage>0)yield return MaintainConcentration(playerDamage);

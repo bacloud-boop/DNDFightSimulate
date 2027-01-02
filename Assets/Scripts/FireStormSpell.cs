@@ -56,9 +56,11 @@ public sealed partial class TrainingGame
         long dc=player?8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]):MonsterSpellDc;
         var previous=activeFireStorm;bool oldFire=webAreaFire;activeFireStorm=new List<FireStormRules.Block>(blocks);outcomeDeferDepth++;
         try{
+            if(player)yield return SculptArea("Fire Storm",7,targets);
             foreach(int actor in targets)yield return RollMappedAbilitySave(actor,source,dc,failed,"火焰风暴",1,FireStormSaveOrigin(actor,blocks),2);
             int damage=0;var rolls=new int[7];for(int i=0;i<rolls.Length;i++){rolls[i]=UnityEngine.Random.Range(1,11);damage+=rolls[i];}
             dice="火焰风暴 · 共享7d10火焰";yield return PresentRoll(10,rolls,"失败 "+damage+"，成功 "+damage/2);
+            if(player)damage=SubclassSpellDamage("Fire Storm",caster,"火焰",damage);
             var reduced=new RayDamage();yield return ReduceRayDamage(player,damage,"火焰","火焰风暴共享伤害",reduced);
             if(!map.IsContained(player))IgniteWebArea((x,y)=>FireStormRules.Covers(blocks,x,y));webAreaFire=true;
             int self=0;foreach(int actor in targets){var raw=new long[13];raw[5]=failed.Contains(actor)?reduced.Amount:reduced.Amount/2;int amount=!failed.Contains(actor)&&PowerBenefits(actor)?0:ApplyMappedDamagePacket(actor,source,raw);if(actor==0)self=amount;history.Insert(0,"火焰风暴："+TransitActorName(actor)+(failed.Contains(actor)?"豁免失败":"豁免成功")+"，结算 "+amount+" 火焰。");}

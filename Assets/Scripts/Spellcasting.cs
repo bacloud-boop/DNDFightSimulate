@@ -91,7 +91,9 @@ public sealed partial class TrainingGame
         hitsMonster=hitsMonster&&!ExcludedTarget(-1);
         bool[] hit={hitsMonster,hitsPlayer},failed=new bool[2];
         var summonTargets=SummonsInBurst(spellCenter,5);var failedSummons=new System.Collections.Generic.List<SummonedUnit>();
-        if(!hitsMonster&&!hitsPlayer&&summonTargets.Count==0){dice="酸液飞溅：无目标，已消耗动作。";history.Insert(0,dice);rolling=false;yield break;}
+        bool potent=PotentCantrip&&!copy;
+        if(!copy)yield return SculptBurst("Acid Splash",0,hit,summonTargets);
+        if(!hit[0]&&!hit[1]&&summonTargets.Count==0){dice="酸液飞溅：无目标，已消耗动作。";history.Insert(0,dice);rolling=false;yield break;}
         for(int i=0;i<2;i++)if(hit[i]){
             string target=i==0?"木桩":"玩家";
             NoteFriendsSave(0);var armorSave=RollArmorSave(i==1,1);int value=armorSave.Value,modifier=MonsterSavingThrowModifier(1);
@@ -103,18 +105,25 @@ public sealed partial class TrainingGame
                 yield return PresentRoll(20,armorSave.Dice,"豁免："+value+" + "+modifier+" / DC "+dc);
             }
             failed[i]=automaticFailure||value+modifier<dc;
-            history.Insert(0,"酸液飞溅："+target+(automaticFailure?"状态影响，敏捷豁免自动失败":("豁免 "+value+" + "+modifier+" / DC "+dc))+(failed[i]?"，失败。":"，成功，伤害0。"));
+            history.Insert(0,"酸液飞溅："+target+(automaticFailure?"状态影响，敏捷豁免自动失败":("豁免 "+value+" + "+modifier+" / DC "+dc))+(failed[i]?"，失败。":potent&&!PowerBenefits(i-1)?"，成功，强效戏法半伤。":"，成功，伤害0。"));
         }
         foreach(var unit in summonTargets){var save=new SummonSave();yield return RollSummonSave(unit,1,dc,spellCenter,save);if(save.Failed)failedSummons.Add(unit);}
-        if(failed[0]||failed[1]||failedSummons.Count>0){
+        if(failed[0]||failed[1]||failedSummons.Count>0||potent){
             int[] values=new int[count];for(int i=0;i<count;i++)values[i]=Random.Range(1,7);
             int damage=System.Linq.Enumerable.Sum(values);dice="酸液飞溅 · 强酸伤害";
-            yield return PresentRoll(6,values,"强酸伤害："+damage+"；豁免失败者使用同一伤害骰结果");
+            yield return PresentRoll(6,values,"强酸伤害："+damage+"；区域内使用同一伤害骰结果");
+            if(!copy)damage=SubclassSpellDamage("Acid Splash",castingClass,"强酸",damage);
             var rayDamage=new RayDamage();yield return ReduceRayDamage(true,damage,"强酸","酸液飞溅共享伤害",rayDamage);damage=rayDamage.Amount;
-        int monsterDamage=failed[0]?AdjustCasterDamage(false,damage,3):0,playerDamage=failed[1]?AdjustCasterDamage(true,damage,3):0;
-            if(failed[0])combat.ApplyDamage(monsterDamage);
-            foreach(var unit in failedSummons)ApplySummonSpellDamage(unit,damage,"强酸");
-            if(failed[1]){combat.ApplyPlayerDamage(playerDamage,sourcePlayer:true);yield return MaintainConcentration(playerDamage);}
+            int SplashAmount(int id,bool failedSave)=>failedSave?damage:potent&&!PowerBenefits(id)?damage/2:0;
+            int monsterRaw=hit[0]?SplashAmount(-1,failed[0]):0,playerRaw=hit[1]?SplashAmount(0,failed[1]):0;
+            int monsterDamage=monsterRaw>0?AdjustCasterDamage(false,monsterRaw,3):0;
+            int playerDamage=playerRaw>0?AdjustCasterDamage(true,playerRaw,3):0;
+            if(monsterRaw>0)combat.ApplyDamage(monsterDamage);
+            foreach(var unit in summonTargets){
+                int raw=SplashAmount(unit.Id,failedSummons.Contains(unit));
+                if(raw>0)ApplySummonSpellDamage(unit,raw,"强酸");
+            }
+            if(playerRaw>0){combat.ApplyPlayerDamage(playerDamage,sourcePlayer:true);yield return MaintainConcentration(playerDamage);}
             dice="酸液飞溅："+damage+" 点强酸伤害";
             history.Insert(0,count+"d6="+string.Join("+",values)+"，木桩伤害 "+monsterDamage+"，玩家伤害 "+playerDamage+"。");
         }else dice="酸液飞溅：目标全部豁免成功，伤害0。";

@@ -151,6 +151,7 @@ public sealed partial class TrainingGame
         outcomeDeferDepth++;
         try
         {
+            if(player)yield return SculptArea("Meteor Swarm",9,targets);
             foreach (int actor in targets)
                 yield return RollMappedAbilitySave(actor,source,dc,failed,"流星爆",1,MeteorOrigin(actor,points));
             var raw = new long[13];
@@ -160,6 +161,7 @@ public sealed partial class TrainingGame
                 for (int i=0;i<rolls.Length;i++) raw[type] += rolls[i] = Random.Range(1,7);
                 yield return PresentRoll(6,rolls,"流星爆 · 20d6" + (type==5 ? "火焰" : "钝击") + " = " + raw[type]);
             }
+            if(player)raw[5]=SubclassSpellDamage("Meteor Swarm",caster,"火焰",(int)raw[5]);
             var reduced = new RayDamage();
             yield return ReduceRayPacket(player,raw,true,"流星爆合并伤害",reduced);
             if (!map.IsContained(player)) IgniteWebArea((x,y) => points.Any(p => MeteorCovers(p,new Vector2Int(x,y),1)));

@@ -76,16 +76,26 @@ public sealed partial class TrainingGame
         if(player&&value!=1&&(value==20||(long)value+bonus>=armor)){yield return ResolvePlayerHitDefense(value,(long)value+bonus,sees,PerceivesWithSpecialSense(true,true),cover);armor=combat.PlayerArmorClass+cover;}
         dice=attackName+" · 远程法术攻击";yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},"采用 "+value+" + "+bonus+" / AC "+armor);
         if(bless>0)yield return PresentRoll(4,new[]{bless},"祝福术 +"+bless);if(bane>0)yield return PresentRoll(4,new[]{bane},"灾祸术 -"+bane);if(ward>0)yield return PresentRoll(4,new[]{ward},"剑刃防护 -"+ward);
-        if(mirrorIntercepted||value==1||value!=20&&(long)value+bonus<armor){if(!mirrorIntercepted)fighter.RecordMiss(classes[0]);history.Insert(0,attackName+"："+(mirrorIntercepted?"镜像拦截":"未命中")+"，不附加后续效果。");yield break;}
-        bool critical=value==20||helpless&&distance<=5;int[] rolls=new int[AcidSplash.DiceCount(classes.TotalLevel)*(critical?2:1)];int raw=0;
+        bool miss=value==1||value!=20&&(long)value+bonus<armor;
+        if(mirrorIntercepted||miss){
+            if(!mirrorIntercepted)fighter.RecordMiss(classes[0]);
+            history.Insert(0,attackName+"："+(mirrorIntercepted?"镜像拦截":PotentCantrip?"未命中，强效戏法半伤":"未命中")+"，不附加后续效果。");
+            if(mirrorIntercepted||!PotentCantrip)yield break;
+        }
+        bool critical=!miss&&(value==20||helpless&&distance<=5);int[] rolls=new int[AcidSplash.DiceCount(classes.TotalLevel)*(critical?2:1)];int raw=0;
         for(int i=0;i<rolls.Length;i++){rolls[i]=UnityEngine.Random.Range(1,9);raw+=rolls[i];}
         yield return PresentRoll(8,rolls,rolls.Length+"d8="+raw+" "+damageType+(critical?"（暴击）":""));
+        raw=SubclassSpellDamage(bindGlow?"Starry Wisp":"Produce Flame",caster,damageType,raw);
         var packet=new long[DamageTypes.Names.Length];packet[DamageTypes.Index(damageType)]=raw;
-        yield return AddMinorDamage(target,critical,packet);
-        if(primary){var extra=new ExtraMarkDamage();yield return RollMarkDamage(player,critical,extra);if(extra.Raw>0)packet[mark.DamageType]+=extra.Raw;}
+        if(!miss)yield return AddMinorDamage(target,critical,packet);
+        if(!miss&&primary){var extra=new ExtraMarkDamage();yield return RollMarkDamage(player,critical,extra);if(extra.Raw>0)packet[mark.DamageType]+=extra.Raw;}
         var reduced=new RayDamage();yield return ReduceRayPacket(true,packet,true,attackName+"",reduced);
-        if(bindGlow)BindStarryWisp(0,target);
-        reduced.Raw=WithCurseDamage(target,reduced.Raw,critical);
+        if(miss){
+            for(int i=0;i<reduced.Raw.Length;i++)reduced.Raw[i]/=2;
+        }else{
+            if(bindGlow)BindStarryWisp(0,target);
+            reduced.Raw=WithCurseDamage(target,reduced.Raw,critical);
+        }
         if(primary){int amount=ResolveRayPacket(player,reduced.Raw);if(player){combat.ApplyPlayerDamage(amount,critical,sourcePlayer:true);yield return MaintainConcentration(amount);}else combat.ApplyDamage(amount);history.Insert(0,attackName+"对"+name+"造成 "+amount+" 点结算伤害。");}
         else {reduced.Raw=unit.PrepareIncomingDamage(reduced.Raw);int amount=0;for(int i=0;i<reduced.Raw.Length;i++)amount+=(int)Math.Min(int.MaxValue-amount,(unit.ResistsType(i)||i==5&&unit.Aquatic.Submerged)?reduced.Raw[i]/2:reduced.Raw[i]);var resolved=(long[])reduced.Raw.Clone();for(int i=0;i<resolved.Length;i++)if(unit.ResistsType(i)||i==5&&unit.Aquatic.Submerged)resolved[i]/=2;unit.Damage(amount,type:DamageTypes.Index(damageType),resolvedTypes:resolved,critical:critical,prepared:true,sourceActor:0);history.Insert(0,attackName+"对"+name+"造成 "+amount+" "+damageType+"伤害。");}
         RefreshStarryWisp();CheckBattleOutcome();

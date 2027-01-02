@@ -52,9 +52,11 @@ public sealed partial class TrainingGame
         bool internalCast=map.IsContained(player);var targets=IceStormTargets(source,center);var failed=new HashSet<int>();
         long dc=player?8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]):MonsterSpellDc;
         outcomeDeferDepth++;try{
+            if(player)yield return SculptArea("Ice Storm",slot,targets);
             foreach(int actor in targets)yield return RollMappedAbilitySave(actor,source,dc,failed,"冰雹暴",1,center);
             int blunt=0,cold=0;var a=new int[count];var b=new int[4];for(int i=0;i<a.Length;i++){a[i]=Random.Range(1,11);blunt+=a[i];}for(int i=0;i<b.Length;i++){b[i]=Random.Range(1,7);cold+=b[i];}
             dice="冰雹暴 · 共享混合伤害";yield return PresentRoll(10,a,count+"d10钝击 = "+blunt);yield return PresentRoll(6,b,"4d6寒冷 = "+cold);
+            if(player)cold=SubclassSpellDamage("Ice Storm",caster,"寒冷",cold);
             var reduced=new RayDamage();yield return ReduceRayPacket(player,IceStormRules.Packet(blunt,cold),true,"冰雹暴合并伤害",reduced);
             int playerDamage=0;foreach(int actor in targets){int amount=!failed.Contains(actor)&&PowerBenefits(actor)?0:ApplyMappedDamagePacket(actor,source,IceStormRules.AfterSave(reduced.Raw,!failed.Contains(actor)));if(actor==0)playerDamage=amount;history.Insert(0,"冰雹暴："+TransitActorName(actor)+(failed.Contains(actor)?"豁免失败":"豁免成功")+"，结算 "+amount+" 点混合伤害。");}
             if(!internalCast)iceStorm.Add(source,center.x,center.y,map.Size,(x,y)=>!map.IsWater(new Vector2Int(x,y))&&!ExcludedCell(new Vector2Int(x,y)),worldRounds,map.Scene);

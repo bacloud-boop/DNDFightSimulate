@@ -29,9 +29,11 @@ public sealed partial class TrainingGame
         bool oldPreview=burningPreview;var oldTemplate=burningTemplate;int oldSource=burningSource;
         burningPreview=true;burningTemplate=template;burningSource=source;outcomeDeferDepth++;
         try{
+            if(player)yield return SculptArea("Cone of Cold",slot,targets);
             foreach(int actor in targets)yield return RollMappedAbilitySave(actor,source,dc,failed,"寒冰锥",2);
             int damage=0;var rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=Random.Range(1,9);damage+=rolls[i];}
             dice="寒冰锥 · 共享寒冷伤害";yield return PresentRoll(8,rolls,count+"d8 = "+damage+"，豁免成功 "+damage/2);
+            if(player)damage=SubclassSpellDamage("Cone of Cold",caster,"寒冷",damage);
             var reduced=new RayDamage();yield return ReduceRayDamage(player,damage,"寒冷","寒冰锥共享伤害",reduced);
             int self=0;foreach(int actor in targets){
                 if(ConeTargetDead(actor))continue;
