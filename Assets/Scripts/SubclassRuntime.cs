@@ -25,11 +25,12 @@ public sealed partial class TrainingGame
         dragonElement=draftDragon;
         fiendElement=nextFiend=draftFiend;
         landType=nextLand=draftLand;
-        wholenessUses=0;
+        clericChannelsSpent=wholenessUses=0;preserveAllocation.Clear();
         SyncArmorEquipment();
     }
     void RenewSubclassUses(bool longRest)
     {
+        clericChannelsSpent=longRest?0:Math.Max(0,clericChannelsSpent-1);
         fiendElement=draftFiend=nextFiend;
         if(!longRest)return;
         landType=draftLand=nextLand;
@@ -37,7 +38,7 @@ public sealed partial class TrainingGame
     }
     void ResetSubclassUses()
     {
-        wholenessUses=0;
+        clericChannelsSpent=wholenessUses=0;preserveAllocation.Clear();
         nextFiend=fiendElement;nextLand=landType;
         draftFiend=fiendElement;draftLand=landType;draftDragon=dragonElement;
     }
@@ -107,6 +108,11 @@ public sealed partial class TrainingGame
         }
         if(job==4&&path==2)Show(10,"邪魔韧性 · "+DamageTypes.Names[SubclassRules.FiendTypes[draft?draftFiend:fiendElement]]+"抗性。");
         if(job==5&&path==2)Show(3,"额外熟练 · 在技能配置中选择三项技能。");
+        if(job==6&&path==0){
+            Show(3,"生命门徒 · 施法当回合的法术治疗额外恢复2＋环阶。维持生命可消耗引导神力治疗多名目标。");
+            Show(6,"神佑医者 · 施法治疗其他生物时，自身恢复2＋环阶，每次施法至多一次。");
+            Show(17,"至高治疗 · 已接入的治疗法术取治疗骰最大值。");
+        }
         if(job==8&&path==3)Show(6,"混元体 · 附赠动作治疗自身1颗武艺骰＋感知调整值，至少1 HP。长休恢复次数。");
         if(job==11&&path==0)Show(10,"自然守护 · 免疫中毒状态，获得"+DamageTypes.Names[SubclassRules.LandTypes[draft?draftLand:landType]]+"抗性。");
         foreach(var row in SubclassRules.Grants)if(row.Matches(job,path,draft?draftLand:landType)){
@@ -130,6 +136,7 @@ public sealed partial class TrainingGame
             GUILayout.Space(10);
             GUILayout.Label(PlayerClasses.Names[job]+" "+classes[job]+"级 · "+Subclasses2024.Names[job][path],label);
             DrawSubclassFeatures(job,path,classes[job],false);
+            if(job==6&&path==0)DrawPreserveLife();
             if(job==8&&path==3&&classes[job]>=6){
                 bool previous=GUI.enabled;GUI.enabled=previous&&CanUseWholeness;
                 if(GUILayout.Button("混元体 · 1d"+SubclassRules.MartialDie(classes[8])+" · 剩余 "+WholenessRemaining,button))StartCoroutine(UseWholeness());

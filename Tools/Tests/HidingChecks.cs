@@ -724,11 +724,37 @@ public sealed partial class TrainingGame
     static TrainingGame ClassGame(int job,int path,int level)
     {
         var g=MindGame();
+        g.spellMetadata=new SpellMetadataSet{spells=new[]{
+            new SpellMetadata{name="Cure Wounds",level=1,classes=new[]{"Cleric"},components=new[]{"声音","姿势"}},
+            new SpellMetadata{name="Mass Healing Word",level=3,classes=new[]{"Cleric"},components=new[]{"声音"}}}};
         var levels=Array.ConvertAll(PlayerClasses.Names,n=>"0");levels[job]=level.ToString();
         var paths=new int[levels.Length];paths[job]=path;
         AssertHide(g.classes.TryApply(levels,job)&&g.classes.TryApplySubclasses(paths),"apply subclass");
         g.combat.UpdatePlayerMaxHp(10,g.classes);
         return g;
+    }
+    static void CheckLifeDomain()
+    {
+        var g=ClassGame(6,0,6);
+        g.combat.ApplyPlayerDamage(g.combat.PlayerMaxHp-2);g.combat.ApplyDamage(900);
+        int hp=g.combat.PlayerHp;
+        g.preserveAllocation[0]="1.5";
+        AssertHide(!g.PreserveLife()&&g.clericChannelsSpent==0&&g.combat.ActionAvailable,"no channel for decimals");
+        g.preserveAllocation[0]="10";g.preserveAllocation[-1]="21";
+        AssertHide(!g.PreserveLife()&&g.combat.PlayerHp==hp,"overallocated channel");
+        g.preserveAllocation[-1]="20";
+        AssertHide(g.PreserveLife()&&g.combat.PlayerHp==12&&g.combat.Hp==120&&g.ClericChannels==2&&!g.combat.ActionAvailable,"preserve multiple, no spell riders");
+        g.RenewSubclassUses(false);AssertHide(g.ClericChannels==3,"channel short rest");
+        g=ClassGame(6,0,17);g.combat.ApplyPlayerDamage(50);g.combat.ApplyDamage(100);
+        hp=g.combat.PlayerHp;
+        g.RunHide(g.ResolveDirectSpell(DirectSpell.Find("Cure Wounds"),false,6,2));
+        AssertHide(g.results.Count==0&&g.combat.Hp==936&&g.combat.PlayerHp==hp+4,"upcast healing maximized, disciple and blessed healer");
+        g=ClassGame(6,0,17);g.combat.ApplyPlayerDamage(50);g.combat.ApplyDamage(100);
+        hp=g.combat.PlayerHp;g.directBothTargets=true;
+        g.RunHide(g.ResolveDirectSpell(DirectSpell.Find("Mass Healing Word"),true,6,3));
+        AssertHide(g.combat.Hp==913&&g.combat.PlayerHp==hp+18,"maximized group heal, one blessed healer bonus");
+        AssertHide(g.LifeHealingAmount(0,8,8,0)==8,"later healing is not a new cast");
+        Console.WriteLine("PASS: New Subclass life domain allocations, actual casts, shared dice, slot scaling and rest");
     }
     static void CheckSubclasses()
     {
@@ -2779,6 +2805,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckLifeDomain();
         CheckSubclasses();
         CheckWishAreas();
         CheckWishGroups();

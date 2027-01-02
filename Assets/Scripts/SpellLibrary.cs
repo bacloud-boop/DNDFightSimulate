@@ -622,15 +622,18 @@ public sealed partial class TrainingGame
         if(spell.Name=="Mind Spike"&&!saveSucceeded){mindSpike.Cast(targetPlayer,worldRounds);concentrationSpell=spell.Chinese;concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=worldRounds+600;history.Insert(0,"心灵尖刺：持续知晓"+(targetPlayer?"玩家":"木桩")+"位置，目标的隐形对施法者失去效果；黑暗与云雾仍会遮挡视觉。");}
         int damageSides=spell.Name=="Toll the Dead"&&(targetPlayer?combat.PlayerHp<combat.PlayerMaxHp:combat.Hp<combat.MaxHp)?12:spell.Sides;
         int count=spell.DiceCount(classes.TotalLevel,slotLevel)*(critical?2:1),amount=0;
-        int[] rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=UnityEngine.Random.Range(1,damageSides+1);amount+=rolls[i];}
+        bool maximize=spell.Healing&&SupremeHealing;
+        int healingSlot=caster==SpeciesSpellRules.Caster||embedded?0:slotLevel;
+        int[] rolls=new int[count];for(int i=0;i<count;i++){rolls[i]=maximize?damageSides:UnityEngine.Random.Range(1,damageSides+1);amount+=rolls[i];}
         if(spell.Healing)amount=Math.Max(0,amount+modifier);
         if(spell.Name=="False Life")amount+=4+5*(slotLevel-1);
 
         dice=spell.Chinese+(critical?" · 暴击":"")+" · "+count+"d"+damageSides;
-        yield return PresentRoll(damageSides,rolls,"骰值 ["+string.Join("+",rolls)+"]"+(spell.Healing?" + 施法属性 "+modifier:spell.Name=="False Life"?" + 固定加值 "+(4+5*(slotLevel-1)):"")+(saveSucceeded&&spell.HalfSave?"，豁免成功减半向下取整":"")+" = "+amount);
+        if(maximize)history.Insert(0,"至高治疗 · "+spell.Chinese+"治疗骰取最大值。");
+        else yield return PresentRoll(damageSides,rolls,"骰值 ["+string.Join("+",rolls)+"]"+(spell.Healing?" + 施法属性 "+modifier:spell.Name=="False Life"?" + 固定加值 "+(4+5*(slotLevel-1)):"")+(saveSucceeded&&spell.HalfSave?"，豁免成功减半向下取整":"")+" = "+amount);
         if(spell.Name=="Sorcerous Burst"){var burst=new BurstDamage();yield return RollSorcerousBurstExtra(rolls,modifier,critical,burst);amount+=burst.Extra;}
         if(spell.Name=="False Life"){combat.GrantPlayerTemporaryHp(amount);history.Insert(0,"虚假生命：掷出临时生命 "+amount+"，当前保留 "+combat.PlayerTemporaryHp+"（不叠加）。");if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Mass Healing Word"&&directBothTargets){int playerHeal=combat.HealPlayer(RollHealingAmount(0,amount,(long)count*damageSides+modifier)),monsterHeal=ExcludedTarget(-1)?0:combat.HealMonster(RollHealingAmount(-1,amount,(long)count*damageSides+modifier));ApplySteedLifeBond(playerHeal,spell.Level);history.Insert(0,"群体治愈真言：玩家实际恢复 "+playerHeal+"，木桩实际恢复 "+monsterHeal+"；使用同组治疗骰结果。");dice="群体治愈真言 · 已结算";if(!embedded)rolling=false;yield break;}
+        if(spell.Name=="Mass Healing Word"&&directBothTargets){int playerHeal=combat.HealPlayer(LifeHealingAmount(0,amount,(long)count*damageSides+modifier,healingSlot)),monsterHeal=ExcludedTarget(-1)?0:combat.HealMonster(LifeHealingAmount(-1,amount,(long)count*damageSides+modifier,healingSlot));ApplySteedLifeBond(playerHeal,spell.Level);BlessedHealer(healingSlot,monsterHeal>0);history.Insert(0,"群体治愈真言：玩家实际恢复 "+playerHeal+"，木桩实际恢复 "+monsterHeal+"；使用同组治疗骰结果。");dice="群体治愈真言 · 已结算";if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Ray of Sickness"){combat.ApplyPoison(targetPlayer);history.Insert(0,target+"中毒，至施法者下一回合结束；攻击与属性检定具有劣势。");}
         if(spell.Name=="Mind Sliver"){combat.ApplySliver(targetPlayer);history.Insert(0,target+"下一次豁免减1d4，至玩家下一回合结束失效。");}
         if(!spell.Healing){
@@ -642,7 +645,7 @@ public sealed partial class TrainingGame
             if(saveSucceeded&&spell.HalfSave)for(int i=0;i<reduced.Raw.Length;i++)reduced.Raw[i]/=2;
             amount=ResolveRayPacket(targetPlayer,WithCurseDamage(targetPlayer?0:-1,reduced.Raw,critical));
         }
-        if(spell.Healing){amount=RollHealingAmount(targetPlayer?0:-1,amount,(long)count*damageSides+modifier);amount=targetPlayer?combat.HealPlayer(amount):combat.HealMonster(amount);if(targetPlayer)ApplySteedLifeBond(amount,spell.Level);}
+        if(spell.Healing){amount=LifeHealingAmount(targetPlayer?0:-1,amount,(long)count*damageSides+modifier,healingSlot);amount=targetPlayer?combat.HealPlayer(amount):combat.HealMonster(amount);if(targetPlayer)ApplySteedLifeBond(amount,spell.Level);else BlessedHealer(healingSlot,amount>0);}
         else if(targetPlayer){combat.ApplyPlayerDamage(amount,critical,sourcePlayer:true);if(selfHitRetaliation!=null)yield return ResolveHitRetaliation(0,selfHitRetaliation);yield return MaintainConcentration(amount);if(selfHitRetaliation!=null)yield return MaintainRetaliationConcentration(selfHitRetaliation);}else combat.ApplyDamage(amount);
         if(spell.Name=="Harm"&&!saveSucceeded){int reduced=combat.ReduceMaxHp(targetPlayer,amount);history.Insert(0,"伤害术："+target+"生命上限减少 "+reduced+"，上限最低1；不恢复生命。");}
         if(spell.Name=="Guiding Bolt"){combat.ApplyGuidingLight(targetPlayer);history.Insert(0,"对"+target+"的下一次攻击具有优势，最迟在施法者下一回合结束失效。");}

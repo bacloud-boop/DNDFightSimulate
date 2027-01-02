@@ -40,15 +40,20 @@ public sealed partial class TrainingGame {
    if(!automatic)yield return PresentRoll(20,armorSave.Dice,(disadvantage?"构装生物劣势，采用 ":"采用 ")+value+" + "+modifier+" / DC "+dc);failed[i]=automatic||value+modifier<dc;
   }
   if(!spell.Healing)foreach(var unit in summonTargets){var save=new SummonSave();yield return RollSummonSave(unit,spell.SaveAbility,dc,center,save);if(save.Failed)failedSummons.Add(unit.Id);}
-  int[] rolls=new int[spell.DiceCount(classes.TotalLevel,slot)];int damage=0;for(int i=0;i<rolls.Length;i++){rolls[i]=Random.Range(1,spell.Sides+1);damage+=rolls[i];}
+  int[] rolls=new int[spell.DiceCount(classes.TotalLevel,slot)];int damage=0;for(int i=0;i<rolls.Length;i++){rolls[i]=spell.Healing&&SupremeHealing?spell.Sides:Random.Range(1,spell.Sides+1);damage+=rolls[i];}
   if(spell.Healing){
    int modifier=AcidSplash.Modifier(attributes[SpellAbilityIndex(caster)]);damage=Mathf.Max(0,damage+modifier);long maximum=(long)rolls.Length*spell.Sides+modifier;
-   dice=spell.Chinese+" · 共享治疗骰";yield return PresentRoll(spell.Sides,rolls,"骰值 + 施法调整值 "+modifier+" = "+damage+" 治疗；希望信标按各受疗者分别结算");
-   int playerAmount=targets[1]?RollHealingAmount(0,damage,maximum):0,monsterAmount=targets[0]?RollHealingAmount(-1,damage,maximum):0;
+   dice=spell.Chinese+" · 共享治疗骰";if(SupremeHealing)history.Insert(0,"至高治疗 · 共享治疗骰取最大值。");else yield return PresentRoll(spell.Sides,rolls,"骰值 + 施法调整值 "+modifier+" = "+damage+" 治疗；希望信标按各受疗者分别结算");
+   int playerAmount=targets[1]?LifeHealingAmount(0,damage,maximum,slot):0,monsterAmount=targets[0]?LifeHealingAmount(-1,damage,maximum,slot):0;
    int playerHeal=targets[1]?combat.HealPlayer(playerAmount):0,monsterHeal=targets[0]?combat.HealMonster(monsterAmount):0;
    ApplySteedLifeBond(playerHeal,spell.Level);
-   history.Insert(0,spell.Chinese+"：玩家"+(playerAmount!=damage&&targets[1]?"按希望信标最大值 "+playerAmount+" 治疗，":"")+"实际恢复 "+playerHeal+"，木桩"+(monsterAmount!=damage&&targets[0]?"按希望信标最大值 "+monsterAmount+" 治疗，":"")+"实际恢复 "+monsterHeal+"；不能恢复生命的目标仍受原有限制。");
-   foreach(var unit in summonTargets){int healing=RollHealingAmount(unit.Id,damage,maximum);history.Insert(0,spell.Chinese+"："+unit.Name+(healing!=damage?"按希望信标最大值 "+healing+" 治疗，":"")+"实际恢复 "+unit.Heal(healing)+" HP。");}
+   history.Insert(0,spell.Chinese+"：玩家"+(BeaconHope(0)&&targets[1]?"按希望信标最大值 "+playerAmount+" 治疗，":"")+"实际恢复 "+playerHeal+"，木桩"+(BeaconHope(-1)&&targets[0]?"按希望信标最大值 "+monsterAmount+" 治疗，":"")+"实际恢复 "+monsterHeal+"；不能恢复生命的目标仍受原有限制。");
+   bool healedOther=monsterHeal>0;
+   foreach(var unit in summonTargets){
+    int actual=unit.Heal(LifeHealingAmount(unit.Id,damage,maximum,slot));healedOther|=actual>0;
+    history.Insert(0,spell.Chinese+"："+unit.Name+"实际恢复 "+actual+" HP。");
+   }
+   BlessedHealer(slot,healedOther);
    yield break;
   }
   dice=spell.Chinese+" · 共享范围伤害";yield return PresentRoll(spell.Sides,rolls,"失败伤害 "+damage+"，成功 "+damage/2+"，类型："+spell.DamageType);

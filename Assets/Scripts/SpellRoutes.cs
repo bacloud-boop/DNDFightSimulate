@@ -342,7 +342,7 @@ public sealed partial class TrainingGame
             () => curseTarget, (q, actor) => RemoveCreatureCurses(actor), aftermath:true);
         routes.Instant("Regenerate", DrawRegenerateChoices, q => RegenerateError(),
             () => regenerateTarget,
-            (q, choice) => BeginRegenerate(choice), aftermath: true);
+            (q, choice) => BeginRegenerate(choice,q.Slot), aftermath: true);
         routes.Coroutine("Banishment", DrawBanishmentChoices, q => BanishmentError(q.Slot),
             () => new List<int>(banishTargets),
             (q, choice) => ResolveBanishment(q.Caster, q.Slot, choice), startFocus: true);
@@ -509,7 +509,7 @@ public sealed partial class TrainingGame
         routes.Instant("Aura of Life", DrawLifeAuraChoices, q => LifeAuraError(),
             q => CastLifeAura(), aftermath: true, startFocus: true);
         routes.Coroutine("Aura of Vitality", DrawAuraVitalityChoices, q => AuraVitalityError(),
-            q => CastAuraVitality(), aftermath: true, startFocus: true);
+            q => CastAuraVitality(q.Slot), aftermath: true, startFocus: true);
         routes.Instant("Silence", DrawSilenceChoices, q => SilenceError(),
             q => ApplySilence());
         routes.Coroutine("Destructive Wave", DrawDestructiveWaveChoices, q => DestructiveWaveError(),

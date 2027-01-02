@@ -98,19 +98,21 @@ public sealed partial class TrainingGame
         try{
             var targets=new List<int>();foreach(int actor in channel.Targets)if(PrayerInRange(actor)&&!prayerUsed.Contains(actor)){targets.Add(actor);prayerUsed.Add(actor);}
             if(targets.Count==0)yield break;
-            int sum=0;var rolls=new int[channel.Slot];for(int i=0;i<rolls.Length;i++){rolls[i]=UnityEngine.Random.Range(1,9);sum+=rolls[i];}
-            dice="治疗祷言 · 共享治疗骰";yield return PresentRoll(8,rolls,rolls.Length+"d8 = "+sum+"，无施法属性加值");
+            int sum=0;var rolls=new int[channel.Slot];for(int i=0;i<rolls.Length;i++){rolls[i]=SupremeHealing?8:UnityEngine.Random.Range(1,9);sum+=rolls[i];}
+            dice="治疗祷言 · 共享治疗骰";if(!SupremeHealing)yield return PresentRoll(8,rolls,rolls.Length+"d8 = "+sum+"，无施法属性加值");
             prayerChoosingOrder=true;prayerChoice=-1;prayerChoicePending=true;try{while(prayerChoice<0)yield return null;prayerHealingFirst=prayerChoice==0;}finally{prayerChoicePending=false;prayerChoosingOrder=false;}
-            if(prayerHealingFirst)ApplyPrayerHealing(targets,sum,rolls.Length*8);
+            if(prayerHealingFirst)ApplyPrayerHealing(targets,sum,rolls.Length*8,channel.Slot);
             foreach(int actor in targets)GrantShortRest(actor);
             foreach(int actor in targets)yield return ChoosePrayerRestDice(actor);
-            if(!prayerHealingFirst)ApplyPrayerHealing(targets,sum,rolls.Length*8);
+            if(!prayerHealingFirst)ApplyPrayerHealing(targets,sum,rolls.Length*8,channel.Slot);
             ObserveDeaths();CheckBattleOutcome();
         }finally{prayerChoicePending=false;prayerFinishing=false;rolling=busy;}
     }
-    void ApplyPrayerHealing(IEnumerable<int> targets,int amount,int maximum)
+    void ApplyPrayerHealing(IEnumerable<int> targets,int amount,int maximum,int slot)
     {
-        foreach(int actor in targets)if(HitDiceActorAlive(actor)){int actual=HealRegenerationTarget(actor,RollHealingAmount(actor,amount,maximum));if(actor==0)ApplySteedLifeBond(actual,2);history.Insert(0,"治疗祷言："+TransitActorName(actor)+"实际恢复"+actual+"HP，获得短休收益；完成长休前不能再次受益。");}
+        bool other=false;
+        foreach(int actor in targets)if(HitDiceActorAlive(actor)){int actual=HealRegenerationTarget(actor,LifeHealingAmount(actor,amount,maximum,slot));other|=actor!=0&&actual>0;if(actor==0)ApplySteedLifeBond(actual,2);history.Insert(0,"治疗祷言："+TransitActorName(actor)+"实际恢复"+actual+"HP，获得短休收益；完成长休前不能再次受益。");}
+        BlessedHealer(slot,other);
     }
     IEnumerator ChoosePrayerRestDice(int actor)
     {

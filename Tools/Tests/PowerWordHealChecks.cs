@@ -9,6 +9,7 @@ namespace UnityEngine
 }
 public sealed partial class TrainingGame
 {
+    void EndRepulsion(int actor){}
     void EndGhostFear(int actor){}
 
     void RemoveWeirdFear(int actor){}

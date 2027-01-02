@@ -22,7 +22,14 @@ public sealed partial class TrainingGame
  object Undead(Unit u)=>u!=null&&u.Id==99?u:null;
  bool SpellVoiceAllowed(bool p,string name)=>true;bool ArmorSpellAllowed(string name)=>true;void PlayerCastWhileSubmerged(string name){}
  sealed class SpellInterruption {public bool Cancelled;}bool interruptSpell;
- IEnumerator TryInterruptSpell(bool p,string name,SpellInterruption result){result.Cancelled=interruptSpell;yield break;}
+ // Isolated non-Life caster with no simulacrum or Wish.
+ bool SnowUnit(object unit)=>false;
+ bool wishCasting=false,SupremeHealing=false;
+ System.Func<IEnumerator> instantMinute;
+ void RenewSubclassUses(bool longRest){}
+ int LifeHealingAmount(int actor,int n,long maximum,int level)=>RollHealingAmount(actor,n,maximum);
+ void BlessedHealer(int level,bool other){}
+ IEnumerator TryInterruptSpell(bool p,string name,SpellInterruption result,int castLevel=0){result.Cancelled=interruptSpell;yield break;}
  void EndConcentration(string reason){prayerChannel=null;concentrationSpell="";}void RefreshWildShape(){}void ObserveDeaths(){}
  int HealRegenerationTarget(int actor,int amount)=>actor==0?combat.HealPlayer(amount):actor==-1?combat.HealMonster(amount):actor==BattleMap.RescueId?rescueCarrier.Heal(amount):FindSummon(actor)?.Heal(amount)??0;
  int RollHealingAmount(int actor,int n,long maximum)=>n;void ApplySteedLifeBond(int n,int level){}

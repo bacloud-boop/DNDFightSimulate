@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed partial class TrainingGame
 {
     readonly RegenerationEffects regeneration=new RegenerationEffects();int regenerateTarget;
-    sealed class RegenerateChannel {public int Target;public AnimateDeadCasting Clock;}
+    sealed class RegenerateChannel {public int Target,Slot;public AnimateDeadCasting Clock;}
     RegenerateChannel regenerateChannel;
     string RegenerateTargetError(int actor)
     {
@@ -22,12 +22,12 @@ public sealed partial class TrainingGame
         GUILayout.Label("持续施法1分钟，每回合消耗魔法动作并保持专注。完成后恢复4d8＋15HP，并在1小时内每个目标回合开始恢复1HP；缺失部位2分钟后再生。完成后的效果无需专注，不因施法者死亡而结束。",small);
         DrawRegenerateChannel();
     }
-    void BeginRegenerate(int target)
+    void BeginRegenerate(int target,int slot=7)
     {
         if(RegenerateTargetError(target)!="")return;
-        if(wishCasting){instantMinute=()=>CompleteRegenerate(target);return;}
+        if(wishCasting){instantMinute=()=>CompleteRegenerate(target,9);return;}
         EndConcentration("开始再生术的持续施法");
-        regenerateChannel=new RegenerateChannel{Target=target,Clock=new AnimateDeadCasting(combat.PlayerRound,worldRounds)};
+        regenerateChannel=new RegenerateChannel{Target=target,Slot=slot,Clock=new AnimateDeadCasting(combat.PlayerRound,worldRounds)};
         concentrationSpell="再生术（施法中）";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=regenerateChannel.Clock.Finish+1;
         history.Insert(0,"开始再生术：本回合已花魔法动作，之后每回合须继续，完成前须维持专注。");
     }
@@ -56,16 +56,16 @@ public sealed partial class TrainingGame
         var channel=regenerateChannel;if(channel==null||worldRounds<channel.Clock.Finish)yield break;
         regenerateChannel=null;EndConcentration("再生术持续施法完成");
         if(!channel.Clock.Ready(worldRounds)||!PlayerCanSustainCast||RegenerateTargetError(channel.Target)!=""){history.Insert(0,"再生术失败：施法未连续完成，或目标已无法接触。");yield break;}
-        yield return CompleteRegenerate(channel.Target);
+        yield return CompleteRegenerate(channel.Target,channel.Slot);
     }
     int HealRegenerationTarget(int actor,int amount)=>actor==0?combat.HealPlayer(amount):actor==-1?combat.HealMonster(amount):actor==BattleMap.RescueId?rescueCarrier.Heal(amount):FindSummon(actor)?.Heal(amount)??0;
-    IEnumerator CompleteRegenerate(int target)
+    IEnumerator CompleteRegenerate(int target,int slot=7)
     {
         bool busy=rolling;rolling=true;try{
-            int sum=0;var rolls=new int[4];for(int i=0;i<4;i++){rolls[i]=UnityEngine.Random.Range(1,9);sum+=rolls[i];}
-            dice="再生术 · 初始治疗";yield return PresentRoll(8,rolls,"4d8＋15 = "+(sum+15));
+            int sum=0;var rolls=new int[4];for(int i=0;i<4;i++){rolls[i]=SupremeHealing?8:UnityEngine.Random.Range(1,9);sum+=rolls[i];}
+            dice="再生术 · 初始治疗";if(!SupremeHealing)yield return PresentRoll(8,rolls,"4d8＋15 = "+(sum+15));
             if(RegenerateTargetError(target)!=""||!regeneration.Begin(target,worldRounds))yield break;
-            int amount=RollHealingAmount(target,sum+15,47),actual=HealRegenerationTarget(target,amount);if(target==0)ApplySteedLifeBond(actual,7);
+            int amount=LifeHealingAmount(target,sum+15,47,slot),actual=HealRegenerationTarget(target,amount);if(target==0)ApplySteedLifeBond(actual,7);else BlessedHealer(slot,actual>0);
             history.Insert(0,"再生术："+TransitActorName(target)+"实际恢复 "+actual+"HP；未来1小时每回合开始恢复1HP，2分钟后恢复已记录的缺失部位。");ObserveDeaths();
         }finally{rolling=busy;}
     }

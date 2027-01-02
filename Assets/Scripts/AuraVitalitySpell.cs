@@ -26,12 +26,12 @@ public sealed partial class TrainingGame
     {
         auraVitality.Clear();auraStarts.Clear();auraChoicePending=auraOrderPending=false;
     }
-    IEnumerator CastAuraVitality()
+    IEnumerator CastAuraVitality(int slot=3)
     {
         if(!auraVitality.Begin(worldRounds,terrainTurn))yield break;
         concentrationSpell="活力灵光";concentrationExpiresRound=int.MaxValue;concentrationExpiresWorld=auraVitality.Expires;
         history.Insert(0,"活力灵光：30尺光环，专注至多1分钟；创建时及每个自身回合开始，可治疗一名范围内生物2d6。");
-        yield return ResolveAuraVitalityHealing(auraVitality.Revision);
+        yield return ResolveAuraVitalityHealing(auraVitality.Revision,slot);
     }
     void QueueAuraVitalityStart(int actor)
     {
@@ -68,7 +68,7 @@ public sealed partial class TrainingGame
         DrawMap(new Rect(800,250,400,400),false);
         GUI.Label(new Rect(800,680,400,70),"光环随玩家移动，30尺内无需可见；吞咽仍隔离内外。",small);
     }
-    IEnumerator ResolveAuraVitalityHealing(long revision)
+    IEnumerator ResolveAuraVitalityHealing(long revision,int slot=0)
     {
         if(revision!=auraVitality.Revision||!auraVitality.Active(worldRounds)||concentrationSpell!="活力灵光")yield break;
         bool oldBusy=rolling;string oldPanel=panel;rolling=true;panel="";auraDecided=auraSkip=false;auraChoicePending=true;
@@ -79,13 +79,14 @@ public sealed partial class TrainingGame
             if(auraSkip){history.Insert(0,"活力灵光：跳过本次治疗机会。");yield break;}
             int target=auraSelected;
             if(!AuraVitalityTarget(target)){history.Insert(0,"活力灵光：目标已不在合法范围，本次机会结束。");yield break;}
-            int a=Random.Range(1,7),b=Random.Range(1,7),amount=a+b;
-            dice="活力灵光 · 2d6治疗";yield return PresentRoll(6,new[]{a,b},"2d6 = "+amount+" 治疗，不附加属性调整值");
+            int a=SupremeHealing?6:Random.Range(1,7),b=SupremeHealing?6:Random.Range(1,7),amount=a+b;
+            dice="活力灵光 · 2d6治疗";if(!SupremeHealing)yield return PresentRoll(6,new[]{a,b},"2d6 = "+amount+" 治疗，不附加属性调整值");
             if(revision!=auraVitality.Revision||!auraVitality.Active(worldRounds)||!AuraVitalityTarget(target))yield break;
-            int rolled=amount;amount=RollHealingAmount(target,amount,12L);
+            int rolled=amount;amount=LifeHealingAmount(target,amount,12L,slot);
             int actual=target==0?combat.HealPlayer(amount):target==-1?combat.HealMonster(amount):target==BattleMap.RescueId?rescueCarrier.Heal(amount):FindSummon(target).Heal(amount);
             if(target==0)ApplySteedLifeBond(actual,3);
-            history.Insert(0,"活力灵光："+TransitActorName(target)+"治疗骰 "+rolled+(amount!=rolled?"；希望信标按最大值 "+amount+" 治疗":"")+"，实际恢复 "+actual+" HP。");
+            BlessedHealer(slot,target!=0&&actual>0);
+            history.Insert(0,"活力灵光："+TransitActorName(target)+"治疗骰 "+rolled+(BeaconHope(target)?"；希望信标按最大值 "+amount+" 治疗":"")+"，实际恢复 "+actual+" HP。");
             dice="活力灵光 · 实际治疗 "+actual;ObserveDeaths();RefreshConcentration();
         }finally{auraChoicePending=false;panel=oldPanel;rolling=oldBusy;}
     }
