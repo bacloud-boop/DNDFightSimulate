@@ -7,7 +7,7 @@ public sealed partial class TrainingGame
  readonly CharmEffects charms=new CharmEffects();readonly HashSet<int> charmTargets=new HashSet<int>{-1};
  bool checkSocial;int checkSocialTarget=-1;
  static bool IsCharmSpell(string name)=>name=="Charm Person"||name=="Charm Monster"||name=="Animal Friendship";
- bool CharmConditionImmune(int actor)=>MindBlank(actor)||CalmConditionImmune(actor)||FindSummon(actor)?.CharmImmune==true;
+ bool CharmConditionImmune(int actor)=>DevotionAura(actor)||MindBlank(actor)||CalmConditionImmune(actor)||FindSummon(actor)?.CharmImmune==true;
  bool CharmedBy(int target,int source)=>!HolyShield(target,source)&&!CharmConditionImmune(target)&&charms.Active(target,source,worldRounds);
  bool CharmFriendly(int target,int source)=>!HolyShield(target,source)&&!CharmConditionImmune(target)&&charms.Friendly(target,source,worldRounds);
  bool CharmBeast(int actor)=>MagicalType(actor)==1;

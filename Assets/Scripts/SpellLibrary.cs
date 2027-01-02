@@ -577,7 +577,7 @@ public sealed partial class TrainingGame
         if(IsTimedBuff(spell.Name)){ApplyTimedBuff(spell,targetPlayer,slotLevel);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Eldritch Blast"){yield return ResolveEldritchBlast(caster);if(!embedded)rolling=false;yield break;}
         if(spell.Name=="Scorching Ray"){yield return ResolveScorchingRays(caster,slotLevel);if(!embedded)rolling=false;yield break;}
-        if(spell.Name=="Power Word Kill"&&(targetPlayer?combat.PlayerHp:combat.Hp)<=100){if(targetPlayer)combat.KillPlayer();else combat.KillMonster();history.Insert(0,"律令死亡："+target+((targetPlayer?combat.PlayerDead:combat.Hp==0)?"生命不超过100，直接死亡。":"防死结界抵消本次直接死亡，生命不变。"));CheckBattleOutcome();if(!embedded)rolling=false;yield break;}
+        if(spell.Name=="Power Word Kill"&&(targetPlayer?combat.PlayerHp:combat.Hp)<=100){if(targetPlayer)combat.KillPlayer();else combat.KillMonster(0);history.Insert(0,"律令死亡："+target+((targetPlayer?combat.PlayerDead:combat.Hp==0)?"生命不超过100，直接死亡。":"防死结界抵消本次直接死亡，生命不变。"));CheckBattleOutcome();if(!embedded)rolling=false;yield break;}
         if(spell.Control){yield return ResolveHoldPerson(spell,targetPlayer,caster,directBothTargets);if(!embedded)rolling=false;yield break;}
         if(spell.Stable){combat.StabilizePlayer();history.Insert(0,"维生术："+target+"稳定。");if(!embedded)rolling=false;yield break;}
         bool potent=spell.Level==0&&spell.Sides>0&&PotentCantrip&&!copy;

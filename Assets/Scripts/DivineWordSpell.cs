@@ -63,9 +63,9 @@ public sealed partial class TrainingGame
                 }
                 // The HP branch is captured once after the failed save. A ward
                 // preventing death does not substitute a different HP branch.
-                if(lethal&&order==1)DivineDeath(id);
+                if(lethal&&order==1)DivineDeath(id,source);
                 if(expel&&BanishLiving(id))SendToHomePlane(id,true);
-                if(lethal&&order==2)DivineDeath(id);
+                if(lethal&&order==2)DivineDeath(id,source);
                 if(!lethal&&divineWord.AddConditions(id,hp,worldRounds))history.Insert(0,"圣言："+TransitActorName(id)+"受到对应生命阈值的固定时长状态，无回合末重复豁免。");
                 RefreshConcentration();SyncTimedBuffs();ObserveDeaths();
             }
@@ -73,9 +73,9 @@ public sealed partial class TrainingGame
         }finally{outcomeDeferDepth--;CheckBattleOutcome();}
     }
     int DivineCreatureType(int actor)=>MagicalType(actor);
-    void DivineDeath(int actor)
+    void DivineDeath(int actor,int source)
     {
-        if(actor==0)combat.KillPlayer();else if(actor==-1)combat.KillMonster();else if(actor==BattleMap.RescueId)rescueCarrier.Kill();else FindSummon(actor)?.Dismiss();
+        if(actor==0)combat.KillPlayer();else if(actor==-1)combat.KillMonster(source);else if(actor==BattleMap.RescueId)rescueCarrier.Kill();else FindSummon(actor)?.Dismiss();
         history.Insert(0,"圣言："+TransitActorName(actor)+(BanishLiving(actor)?"的直接死亡被防死结界抵消。":"直接死亡，遗体保留在死亡时所在位面。"));
         ObserveDeaths();RefreshConcentration();
     }

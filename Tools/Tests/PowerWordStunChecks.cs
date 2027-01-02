@@ -20,6 +20,8 @@ public sealed partial class TrainingGame
     void ContinueServants(){}
     void StartBestowTurn(int actor){}
     void StartTruth(int actor){}
+    void QueueNimbus(int actor){}
+    bool NimbusAdvantage(int target,int source)=>false;
     bool PowerBenefits(int actor)=>false;
     bool PurityBenefits(int actor)=>false;
     bool ContagionPenalty(int actor,int ability)=>false;

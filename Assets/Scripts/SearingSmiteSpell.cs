@@ -77,6 +77,7 @@ public sealed partial class TrainingGame
             result.Thunder=thunderSum;result.ThunderDc=8L+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(9)]);result.ThunderPush=true;yield break;
         }
         if(kind==1){
+            StartProtectionSmite();
             int divineCount=DivineSmiteRules.Dice(slot,BanishType(target),critical),divineSum=0;var divineRolls=new int[divineCount];
             for(int i=0;i<divineCount;i++){divineRolls[i]=UnityEngine.Random.Range(1,9);divineSum+=divineRolls[i];}
             yield return PresentRoll(8,divineRolls,"神圣斩："+divineCount+"d8 = "+divineSum+" 光耀，合并至本次命中；邪魔／亡灵额外骰也受暴击翻倍");result.Radiant=divineSum;yield break;

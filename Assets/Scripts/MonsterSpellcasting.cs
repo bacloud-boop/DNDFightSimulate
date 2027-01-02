@@ -155,7 +155,7 @@ public sealed partial class TrainingGame
         if(spell.SaveAbility>=0){
             bool automatic=(spell.SaveAbility==0||spell.SaveAbility==1)&&(player?combat.PlayerHelpless||combat.IsStunned(true):unit.Helpless||unit.Stunned);
             int modifier=player?PlayerSavingThrowModifier(spell.SaveAbility):BondBonus(target)+SummonSaveModifier(unit,spell.SaveAbility)+unit.Breathing.D20Penalty;
-            var roll=player?RollArmorSave(true,spell.SaveAbility):RollSummonSavingThrow(unit,spell.SaveAbility,PowerBenefits(unit.Id));
+            var roll=player?RollArmorSave(true,spell.SaveAbility,advantage:NimbusAdvantage(0,-1)):RollSummonSavingThrow(unit,spell.SaveAbility,PowerBenefits(unit.Id));
             int value=roll.Value;int[] shown=roll.Dice;
             if(player){var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(true,automatic,adjustment,spell.SaveAbility,map.Monster,spell.Name=="Sacred Flame",map.MonsterSpaces);modifier+=adjustment.Value;}
             else if(spell.SaveAbility==1&&spell.Name!="Sacred Flame")modifier+=map.CreatureCoverBonus(-1,target);

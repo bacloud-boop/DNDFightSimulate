@@ -44,7 +44,7 @@ public sealed partial class TrainingGame
             {
                 if(fighter.AttacksRemaining==0)
                 {
-                    fighter.BeginAttackAction(classes[0]);actionWeapon=weapon;alterAttackAction=false;
+                    fighter.BeginAttackAction(classes[0]);BeginSacredWeapon(weapon);actionWeapon=weapon;alterAttackAction=false;
                 }
                 fighter.ConsumeAttack();weaponGrip.BeginAttack(combat.PlayerRound,worldRounds);
                 ammunition.Fire(weapon.Name,PlayerReloadHandFree);
@@ -82,7 +82,7 @@ public sealed partial class TrainingGame
                 mod=enchanted&&shillelaghUseCasting?AcidSplash.Modifier(attributes[shillelagh.Ability]):weapon.AttackModifier(attributes);
                 int obj=PlayerWeaponObject(weapon);
                 magic=timedBuffs.MagicObjectBonus(obj,worldRounds);
-                bonus=classes.ProficiencyBonus+mod+PlayerAquaticD20Penalty+magic+elementalWeapon.AttackBonus(obj,worldRounds);
+                bonus=classes.ProficiencyBonus+mod+PlayerAquaticD20Penalty+SacredBonus(weapon)+magic+elementalWeapon.AttackBonus(obj,worldRounds);
                 advantage|=fighter.ConsumeAdvantage(classes[0]);
                 disadvantage|=combat.PlayerProne||combat.PlayerPoisoned||weapon.HasRangeDisadvantage(target.Distance)||
                     PlayerUnderwaterWeaponDisadvantage(weapon)||ArmorD20Disadvantage(true,weapon.UsesDexterity(attributes)?1:0);
@@ -111,12 +111,14 @@ public sealed partial class TrainingGame
             long[] raw;
             if(player)
             {
+                bool sacred=SacredBonus(weapon)>0;
+                if(sacred)yield return ChooseSacredDamage();
                 int sides=enchanted?ShillelaghEffect.Sides(classes.TotalLevel):weapon.DiceSides;
                 int count=enchanted?ShillelaghEffect.Count(classes.TotalLevel,critical):weapon.DiceCount*(critical?2:1);
                 var rolls=new int[count];
                 for(int i=0;i<count;i++)rolls[i]=Random.Range(1,sides+1);
                 raw=new long[DamageTypes.Names.Length];
-                raw[DamageTypes.Index(enchanted&&shillelaghForce?"力场":weapon.DamageType)]=rolls.Sum()+weapon.FixedDamage+magic+(count>0?mod:0);
+                raw[DamageTypes.Index(sacred&&sacredChoice==2?"光耀":enchanted&&shillelaghForce?"力场":weapon.DamageType)]=rolls.Sum()+weapon.FixedDamage+magic+(count>0?mod:0);
                 if(count>0)yield return PresentRoll(sides,rolls,title+" · 伤害骰 "+rolls.Sum());
                 if(weapon.IsMelee)yield return AddMoonlightDamage(critical,raw);
                 yield return AddEnchantedWeaponDamage(PlayerWeaponObject(weapon),DamageTypes.Index(weapon.DamageType),critical,raw,false);

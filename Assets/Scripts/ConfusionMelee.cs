@@ -63,20 +63,22 @@ public sealed partial class TrainingGame
         int weaponId=natural==null?PlayerWeaponObject(weapon):0;
         int enchanted=natural!=null?0:elementalWeapon.AttackBonus(weaponId,worldRounds)+timedBuffs.MagicObjectBonus(weaponId,worldRounds);
         int mod=natural?.Fixed??(weapon.AttackModifier(attributes)+enchanted);
-        int hit=(natural?.HitBonus??(mod+classes.ProficiencyBonus))+PlayerAquaticD20Penalty;
+        int sacred=natural==null?SacredBonus(weapon):0;
+        int hit=(natural?.HitBonus??(mod+classes.ProficiencyBonus))+PlayerAquaticD20Penalty+sacred;
         int armor=unit.Armor+map.CreatureCoverBonus(0,unit.Id);
         bool success=die==20||die!=1&&die+hit>=armor;
         bool critical=die==20||success&&unit.Helpless&&distance<=5;
         yield return PresentRoll(20,second==0?new[]{first}:new[]{first,second},unit.Name+" · "+(die+hit)+" / AC "+armor+
             (critical?" 重击":success?" 命中":" 未命中"));
         if(!success)yield break;
+        if(sacred>0)yield return ChooseSacredDamage();
         int count=(natural?.Count??weapon.DiceCount)*(critical?2:1),sides=natural?.Sides??weapon.DiceSides;
         int total=mod+(natural==null?weapon.FixedDamage:0);
         var rolls=new int[count];
         for(int i=0;i<count;i++){rolls[i]=Random.Range(1,sides+1);total+=rolls[i];}
         if(count>0)yield return PresentRoll(sides,rolls,"困惑术近战 · "+System.Math.Max(0,total));
         var packet=new long[DamageTypes.Names.Length];
-        packet[DamageTypes.Index(natural?.DamageType??weapon.DamageType)]=System.Math.Max(0,total);
+        packet[DamageTypes.Index(sacred>0&&sacredChoice==2?"光耀":natural?.DamageType??weapon.DamageType)]=System.Math.Max(0,total);
         if(natural!=null&&natural.ExtraCount>0){
             var extra=new int[natural.ExtraCount*(critical?2:1)];
             for(int i=0;i<extra.Length;i++){extra[i]=Random.Range(1,natural.ExtraSides+1);packet[9]+=extra[i];}

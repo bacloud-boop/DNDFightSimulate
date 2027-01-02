@@ -55,7 +55,7 @@ public sealed partial class TrainingGame
             bool automatic=(spell.SaveAbility==0||spell.SaveAbility==1)&&(player?combat.PlayerHelpless||combat.IsStunned(true):unit.Helpless||unit.Stunned);
             ArmorSaveRoll save;int modifier;
             if(player){
-                save=RollArmorSave(true,spell.SaveAbility);
+                save=RollArmorSave(true,spell.SaveAbility,advantage:NimbusAdvantage(0,-1));
                 modifier=PlayerSavingThrowModifier(spell.SaveAbility);
                 var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(true,automatic,adjustment,spell.SaveAbility,center);modifier+=adjustment.Value;
             }else{

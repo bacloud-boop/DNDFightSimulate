@@ -20,18 +20,37 @@ public static class PlayerAttributes {public static readonly string[] Names={"�
 public static class AcidSplash {public static readonly string[] Names={"力量","敏捷","体质","感知","智力","魅力"};public static int Modifier(int score)=>(int)Math.Floor((score-10)/2.0);}
 public sealed partial class TrainingGame
 {
+ bool HolyShield(int actor,int source)=>false;
+ bool HolyTerror(int actor)=>false;
+ const int NimbusStartKind=615;
+ void ResolveNimbus(long revision){}
+ void StartProtectionSmite(){}
+ const int GlyphEvent=120,ContingencyEvent=121,RotKind=122,StenchKind=123,FortEvent=124;
+ sealed class MagicGlyph {
+  public string EffectName=>"glyph";public Vector2Int Cell=>default(Vector2Int);
+  public bool Armed=>false;public bool Active(long now)=>false;public int Scene=>0;public bool IsSymbol=>false;
+ }
+ sealed class ContingentSpell {public static IEnumerator Fire(ref ContingentSpell value,long now)=>null;}
+ ContingentSpell contingency,standingTrigger;
+ readonly List<MagicGlyph> glyphs=new List<MagicGlyph>();
+ string GridName(Vector2Int cell)=>"";
+ IEnumerator ActivateGlyph(MagicGlyph g,int actor){yield break;}
+ IEnumerator ResolveGlyph(MagicGlyph g,int[] actors){yield break;}
+ IEnumerator ResolveFort(StartStatus entry){yield break;}
+ IEnumerator SaveStench(int actor,int id){yield break;}
+ IEnumerator ResolveRot(int actor){yield break;}
     bool GhostFearActive(int actor)=>false;
 
  IEnumerator DrainObjectOverflows(){yield break;}IEnumerator ResolveTentaclesEntry(int actor,long revision){yield break;}
 
  sealed class ClassStub {public int ProficiencyBonus=2;public int this[int id]=>id==9?1:0;}
  int guardedSlot,impactSlot;
- IDisposable BeginSpellImpact(int source,int slot){impactSlot=slot;return null;}
+ IDisposable BeginSpellImpact(int source,int slot,string name=null){impactSlot=slot;return null;}
  bool ExcludedTarget(int id)=>guardedSlot>impactSlot&&id==-1;
  sealed class CombatStub {public bool Suspended(bool player)=>false;public int Hp=10,Round=1,MonsterSleepStage=0;public bool PlayerDead=false;public bool PlayerCanAct=true,BonusActionAvailable=true;public bool TryUseBonusAction(){if(!PlayerCanAct||!BonusActionAvailable)return false;BonusActionAvailable=false;return true;}}
  sealed class TurnsStub {public bool Active=false;}sealed class SpellInterruption {public bool Cancelled;}
  sealed class RayDamage {public int Amount;}
- sealed class MapStub {public int Player=0,PlayerSpaces=1,PushCalls;public bool Shown=true,Contained;public Vector2Int? RescuePosition=null;public int RescueSpaces=1;public bool OnScene(int actor)=>Shown;public bool IsContained(bool player)=>Contained;public bool IsCarried(bool player)=>false;public bool Same=true;public bool SameScene(int a,int b)=>Same;public bool SceneBody(int a,out Vector2Int cell,out int n){cell=new Vector2Int(a==0?0:5,0);n=1;return true;}public int Limit=10;public int ForceMoveAway(bool player,int origin,int spaces,int feet){PushCalls++;return Math.Min(Limit,feet);}}
+ sealed class MapStub {public int Scene=>0;public int Player=0,PlayerSpaces=1,PushCalls;public bool Shown=true,Contained;public Vector2Int? RescuePosition=null;public int RescueSpaces=1;public bool OnScene(int actor)=>Shown;public bool IsContained(bool player)=>Contained;public bool IsCarried(bool player)=>false;public bool Same=true;public bool SameScene(int a,int b)=>Same;public bool SceneBody(int a,out Vector2Int cell,out int n){cell=new Vector2Int(a==0?0:5,0);n=1;return true;}public int Limit=10;public int ForceMoveAway(bool player,int origin,int spaces,int feet){PushCalls++;return Math.Min(Limit,feet);}}
  sealed class GreaseFieldStub {public long Dc=10;}sealed class EnfeeblementStub {public long Dc=10;}sealed class SaveAdjustment {public int Value=0;}sealed class RollStub {public int Value=20;public int[] Dice=new[]{20};}
  sealed class CloudStub {public bool ClearPoison(int actor)=>false;}readonly CloudStub stinkingCloud=new CloudStub();
  readonly PowerWordStunEffects powerWordStun=new PowerWordStunEffects();
@@ -133,7 +152,7 @@ readonly Queue<int> spikeEntries=new Queue<int>(),webEntries=new Queue<int>(),da
  bool heroImmune,sourceVisible=true;bool NewFearImmune(int target,int source)=>heroImmune;bool FearConditionImmune(int target)=>heroImmune;bool HeroismImmune(int target)=>heroImmune;bool SteedFear(int target)=>false;bool ConjuredTargetVisible(bool player,int actor)=>sourceVisible;
  bool ArmorSpellAllowed(string name)=>voice;bool SpellVoiceAllowed(bool player,string name)=>voice;int SpellAbilityIndex(int caster)=>5;
  void Surface(Rect r,object style){}string TransitActorName(int actor)=>actor.ToString();void PlayerCastWhileSubmerged(string name){}
- IEnumerator TryInterruptSpell(bool player,string name,SpellInterruption result){result.Cancelled=countered;yield break;}
+ IEnumerator TryInterruptSpell(bool player,string name,SpellInterruption result,int castLevel=0){result.Cancelled=countered;yield break;}
  IEnumerator PresentRoll(int sides,int[] values,string text){yield break;}
  int creatureType=9;int BanishType(int target)=>creatureType;
  bool BanishLiving(int target)=>alive;

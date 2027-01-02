@@ -67,6 +67,7 @@ public sealed partial class TrainingGame
         string error = WeaponHandError(weapon);
         if (error != "") { dice=error; return; }
         if (!CheckWeaponRange(weapon) || !SpendHaste(0)) return;
+        BeginSacredWeapon(weapon);
         weaponGrip.BeginAttack(combat.PlayerRound,worldRounds);
         if (weapon.HasLight) lightAttacksThisTurn.Add(weapon);
         StartCoroutine(Roll(weapon,weapon.AttackModifier(attributes),classes.ProficiencyBonus,

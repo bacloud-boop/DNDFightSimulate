@@ -28,7 +28,7 @@ public sealed partial class TrainingGame
     {
         if(!map.SceneBody(id,out var cell,out int n)||map.SceneOf(id)!=0)return false;
         double x=(cell.x+(n-1)*.5)*5,y=(cell.y+(n-1)*.5)*5;
-        return outdoors&&!NightAt(worldRounds)||vision.Zones.Exists(z=>z.Sunlight&&(z.End==-1||z.End>worldRounds)&&
+        return NimbusSunlight(x,y)||outdoors&&!NightAt(worldRounds)||vision.Zones.Exists(z=>z.Sunlight&&(z.End==-1||z.End>worldRounds)&&
             VisionState.Distance(x,y,z.X,z.Y)<=z.BrightRadius);
     }
     sealed class RaisePlan

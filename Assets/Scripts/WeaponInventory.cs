@@ -7,7 +7,10 @@ public sealed class WeaponInventory
  {
   public GroundWeaponState Ground {get;internal set;}
   public string Key {get;internal set;}public int WeightOunces {get;internal set;}
-  public WeaponLocation Location {get;internal set;}public int X {get;internal set;}public int Y {get;internal set;}
+  WeaponLocation location;
+  public long CarryRevision {get;private set;}
+  public WeaponLocation Location {get=>location;internal set{if(location!=value)CarryRevision++;location=value;}}
+  public int X {get;internal set;}public int Y {get;internal set;}
   public int RemainsId {get;internal set;}public int FollowerId {get;internal set;}
  }
  readonly Dictionary<string,Item> items=new Dictionary<string,Item>();readonly HashSet<string> preparation=new HashSet<string>();

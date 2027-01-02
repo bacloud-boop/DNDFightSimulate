@@ -45,7 +45,7 @@ public sealed partial class TrainingGame : MonoBehaviour
 
     void Awake()
     {
-        map.PrisonLock=PrisonRooted;map.PlaneEntryAllowed=(actor,scene)=>!PrisonClosed(actor,scene)&&divineWord.CanEnter(actor,scene,worldRounds);InitializeAntilifeShell();InitializeAlterSelf();InitializeAnimalRemainsRecovery();InitializeShapeCarrying();combat.MonsterDamaged=()=>{if(combat.MonsterSleepStage>0)WakeSleepMonster();};InitializeLaughter();InitializeResistance();InitializeGustWind();InitializeStinkingCloud();InitializeGuardians();InitializeGrease();map.MovementObserved+=ObserveInscriptionMove;combat.ConditionDamageReceived+=(player,amount)=>{if(player&&amount>0)ObserveContingency(true);};map.MovementObserved+=ObserveSurveyMovement;map.MovementObserved+=ObserveHandRange;map.MovementObserved+=DiskMovement;map.OnFloatingPlatform=id=>PlatformOf(id)!=null;map.MovementObserved+=RecordPlantTravel;map.MovementObserved+=ObservePanicEscape;map.MovementObserved+=ObserveHidingMovement;InitializeEntangle();InitializeDeathWard();InitializeInvisibilityEvents();InitializeSilence();InitializePoisonProtection();vision.NaturalLight=BeastIlluminationAt;
+        map.PrisonLock=PrisonRooted;map.PlaneEntryAllowed=(actor,scene)=>!PrisonClosed(actor,scene)&&divineWord.CanEnter(actor,scene,worldRounds);InitializeAntilifeShell();InitializeAlterSelf();InitializeAnimalRemainsRecovery();InitializeShapeCarrying();combat.MonsterDamaged=()=>{if(combat.MonsterSleepStage>0)WakeSleepMonster();};InitializeLaughter();InitializeResistance();InitializeGustWind();InitializeStinkingCloud();InitializeGuardians();InitializeGrease();map.MovementObserved+=ObserveInscriptionMove;combat.ConditionDamageReceived+=(player,amount)=>{if(player&&amount>0)ObserveContingency(true);};map.MovementObserved+=ObserveSurveyMovement;map.MovementObserved+=ObserveHandRange;map.MovementObserved+=DiskMovement;map.OnFloatingPlatform=id=>PlatformOf(id)!=null;map.MovementObserved+=RecordPlantTravel;map.MovementObserved+=ObservePanicEscape;map.MovementObserved+=ObserveHidingMovement;InitializeEntangle();InitializeDeathWard();InitializeInvisibilityEvents();InitializeSilence();InitializePoisonProtection();InitializeDevotion();
         map.MovementObserved+=ObserveOrb;map.MovementObserved+=ObserveGate;map.PermitGateStep=GateStepAllowed;
         combat.IsolatedDamage=(p,s)=>OrbBlocksDamage(p?0:-1,s);
         map.VoluntaryMovement=(id,cell)=>!InOrb(id)&&!PhantomRiding(id)&&PlatformOf(id)==null&&!DreamingMessenger(id)&&(!Feigning(id)||MovementFreedom(id))&&(!combat.Aftermath||CommandMoving(id)||(id==0?PlayerTurnAllowed:id==BattleMap.RescueId&&RescueTurnAllowed))&&FearAllowsMovement(id,cell)&&DuelMoveAllowed(id,cell);map.EnemyEligible=MonsterLocatedEnemy;InitializeCreatureTransit();InitializeWeb();InitializeSurfaceHazards();map.MovementObserved+=ObserveWoodlandMovement;map.SummonAdded+=unit=>QueueWoodlandEnd(unit.Id);InitializeWardingBond();combat.DamageReceived=(p,s,n)=>{QueueHellishDamage(p,s,n);QueueMoonlight(p,s,n);NoteSanctuaryDamage(s,n,p?0:-1);NoteCharmDamage(p?0:-1,s,n);};InitializeWaterWalk();InitializeFreedomMovement();map.ContainmentEnded=ReleaseContainedWeapons;
@@ -54,6 +54,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         InitializeHaste();
         InitializeWalls();
         InitializeLifeAura();
+        combat.MonsterReducedToZero=DarkOnesBlessing;
         combat.MagicBlocked=()=>AntiActor(0)||Befuddled(0);
         Application.targetFrameRate = 60;
         font = Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei", "SimHei", "Arial"}, 24);
@@ -91,7 +92,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(!CheckWeaponRange(weapon))return;
         if(fighter.AttacksRemaining==0) {
             if(!combat.TryUseAction())return;
-            alterAttackAction=false;actionWeapon=selectedWeapon;fighter.BeginAttackAction(classes[0]);
+            alterAttackAction=false;actionWeapon=selectedWeapon;fighter.BeginAttackAction(classes[0]);BeginSacredWeapon(actionWeapon);
         }
         fighter.ConsumeAttack();
         weaponGrip.BeginAttack(combat.PlayerRound,worldRounds);
@@ -128,7 +129,9 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(!ammunition.Fire(attackWeapon.Name,PlayerReloadHandFree)){dice="无法攻击：缺少装填所需的空手。";rolling=false;yield break;}
         bool forceWeapon=shillelaghAttack&&shillelaghForce;
         if(shillelaghAttack&&!trueStrike&&shillelaghUseCasting){abilityModifier=AcidSplash.Modifier(attributes[shillelagh.Ability]);abilityLabel=PlayerAttributes.Names[shillelagh.Ability]+"修正（橡棍术）";}
-        proficiencyBonus+=PlayerAquaticD20Penalty;
+        int sacredBonus=SacredBonus(attackWeapon);
+        proficiencyBonus+=PlayerAquaticD20Penalty+sacredBonus;
+        if(sacredBonus>0)history.Insert(0,"神圣武器 · 本次命中检定 +"+sacredBonus+"。");
         int attackObject=PlayerWeaponObject(attackWeapon),elementalBonus=elementalWeapon.AttackBonus(attackObject,worldRounds);
         int magicBonus=timedBuffs.MagicObjectBonus(attackObject,worldRounds),blessing=combat.PlayerBlessed?Random.Range(1,5):0;int bane=combat.PlayerBaned?Random.Range(1,5):0;proficiencyBonus+=magicBonus+elementalBonus+blessing-bane;
         bool windMiss=gateShot!=null?gateShot.Deflected:!attackWeapon.IsMelee&&WallAttackBlocked(0,-1,wind:true);
@@ -171,6 +174,9 @@ public sealed partial class TrainingGame : MonoBehaviour
         string hitLabel=critical?"暴击（伤害骰数量翻倍）":"命中";
         dice=hitDetails+"，"+hitLabel;
         yield return new WaitForSecondsRealtime(fastAnimation?.15f:.5f);
+        if(sacredBonus>0)yield return ChooseSacredDamage();
+        bool radiantHit=trueStrike&&radiantWeapon||sacredBonus>0&&sacredChoice==2;
+        int weaponDamageType=DamageTypes.Index(radiantHit?"光耀":forceWeapon?"力场":attackWeapon.DamageType);
         var ensnaringHit=new EnsnaringHit();yield return OfferEnsnaringStrike(-1,ensnaringHit);
         var hailHit=new HailHit();if(!attackWeapon.IsMelee)yield return OfferHailThorns(-1,hailHit);
         var searingHit=new SmiteHitResult();if(attackWeapon.IsMelee)yield return OfferSearingSmite(-1,critical,searingHit);
@@ -184,10 +190,10 @@ public sealed partial class TrainingGame : MonoBehaviour
         }
         int result=System.Linq.Enumerable.Sum(damageRolls)+attackWeapon.FixedDamage+magicBonus;
         string damageDice=damageRolls.Length==0?"固定伤害 "+attackWeapon.FixedDamage:damageRolls.Length+"d"+damageSides+"="+string.Join("+",damageRolls)+(attackWeapon.FixedDamage!=0?"，固定加值 "+attackWeapon.FixedDamage:"");
-        int[] weaponDamageByType=new int[DamageTypes.Names.Length];weaponDamageByType[DamageTypes.Index(trueStrike&&radiantWeapon?"光耀":forceWeapon?"力场":attackWeapon.DamageType)]=Mathf.Max(0,result+damageModifier);
+        int[] weaponDamageByType=new int[DamageTypes.Names.Length];weaponDamageByType[weaponDamageType]=Mathf.Max(0,result+damageModifier);
         var sizedWeapon=new RayDamage();var rawWeapon=new long[weaponDamageByType.Length];for(int i=0;i<rawWeapon.Length;i++)rawWeapon[i]=weaponDamageByType[i];
         rawWeapon[5]+=searingHit.Fire;rawWeapon[11]+=searingHit.Radiant;rawWeapon[12]+=searingHit.Thunder;rawWeapon[8]+=searingHit.Necrotic;rawWeapon[10]+=searingHit.Psychic;rawWeapon[6]+=searingHit.Force;
-        yield return ApplySizeWeaponDamage(true,rawWeapon,DamageTypes.Index(trueStrike&&radiantWeapon?"光耀":forceWeapon?"力场":attackWeapon.DamageType),critical,sizedWeapon);
+        yield return ApplySizeWeaponDamage(true,rawWeapon,weaponDamageType,critical,sizedWeapon);
         for(int i=0;i<weaponDamageByType.Length;i++)weaponDamageByType[i]=(int)sizedWeapon.Raw[i];
         if(trueStrike){int count=(AcidSplash.DiceCount(classes.TotalLevel)-1)*(critical?2:1);if(count>0){int[] extra=new int[count];int radiant=0;for(int i=0;i<count;i++){extra[i]=Random.Range(1,7);radiant+=extra[i];}yield return PresentRoll(6,extra,"克敌机先强化：额外 "+radiant+" 光耀");weaponDamageByType[DamageTypes.Index("光耀")]+=radiant;}}
         int[] favor=null;
@@ -197,7 +203,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         var markDamage=new ExtraMarkDamage();yield return RollMarkDamage(false,critical,markDamage);
         var rawPacket=new long[DamageTypes.Names.Length];for(int i=0;i<rawPacket.Length;i++)rawPacket[i]=weaponDamageByType[i];if(markDamage.Raw>0)rawPacket[mark.DamageType]+=markDamage.Raw;
         var slayer=new SlayerHit();
-        yield return RollSlayerDamage(critical,DamageTypes.Index(trueStrike&&radiantWeapon?"光耀":forceWeapon?"力场":attackWeapon.DamageType),rawPacket,slayer);
+        yield return RollSlayerDamage(critical,weaponDamageType,rawPacket,slayer);
         yield return AddEnchantedWeaponDamage(attackObject,-1,critical,rawPacket,false);
         yield return AddCrusaderMantleDamage(0,critical,rawPacket);
         if(attackWeapon.IsMelee)yield return AddMoonlightDamage(critical,rawPacket);
@@ -215,7 +221,7 @@ public sealed partial class TrainingGame : MonoBehaviour
         if(!trueStrike&&!shillelaghAttack&&!forceWeapon&&!ensnaringHit.Cast&&hailHit.Slot==0&&elementalBonus==0&&
             searingHit.Fire==0&&searingHit.Radiant==0&&searingHit.Thunder==0&&searingHit.Necrotic==0&&searingHit.Psychic==0&&searingHit.Force==0)
             CaptureWeaponAttack(attackWeapon,hitRoll,hitTotal,targetArmor,searingHit.HpBefore,damage,
-                attackWeapon.FixedDamage+magicBonus+damageModifier,critical,damageRolls,favor,markDamage.Dice,slayer.Dice);
+                attackWeapon.FixedDamage+magicBonus+damageModifier,critical,damageRolls,favor,markDamage.Dice,slayer.Dice,weaponDamageType);
         if(!hailHit.Before)yield return ResolveHailThorns(hailHit);
         if(!ensnaringHit.Before)yield return ResolveEnsnaringHit(ensnaringHit);
         dice=hitLabel+" · "+damageDice+"，"+abilityLabel+" "+modifierText+"，伤害 "+damage;

@@ -737,6 +737,60 @@ public sealed partial class TrainingGame
         g.combat.UpdatePlayerMaxHp(10,g.classes);
         return g;
     }
+    static void CheckDevotionAndFiend()
+    {
+        var g=ClassGame(9,0,7);g.InitializeDevotion();g.InitializeLaughter();
+        g.attributes.TryApply(new[]{"10","10","10","10","10","16"});
+        var sword=Weapon.Available[1];g.sacredArmed=true;
+        g.BeginSacredWeapon(Weapon.Available[29]);
+        AssertHide(g.sacredArmed&&g.PaladinChannels==2,"ranged weapon cannot activate");
+        g.BeginSacredWeapon(sword);
+        AssertHide(g.PaladinChannels==1&&g.SacredBonus(Weapon.Available[0])==3&&g.SacredBonus(Weapon.Available[2])==0,"sacred longsword uses one item");
+        g.vision.BaseLight=2;
+        AssertHide(g.vision.Light(20,0,0)==0&&g.vision.Light(40,0,0)==1&&g.vision.Light(45,0,0)==2,"sacred light radii");
+        g.carriedWeapons.BeginBattle();
+        AssertHide(g.carriedWeapons.Drop(sword.Name,0,0)&&g.carriedWeapons.PickUp(sword.Name,n=>true,()=>true)&&!g.SacredCarried,"dropping ends effect even after pickup");
+        g.sacredArmed=true;g.BeginSacredWeapon(sword);g.worldRounds=100;
+        AssertHide(!g.SacredCarried&&g.PaladinChannels==0,"duration and pool");
+        g.RenewSubclassUses(false);AssertHide(g.PaladinChannels==1,"short rest one channel");
+        g.RenewSubclassUses(true);AssertHide(g.PaladinChannels==2,"long rest all channels");
+        AssertHide(g.CharmConditionImmune(0)&&!g.CharmConditionImmune(-1),"devotion ignores enemy");
+        g.combat.PlayerParalyzed=true;
+        AssertHide(!g.CharmConditionImmune(0),"devotion suspended while incapacitated");
+        g=ClassGame(9,0,15);g.InitializeDevotion();g.StartProtectionSmite();
+        AssertHide(g.PaladinChannels==3&&g.map.CreatureCoverBonus(-1,0)==2&&g.map.CreatureCoverFromPoint(g.map.Monster,0)==2,"smite protects attacks and dex saves");
+        g.map.BladeCover=(a,b)=>true;AssertHide(g.map.CreatureCoverBonus(-1,0)==5,"greater cover wins");
+        var unit=new SummonedUnit(63,"ally",40,12,30,2,1);
+        AssertHide(g.map.AddSummon(unit,new Vector2Int(0,3))&&!g.DevotionAura(63),"outside 10 feet");
+        g.map.BladeCover=null;g.combat.EndRound(false);
+        AssertHide(!g.ProtectionSmiteCovers(0),"smite expires");
+        g=ClassGame(9,0,18);g.InitializeDevotion();
+        unit=new SummonedUnit(63,"ally",40,12,30,2,1);
+        AssertHide(g.map.AddSummon(unit,new Vector2Int(0,6))&&g.DevotionAura(63),"expanded 30 feet");
+        g=ClassGame(9,0,20);g.InitializeDevotion();g.vision.BaseLight=2;
+        AssertHide(g.StartNimbus()&&!g.combat.BonusActionAvailable&&g.combat.ActionAvailable&&g.NimbusActive,"nimbus costs bonus");
+        AssertHide(g.vision.Light(30,0,0)==0&&g.vision.Light(35,0,0)==2,"nimbus light boundary");
+        AssertHide(!g.NimbusAdvantage(0,-1)&&g.monsterProfile.TryApply(13,2)&&g.NimbusAdvantage(0,-1),"holy ward source");
+        g.QueueNimbus(-1);g.RunHide(g.ResolveStartStatus());
+        AssertHide(g.combat.Hp==994,"nimbus at enemy turn start");
+        g.QueueNimbus(-1);g.worldRounds=100;g.RunHide(g.ResolveStartStatus());
+        AssertHide(g.combat.Hp==994&&!g.NimbusActive,"no expired nimbus damage");
+        g.combat.EndRound(false);g.RenewSubclassUses(false);
+        AssertHide(!g.CanStartNimbus,"no recovery after short rest");
+        g.RenewSubclassUses(true);AssertHide(g.CanStartNimbus,"nimbus long rest");
+        g=ClassGame(4,2,3);g.combat.MonsterReducedToZero=g.DarkOnesBlessing;
+        g.combat.DeathWardGuard=p=>true;g.combat.ApplyDamage(1000);
+        AssertHide(g.combat.Hp==1&&g.combat.PlayerTemporaryHp==0,"death ward prevents reward");
+        g.combat.DeathWardGuard=null;g.combat.ApplyDamage(1,sourceActor:7);
+        AssertHide(g.combat.PlayerTemporaryHp==3,"nearby ally reduces target to zero");
+        g=ClassGame(4,2,3);g.combat.MonsterReducedToZero=g.DarkOnesBlessing;
+        g.map.Unlock();g.map.Place(false,new Vector2Int(4,0));g.map.Lock();
+        g.combat.ApplyDamage(1000,sourceActor:7);g.combat.ApplyDamage(1);
+        AssertHide(g.combat.PlayerTemporaryHp==0,"distant ally and later damage do not grant temp HP");
+        g.combat.ResetBattle();g.attributes.TryApply(new[]{"10","10","10","10","10","3"});g.combat.KillMonster(0);
+        AssertHide(g.combat.PlayerTemporaryHp==1,"direct kill, no distance limit, minimum one");
+        Console.WriteLine("PASS: New Subclass sacred weapon, light, loss of possession, devotion, smite and fiend");
+    }
     static void CheckHunter()
     {
         var g=ClassGame(2,3,7);
@@ -2888,6 +2942,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckDevotionAndFiend();
         CheckHunter();
         CheckEvoker();
         CheckLifeDomain();

@@ -22,6 +22,7 @@ public sealed partial class TrainingGame
         SubclassActive(11,0,10)&&type==SubclassRules.LandTypes[landType];
     void ApplySubclassChoices()
     {
+        ResetDevotion();
         hunterDefense=draftHunterDefense;ResetHunterTurns();
         dragonElement=draftDragon;
         fiendElement=nextFiend=draftFiend;
@@ -32,18 +33,27 @@ public sealed partial class TrainingGame
     void RenewSubclassUses(bool longRest)
     {
         clericChannelsSpent=longRest?0:Math.Max(0,clericChannelsSpent-1);
+        paladinChannelsSpent=longRest?0:Math.Max(0,paladinChannelsSpent-1);
         hunterDefense=draftHunterDefense=nextHunterDefense;
         fiendElement=draftFiend=nextFiend;
         if(!longRest)return;
         landType=draftLand=nextLand;
-        wholenessUses=0;
+        wholenessUses=0;nimbusUsed=false;
     }
     void ResetSubclassUses()
     {
         clericChannelsSpent=wholenessUses=0;preserveAllocation.Clear();
-        ResetHunterTurns();
+        ResetDevotion();ResetHunterTurns();
         nextFiend=fiendElement;nextLand=landType;
         draftFiend=fiendElement;draftLand=landType;draftDragon=dragonElement;
+    }
+    void DarkOnesBlessing(int? source)
+    {
+        if(!SubclassActive(4,2)||combat.PlayerDead||!source.HasValue)return;
+        if(source!=0&&(!map.SameScene(0,-1)||map.DistanceFeet>10))return;
+        int amount=Math.Max(1,classes[4]+AcidSplash.Modifier(EffectivePlayerAbility(5)));
+        combat.GrantPlayerTemporaryHp(amount);
+        history.Insert(0,"邪魔 · 黑暗赐福提供 "+amount+" 点临时生命，当前保留 "+combat.PlayerTemporaryHp+" 点。");
     }
     void ChampionRally()
     {
@@ -121,6 +131,7 @@ public sealed partial class TrainingGame
             Show(3,"龙族韧性 · 每级术士增加1 HP。未穿甲时可用10＋敏捷调整值＋魅力调整值作为基础AC。");
             Show(6,"元素亲和 · "+DamageTypes.Names[SubclassRules.DragonTypes[draft?draftDragon:dragonElement]]+"抗性，同类法术的一次伤害掷骰可加魅力调整值。");
         }
+        if(job==4&&path==2)Show(3,"黑暗赐福 · 击倒敌人或其他生物击倒你10尺内的敌人时，获得契术师等级＋魅力调整值的临时生命，至少1点。");
         if(job==4&&path==2)Show(10,"邪魔韧性 · "+DamageTypes.Names[SubclassRules.FiendTypes[draft?draftFiend:fiendElement]]+"抗性。");
         if(job==5&&path==2)Show(3,"额外熟练 · 在技能配置中选择三项技能。");
         if(job==6&&path==0){
@@ -129,6 +140,12 @@ public sealed partial class TrainingGame
             Show(17,"至高治疗 · 已接入的治疗法术取治疗骰最大值。");
         }
         if(job==8&&path==3)Show(6,"混元体 · 附赠动作治疗自身1颗武艺骰＋感知调整值，至少1 HP。长休恢复次数。");
+        if(job==9&&path==0){
+            Show(3,"神圣武器 · 消耗1次圣武士引导神力，为近战武器命中加魅力调整值（最低1），命中可改光耀。发出20尺明亮和额外20尺微光。");
+            Show(7,"奉献灵光 · 你和"+(level>=18?30:10)+"尺内盟友免疫魅惑，失能时暂停。");
+            Show(15,"守护斩 · 施放神圣斩后，灵光内自身和盟友获得半掩护至下回合开始。");
+            Show(20,"神圣光轮 · 附赠动作开启10分钟阳光，邪魔与亡灵迫使你进行的豁免具有优势。敌人在灵光中开始回合时受魅力调整值＋熟练加值的光耀伤害。");
+        }
         if(job==11&&path==0)Show(10,"自然守护 · 免疫中毒状态，获得"+DamageTypes.Names[SubclassRules.LandTypes[draft?draftLand:landType]]+"抗性。");
         foreach(var row in SubclassRules.Grants)if(row.Matches(job,path,draft?draftLand:landType)){
             var names=Array.ConvertAll(row.Names,name=>SpellInfo(name)?.chineseName??name);
@@ -155,6 +172,7 @@ public sealed partial class TrainingGame
             if(job==3&&path==2&&classes[job]>=6)useAffinity=GUILayout.Toggle(useAffinity,"元素亲和 · 自动应用正加值",label);
             if(job==2&&path==3)DrawHunterActions();
             if(job==6&&path==0)DrawPreserveLife();
+            if(job==9&&path==0)DrawDevotionActions();
             if(job==8&&path==3&&classes[job]>=6){
                 bool previous=GUI.enabled;GUI.enabled=previous&&CanUseWholeness;
                 if(GUILayout.Button("混元体 · 1d"+SubclassRules.MartialDie(classes[8])+" · 剩余 "+WholenessRemaining,button))StartCoroutine(UseWholeness());
