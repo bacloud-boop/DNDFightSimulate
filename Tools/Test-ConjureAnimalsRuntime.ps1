@@ -49,6 +49,7 @@ if($SleetStorm){
  if($a -lt 0 -or $b -lt 0){throw 'Production Sleet visibility adapter not found'}
  $adapter+='int SleetVision(double ax,double ay,double bx,double by,int blind){bool viewerPlayer=true;int sightScene=map.SceneOf(0);double distance=Vector2Int.Distance(new Vector2Int((int)ax,(int)ay),new Vector2Int((int)bx,(int)by));int quality=0;'+$vision.Substring($a,$b-$a)+'return quality;}'
 }
+if($StinkingCloud){$adapter+='bool LandPoisonImmune(int actor)=>false;'}
 if($StinkingCloud -or $Calm -or $Charm -or $Tentacles){$adapter+='bool FeastProtected(int actor)=>false;enum Consecration{Courage}bool HolyRite(int actor,Consecration rite)=>false;bool HolyShield(int target,int source)=>false;'}
 if($SpiritGuardians){
  $adapter+='bool PowerStunSpeedZero(int actor)=>false;'

@@ -17,7 +17,7 @@ public sealed partial class TrainingGame
         GUILayout.BeginArea(new Rect(375,185,430,635));GUILayout.Label("2024 职业特性目录",heading);
         GUILayout.Label("列出等级与来源。待接入条目不提供自动结算效果。",label);
         catalogClassIndex=GUILayout.SelectionGrid(catalogClassIndex,PlayerClasses.Names,3,new GUIStyle(button){fontSize=15,fixedHeight=32});
-        if(GUILayout.Button("查看官方免费野兽资料（效果待接入）",button)){panel="beasts";}
+        if(GUILayout.Button("查看野兽资料与可用形态",button)){panel="beasts";}
         if(catalogClassIndex==11&&GUILayout.Button("荒野形态与已知形态",button))panel="druid";
         featureScroll=GUILayout.BeginScrollView(featureScroll);
         foreach(var feature in featureRecords.entries)if(feature.classIndex==catalogClassIndex){
@@ -47,9 +47,10 @@ public sealed partial class TrainingGame
     void DrawSubclassChoice(int index)
     {
         int.TryParse(classInputs[index],out int level);
-        GUILayout.Label(level>=3?"子职业（仅选择记录，特性效果待接入）":"子职业：该职业 3 级解锁",small);
+        GUILayout.Label(level>=3?"选择子职业 · 下方显示已接入的能力":"子职业：该职业 3 级解锁",small);
         bool previous=GUI.enabled;GUI.enabled=previous&&level>=3;
         for(int choice=0;choice<4;choice++)if(GUILayout.Button((subclassChoices[index]==choice?"✓ ":"")+Subclasses2024.Names[index][choice],new GUIStyle(button){fontSize=16,fixedHeight=32}))subclassChoices[index]=choice;
+        if(level>=3&&subclassChoices[index]>=0)DrawSubclassOptions(index,subclassChoices[index],level);
         GUI.enabled=previous;
     }
 }

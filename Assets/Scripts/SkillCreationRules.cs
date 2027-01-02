@@ -10,7 +10,7 @@ public static class SkillCreationRules
 {
     public static int[] Range(int start,int count)=>Enumerable.Range(start,count).ToArray();
     public static string Name(int id)=>id<0||id>=55?"未选择":id<18?SkillCheckRules.Names[id]:SkillSourceTables.ToolNames[id-18];
-    public static string Signature(PlayerClasses c)=>c.InitialClass+":"+string.Join(",",Enumerable.Range(0,12).Select(i=>c[i].ToString()).ToArray());
+    public static string Signature(PlayerClasses c)=>c.InitialClass+":"+c.Subclass(5)+":"+string.Join(",",Enumerable.Range(0,12).Select(i=>c[i].ToString()).ToArray());
     public static List<SkillGrant> BaseGrants(PlayerClasses c,int background)
     {
         var list=new List<SkillGrant>();if(background<0||background>=16)return list;
@@ -22,6 +22,8 @@ public static class SkillCreationRules
         for(int cls=0;cls<12;cls++)if(c[cls]>0){
             bool initial=cls==c.InitialClass;int count=initial?SkillSourceTables.ClassCounts[cls]:(cls==2||cls==5||cls==7)?1:0;
             for(int i=0;i<count;i++)list.Add(new SkillGrant("class"+cls+"-"+i,PlayerClasses.Names[cls]+"技能 "+(i+1),"class"+cls,SkillSourceTables.ClassOptions[cls]));
+            if(cls==5&&c.Subclass(5)==2)
+                for(int i=0;i<3;i++)list.Add(new SkillGrant("lore-"+i,"逸闻学院额外技能 "+(i+1),"lore",Range(0,18)));
             if(cls==5)for(int i=0;i<(initial?3:1);i++)list.Add(new SkillGrant("bard-tool"+i,"吟游诗人乐器 "+(i+1),"bardTools",Range(39,10)));
             if(cls==7)list.Add(new SkillGrant("rogue-tool","游荡者盗贼工具","rogueTools",new[]{54}));
             if(initial&&cls==11)list.Add(new SkillGrant("druid-tool","德鲁伊草药工具","druidTools",new[]{51}));

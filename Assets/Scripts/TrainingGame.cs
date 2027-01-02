@@ -148,12 +148,12 @@ public sealed partial class TrainingGame : MonoBehaviour
         BreakOrdinaryInvisibility(true,"进行攻击检定");
         string rollMode=rollHigh?"优势 2d20 取高":rollLow?"劣势 2d20 取低":advantage&&disadvantage?"优势劣势抵消 · 单骰":"单骰";
         dice="玩家命中判定 · "+rollMode;
-        yield return PresentRoll(20,twoDice?new[]{firstHit,secondHit}:new[]{firstHit},"采用 "+hitRoll+" + 熟练/魔法/复活 "+proficiencyBonus+" + 属性 "+abilityModifier+" = "+(hitRoll+proficiencyBonus+abilityModifier)+" / 护甲 "+targetArmor+(windMiss?"，风墙弹开投射物，自动未命中":underwaterMiss?"，水下超过通常射程，必定未命中":hitRoll==20?"，暴击":hitRoll==1?"，必失":hitRoll+proficiencyBonus+abilityModifier>=targetArmor?"，命中":"，未命中"));
+        yield return PresentRoll(20,twoDice?new[]{firstHit,secondHit}:new[]{firstHit},"采用 "+hitRoll+" + 熟练/魔法/复活 "+proficiencyBonus+" + 属性 "+abilityModifier+" = "+(hitRoll+proficiencyBonus+abilityModifier)+" / 护甲 "+targetArmor+(windMiss?"，风墙弹开投射物，自动未命中":underwaterMiss?"，水下超过通常射程，必定未命中":hitRoll>=CriticalThreshold?"，暴击":hitRoll==1?"，必失":hitRoll+proficiencyBonus+abilityModifier>=targetArmor?"，命中":"，未命中"));
         if(blessing>0)yield return PresentRoll(4,new[]{blessing},"祝福术：本次武器攻击 +"+blessing);
         if(bane>0)yield return PresentRoll(4,new[]{bane},"灾祸术：本次武器攻击 -"+bane);
         int hitTotal=hitRoll+proficiencyBonus+abilityModifier;
         string hitDetails=attackKind+" · "+rollMode+(twoDice?" ["+firstHit+", "+secondHit+"]":"")+" D20="+hitRoll+"，熟练/魔法/复活 "+proficiencyBonus+"，"+abilityLabel+" "+abilityModifier+"，命中总值 "+hitTotal+" / 目标护甲 "+targetArmor;
-        bool critical=hitRoll==20;
+        bool critical=hitRoll>=CriticalThreshold;
         bool weaponHit=!windMiss&&!underwaterMiss&&hitRoll!=1&&(critical||hitTotal>=targetArmor);
         if(!weaponHit)fighter.RecordMiss(classes[0]);
         critical=weaponHit&&(critical||((combat.MonsterHelpless)&&attackRange<=5));
@@ -356,6 +356,7 @@ public sealed partial class TrainingGame : MonoBehaviour
     }
     void DrawPanel()
     {
+        if(panel=="subclass"){DrawSubclassPanel();return;}
         if(panel=="haste"){DrawHastePanel();return;}
         if(panel=="dream"){DrawDreamPanel();return;}
         if(panel=="reshape"){DrawReshape();return;}
@@ -430,7 +431,7 @@ public sealed partial class TrainingGame : MonoBehaviour
             GUILayout.EndScrollView();
             GUILayout.Label("总等级 1～20，各职业 0～20，初始职业至少 1 级。当前总等级："+classes.TotalLevel,label);
             if(GUILayout.Button("应用",button)) {
-                if(ValidateSubclassDraft() && classes.TryApply(classInputs,selectedClass) && classes.TryApplySubclasses(subclassChoices)) { ResetRestResources();druid.LongRest();knownFormsLevel=-1; combat.UpdatePlayerMaxHp(attributes[2],classes);ApplySpeciesHp(true,true); classError="职业等级已应用。"; }
+                if(ValidateSubclassDraft() && classes.TryApply(classInputs,selectedClass) && classes.TryApplySubclasses(subclassChoices)) { ApplySubclassChoices();ResetRestResources();druid.LongRest();knownFormsLevel=-1; combat.UpdatePlayerMaxHp(attributes[2],classes);ApplySpeciesHp(true,true); classError="职业等级已应用。"; }
                 else classError="等级须合法，初始职业至少1级；每个达到3级的职业须选择子职业。";
             }
             GUILayout.Label(classError,label);

@@ -5,7 +5,7 @@ public sealed partial class TrainingGame
 {
     readonly StinkingCloudEffect stinkingCloud=new StinkingCloudEffect();
     bool ActorDiving(int actor)=>actor==0?map.PlayerAquatic.Submerged:actor==-1?map.MonsterAquatic.Submerged:actor==BattleMap.RescueId?map.RescueAquatic.Submerged:FindSummon(actor)!=null&&FindSummon(actor).Aquatic.Submerged;
-    bool Nauseated(int actor)=>!WishImmune(actor,"Stinking Cloud")&&!FeastProtected(actor)&&!Petrified(actor)&&FindSummon(actor)?.PoisonImmune!=true&&!Feigning(actor)&&stinkingCloud.Poisoned(actor,terrainTurn,worldRounds);
+    bool Nauseated(int actor)=>!WishImmune(actor,"Stinking Cloud")&&!LandPoisonImmune(actor)&&!FeastProtected(actor)&&!Petrified(actor)&&FindSummon(actor)?.PoisonImmune!=true&&!Feigning(actor)&&stinkingCloud.Poisoned(actor,terrainTurn,worldRounds);
     void InitializeStinkingCloud()
     {
         combat.ExternalPoisoned=player=>Nauseated(player?0:-1)||VenomPoisoned(player?0:-1)||LeadingInfection(player?0:-1)!=null;
@@ -41,7 +41,7 @@ public sealed partial class TrainingGame
     {
         if(WishImmune(actor,"Stinking Cloud")||revision!=stinkingCloud.Revision||!stinkingCloud.Active(worldRounds)||ActorDiving(actor))yield break;
         Vector2Int p;int n;string name;if(!HealingHandsTarget(actor,out p,out n,out name))yield break;
-        if(actor>0&&Undead(FindSummon(actor))!=null){history.Insert(0,name+"免疫中毒，臭云术不能限制其动作。");yield break;}
+        if(LandPoisonImmune(actor)||actor>0&&Undead(FindSummon(actor))!=null){history.Insert(0,name+"免疫中毒，臭云术不能限制其动作。");yield break;}
         var failed=new HashSet<int>();yield return RollMappedAbilitySave(actor,0,stinkingCloud.Dc,failed,"臭云术",2,avoidsPoisoned:true);
         if(failed.Contains(actor)&&!Feigning(actor)){stinkingCloud.Poison(actor,terrainTurn,worldRounds);history.Insert(0,name+"臭云术豁免失败，中毒至本回合结束，不能使用动作或附赠动作。");}
         else history.Insert(0,name+"未受臭云术中毒影响。");

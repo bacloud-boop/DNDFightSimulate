@@ -19,6 +19,7 @@ public sealed partial class TrainingGame
         long restDuration=PlayerInBeastForm?4800:playerSpecies.LongRestRounds;
         GUILayout.Label("短休1小时；当前长休 "+(restDuration/600)+"小时。活动战斗需先结束或重置。",label);
         bool previous=GUI.enabled;GUI.enabled=OutsideCombat;
+        DrawSubclassRest();
         if(GUILayout.Button("完成短休",button))StartCoroutine(RestPlayer(false));
         bool allowed=!hasLongRest||worldRounds-lastLongRestStart>=14400;
         GUI.enabled=OutsideCombat&&allowed&&combat.PlayerHp>0;

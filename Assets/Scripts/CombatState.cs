@@ -76,9 +76,10 @@ public sealed class CombatState
     public bool MonsterBlessed {get;set;}
     int playerPoisonUntil,monsterPoisonUntil;
     public Func<bool,bool> StoneBody;
-    public bool PlayerPoisoned=>PlayerFeast==0&&StoneBody?.Invoke(true)!=true&&!PlayerFeignDeath&&(playerPoisonUntil>0||ExternalPoisoned!=null&&ExternalPoisoned(true));
+    public Func<bool> PlayerPoisonImmunity;
+    public bool PlayerPoisoned=>PlayerPoisonImmunity?.Invoke()!=true&&PlayerFeast==0&&StoneBody?.Invoke(true)!=true&&!PlayerFeignDeath&&(playerPoisonUntil>0||ExternalPoisoned!=null&&ExternalPoisoned(true));
     public bool MonsterPoisoned=>MonsterFeast==0&&StoneBody?.Invoke(false)!=true&&!MonsterFeignDeath&&(monsterPoisonUntil>0||ExternalPoisoned!=null&&ExternalPoisoned(false));
-    public void ApplyPoison(bool player){if((player?PlayerFeast:MonsterFeast)>0)return;if(player?PlayerFeignDeath:MonsterFeignDeath)return;if(player)playerPoisonUntil=Round+1;else monsterPoisonUntil=Round+1;}
+    public void ApplyPoison(bool player){if(player&&PlayerPoisonImmunity?.Invoke()==true)return;if((player?PlayerFeast:MonsterFeast)>0)return;if(player?PlayerFeignDeath:MonsterFeignDeath)return;if(player)playerPoisonUntil=Round+1;else monsterPoisonUntil=Round+1;}
     int playerSliverUntil,monsterSliverUntil;
     public void ApplySliver(bool player){if(player)playerSliverUntil=Round+1;else monsterSliverUntil=Round+1;}
     public bool HasMindSliver(bool player)=>(player?playerSliverUntil:monsterSliverUntil)>0;

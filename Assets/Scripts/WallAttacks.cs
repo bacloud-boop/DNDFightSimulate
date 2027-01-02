@@ -97,7 +97,7 @@ public sealed partial class TrainingGame
             int hit=second==0?first:advantage?Mathf.Max(first,second):Mathf.Min(first,second);
             int staticDie=StaticPenalty(player?0:-1);
             if(staticDie>0){bonus-=staticDie;yield return ShowStaticPenalty(player?0:-1,staticDie);}
-            bool critical=hit==20;
+            bool critical=hit>=(player?CriticalThreshold:20);
             bool wind=(player?!weapon.IsMelee:!MonsterInBeastForm&&!MonsterMeleeAttack&&combat.MonsterAttackIsWeapon&&combat.OrdinaryProjectile)
                 &&walls.Exists(w=>LiveWall(w)&&w.Name=="Wind Wall"&&w.Cross(player?P.Center(map.Player,map.PlayerSpaces):P.Center(map.Monster,map.MonsterSpaces),hand==null?target.Panel.Mid:P.Center(hand.Cell,2)));
             bool miss=wind||hit==1||!critical&&hit+bonus<ac||

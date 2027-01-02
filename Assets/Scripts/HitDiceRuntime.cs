@@ -36,7 +36,7 @@ public sealed partial class TrainingGame
     void GrantShortRest(int actor)
     {
         if(SnowUnit(FindSummon(actor)))return;
-        if(actor==0){fighter.ShortRest();druid.ShortRest();playerSpeciesAbilities.ShortRest();shortRestReady=true;RefreshWildShape();}
+        if(actor==0){RenewSubclassUses(false);fighter.ShortRest();druid.ShortRest();playerSpeciesAbilities.ShortRest();shortRestReady=true;RefreshWildShape();}
         else {ActorHitDice(actor)?.ShortRest();if(actor==-1)monsterSpeciesAbilities.ShortRest();else if(actor==BattleMap.RescueId)rescueCarrier.SpeciesAbilities.ShortRest();}
     }
     void FinishActorLongRest(int actor){prayerUsed.Remove(actor);ActorHitDice(actor)?.LongRest();}

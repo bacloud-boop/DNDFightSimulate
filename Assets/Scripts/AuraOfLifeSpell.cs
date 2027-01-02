@@ -35,8 +35,9 @@ public sealed partial class TrainingGame
         var vulnerability=combat.DamageVulnerability;
         combat.DamageVulnerability=(player,type)=>HolyRite(player?0:-1,Consecration.Vulnerability,type)||vulnerability?.Invoke(player,type)==true;
         rescueCarrier.SiteVulnerability=type=>HolyRite(BattleMap.RescueId,Consecration.Vulnerability,type);
+        combat.PlayerPoisonImmunity=()=>LandPoisonImmune(0);
         var resistance=combat.DamageResistance;
-        combat.DamageResistance=(player,type)=>WishResists(player?0:-1,type)||!player&&AuraResistance(-1,type)||player&&AuraResistance(0,type)||resistance?.Invoke(player,type)==true;
+        combat.DamageResistance=(player,type)=>player&&SubclassResistance(type)||WishResists(player?0:-1,type)||!player&&AuraResistance(-1,type)||player&&AuraResistance(0,type)||resistance?.Invoke(player,type)==true;
         combat.MaxHpProtected=player=>player&&LifeAuraBenefits(0);
         var rescueResistance=rescueCarrier.ExtraResistance;
         rescueCarrier.ExtraResistance=type=>WishResists(BattleMap.RescueId,type)||AuraResistance(BattleMap.RescueId,type)||rescueResistance?.Invoke(type)==true;

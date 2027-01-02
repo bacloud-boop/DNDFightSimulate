@@ -4,6 +4,9 @@ public sealed class PlayerClasses
     readonly int[] levels = CreateLevels();
     static int[] CreateLevels(){var values=new int[Names.Length];values[0]=1;return values;}
     readonly int[] subclasses = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Repeat(-1,Names.Length));
+    public bool HasSubclass {
+        get {for(int i=0;i<levels.Length;i++)if(Subclass(i)>=0)return true;return false;}
+    }
     public int Subclass(int index) => levels[index]>=3?subclasses[index]:-1;
     public bool TryApplySubclasses(int[] choices) {
         if(choices==null || choices.Length!=levels.Length)return false;
@@ -35,6 +38,7 @@ public sealed class PlayerClasses
             int additionalLevels=levels[i]-(i==InitialClass?1:0);
             hp+=additionalLevels*(LaterLevelHp(i)+modifier);
         }
+        if(Subclass(3)==2)hp+=levels[3];
         return hp;
     }
     static int FirstLevelHp(int index) => index==10?12:(index==1||index==3)?6:(index==0||index==2||index==9)?10:8;

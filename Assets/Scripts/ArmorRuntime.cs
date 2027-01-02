@@ -43,6 +43,8 @@ public sealed partial class TrainingGame
         mageArmor.Observe(true,MageArmorTargetWearing(true),worldRounds);mageArmor.Observe(false,MageArmorTargetWearing(false),worldRounds);
         int dex=EffectivePlayerAbility(1);
         int armor=ArmorFormulaRules.BestBase(playerArmor,dex,EffectivePlayerAbility(2),EffectivePlayerAbility(3),!PlayerFormReplacesStatistics&&classes[10]>0,!PlayerFormReplacesStatistics&&classes[8]>0,PlayerArmorMelded?PlayerBeast.armor:-1,PlayerArmorMelded,AntiActor(0)?0:mageArmor.BaseArmor(true,dex,worldRounds));
+        if(SubclassActive(3,2)&&(!playerArmor.WearingArmor||PlayerArmorMelded))
+            armor=Math.Max(armor,10+AcidSplash.Modifier(dex)+AcidSplash.Modifier(EffectivePlayerAbility(5)));
         if(Shapechanging)armor=Math.Max(armor,PlayerBeast.armor);
         combat.PlayerEquipmentArmor=armor+playerArmor.ShieldBonus(PlayerArmorTraining,PlayerArmorMelded);
         int monsterBase=MonsterInBeastForm?MonsterBeast.armor:monsterArmor.Custom?combat.MonsterBaseArmorClass:monsterArmor.BaseArmor(EffectiveMonsterAbility(1));

@@ -16,14 +16,14 @@ public sealed partial class TrainingGame
     sealed class AttackSnapshot
     {
         public long Time,Bonus;
-        public int PlayerRound,Before,After,Armor,Hit,Fixed,FlatType;
+        public int PlayerRound,Before,After,Armor,Hit,Fixed,FlatType,Threshold;
         public int[] Rolls;
         public long[] Scale;
         public ReplayGroup[] Groups;
         public bool VictimPlayer,Critical,AutoCritical;
         public string Label;
-        public bool Hits(int face)=>face==20||face!=1&&face+Bonus>=Armor;
-        public int Factor(int face)=>!Hits(face)?0:face==20||AutoCritical?2:1;
+        public bool Hits(int face)=>face>=Threshold||face!=1&&face+Bonus>=Armor;
+        public int Factor(int face)=>!Hits(face)?0:face>=Threshold||AutoCritical?2:1;
         public ReplayGroup Die(int index)
         {
             foreach(var group in Groups){
@@ -87,7 +87,7 @@ public sealed partial class TrainingGame
             if(group.Count<1||group.Count>32-count||group.Sides<2||group.Type<0||group.Type>=probe.Length)return;
             count+=group.Count;probe[group.Type]=3;
         }
-        var entry=new AttackSnapshot{Time=worldRounds,PlayerRound=combat.PlayerRound,VictimPlayer=player,Label=title,
+        var entry=new AttackSnapshot{Time=worldRounds,PlayerRound=combat.PlayerRound,VictimPlayer=player,Label=title,Threshold=player?20:CriticalThreshold,
             Before=before,After=after,Armor=armor,Hit=hit,Bonus=total-hit,Fixed=flat,FlatType=type,Groups=groups,
             Rolls=(int[])rolls.Clone(),Critical=critical,AutoCritical=autoCritical,Scale=combat.ResolveTypedPacket(player,probe)};
         if((entry.Factor(hit)==2)!=critical||entry.Factor(hit)*count!=rolls.Length||entry.Damage(hit,rolls)!=dealt)return;

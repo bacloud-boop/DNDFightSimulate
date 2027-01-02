@@ -721,6 +721,57 @@ public sealed partial class TrainingGame
             OrderDuration(MassSuggestion,8,0)==30*OrderDay,"mass expiry");
         Console.WriteLine("PASS: spoken orders, ten magic actions, language, interruption, damage, removal, independent expiry");
     }
+    static TrainingGame ClassGame(int job,int path,int level)
+    {
+        var g=MindGame();
+        var levels=Array.ConvertAll(PlayerClasses.Names,n=>"0");levels[job]=level.ToString();
+        var paths=new int[levels.Length];paths[job]=path;
+        AssertHide(g.classes.TryApply(levels,job)&&g.classes.TryApplySubclasses(paths),"apply subclass");
+        g.combat.UpdatePlayerMaxHp(10,g.classes);
+        return g;
+    }
+    static void CheckSubclasses()
+    {
+        AssertHide(ClassGame(0,1,2).CriticalThreshold==20&&ClassGame(0,1,3).CriticalThreshold==19&&
+            ClassGame(0,0,20).CriticalThreshold==20&&ClassGame(0,1,15).CriticalThreshold==18,"champion threshold");
+        var g=ClassGame(0,1,3);
+        g.combat.ApplyDamage(10);
+        g.CaptureWeaponAttack(Weapon.Available[2],19,20,30,1000,10,1,true,new[]{4,5});
+        AssertHide(g.wishRolls.Count==1&&g.wishRolls[0].Hits(19)&&!g.wishRolls[0].Hits(18),"champion replay retains expanded critical");
+        g=ClassGame(0,1,18);
+        int half=g.combat.PlayerMaxHp/2;
+        g.combat.ApplyPlayerDamage(g.combat.PlayerMaxHp-half);g.ChampionRally();
+        AssertHide(g.combat.PlayerHp==half+5,"rally at half");
+        g.combat.ApplyPlayerDamage(g.combat.PlayerHp);g.ChampionRally();
+        AssertHide(g.combat.NeedsDeathSave,"rally cannot revive");
+        g.results.Enqueue(1);g.results.Enqueue(18);g.RunHide(g.PlayerDeathSaveCore());
+        AssertHide(g.results.Count==0&&g.combat.PlayerHp==1,"survivor roll with advantage and special 18");
+        g=ClassGame(3,2,6);
+        g.attributes.TryApply(new[]{"10","16","10","10","10","18"});
+        g.draftDragon=2;g.ApplySubclassChoices();g.InitializeLifeAura();
+        AssertHide(g.combat.PlayerMaxHp==32&&g.combat.PlayerArmorClass==17&&g.combat.AdjustIncomingTypedDamage(true,9,5)==4,"draconic AC HP fire resistance");
+        g.playerArmor.Apply(1,false,false);g.SyncArmorEquipment();
+        AssertHide(g.combat.PlayerArmorClass!=17,"wearing armor disables scales");
+        g=ClassGame(11,0,10);
+        g.InitializeLifeAura();g.draftLand=3;g.ApplySubclassChoices();g.combat.ApplyPoison(true);
+        AssertHide(!g.combat.PlayerPoisoned&&g.CanCastAcid&&g.SubclassResistance(9),"tropical land");
+        g.nextLand=1;g.RenewSubclassUses(false);
+        AssertHide(g.CanCastAcid&&!g.SubclassResistance(4),"short rest preserves land");
+        g.RenewSubclassUses(true);
+        AssertHide(!g.CanCastAcid&&g.SubclassSpell(11,"Cone of Cold")&&g.SubclassResistance(4),"long rest changes land and repertoire");
+        g=ClassGame(4,2,10);g.nextFiend=1;g.RenewSubclassUses(false);
+        AssertHide(g.SubclassResistance(1)&&!g.SubclassResistance(6),"fiend resistance after short rest");
+        g=ClassGame(6,0,3);
+        AssertHide(g.SubclassSpell(6,"Aid")&&!g.SubclassSpell(6,"Revivify"),"level gate");
+        g=ClassGame(5,2,3);
+        AssertHide(SkillCreationRules.BaseGrants(g.classes,0).FindAll(x=>x.Id.StartsWith("lore-")).Count==3,"lore skills");
+        g=ClassGame(8,3,6);g.combat.ApplyPlayerDamage(10);int before=g.combat.PlayerHp;
+        g.results.Enqueue(6);g.RunHide(g.UseWholeness());
+        AssertHide(!g.combat.BonusActionAvailable&&g.combat.ActionAvailable&&g.WholenessRemaining==0&&g.combat.PlayerHp==before+6,"wholeness uses only bonus");
+        g.RenewSubclassUses(false);AssertHide(g.WholenessRemaining==0,"short rest");
+        g.RenewSubclassUses(true);AssertHide(g.WholenessRemaining==1,"long rest");
+        Console.WriteLine("PASS: New Subclass gates, champion, dragon, fiend, land, lore, open hand and prepared spells");
+    }
     static void CheckWishAreas()
     {
         var g=MindGame();
@@ -2728,6 +2779,7 @@ public sealed partial class TrainingGame
         CheckKinesis();
         CheckSphere();
         CheckStoredMagic();
+        CheckSubclasses();
         CheckWishAreas();
         CheckWishGroups();
         CheckWish();

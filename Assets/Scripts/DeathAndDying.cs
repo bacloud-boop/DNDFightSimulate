@@ -18,15 +18,16 @@ public sealed partial class TrainingGame
         if(WaveLive)yield return AdvanceWave();
         if(TempestLive)yield return NextStormRound();
         yield return DrainFingerRaising();
-        if(PendingTerrainCount>0)yield return DrainGreaseEntries();yield return PlayerDeathSaveCore();yield return FollowPlayerCommand();
+        if(PendingTerrainCount>0)yield return DrainGreaseEntries();ChampionRally();yield return PlayerDeathSaveCore();yield return FollowPlayerCommand();
     }
     IEnumerator PlayerDeathSaveCore()
     {
         if(!combat.NeedsDeathSave)yield break;
-        var d20=RollD20Test(true,advantage:BeaconHope(0));int value=d20.Value;dice="玩家回合开始 · 死亡豁免";
+        var d20=RollD20Test(true,advantage:BeaconHope(0)||ChampionSurvivor);int value=d20.Value;dice="玩家回合开始 · 死亡豁免";
         var adjustment=new SaveAdjustment();yield return ApplySaveAdjustments(true,false,adjustment);
-        yield return PresentRoll(20,d20.Dice,value==20?"自然20：恢复1生命":value==1?"自然1：累计2次失败":value+adjustment.Value>=10?"累计1次成功":"累计1次失败");
-        combat.ResolveDeathSave(value,adjustment.Value);
+        bool revive=ChampionSurvivor&&value>=18;
+        yield return PresentRoll(20,d20.Dice,revive?"幸存者：恢复1生命":value==20?"自然20：恢复1生命":value==1?"自然1：累计2次失败":value+adjustment.Value>=10?"累计1次成功":"累计1次失败");
+        combat.ResolveDeathSave(revive?20:value,adjustment.Value);
         history.Insert(0,"死亡豁免 D20="+value+"，"+combat.PlayerLifeLabel+"；成功 "+combat.DeathSuccesses+" / 3，失败 "+combat.DeathFailures+" / 3。");
         if(combat.PlayerStable){int hours=Random.Range(1,5);dice="稳定后自然恢复时间";yield return PresentRoll(4,new[]{hours},hours+"小时后恢复1生命");stableRecoveryAt=worldRounds+hours*600;}
         CheckBattleOutcome();

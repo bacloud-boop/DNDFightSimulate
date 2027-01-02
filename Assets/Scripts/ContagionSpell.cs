@@ -16,7 +16,7 @@ public sealed partial class TrainingGame
     long infectionSerial;
     int contagionTarget=-1,contagionAbility;
     bool InfectionPresent(Infection x)=>x.Until>worldRounds&&ReferenceEquals(x.Identity,FriendsIdentity(x.Actor));
-    bool ResistsPoison(int id)=>FeastProtected(id)||Petrified(id)||Feigning(id)||FindSummon(id)?.PoisonImmune==true;
+    bool ResistsPoison(int id)=>LandPoisonImmune(id)||FeastProtected(id)||Petrified(id)||Feigning(id)||FindSummon(id)?.PoisonImmune==true;
     Infection LeadingInfection(int actor)
     {
         Infection best=null;

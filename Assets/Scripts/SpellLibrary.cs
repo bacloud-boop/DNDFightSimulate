@@ -82,7 +82,7 @@ public sealed partial class TrainingGame
     static readonly string[] EnglishClassNames={"Fighter","Wizard","Ranger","Sorcerer","Warlock","Bard","Cleric","Rogue","Monk","Paladin","Barbarian","Druid"};
     IEnumerable<int> EligibleCasters(SpellMetadata spell)
     {
-        for(int i=0;i<EnglishClassNames.Length;i++)if(classes[i]>0&&(Array.IndexOf(spell.classes,EnglishClassNames[i])>=0||(i==11&&classes[11]>=2&&spell.name=="Find Familiar")))yield return i;
+        for(int i=0;i<EnglishClassNames.Length;i++)if(classes[i]>0&&(Array.IndexOf(spell.classes,EnglishClassNames[i])>=0||SubclassSpell(i,spell.name)||(i==11&&classes[11]>=2&&spell.name=="Find Familiar")))yield return i;
         if(PlayerSpeciesSpell(spell.name)!=null)yield return SpeciesSpellRules.Caster;
     }
     int SpellAbilityIndex(int classIndex) => classIndex==SpeciesSpellRules.Caster?SpeciesSpellRules.Ability(playerSpecies):classIndex==1?4:classIndex==2||classIndex==6||classIndex==11?3:5;

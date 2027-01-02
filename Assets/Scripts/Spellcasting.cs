@@ -6,8 +6,9 @@ public sealed partial class TrainingGame
     bool spellTargeting,spellCenterChosen;
     int castingClass=1;
     Vector2Int spellCenter;
-    bool CanCastAcid => classes[1]>=1 || classes[3]>=1 || PlayerSpeciesSpell("Acid Splash")!=null;
-    bool AcidCastingSourceValid=>castingClass==SpeciesSpellRules.Caster?PlayerSpeciesSpell("Acid Splash")!=null:(castingClass==1||castingClass==3)&&classes[castingClass]>0;
+    bool LandAcid=>SubclassSpell(11,"Acid Splash")&&!WishCopy("Acid Splash");
+    bool CanCastAcid => LandAcid || classes[1]>=1 || classes[3]>=1 || PlayerSpeciesSpell("Acid Splash")!=null;
+    bool AcidCastingSourceValid=>castingClass==11?LandAcid:castingClass==SpeciesSpellRules.Caster?PlayerSpeciesSpell("Acid Splash")!=null:(castingClass==1||castingClass==3)&&classes[castingClass]>0;
     void DrawAcidSpellPanel()
     {
         const float x=350;
@@ -20,13 +21,14 @@ public sealed partial class TrainingGame
             if(GUI.Button(new Rect(x+20,615,440,55),new GUIContent(alarmLearned?"警报术 · 已学习（不可战斗施放）":"学习警报术（游侠 / 法师）",AlarmSpell.Summary),button))alarmLearned=true;
             GUI.enabled=enabled;
         }
-        if(!CanCastAcid){GUI.Label(new Rect(x+20,235,440,90),"法师、术士或选中此戏法的高等精灵可使用酸液飞溅。",label);return;}
-        if(!AcidCastingSourceValid)castingClass=classes[1]>=1?1:classes[3]>=1?3:SpeciesSpellRules.Caster;
+        if(!CanCastAcid){GUI.Label(new Rect(x+20,235,440,90),"法师、术士、热带大地结社或选中此戏法的高等精灵可使用酸液飞溅。",label);return;}
+        if(!AcidCastingSourceValid)castingClass=classes[1]>=1?1:classes[3]>=1?3:LandAcid?11:SpeciesSpellRules.Caster;
         if(Btn(new Rect(x+20,235,135,48),(castingClass==1?"✓ ":"")+"法师 · 智力",classes[1]>=1))castingClass=1;
         if(Btn(new Rect(x+165,235,135,48),(castingClass==3?"✓ ":"")+"术士 · 魅力",classes[3]>=1))castingClass=3;
         if(Btn(new Rect(x+310,235,135,48),(castingClass==SpeciesSpellRules.Caster?"✓ ":"")+"血统法术",!WishCopy("Acid Splash")&&PlayerSpeciesSpell("Acid Splash")!=null))castingClass=SpeciesSpellRules.Caster;
         int dc=8+classes.ProficiencyBonus+AcidSplash.Modifier(attributes[SpellAbilityIndex(castingClass)]);
-        GUI.Label(new Rect(x+20,305,440,70),"敏捷豁免 DC "+dc+" · "+AcidSplash.DiceCount(classes.TotalLevel)+"d6 强酸\n射程 60 尺 · 5 尺半径球状",label);
+        if(LandAcid&&Btn(new Rect(x+20,287,440,38),(castingClass==11?"✓ ":"")+"大地结社 · 感知"))castingClass=11;
+        GUI.Label(new Rect(x+20,LandAcid?327:305,440,70),"敏捷豁免 DC "+dc+" · "+AcidSplash.DiceCount(classes.TotalLevel)+"d6 强酸\n射程 60 尺 · 5 尺半径球状",label);
         bool previous=GUI.enabled;GUI.enabled=page=="battle"&&map.Locked&&!rolling&&combat.MagicActionAvailable&&playerResurrectionCaster.CanCast&&SpellVoiceAllowed(true,"Acid Splash")&&CanCastInCurrentForm&&ArmorSpellAllowed(WishCopy("Acid Splash")?WishName:"Acid Splash");
         if(GUI.Button(new Rect(x+20,400,440,65),new GUIContent("酸液飞溅 · 选择施法位置",AcidSplash.Summary),button)){
             panel="";thunderwaveTargeting=false;spellTargeting=true;spellCenterChosen=false;
